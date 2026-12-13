@@ -1,0 +1,147 @@
+use std::error::Error;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
+use std::{env, fs};
+
+use honeyamp_plugins::catalog::Release;
+use honeyamp_plugins::{MAX_MESSAGE, Manifest, Package, Runtime};
+use serde::{Deserialize, Serialize};
+
+const SOURCE: &str = "honeyamp.official";
+const PACKAGES: &str = "https://raw.githubusercontent.com/archhaze24/honeyamp-plugins/main/catalog/packages";
+const LIFETIME: u64 = 30 * 24 * 60 * 60;
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Catalog {
+    schema: u32,
+    source: String,
+    revision: u64,
+    expires: u64,
+    releases: Vec<Release>,
+    revoked: Vec<[u8; 32]>,
+}
+
+fn filename(package: &Package) -> String {
+    let manifest = package.manifest();
+    format!("{}-{}.hamp", manifest.id, manifest.version)
+}
+
+fn catalog(revision: u64, now: u64, packages: &[Package], previous: Option<Catalog>) -> Result<Catalog, String> {
+    if revision == 0 || previous.as_ref().is_some_and(|old| revision <= old.revision) {
+        return Err("catalog revision must be positive and newer than the checked-in revision".into());
+    }
+    let mut releases = Vec::new();
+    for package in packages {
+        let manifest = package.manifest();
+        releases.push(Release {
+            id: manifest.id.clone(),
+            version: manifest.version.clone(),
+            url: format!("{PACKAGES}/{}", filename(package)),
+            size: package.bytes().len() as u64,
+            sha256: package.digest(),
+        });
+    }
+    let mut revoked = Vec::new();
+    if let Some(old) = previous {
+        if old.schema != 1 || old.source != SOURCE {
+            return Err("unexpected schema or source in catalog/plugins.json".into());
+        }
+        revoked = old.revoked;
+        for release in &releases {
+            if revoked.contains(&release.sha256) {
+                return Err(format!("{} {} has been revoked", release.id, release.version));
+            }
+            if old
+                .releases
+                .iter()
+                .any(|r| r.id == release.id && r.version == release.version && r.sha256 != release.sha256)
+            {
+                return Err(format!("{} changed without a version bump", release.id));
+            }
+        }
+    }
+    Ok(Catalog { schema: 1, source: SOURCE.into(), revision, expires: now + LIFETIME, releases, revoked })
+}
+
+fn build(name: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
+    let manifest = Manifest::parse(&fs::read(format!("plugins/{name}/plugin.json"))?)?;
+    if manifest.id != format!("honeyamp.{name}") || manifest.runtime != Runtime::Wasm {
+        return Err(format!("unexpected plugin ID or runtime for {name}").into());
+    }
+    let path = target.join("wasm32-unknown-unknown/release").join(format!("{name}.wasm"));
+    let wasm = fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+    Ok(Package::build(&manifest, &wasm)?)
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let mut args = env::args_os().skip(1);
+    let (Some(revision), Some(output), None) = (args.next(), args.next(), args.next()) else {
+        return Err("usage: honeyamp-catalog REVISION OUTPUT_DIR".into());
+    };
+    let revision = revision.to_str().ok_or("invalid revision")?.parse()?;
+    let previous = match fs::read("catalog/plugins.json") {
+        Ok(bytes) => Some(serde_json::from_slice(&bytes)?),
+        Err(error) if error.kind() == ErrorKind::NotFound => None,
+        Err(error) => return Err(error.into()),
+    };
+    let target = PathBuf::from(env::var_os("CARGO_TARGET_DIR").unwrap_or_else(|| "target".into()));
+    let packages = [build("lrclib", &target)?, build("artist-pictures", &target)?];
+    let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+    let mut metadata = serde_json::to_vec_pretty(&catalog(revision, now, &packages, previous)?)?;
+    metadata.push(b'\n');
+    if metadata.len() > MAX_MESSAGE {
+        return Err("catalog exceeds the player size limit".into());
+    }
+
+    fs::create_dir(&output)?;
+    let directory = Path::new(&output).join("catalog");
+    let archives = directory.join("packages");
+    fs::create_dir_all(&archives)?;
+    for package in packages {
+        fs::write(archives.join(filename(&package)), package.bytes())?;
+    }
+    fs::write(directory.join("plugins.json"), metadata)?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn packages() -> [Package; 1] {
+        let json = br#"{"api":1,"id":"example","name":"Example","version":"1.0.0","runtime":"wasm"}"#;
+        [Package::build(&Manifest::parse(json).unwrap(), b"\0asm\x01\0\0\0").unwrap()]
+    }
+
+    #[test]
+    fn refresh_preserves_revocations_and_describes_the_archive() {
+        let packages = packages();
+        let mut old = catalog(1, 0, &packages, None).unwrap();
+        old.revoked.push([1; 32]);
+        let next = catalog(2, 100, &packages, Some(old)).unwrap();
+        assert_eq!(next.revoked, [[1; 32]]);
+        assert_eq!(next.expires, 2_592_100);
+        let release = &next.releases[0];
+        assert_eq!(release.url, format!("{PACKAGES}/example-1.0.0.hamp"));
+        assert_eq!(release.sha256, packages[0].digest());
+        assert_eq!(release.size, packages[0].bytes().len() as u64);
+    }
+
+    #[test]
+    fn rejects_stale_revisions_replaced_archives_and_revoked_packages() {
+        let packages = packages();
+        let previous = || catalog(2, 0, &packages, None).unwrap();
+        assert!(catalog(0, 0, &packages, None).is_err());
+        for revision in [1, 2] {
+            assert!(catalog(revision, 0, &packages, Some(previous())).is_err());
+        }
+        let mut old = previous();
+        old.releases[0].sha256 = [0; 32];
+        assert!(catalog(3, 0, &packages, Some(old)).is_err());
+        let mut old = previous();
+        old.revoked.push(packages[0].digest());
+        assert!(catalog(3, 0, &packages, Some(old)).is_err());
+    }
+}

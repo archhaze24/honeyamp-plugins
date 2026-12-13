@@ -1,11 +1,16 @@
 //! Resolve one artist through MusicBrainz and Wikidata, then request a Commons thumbnail.
 
 use honeyamp_plugin_sdk::Request;
+use provider_support::{blob, encode, get};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use unicode_normalization::UnicodeNormalization;
 
-use crate::{blob, encode, get};
+pub const MANIFEST: &[u8] = include_bytes!("../plugin.json");
+
+pub fn invoke(input: &[u8]) -> Vec<u8> {
+    honeyamp_plugin_sdk::invoke(input, handle)
+}
 
 const MIN_SCORE: u32 = 90;
 const WIKIDATA: &str = "www.wikidata.org";
@@ -188,6 +193,12 @@ fn find_picture(text: &str, mbid: &str) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn manifest_matches_the_crate_version() {
+        let manifest: Value = serde_json::from_slice(MANIFEST).unwrap();
+        assert_eq!(manifest["version"], env!("CARGO_PKG_VERSION"));
+    }
 
     const ID: &str = "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0";
 

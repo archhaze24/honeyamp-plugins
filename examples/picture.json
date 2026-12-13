@@ -1,0 +1,12 @@
+{
+  "api": 1,
+  "method": "interface.call",
+  "params": {
+    "interface": "honeyamp.artist-picture",
+    "method": "lookup",
+    "params": {
+      "name": "Sky",
+      "mbid": null
+    }
+  }
+}

@@ -11,11 +11,16 @@
 //! compilation still finds its lyrics.
 
 use honeyamp_plugin_sdk::Request;
+use provider_support::{encode, get};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use unicode_normalization::UnicodeNormalization;
 
-use crate::{encode, get};
+pub const MANIFEST: &[u8] = include_bytes!("../plugin.json");
+
+pub fn invoke(input: &[u8]) -> Vec<u8> {
+    honeyamp_plugin_sdk::invoke(input, handle)
+}
 
 const HOST: &str = "lrclib.net";
 const MAX_PATH: usize = 8192;
@@ -247,6 +252,12 @@ pub fn handle(request: Request) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn manifest_matches_the_crate_version() {
+        let manifest: Value = serde_json::from_slice(MANIFEST).unwrap();
+        assert_eq!(manifest["version"], env!("CARGO_PKG_VERSION"));
+    }
 
     fn query() -> Query {
         Query {

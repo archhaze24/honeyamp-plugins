@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "method": "interface.call",
+  "params": {
+    "interface": "honeyamp.lyrics",
+    "method": "lookup",
+    "params": {
+      "artist": "Sky",
+      "title": "Rain",
+      "album": "Cloud",
+      "duration_s": 180
+    }
+  }
+}
