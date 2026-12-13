@@ -254,7 +254,7 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-artist-pictures"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "honeyamp-plugin-sdk",
  "provider-support",
@@ -275,14 +275,14 @@ dependencies = [
 [[package]]
 name = "honeyamp-lrc"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=718f85a492edd36fec7d033073944428f1e5767c#718f85a492edd36fec7d033073944428f1e5767c"
+source = "git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d#c97b87dd34a16e81d6a5a64dd93b6899d356ba6d"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "honeyamp-lrclib"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "honeyamp-lrc",
  "honeyamp-plugin-sdk",
@@ -295,7 +295,7 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugin-sdk"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=718f85a492edd36fec7d033073944428f1e5767c#718f85a492edd36fec7d033073944428f1e5767c"
+source = "git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d#c97b87dd34a16e81d6a5a64dd93b6899d356ba6d"
 dependencies = [
  "serde",
  "serde_json",
@@ -304,7 +304,7 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugins"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=718f85a492edd36fec7d033073944428f1e5767c#718f85a492edd36fec7d033073944428f1e5767c"
+source = "git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d#c97b87dd34a16e81d6a5a64dd93b6899d356ba6d"
 dependencies = [
  "ed25519-dalek",
  "rusqlite",
