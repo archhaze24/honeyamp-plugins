@@ -267,6 +267,7 @@ dependencies = [
 name = "honeyamp-catalog"
 version = "0.1.0"
 dependencies = [
+ "ed25519-dalek",
  "honeyamp-plugins",
  "serde",
  "serde_json",

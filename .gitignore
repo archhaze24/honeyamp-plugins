@@ -1,3 +1,4 @@
 /target/
 *.hamp
+!/catalog/packages/*.hamp
 .DS_Store

@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 use std::{env, fs};
 
-use honeyamp_plugins::catalog::Release;
+use honeyamp_plugins::catalog::{Release, SourceTrust};
 use honeyamp_plugins::{MAX_MESSAGE, Manifest, Package, Runtime};
 use serde::{Deserialize, Serialize};
 
@@ -75,10 +75,65 @@ fn build(name: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
     Ok(Package::build(&manifest, &wasm)?)
 }
 
+fn public_key(hex: &str) -> Result<[u8; 32], String> {
+    if hex.len() != 64 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("expected 64 hex digits for the public key".into());
+    }
+    let mut bytes = [0; 32];
+    for (i, b) in bytes.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).map_err(|e| e.to_string())?;
+    }
+    Ok(bytes)
+}
+
+fn verify(
+    key: [u8; 32],
+    metadata: &[u8],
+    signature: &[u8],
+    now: u64,
+    load: impl Fn(&str) -> std::io::Result<Vec<u8>>,
+) -> Result<usize, Box<dyn Error>> {
+    let mut trust = SourceTrust::new(SOURCE.into(), key)?;
+    let signed = trust.verify(metadata, signature, now)?;
+    let parsed: Catalog = serde_json::from_slice(metadata)?;
+    if parsed.releases.len() != signed.releases().len() {
+        return Err("catalog lists a revoked package".into());
+    }
+    for release in signed.releases() {
+        let file = format!("{}-{}.hamp", release.id, release.version);
+        if release.url != format!("{PACKAGES}/{file}") {
+            return Err(format!("unexpected URL for {file}").into());
+        }
+        let pkg = Package::parse(load(&file)?)?;
+        trust.check_package(&signed, release, &pkg, now)?;
+        if pkg.manifest().runtime != Runtime::Wasm {
+            return Err(format!("expected a Wasm package for {file}").into());
+        }
+    }
+    Ok(signed.releases().len())
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = env::args_os().skip(1);
-    let (Some(revision), Some(output), None) = (args.next(), args.next(), args.next()) else {
-        return Err("usage: honeyamp-catalog REVISION OUTPUT_DIR".into());
+    let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+    let first = args.next();
+    if first.as_deref() == Some(std::ffi::OsStr::new("verify")) {
+        let (Some(folder), Some(key), None) = (args.next(), args.next(), args.next()) else {
+            return Err("usage: honeyamp-catalog verify CATALOG_DIR PUBLIC_KEY_HEX".into());
+        };
+        let folder = Path::new(&folder);
+        let count = verify(
+            public_key(key.to_str().ok_or("invalid public key")?)?,
+            &fs::read(folder.join("plugins.json"))?,
+            &fs::read(folder.join("plugins.json.sig"))?,
+            now,
+            |file| fs::read(folder.join("packages").join(file)),
+        )?;
+        println!("Verified catalog signature and {count} packages.");
+        return Ok(());
+    }
+    let (Some(revision), Some(output), None) = (first, args.next(), args.next()) else {
+        return Err("usage: honeyamp-catalog REVISION OUTPUT_DIR | verify CATALOG_DIR PUBLIC_KEY_HEX".into());
     };
     let revision = revision.to_str().ok_or("invalid revision")?.parse()?;
     let previous = match fs::read("catalog/plugins.json") {
@@ -88,7 +143,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let target = PathBuf::from(env::var_os("CARGO_TARGET_DIR").unwrap_or_else(|| "target".into()));
     let packages = [build("lrclib", &target)?, build("artist-pictures", &target)?];
-    let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
     let mut metadata = serde_json::to_vec_pretty(&catalog(revision, now, &packages, previous)?)?;
     metadata.push(b'\n');
     if metadata.len() > MAX_MESSAGE {
@@ -113,6 +167,27 @@ mod tests {
     fn packages() -> [Package; 1] {
         let json = br#"{"api":1,"id":"example","name":"Example","version":"1.0.0","runtime":"wasm"}"#;
         [Package::build(&Manifest::parse(json).unwrap(), b"\0asm\x01\0\0\0").unwrap()]
+    }
+
+    #[test]
+    fn verify_requires_the_pinned_key_exact_files_and_a_current_catalog() {
+        use ed25519_dalek::{Signer, SigningKey};
+        let packages = packages();
+        let signer = SigningKey::from_bytes(&[1; 32]);
+        let key = signer.verifying_key().to_bytes();
+        let bytes = serde_json::to_vec(&catalog(1, 0, &packages, None).unwrap()).unwrap();
+        let sig = signer.sign(&bytes).to_bytes();
+        let load = |file: &str| {
+            assert_eq!(file, "example-1.0.0.hamp");
+            Ok(packages[0].bytes().to_vec())
+        };
+        assert_eq!(verify(key, &bytes, &sig, 0, load).unwrap(), 1);
+        assert!(verify(key, &bytes, &sig, LIFETIME, load).is_err());
+        assert!(verify(key, &bytes, &sig, 0, |_| Ok(vec![])).is_err());
+        assert!(verify(key, &bytes, &[0; 64], 0, load).is_err());
+        assert!(verify(SigningKey::from_bytes(&[2; 32]).verifying_key().to_bytes(), &bytes, &sig, 0, load).is_err());
+        assert_eq!(public_key(&"ab".repeat(32)).unwrap(), [171; 32]);
+        assert!(public_key(&"é".repeat(32)).is_err());
     }
 
     #[test]
