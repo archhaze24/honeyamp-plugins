@@ -1,0 +1,125 @@
+{
+  "api": 1,
+  "id": "korg",
+  "name": "Korg",
+  "version": "0.1.1",
+  "author": "archhaze24",
+  "runtime": "native",
+  "license": "GPL-3.0-or-later",
+  "repository": "https://github.com/archhaze24/honeyamp-plugins",
+  "permissions": [
+    "native_code",
+    "player_read"
+  ],
+  "actions": {
+    "doctor": {
+      "label": "Check Korg tools",
+      "description": "Check korg, opusenc, rsgain and the opus preset."
+    },
+    "preview": {
+      "label": "Preview Korg import",
+      "description": "Count pending albums and tracks without changing music."
+    },
+    "run": {
+      "label": "Import with Korg",
+      "description": "Encode new albums and sync assets. May also update source covers and gain tags if enabled."
+    },
+    "status": {
+      "label": "Show Korg progress",
+      "description": "Show the running job or its last result."
+    },
+    "cancel": {
+      "label": "Cancel Korg job",
+      "description": "Stop after the current operation. Keep completed changes."
+    },
+    "track": {
+      "label": "Korg lyrics for current track",
+      "description": "Send track tags and duration to LRCLIB for missing synced lyrics. Keep existing files."
+    },
+    "album": {
+      "label": "Korg lyrics for current album",
+      "description": "Look up missing synced lyrics on LRCLIB for the same album in this folder."
+    }
+  },
+  "settings": {
+    "online": {
+      "label": "Allow Korg lyrics requests",
+      "description": "On track and album actions only, send tags and duration to LRCLIB. Independent of honeyamp network settings.",
+      "default": false,
+      "kind": { "type": "bool" }
+    },
+    "binary": {
+      "label": "Korg executable",
+      "description": "Absolute path to a trusted korg with --machine-v1.",
+      "default": "~/.cargo/bin/korg",
+      "kind": {
+        "type": "string",
+        "max_length": 256
+      }
+    },
+    "source": {
+      "label": "Source folder",
+      "description": "Tagged FLAC and MP3 input. Use an absolute path or ~/.",
+      "default": "",
+      "kind": {
+        "type": "string",
+        "max_length": 256
+      }
+    },
+    "destination": {
+      "label": "Destination folder",
+      "description": "Separate folder for encoded music and copied assets.",
+      "default": "",
+      "kind": {
+        "type": "string",
+        "max_length": 256
+      }
+    },
+    "lyrics": {
+      "label": "Lyrics folder",
+      "description": "Search this folder for the playing track. Empty uses Destination.",
+      "default": "",
+      "kind": {
+        "type": "string",
+        "max_length": 256
+      }
+    },
+    "home": {
+      "label": "Home folder",
+      "description": "Leave empty for your system home. An absolute override changes ~, job storage and tool preferences.",
+      "default": "",
+      "kind": {
+        "type": "string",
+        "max_length": 256
+      }
+    },
+    "full": {
+      "label": "Update covers and ReplayGain",
+      "description": "Also process covers and gain tags across both libraries. Requires rsgain and the opus preset.",
+      "default": false,
+      "kind": {
+        "type": "bool"
+      }
+    },
+    "bitrate": {
+      "label": "Opus bitrate",
+      "description": "Kilobits per second for new encodes.",
+      "default": 160,
+      "kind": {
+        "type": "integer",
+        "min": 6,
+        "max": 256
+      }
+    },
+    "jobs": {
+      "label": "Encoding jobs",
+      "description": "Maximum simultaneous encodes per album.",
+      "default": 2,
+      "kind": {
+        "type": "integer",
+        "min": 1,
+        "max": 32
+      }
+    }
+  }
+}

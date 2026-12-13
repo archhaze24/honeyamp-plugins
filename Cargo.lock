@@ -274,6 +274,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "honeyamp-korg"
+version = "0.1.1"
+dependencies = [
+ "honeyamp-plugin-sdk",
+ "honeyamp-plugins",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "honeyamp-lrc"
 version = "0.4.0"
 source = "git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d#c97b87dd34a16e81d6a5a64dd93b6899d356ba6d"
