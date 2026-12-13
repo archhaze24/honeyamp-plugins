@@ -1,0 +1,101 @@
+{
+  "api": 1,
+  "id": "honeyamp.spotify",
+  "name": "Spotify",
+  "version": "0.1.0",
+  "runtime": "native",
+  "license": "GPL-3.0-or-later",
+  "repository": "https://github.com/archhaze24/honeyamp-plugins",
+  "permissions": [
+    "native_code"
+  ],
+  "provides": {
+    "honeyamp.music-source": "1.0.0"
+  },
+  "actions": {
+    "play": {
+      "label": "Spotify Connect · Resume",
+      "description": "Resume on the active Spotify device."
+    },
+    "pause": {
+      "label": "Spotify Connect · Pause",
+      "description": "Pause on the active Spotify device."
+    },
+    "next": {
+      "label": "Spotify Connect · Next track",
+      "description": "Next track on the active Spotify device."
+    },
+    "previous": {
+      "label": "Spotify Connect · Previous track",
+      "description": "Previous track on the active Spotify device."
+    },
+    "restart": {
+      "label": "Spotify Connect · Seek to start",
+      "description": "Seek to start on the active Spotify device."
+    },
+    "shuffle": {
+      "label": "Spotify Connect · Enable shuffle",
+      "description": "Enable shuffle on the active Spotify device."
+    },
+    "ordered": {
+      "label": "Spotify Connect · Disable shuffle",
+      "description": "Disable shuffle on the active Spotify device."
+    },
+    "repeat-track": {
+      "label": "Spotify Connect · Repeat track",
+      "description": "Repeat track on the active Spotify device."
+    },
+    "repeat-all": {
+      "label": "Spotify Connect · Repeat context",
+      "description": "Repeat context on the active Spotify device."
+    },
+    "repeat-off": {
+      "label": "Spotify Connect · Disable repeat",
+      "description": "Disable repeat on the active Spotify device."
+    },
+    "library": {
+      "label": "Spotify · Your Library",
+      "description": "Open Your Library in the Spotify web player."
+    },
+    "liked": {
+      "label": "Spotify · Liked Songs",
+      "description": "Open Liked Songs in the Spotify web player."
+    },
+    "discover": {
+      "label": "Spotify · Discover",
+      "description": "Open Discover in the Spotify web player."
+    },
+    "search": {
+      "label": "Spotify · Search",
+      "description": "Open Search in the Spotify web player."
+    },
+    "playlists": {
+      "label": "Spotify · Playlists",
+      "description": "Open Playlists in the Spotify web player."
+    },
+    "albums": {
+      "label": "Spotify · Albums",
+      "description": "Open Albums in the Spotify web player."
+    },
+    "artists": {
+      "label": "Spotify · Artists",
+      "description": "Open Artists in the Spotify web player."
+    },
+    "logout": {
+      "label": "Spotify · Sign out",
+      "description": "Remove the Connect session from macOS Keychain."
+    }
+  },
+  "settings": {
+    "page-size": {
+      "label": "Demo page size",
+      "description": "Number of fictional items per page in the offline demo.",
+      "default": 20,
+      "kind": {
+        "type": "integer",
+        "min": 5,
+        "max": 50
+      }
+    }
+  }
+}
