@@ -15,11 +15,19 @@ fn call(method: &str, params: Value, state: Value) -> Value {
 #[derive(Default)]
 struct Controls {
     gesture: Gesture,
+    field: Option<u64>,
     keyboard: Option<Keyboard>,
     keys: VecDeque<Value>,
 }
 
 impl Controls {
+    fn focus(&mut self, context: &Value, settings: &Value) {
+        let field = context["focus_id"].as_u64().filter(|id| *id != 0 && context["editing"] == true);
+        if self.field != field {
+            *self = Self { field, keyboard: field.map(|_| Keyboard::new(settings)), ..Self::default() };
+        }
+    }
+
     fn next_key(&mut self) -> Option<Value> {
         self.keys.pop_front().map(|params| call("input.key", params, json!("key")))
     }
@@ -33,12 +41,23 @@ impl Controls {
             return Some(json!({"message":format!("{label} → {name}")}));
         }
         if let Some(keyboard) = self.keyboard.as_mut() {
-            self.keys = keyboard.press(&action, now, s);
-            if matches!(action.as_str(), "start" | "back" | "ls" | "rs") {
-                self.keyboard = None
+            if matches!(action.as_str(), "ls" | "rs") {
+                self.keyboard = None;
+                return None;
             }
-        } else if action == "Type" {
-            self.keyboard = Some(Keyboard::new(s));
+            let mut params = keyboard.press(&action, now, s)?;
+            if params.get("text").is_some() {
+                params["focus_id"] = json!(self.field?);
+                return Some(call("input.text", params, json!("text")));
+            }
+            return Some(call("input.key", params, json!("key")));
+        }
+        if action == "Type" {
+            if self.field.is_some() {
+                self.keyboard = Some(Keyboard::new(s));
+                return None;
+            }
+            self.keys = actions::keys("Search", s);
         } else if action == "End" {
             return Some(json!({"message":"Gamepad stopped."}));
         } else if let Some(command) = actions::transport(&action, s) {
@@ -47,6 +66,17 @@ impl Controls {
             self.keys = actions::keys(&action, s);
         }
         self.next_key()
+    }
+
+    fn text_result(&mut self, result: &Value) {
+        if result["accepted"] == true
+            && let Some(id) = result["replace_id"].as_u64()
+            && let Some(keyboard) = &mut self.keyboard
+        {
+            keyboard.replace_id = Some(id);
+        } else {
+            *self = Self::default();
+        }
     }
 
     fn accepted(&mut self, accepted: bool) -> Option<Value> {
@@ -111,7 +141,7 @@ impl Service {
             } else if self.identify {
                 "Press a control"
             } else if typing {
-                "Typing. Click a stick to finish."
+                "Typing. Click a stick to navigate."
             } else {
                 "Listening"
             };
@@ -121,7 +151,8 @@ impl Service {
         reply
     }
 
-    fn tick(&mut self, focused: bool) -> Result<Value, String> {
+    fn tick(&mut self, context: &Value) -> Result<Value, String> {
+        let focused = context["focused"] == true;
         let now = self.start.elapsed().as_millis() as u64;
         if self.identify && now >= 10000 {
             let message = if self.device.connected() {
@@ -136,9 +167,16 @@ impl Service {
         }
         if now >= self.refresh {
             self.refresh = now + 1000;
-            return Ok(call("settings.get", json!({}), json!({"focused":focused})));
+            return Ok(call(
+                "settings.get",
+                json!({}),
+                json!({"focused":focused,"editing":context["editing"],"focus_id":context["focus_id"]}),
+            ));
         }
         if let Some(levels) = self.device.read(&self.settings)? {
+            if focused && !self.identify {
+                self.controls.focus(context, &self.settings);
+            }
             if focused && let Some(reply) = self.controls.sample(&self.settings, now, &levels, self.identify) {
                 return Ok(reply);
             }
@@ -150,7 +188,7 @@ impl Service {
 
     fn resume(&mut self, p: &Value) -> Result<Value, String> {
         let state = &p["state"];
-        if let Some(focused) = state["focused"].as_bool() {
+        if state["focused"].is_boolean() {
             if !p["result"].is_object() {
                 return Err("Could not read gamepad settings.".into());
             }
@@ -158,7 +196,10 @@ impl Service {
                 self.controls = Controls::default();
                 self.settings = p["result"].clone();
             }
-            return self.tick(focused);
+            return self.tick(state);
+        }
+        if state == "text" {
+            self.controls.text_result(&p["result"]);
         }
         if state == "key"
             && let Some(next) = self.controls.accepted(p["result"]["accepted"] == true)
@@ -205,9 +246,9 @@ fn handle(service: &mut Option<Service>, request: Request) -> Result<Value, Stri
     let p = request.params;
     match request.method.as_str() {
         "action.run" if matches!(p["action"].as_str(), Some("listen" | "identify")) => {
-            service.insert(Service::start(&p)?).tick(p["context"]["focused"] == true)
+            service.insert(Service::start(&p)?).tick(&p["context"])
         }
-        "action.tick" => service.as_mut().ok_or("No session")?.tick(p["context"]["focused"] == true),
+        "action.tick" => service.as_mut().ok_or("No session")?.tick(&p["context"]),
         "action.cancel" => {
             *service = None;
             Ok(json!({}))

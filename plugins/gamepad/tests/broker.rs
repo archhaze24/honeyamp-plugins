@@ -2,11 +2,6 @@ use honeyamp_plugins::{Host, Manifest, Package, Registry};
 use serde_json::{Value, json};
 use std::time::Duration;
 
-// Concurrent broker launches can fail with ETXTBSY on Linux while another
-// child inherits a writable executable descriptor. Serialize independent tests,
-// keeping both simultaneous residents in the exclusivity test.
-static SPAWN: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
 #[derive(Default)]
 struct Player(Vec<String>);
 
@@ -33,7 +28,6 @@ fn install() -> (Registry, Package) {
 #[test]
 #[ignore = "the release executable fits the 16 MiB package limit"]
 fn installed_gamepad_requires_approval_and_respects_remapping() {
-    let _guard = SPAWN.lock().unwrap();
     let (mut registry, package) = install();
     let id = &package.manifest().id;
     let mut player = Player::default();
@@ -51,7 +45,6 @@ fn installed_gamepad_requires_approval_and_respects_remapping() {
 #[test]
 #[ignore = "the release executable fits the 16 MiB package limit"]
 fn resident_is_exclusive_and_releases_the_profile() {
-    let _guard = SPAWN.lock().unwrap();
     let (mut registry, package) = install();
     let id = &package.manifest().id;
     let digest = package.digest();
@@ -74,7 +67,6 @@ fn resident_is_exclusive_and_releases_the_profile() {
 #[test]
 #[ignore = "run with --release --features virtual-controller"]
 fn virtual_hotplug_and_focus_use_the_installed_service() {
-    let _guard = SPAWN.lock().unwrap();
     let (mut registry, package) = install();
     let id = &package.manifest().id;
     let profile = tempfile::tempdir().unwrap();
@@ -104,9 +96,60 @@ fn virtual_hotplug_and_focus_use_the_installed_service() {
     assert_eq!(player.0, ["play-pause", "right", "volume -5"]);
 }
 
+#[cfg(feature = "virtual-controller")]
+#[test]
+#[ignore = "run with --release --features virtual-controller"]
+fn installed_service_scopes_replacements_to_the_active_field() {
+    #[derive(Default)]
+    struct Editor(Vec<Value>);
+    impl Host for Editor {
+        fn call(&mut self, method: &str, params: Value) -> Result<Value, String> {
+            assert_eq!(method, "input.text");
+            self.0.push(params);
+            if self.0.len() == 2 {
+                return Ok(json!({"accepted":false}));
+            }
+            Ok(json!({"accepted":true,"replace_id":self.0.len()}))
+        }
+    }
+
+    let (mut registry, package) = install();
+    let id = &package.manifest().id;
+    let profile = tempfile::tempdir().unwrap();
+    let mut editor = Editor::default();
+    registry.approve(id, package.digest()).unwrap();
+    let mut service = registry.resident(id, package.digest(), "listen").unwrap();
+    for (field, pressed) in [
+        (1, false),
+        (1, false),
+        (1, true),
+        (1, false),
+        (1, true), // Rejected replacement. Ignore the held control.
+        (1, true),
+        (1, false),
+        (1, true),
+        (2, false),
+        (2, true),
+    ] {
+        let frame = if pressed { r#"{"up":100}"# } else { "{}" };
+        std::fs::write(profile.path().join("virtual.json"), frame).unwrap();
+        let context = json!({"focused":true,"editing":true,"focus_id":field,"data_dir":profile.path()});
+        service.step(context, &mut editor).unwrap();
+        std::thread::sleep(Duration::from_millis(45));
+    }
+    assert_eq!(
+        editor.0,
+        [
+            json!({"focus_id":1,"text":"a"}),
+            json!({"focus_id":1,"text":"b","replace_id":1}),
+            json!({"focus_id":1,"text":"a"}),
+            json!({"focus_id":2,"text":"a"}),
+        ]
+    );
+}
+
 #[test]
 fn broker_eof_finishes_a_live_session() {
-    let _guard = SPAWN.lock().unwrap();
     use std::io::{BufRead, BufReader, Write};
     use std::process::{Command, Stdio};
     let profile = tempfile::tempdir().unwrap();

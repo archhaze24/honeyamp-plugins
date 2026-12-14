@@ -5,10 +5,11 @@ Gamepad uses SDL2's built-in list of supported controllers.
 An Xbox or PlayStation layout is a good starting point. Use the control
 check below to test your model.
 
-Use `honeyamp --version` to check for `0.4.0-dev+b59da8a`. Other player versions
+Use `honeyamp --version` to check for `0.4.0-dev+18f6a53`. Other player versions
 are untested. To build this version, follow the
-[player build instructions](https://github.com/archhaze24/honeyamp/blob/b59da8ac87b49871397298b28cf2c2cc700e58e0/docs/getting-started.md#building-on-macos).
-In the fresh player clone, run `git switch --detach b59da8a` right after `cd honeyamp`.
+[macOS instructions](https://github.com/archhaze24/honeyamp/blob/18f6a53878f4125d6914e3293f1565c694628fd6/docs/getting-started.md#building-on-macos) or
+[Linux instructions](https://github.com/archhaze24/honeyamp/blob/18f6a53878f4125d6914e3293f1565c694628fd6/docs/getting-started.md#building-on-linux).
+In the fresh player clone, run `git switch --detach 18f6a53` right after `cd honeyamp`.
 
 Gamepad stops sending commands and exits typing mode when honeyamp loses focus.
 Playback continues. Use a keyboard or mouse to approve plugin permissions.
@@ -18,7 +19,7 @@ Playback continues. Use a keyboard or mouse to approve plugin permissions.
 Build on the computer that runs honeyamp. Install [Rust and Cargo](https://rustup.rs/),
 [CMake](https://cmake.org/download/) and a C/C++ toolchain. On macOS, run
 `xcode-select --install` for the compiler. Cargo builds SDL2 from source.
-On Linux with X11 headers, install the Xext development headers too.
+On Linux with X11 headers, install the Xext development headers too (`libxext-dev` on Debian or Ubuntu).
 
 In Terminal, get the plugin source and build with Cargo's default target directory.
 Skip the first two commands if you already have this branch open.
@@ -35,7 +36,7 @@ choose **Install from file…** and open `target/gamepad.hamp`. Review the permi
 install, select Gamepad and choose **Allow and enable**. Only enable builds you
 trust. Native code runs with your account's access.
 
-Upgrading from 0.1.2 requires approval again. Custom bindings carry over if the action is still available.
+Upgrading from 0.1.2 or 0.2.0 requires approval again. Custom bindings carry over if the action is still available.
 Check **Settings → Gamepad** for the new defaults, especially A, B and Back.
 The old `plugin honeyamp.gamepad listen` shortcut now starts or stops the service.
 
@@ -68,7 +69,7 @@ Hold Back first for a combination. Return the stick to center between gestures.
 | Start | Play selection | Settings |
 | Left/right bumper | Previous/next track | Previous/next focus area |
 | Left/right trigger | Seek back/forward | Add to playlist/create playlist |
-| Left/right stick click | Type/mute | Search/filter |
+| Left/right stick click | Type (opens search)/mute | Search/filter |
 
 Tap Back alone for the command palette. Hold A to play the selection, Y to search
 or Start for Settings. Previous restarts a track unless it is near the start.
@@ -86,7 +87,8 @@ four space-separated keys, for example `g q` or `shift+enter`. Modifiers are
 
 ## Type with the controller
 
-Hold Y to focus search or select a text field, then click the left stick.
+Hold Y to open search. You can also select another text field. When the Gamepad indicator shows 2,
+you can type immediately. If it stays at 1, use the keyboard for that field.
 Use the D-pad for directions. Tap a button repeatedly to
 cycle its letters. Wait 750 ms before the next letter on the same button.
 For example, to type "rain", tap B three times, Up once, Down three times and A twice.
@@ -100,9 +102,13 @@ For example, to type "rain", tap B three times, Up once, Down three times and A 
 Typing starts in lowercase with the configured layout. Left trigger cycles layouts.
 Right trigger switches case. Left bumper erases,
 right bumper inserts a space and the left stick moves the caret horizontally.
-Click either stick to leave typing. Start sends Enter and Back sends Escape.
-Both leave typing mode. The plugin cannot tell which field has focus.
-Outside a field, letters can trigger shortcuts.
+Start sends Enter and Back sends Escape. Click either stick to navigate
+results while the field still has focus. Click the left stick to resume typing
+with the default bindings. The Type action opens search outside a field.
+
+Switching fields starts a new letter. If you move the caret or edit the text
+with the keyboard while cycling a letter, honeyamp can reject the next tap.
+Release the button and tap again to insert a new letter.
 
 ## Test without hardware
 

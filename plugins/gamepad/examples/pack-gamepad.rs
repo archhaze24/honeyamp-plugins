@@ -12,7 +12,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let manifest = {
         let mut test = manifest;
         test.name = "Gamepad (virtual test)".into();
-        test.version = "0.2.0-test.3".parse()?;
+        test.version = concat!(env!("CARGO_PKG_VERSION"), "-test.1").parse()?;
         test
     };
     let package = Package::build(&manifest, &read(binary)?)?;

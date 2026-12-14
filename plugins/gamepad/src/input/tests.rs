@@ -126,22 +126,54 @@ fn skips_are_opt_in_and_toggles_never_repeat() {
 fn text_cycles_only_until_timeout_and_rejection_drops_the_replacement() {
     let s = defaults();
     let mut c = Controls::default();
-    let mut sample = |ms, key| c.sample(&s, ms, &press(key, 100), false);
-    sample(0, "");
-    sample(10, "ls");
-    sample(50, "");
-    assert_eq!(sample(100, "up").unwrap()["$call"]["params"], json!({"text":"a"}));
-    sample(130, "");
-    assert_eq!(sample(160, "up").unwrap()["$call"]["params"], json!({"key":"backspace"}));
-    assert!(c.accepted(false).is_none());
-    assert!(c.keyboard.is_none());
+    let field = json!({"editing":true,"focus_id":42});
+    c.focus(&field, &s);
+    c.sample(&s, 0, &Levels::new(), false);
+    let first = c.sample(&s, 100, &press("up", 100), false).unwrap();
+    assert_eq!(first["$call"]["method"], "input.text");
+    assert_eq!(first["$call"]["params"], json!({"focus_id":42,"text":"a"}));
+    c.text_result(&json!({"accepted":true,"replace_id":31}));
+    c.focus(&field, &s);
+    c.sample(&s, 130, &Levels::new(), false);
+    let next = c.sample(&s, 160, &press("up", 100), false).unwrap();
+    assert_eq!(next["$call"]["params"], json!({"focus_id":42,"text":"b","replace_id":31}));
+    c.text_result(&json!({"accepted":false}));
+    assert!(c.keys.is_empty());
+    c.focus(&field, &s);
     assert!(c.sample(&s, 200, &press("up", 100), false).is_none());
+    c.sample(&s, 230, &Levels::new(), false);
+    let fresh = c.sample(&s, 260, &press("up", 100), false).unwrap();
+    assert_eq!(fresh["$call"]["params"], first["$call"]["params"]);
     let mut k = actions::Keyboard::new(&s);
     k.press("lt", 0, &s);
     k.press("rt", 2, &s);
-    assert_eq!(k.press("a", 10, &s)[0], json!({"text":"Р"}));
-    assert_eq!(k.press("a", 25, &s)[1], json!({"text":"С"}));
-    assert_eq!(k.press("a", 900, &s)[0], json!({"text":"Р"}));
+    assert_eq!(k.press("a", 10, &s).unwrap(), json!({"text":"Р"}));
+    k.replace_id = Some(8);
+    assert_eq!(k.press("a", 25, &s).unwrap(), json!({"text":"С","replace_id":8}));
+    k.replace_id = Some(9);
+    assert_eq!(k.press("a", 900, &s).unwrap(), json!({"text":"Р"}));
+}
+
+#[test]
+fn field_changes_reset_held_controls_and_navigation_override() {
+    let s = defaults();
+    let mut c = Controls::default();
+    let mut sample = |id, key| {
+        c.focus(&json!({"editing":id != 0,"focus_id":id}), &s);
+        c.sample(&s, 100, &press(key, 100), false).map(|v| v["$call"]["params"].clone())
+    };
+    sample(1, "");
+    assert_eq!(sample(1, "rb").unwrap(), json!({"focus_id":1,"text":" "}));
+    assert!(sample(2, "rb").is_none());
+    sample(2, "");
+    sample(2, "ls");
+    sample(2, "");
+    assert_eq!(sample(2, "up").unwrap(), json!({"key":"up"}));
+    sample(3, "");
+    assert_eq!(sample(3, "up").unwrap(), json!({"focus_id":3,"text":"a"}));
+    assert!(sample(0, "up").is_none());
+    sample(0, "");
+    assert_eq!(sample(0, "up").unwrap(), json!({"key":"up"}));
 }
 
 #[test]

@@ -114,6 +114,7 @@ pub struct Keyboard {
     page: usize,
     upper: bool,
     last: Option<(usize, usize, u64)>,
+    pub replace_id: Option<u64>,
 }
 
 const GROUPS: [[&str; 8]; 3] = [
@@ -132,36 +133,39 @@ impl Keyboard {
         Self { page, ..Self::default() }
     }
 
-    pub fn press(&mut self, button: &str, now: u64, settings: &Value) -> VecDeque<Value> {
-        let mut keys = VecDeque::new();
+    pub fn press(&mut self, button: &str, now: u64, settings: &Value) -> Option<Value> {
+        let replace_id = self.replace_id.take();
         let last = self.last.take();
         if let Some(index) = ["up", "right", "down", "left", "a", "b", "x", "y"].iter().position(|k| *k == button) {
             let group = GROUPS[self.page][index];
+            let mut params = json!({});
             let mut offset = 0;
             if let Some((old, pos, until)) = last
                 && index == old
                 && now < until
+                && let Some(id) = replace_id
             {
-                keys.push_back(json!({"key":"backspace"}));
+                params["replace_id"] = json!(id);
                 offset = (pos + 1) % group.chars().count();
             }
             let ch = group.chars().nth(offset).unwrap();
             let text = if self.upper { ch.to_uppercase().to_string() } else { ch.to_string() };
-            keys.push_back(json!({"text":text}));
+            params["text"] = json!(text);
             self.last = Some((index, offset, now + settings["typing"].as_u64().unwrap_or(750)));
+            Some(params)
         } else {
             match button {
                 "lt" => self.page = (self.page + 1) % GROUPS.len(),
                 "rt" => self.upper = !self.upper,
-                "lb" => keys.push_back(json!({"key":"backspace"})),
-                "rb" => keys.push_back(json!({"text":" "})),
-                "l-left" => keys.push_back(json!({"key":"left"})),
-                "l-right" => keys.push_back(json!({"key":"right"})),
-                "start" => keys.push_back(json!({"key":"enter"})),
-                "back" => keys.push_back(json!({"key":"escape"})),
+                "lb" => return Some(json!({"key":"backspace"})),
+                "rb" => return Some(json!({"text":" "})),
+                "l-left" => return Some(json!({"key":"left"})),
+                "l-right" => return Some(json!({"key":"right"})),
+                "start" => return Some(json!({"key":"enter"})),
+                "back" => return Some(json!({"key":"escape"})),
                 _ => {}
             }
+            None
         }
-        keys
     }
 }
