@@ -1,82 +1,185 @@
+mod actions;
 mod input;
 
-use honeyamp_plugin_sdk::{Request, Value, export};
-use input::{Gesture, Levels};
-use serde::{Deserialize, Serialize};
+use actions::Keyboard;
+use honeyamp_plugin_sdk::{Request, Value, run_session};
+use input::{Device, Gesture, Levels};
+use serde::Deserialize;
 use serde_json::json;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::{collections::VecDeque, fs::File, path::Path, time::Instant};
 
-#[derive(Serialize, Deserialize)]
+fn call(method: &str, params: Value, state: Value) -> Value {
+    json!({"$call":{"method":method,"params":params,"state":state,"on_error":true}})
+}
+
+#[derive(Default)]
+struct Controls {
+    gesture: Gesture,
+    keyboard: Option<Keyboard>,
+    keys: VecDeque<Value>,
+}
+
+impl Controls {
+    fn next_key(&mut self) -> Option<Value> {
+        self.keys.pop_front().map(|params| call("input.key", params, json!("key")))
+    }
+
+    fn sample(&mut self, s: &Value, now: u64, levels: &Levels, identify: bool) -> Option<Value> {
+        let action = self.gesture.sample(s, now, levels, self.keyboard.is_some(), identify)?;
+        if identify {
+            let manifest: Value = serde_json::from_str(include_str!("../plugin.json")).ok()?;
+            let label = manifest["settings"][&action]["label"].as_str().unwrap_or(&action);
+            let name = s[&action].as_str().unwrap_or("Off");
+            return Some(json!({"message":format!("{label} → {name}")}));
+        }
+        if let Some(keyboard) = self.keyboard.as_mut() {
+            self.keys = keyboard.press(&action, now, s);
+            if matches!(action.as_str(), "start" | "back" | "ls" | "rs") {
+                self.keyboard = None
+            }
+        } else if action == "Type" {
+            self.keyboard = Some(Keyboard::new(s));
+        } else if action == "End" {
+            return Some(json!({"message":"Gamepad stopped."}));
+        } else if let Some(command) = actions::transport(&action, s) {
+            return Some(call("playback.command", json!({"command":command}), json!("transport")));
+        } else {
+            self.keys = actions::keys(&action, s);
+        }
+        self.next_key()
+    }
+
+    fn accepted(&mut self, accepted: bool) -> Option<Value> {
+        if !accepted {
+            *self = Self::default();
+        }
+        self.next_key()
+    }
+}
+
+struct Service {
+    _lock: File,
+    device: Device,
+    controls: Controls,
+    identify: bool,
+    settings: Value,
+    start: Instant,
+    refresh: u64,
+    status: Option<(bool, bool, bool)>,
+}
+
+impl Service {
+    fn start(p: &Value) -> Result<Self, String> {
+        let dir = p["context"]["data_dir"].as_str().ok_or("Missing plugin folder")?;
+        let lock = File::options()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(Path::new(dir).join("controller.lock"))
+            .map_err(|e| e.to_string())?;
+        lock.try_lock().map_err(|_| "Stop Gamepad or the control check before starting another listener.")?;
+        Ok(Self {
+            _lock: lock,
+            device: Device::new(&p["context"])?,
+            controls: Controls::default(),
+            identify: p["action"] == "identify",
+            settings: Value::Null,
+            start: Instant::now(),
+            refresh: 0,
+            status: None,
+        })
+    }
+
+    fn idle(&mut self, focused: bool) -> Value {
+        let connected = self.device.connected();
+        let typing = self.controls.keyboard.is_some();
+        let delay = if !connected {
+            250
+        } else if !focused {
+            100
+        } else {
+            20
+        };
+        let mut reply = json!({"next_ms":delay});
+        let status = (connected, focused, typing);
+        if self.status != Some(status) {
+            self.status = Some(status);
+            let message = if !connected {
+                "Waiting for a controller"
+            } else if !focused {
+                "Waiting for focus"
+            } else if self.identify {
+                "Press a control"
+            } else if typing {
+                "Typing. Click a stick to finish."
+            } else {
+                "Listening"
+            };
+            let mode = if typing { 2 } else { u8::from(connected) };
+            reply["progress"] = json!({"done":mode,"message":message});
+        }
+        reply
+    }
+
+    fn tick(&mut self, focused: bool) -> Result<Value, String> {
+        let now = self.start.elapsed().as_millis() as u64;
+        if self.identify && now >= 10000 {
+            let message = if self.device.connected() {
+                "No input. Release controls and try again."
+            } else {
+                "No controller found. Check the connection and controller number."
+            };
+            return Ok(json!({"message":message}));
+        }
+        if !focused {
+            self.controls = Controls::default();
+        }
+        if now >= self.refresh {
+            self.refresh = now + 1000;
+            return Ok(call("settings.get", json!({}), json!({"focused":focused})));
+        }
+        if let Some(levels) = self.device.read(&self.settings)? {
+            if focused && let Some(reply) = self.controls.sample(&self.settings, now, &levels, self.identify) {
+                return Ok(reply);
+            }
+        } else {
+            self.controls = Controls::default();
+        }
+        Ok(self.idle(focused))
+    }
+
+    fn resume(&mut self, p: &Value) -> Result<Value, String> {
+        let state = &p["state"];
+        if let Some(focused) = state["focused"].as_bool() {
+            if !p["result"].is_object() {
+                return Err("Could not read gamepad settings.".into());
+            }
+            if self.settings != p["result"] {
+                self.controls = Controls::default();
+                self.settings = p["result"].clone();
+            }
+            return self.tick(focused);
+        }
+        if state == "key"
+            && let Some(next) = self.controls.accepted(p["result"]["accepted"] == true)
+        {
+            return Ok(next);
+        }
+        if p.get("error").is_some() {
+            self.controls = Controls::default();
+        }
+        Ok(self.idle(true))
+    }
+}
+
+#[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Frame {
     ms: u64,
     levels: Option<Levels>,
 }
 
-#[derive(Serialize, Deserialize)]
-struct Session {
-    started: u64,
-    settings: Value,
-    gesture: Gesture,
-    count: u8,
-    last: String,
-}
-
-fn clock() -> Result<u64, String> {
-    Ok(SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?.as_millis() as u64)
-}
-
-fn call(method: &str, state: Value) -> Value {
-    json!({"$call":{"method":method,"params":{},"state":state}})
-}
-
-fn message(text: &str) -> Value {
-    json!({"message":text})
-}
-
-fn playback(action: &str, state: Value) -> Result<Value, String> {
-    let method = match action {
-        "Toggle" => "playback.toggle",
-        "Play" => "playback.play",
-        "Pause" => "playback.pause",
-        "Next" => "playback.next",
-        "Previous" => "playback.previous",
-        _ => return Err("Unknown gamepad assignment".into()),
-    };
-    Ok(call(method, state))
-}
-
-impl Session {
-    fn listen(mut self, identify: bool) -> Result<Value, String> {
-        // Each host call starts a new process. Never restart the four-second clock on resume.
-        let elapsed = clock()?.checked_sub(self.started).ok_or("Clock changed during gamepad session")?;
-        if self.count < 10
-            && elapsed < 4000
-            && let Some(key) = input::listen(&self.settings, &mut self.gesture, elapsed, identify)?
-        {
-            let action = self.settings[&key].as_str().ok_or("Missing gamepad assignment")?.to_owned();
-            if identify {
-                let manifest: Value =
-                    serde_json::from_str(include_str!("../plugin.json")).map_err(|e| e.to_string())?;
-                let label = manifest["settings"][&key]["label"].as_str().unwrap_or(&key);
-                return Ok(message(&format!("{label} → {action}")));
-            }
-            if action == "End" {
-                return Ok(message("Stopped listening."));
-            }
-            self.count += 1;
-            self.last = action.clone();
-            return playback(&action, json!({"session":self}));
-        }
-        Ok(if self.count == 0 {
-            message("No input. Release the controls and try again.")
-        } else {
-            message(&format!("Session finished. Commands sent: {}. Last: {}.", self.count, self.last))
-        })
-    }
-}
-
-// Exercise a single gesture through the installed settings and broker without a device.
+// The one-shot diagnostic can send one transport request, never UI input.
 fn simulate(settings: &Value, frames: Value) -> Result<Value, String> {
     let frames: Vec<Frame> = serde_json::from_value(frames).map_err(|e| e.to_string())?;
     if frames.len() > 400 || frames.windows(2).any(|p| p[0].ms > p[1].ms) || frames.iter().any(|f| f.ms >= 4000) {
@@ -84,10 +187,13 @@ fn simulate(settings: &Value, frames: Value) -> Result<Value, String> {
     }
     let mut gesture = Gesture::default();
     for frame in frames {
-        if let Some(key) = gesture.sample(settings, frame.ms, frame.levels.as_ref(), false) {
-            let action = settings[key].as_str().ok_or("Missing gamepad assignment")?;
-            if action != "End" {
-                return playback(action, json!({"sent":action}));
+        let Some(levels) = frame.levels else {
+            gesture = Gesture::default();
+            continue;
+        };
+        if let Some(action) = gesture.sample(settings, frame.ms, &levels, false, false) {
+            if let Some(command) = actions::transport(&action, settings) {
+                return Ok(call("playback.command", json!({"command":command}), json!({"sent":action})));
             }
             break;
         }
@@ -95,39 +201,37 @@ fn simulate(settings: &Value, frames: Value) -> Result<Value, String> {
     Ok(json!({"sent":null}))
 }
 
-fn handle(request: Request) -> Result<Value, String> {
-    let params = request.params;
+fn handle(service: &mut Option<Service>, request: Request) -> Result<Value, String> {
+    let p = request.params;
     match request.method.as_str() {
-        "action.run" if matches!(params["action"].as_str(), Some("listen" | "identify")) => {
-            Ok(call("settings.get", json!({"action":params["action"]})))
+        "action.run" if matches!(p["action"].as_str(), Some("listen" | "identify")) => {
+            service.insert(Service::start(&p)?).tick(p["context"]["focused"] == true)
         }
-        "simulate" => Ok(call("settings.get", json!({"frames":params["frames"]}))),
+        "action.tick" => service.as_mut().ok_or("No session")?.tick(p["context"]["focused"] == true),
+        "action.cancel" => {
+            *service = None;
+            Ok(json!({}))
+        }
+        "simulate" => Ok(call("settings.get", json!({}), json!({"frames":p["frames"]}))),
         "resume" => {
-            let state = &params["state"];
-            if let Some(frames) = state.get("frames") {
-                return simulate(&params["result"], frames.clone());
+            if let Some(active) = service {
+                return active.resume(&p);
             }
-            if let Some(sent) = state["sent"].as_str() {
+            if let Some(frames) = p["state"].get("frames") {
+                return simulate(&p["result"], frames.clone());
+            }
+            if let Some(sent) = p["state"]["sent"].as_str()
+                && p.get("error").is_none()
+            {
                 return Ok(json!({"sent":sent}));
             }
-            if let Some(session) = state.get("session") {
-                let session: Session = serde_json::from_value(session.clone()).map_err(|e| e.to_string())?;
-                return session.listen(false);
-            }
-            if matches!(state["action"].as_str(), Some("listen" | "identify")) {
-                return Session {
-                    started: clock()?,
-                    settings: params["result"].clone(),
-                    gesture: Gesture::default(),
-                    count: 0,
-                    last: String::new(),
-                }
-                .listen(state["action"] == "identify");
-            }
-            Err("Unknown gamepad session".into())
+            Err("Gamepad request failed".into())
         }
         _ => Err("Unknown gamepad method".into()),
     }
 }
 
-export!(handle);
+fn main() -> std::io::Result<()> {
+    let mut service = None;
+    run_session(move |request| handle(&mut service, request))
+}

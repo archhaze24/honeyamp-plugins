@@ -1,78 +1,124 @@
 # Gamepad
 
-Use a [honeyamp development build with native plugin actions](https://github.com/archhaze24/honeyamp/tree/7362d6713346b54a7199d8292b549036aa4c5163).
-Build and install Gamepad first using the steps below.
+Control playback, browse albums, edit playlists and type in honeyamp.
+Gamepad uses SDL2's built-in list of supported controllers.
+An Xbox or PlayStation layout is a good starting point. Use the control
+check below to test your model.
 
-Run **Control playback with a gamepad** from honeyamp’s command palette (`:`).
-Release the controls first, then press a button during the four-second session.
-Wait for the session to finish before starting another one. Overlapping sessions
-can send the same command twice.
+Use `honeyamp --version` to check for `0.4.0-dev+b59da8a`. Other player versions
+are untested. To build this version, follow the
+[player build instructions](https://github.com/archhaze24/honeyamp/blob/b59da8ac87b49871397298b28cf2c2cc700e58e0/docs/getting-started.md#building-on-macos).
+In the fresh player clone, run `git switch --detach b59da8a` right after `cd honeyamp`.
 
-| Control | Default |
-| --- | --- |
-| A | Play or pause |
-| Start or D-pad up | Play |
-| B or D-pad down | Pause |
-| X, left bumper, D-pad left or left stick left | Previous |
-| Y, right bumper, D-pad right or left stick right | Next |
-| Back | End the session |
+Gamepad stops sending commands and exits typing mode when honeyamp loses focus.
+Playback continues. Use a keyboard or mouse to approve plugin permissions.
 
-Previous restarts the track unless it’s near the start. Use **Check a gamepad control** to see
-a button or axis assignment without changing playback. In **Settings → Gamepad**
-you can remap controls, enable triggers and the right stick, adjust the axis
-threshold, select a controller or enable **Repeat track skips**. Toggle means
-play or pause. A, B, X and Y normally mean bottom, right, left and top.
-Release between presses. If detection fails, connect just one controller,
-set **Controller number** to 1 and try **Check a gamepad control** again.
+## Install on macOS or Linux
 
-A session ends after four seconds or ten commands. Input can be missed while a command runs.
-Switching windows does not cancel the session. There is no always-on listener,
-volume control, seeking, queue editing or menu navigation through this plugin.
+Build on the computer that runs honeyamp. Install [Rust and Cargo](https://rustup.rs/),
+[CMake](https://cmake.org/download/) and a C/C++ toolchain. On macOS, run
+`xcode-select --install` for the compiler. Cargo builds SDL2 from source.
+On Linux with X11 headers, install the Xext development headers too.
 
-## Build and install
-
-Use Rust, CMake and a C/C++ toolchain on the machine that runs honeyamp.
-On macOS, install the Xcode Command Line Tools with `xcode-select --install`,
-Rust and Cargo from [rustup](https://rustup.rs/) and [CMake](https://cmake.org/download/).
-Cargo builds SDL2 from source. On Linux, if X11 headers are installed, you
-may also need the Xext development headers. From the repository root with
-Cargo’s default target directory, run the following on macOS or Linux.
+In Terminal, get the plugin source and build with Cargo's default target directory.
+Skip the first two commands if you already have this branch open.
 
 ```sh
-cargo build --locked --release -p honeyamp-gamepad
-cargo run --locked --release -p honeyamp-gamepad --example pack-gamepad -- target/release/honeyamp-gamepad target/gamepad.hamp
+git clone --branch feat/gamepad https://github.com/archhaze24/honeyamp-plugins.git
+cd honeyamp-plugins
+cargo build --locked --release -p honeyamp-gamepad --bin honeyamp-gamepad --example pack-gamepad
+target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad.hamp
 ```
 
-For a rebuild, change the last argument to a new filename and install that file.
-In **Settings → Plugins → Installed**,
-select **Install from file…**, open `target/gamepad.hamp`, review the permissions
-and install. Select Gamepad and choose **Allow and enable**. Only enable builds
-you trust. Native code runs with your account’s access.
+The packer requires a new output filename. In **Settings → Plugins → Installed**,
+choose **Install from file…** and open `target/gamepad.hamp`. Review the permissions,
+install, select Gamepad and choose **Allow and enable**. Only enable builds you
+trust. Native code runs with your account's access.
 
-To start a session with the leader key (default `,`) then `g` in the album grid, run `:open-config`,
-add the binding under the existing section or create it, then run `:reload-config`.
+Upgrading from 0.1.2 requires approval again. Custom bindings carry over if the action is still available.
+Check **Settings → Gamepad** for the new defaults, especially A, B and Back.
+The old `plugin honeyamp.gamepad listen` shortcut now starts or stops the service.
 
-```toml
-[keymap.grid]
-"<leader> g" = "plugin honeyamp.gamepad listen"
-```
+## Start and stop
 
-## Test without a controller
+In honeyamp, press `:`, type `plugin honeyamp.gamepad listen` and press Enter. Repeat to stop.
+For automatic startup, turn on **Settings → Gamepad → Start Gamepad automatically**.
+The Gamepad indicator in the player bar shows 0 while waiting, 1 when connected and 2 while typing.
+Click it to stop. After connecting or returning to honeyamp, release all controls first.
 
-The first command runs input tests, including a virtual SDL controller.
-The second tests approval and remapping with the release executable.
+To check a mapping, stop the service and run `:plugin honeyamp.gamepad identify`.
+Press a control within ten seconds. Start Gamepad again after the check.
+If detection fails, connect one controller,
+set **Controller number** to 1 and try again. Device order can change on reconnect.
+
+## Default controls
+
+A, B, X and Y usually mean bottom, right, left and top. Back is often called Select.
+Hold Back first for a combination. Return the stick to center between gestures.
+
+| Control | Tap or move | With Back held |
+| --- | --- | --- |
+| D-pad | Move | Up/down reorder, left/right page |
+| Left stick | Move | Up opens Playlists, down renames, left/right go to first/last |
+| Right stick | Up/down volume, left/right seek | Up marks a range, down removes a row, left shuffles, right cycles repeat |
+| A | Open or confirm | Mark or unmark |
+| B | Go back | Undo |
+| X | Play or pause | Append to queue |
+| Y | Change focus | Play next |
+| Start | Play selection | Settings |
+| Left/right bumper | Previous/next track | Previous/next focus area |
+| Left/right trigger | Seek back/forward | Add to playlist/create playlist |
+| Left/right stick click | Type/mute | Search/filter |
+
+Tap Back alone for the command palette. Hold A to play the selection, Y to search
+or Start for Settings. Previous restarts a track unless it is near the start.
+
+In **Settings → Gamepad**, change assignments, hold and repeat delays, axis
+threshold and volume or seek steps. Changes apply within about a second.
+A button with a hold action sends its tap on release. Set the hold to Off for
+immediate taps. Toggle plays or pauses. Stop ends playback. End stops Gamepad.
+Track skips repeat only if enabled.
+
+Navigation uses the player's default shortcuts. For a custom keymap, assign
+**Shortcut 1** or **Shortcut 2** to a hold or Back combination. Enter up to
+four space-separated keys, for example `g q` or `shift+enter`. Modifiers are
+`shift`, `ctrl`, `alt`, `cmd` and `app`. The last means Command on macOS and Alt on Linux.
+
+## Type with the controller
+
+Hold Y to focus search or select a text field, then click the left stick.
+Use the D-pad for directions. Tap a button repeatedly to
+cycle its letters. Wait 750 ms before the next letter on the same button.
+For example, to type "rain", tap B three times, Up once, Down three times and A twice.
+
+| Layout | Up | Right | Down | Left | A | B | X | Y |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Latin | abc | def | ghi | jkl | mno | pqrs | tuv | wxyz |
+| Cyrillic | абвг | деёжз | ийкл | мноп | рсту | фхцч | шщъы | ьэюя |
+| Digits | 123 | 456 | 789 | 0., | !?- | _+@ | /(): | `'&#` |
+
+Typing starts in lowercase with the configured layout. Left trigger cycles layouts.
+Right trigger switches case. Left bumper erases,
+right bumper inserts a space and the left stick moves the caret horizontally.
+Click either stick to leave typing. Start sends Enter and Back sends Escape.
+Both leave typing mode. The plugin cannot tell which field has focus.
+Outside a field, letters can trigger shortcuts.
+
+## Test without hardware
+
+Run both suites to exercise the installed executable in an isolated registry
+and check a process-local virtual controller. Keep the virtual build for testing only.
 
 ```sh
-cargo test --locked -p honeyamp-gamepad
-cargo test --locked --release -p honeyamp-gamepad --test broker -- --ignored
+cargo test --locked --release -p honeyamp-gamepad -- --include-ignored
+cargo test --locked --release -p honeyamp-gamepad --features virtual-controller -- --include-ignored
 ```
 
-With a queue loaded and the plugin enabled, this sends the **first mapped
-gesture** to the running player. With default settings it pauses playback.
-Samples give elapsed milliseconds and control levels in percent. An empty
-object releases all controls. Use `"levels":null` for a disconnect.
-Control names are the button and axis keys in [plugin.json](plugin.json).
+With a queue loaded and Gamepad enabled, this diagnostic sends one transport
+gesture to the running player. With default settings it toggles playback.
+Samples use elapsed milliseconds and levels in percent. Use `"levels":{}` to
+release controls and `"levels":null` to disconnect.
 
 ```sh
-honeyamp api plugins.call '{"id":"honeyamp.gamepad","method":"simulate","params":{"frames":[{"ms":0,"levels":{}},{"ms":80,"levels":{"b":100}}]}}'
+honeyamp api plugins.call '{"id":"honeyamp.gamepad","method":"simulate","params":{"frames":[{"ms":0,"levels":{}},{"ms":80,"levels":{"x":100}}]}}'
 ```

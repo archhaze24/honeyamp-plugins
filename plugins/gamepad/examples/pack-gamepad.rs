@@ -8,6 +8,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("Usage: pack-gamepad EXECUTABLE OUTPUT.hamp".into());
     };
     let manifest = Manifest::parse(include_bytes!("../plugin.json"))?;
+    #[cfg(feature = "virtual-controller")]
+    let manifest = {
+        let mut test = manifest;
+        test.name = "Gamepad (virtual test)".into();
+        test.version = "0.2.0-test.3".parse()?;
+        test
+    };
     let package = Package::build(&manifest, &read(binary)?)?;
     File::create_new(destination)?.write_all(package.bytes())?;
     Ok(())
