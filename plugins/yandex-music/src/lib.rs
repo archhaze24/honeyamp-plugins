@@ -6,6 +6,7 @@ pub mod rotor;
 
 #[derive(Debug, PartialEq)]
 pub enum Error {
+    Guest,
     SignIn,
     Denied,
     Expired,
@@ -28,6 +29,9 @@ pub fn response(reply: &Value) -> Result<Value> {
     }
     let body: Value =
         serde_json::from_str(reply["text"].as_str().ok_or(Error::Invalid)?).map_err(|_| Error::Invalid)?;
+    if !body["error"].is_null() {
+        return Err(Error::Invalid);
+    }
     body.get("result").filter(|v| !v.is_null()).cloned().ok_or(Error::Invalid)
 }
 
@@ -45,13 +49,21 @@ pub fn account_status() -> Value {
 
 pub struct Account {
     uid: u64,
+    pub service_available: Option<bool>,
     pub plus: Option<bool>,
 }
 
 impl Account {
+    /// Only a Music UID identifies the account. Neither flag grants playback.
     pub fn parse(status: &Value) -> Result<Self> {
-        let uid = id(&status["account"]["uid"]).map_err(|_| Error::SignIn)?;
-        Ok(Self { uid, plus: status["plus"]["hasPlus"].as_bool() })
+        let account = status["account"].as_object().ok_or(Error::Invalid)?;
+        let service_available = account.get("serviceAvailable").and_then(Value::as_bool);
+        let uid = match account.get("uid") {
+            Some(value) if !value.is_null() => id(value)?,
+            _ if service_available.is_some() => return Err(Error::Guest),
+            _ => return Err(Error::Invalid),
+        };
+        Ok(Self { uid, service_available, plus: status["plus"]["hasPlus"].as_bool() })
     }
 
     pub fn request(&self, shelf: Shelf) -> Value {

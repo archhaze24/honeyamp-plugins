@@ -4,13 +4,31 @@ use serde_json::{Value, json};
 
 #[test]
 fn anonymous_status_is_not_a_login() {
-    assert_eq!(account_status()["params"]["path"], "/account/status");
-    let guest = response(&json!({"status":200,"text":r#"{"result":{"account":{"serviceAvailable":true}}}"#})).unwrap();
-    assert!(matches!(Account::parse(&guest), Err(Error::SignIn)));
+    assert_eq!(account_status(), json!({"method":"account.request","params":{"path":"/account/status"}}));
+    let body = json!({"result":{"account":{"serviceAvailable":true},"permissions":{"values":[]}}});
+    let guest = response(&json!({"status":200,"text":body.to_string()})).unwrap();
+    assert!(matches!(Account::parse(&guest), Err(Error::Guest)));
     for (status, error) in
         [(401, Error::SignIn), (403, Error::Denied), (429, Error::RateLimited), (410, Error::Expired)]
     {
         assert_eq!(response(&json!({"status":status,"text":"private"})), Err(error));
+    }
+}
+
+#[test]
+fn identity_is_independent_of_subscription_and_region() {
+    let status = json!({"account":{"uid":42,"serviceAvailable":false},"plus":{"hasPlus":true}});
+    let reply = json!({"status":200,"text":json!({"result":status}).to_string()});
+    let account = Account::parse(&response(&reply).unwrap()).unwrap();
+    assert_eq!(account.service_available, Some(false));
+    assert_eq!(account.plus, Some(true));
+    let minimal = Account::parse(&json!({"account":{"uid":"42"}})).unwrap();
+    assert_eq!(minimal.service_available, None);
+    assert_eq!(minimal.plus, None);
+    let conflict = json!({"error":{"name":"denied"},"result":status});
+    assert_eq!(response(&json!({"status":200,"text":conflict.to_string()})), Err(Error::Invalid));
+    for account in [json!({}), json!(null), json!({"uid":0}), json!({"uid":"42/likes","serviceAvailable":true})] {
+        assert!(matches!(Account::parse(&json!({"account":account})), Err(Error::Invalid)));
     }
 }
 
