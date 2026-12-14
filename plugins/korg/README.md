@@ -4,15 +4,15 @@ Import new albums and fetch synced lyrics from the player. This native plugin ru
 
 ## Requirements
 
-Use macOS or Linux and [honeyamp with background jobs and track and album menus](https://github.com/archhaze24/honeyamp/blob/b59da8ac87b49871397298b28cf2c2cc700e58e0/docs/plugins.md). Check `honeyamp --version`. To match the tested `0.4.0-dev+b59da8a`, follow the [player build instructions](https://github.com/archhaze24/honeyamp/blob/b59da8ac87b49871397298b28cf2c2cc700e58e0/docs/getting-started.md#building-on-macos) in the source below.
+Use macOS or Linux and [honeyamp with file and folder pickers](https://github.com/archhaze24/honeyamp/blob/18f6a53878f4125d6914e3293f1565c694628fd6/docs/plugins.md). Check `honeyamp --version`. To match the tested `0.4.0-dev+18f6a53`, follow the [player build instructions](https://github.com/archhaze24/honeyamp/blob/18f6a53878f4125d6914e3293f1565c694628fd6/docs/getting-started.md#building-on-macos) in the source below.
 
 Install `opusenc` (opus-tools) for encoding. On a Mac with Homebrew, `brew install rust opus-tools` provides Rust, Cargo and the encoder. For optional cover cleanup and playback volume tags, install rsgain 3.1 or later and its `opus` preset as described in the executable's README under `opus.ini`. Tools must be in a standard Homebrew bin directory, /usr/local/bin, /usr/bin or /bin.
 
 ## Build and install
 
-You need a separate **Korg build with `--machine-v1` and `fetch`**. This integration build is not publicly distributed yet. If you have the compatible Korg source, run `cargo install --locked --path .` there and check both options with `korg --help`. Otherwise the plugin can be built but cannot run jobs.
+You need a separate **Korg build with `--machine-v1` and `fetch --file`**. The integration source is private. Ask the [maintainer](https://github.com/archhaze24) for access to the `feat/honeyamp-integration` branch of Korg before building the plugin. In that checkout, run `cargo install --locked --path .` and check `~/.cargo/bin/korg --help` and `~/.cargo/bin/korg fetch --help`.
 
-Extract the [plugin source](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/feat/korg.zip) as `honeyamp-plugins` and the [tested player source](https://github.com/archhaze24/honeyamp/archive/b59da8ac87b49871397298b28cf2c2cc700e58e0.zip) as a folder named `honeyamp` alongside `honeyamp-plugins`. From the honeyamp-plugins root, run
+Extract the [plugin source](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/feat/korg.zip) as `honeyamp-plugins` and the [tested player source](https://github.com/archhaze24/honeyamp/archive/18f6a53878f4125d6914e3293f1565c694628fd6.zip) as a folder named `honeyamp` alongside `honeyamp-plugins`. From the honeyamp-plugins root, run
 
 ```sh
 cargo build --locked --release -p honeyamp-korg
@@ -23,7 +23,7 @@ Upgrading from 0.1? Finish or cancel running jobs before updating. Your settings
 
 Choose **Settings → Plugins → Installed → Install from file…**, select the new package, review its permissions and choose **Install**, then **Allow and enable**.
 
-In **Settings → Korg**, leave **Korg executable** at `~/.cargo/bin/korg` if installed with Cargo. Otherwise enter its path without flags. Type two existing, separate folder paths. Use the parent of your FLAC or MP3 album folders as Source. For a first import, put just one album folder under that parent. Include title, artist and album tags for lyrics. Destination receives Opus, copied MP3s and assets. Add it via **⋯ → Add music folder…**. Absolute paths and `~/` work. Leave Home folder empty for normal use.
+In **Settings → Korg**, leave **Korg executable** at `~/.cargo/bin/korg` if installed with Cargo. Otherwise select the executable. Click the folder icon or press `p` on a path setting to browse. Press Enter to type a path. Choose separate existing folders for Source and Destination. Use the parent of your FLAC or MP3 album folders as Source. For a first import, put just one album folder under that parent. Include title, artist and album tags for lyrics. Destination receives Opus, copied MP3s and assets. Add it via **⋯ → Add music folder…**. Absolute paths and `~/` work. Leave Home folder empty for normal use.
 
 ## Commands
 
@@ -33,7 +33,7 @@ Type `:` and search for Korg, or enter the full command. Start with a preview.
 | --- | --- |
 | `:plugin korg doctor` | Check the executable and tools. Without rsgain or its preset, leave **Update covers and ReplayGain** off. |
 | `:plugin korg preview` | Count pending albums and tracks without writing music. |
-| `:plugin korg run` | Encode new albums, resume unfinished ones and sync covers, booklets and lyrics. Assets can change in existing albums. **Update covers and ReplayGain** can rename, resize or re-encode source artwork and writes volume tags across both libraries. |
+| `:plugin korg run` | Encode new albums, resume unfinished ones and sync covers, booklets and local lyric files. Assets can change in existing albums. **Update covers and ReplayGain** can rename, resize or re-encode source artwork and writes volume tags across both libraries. |
 | `:plugin korg status` | Show current progress or the last result. |
 | `:plugin korg cancel` | Stop at the next checkpoint. Current tools or requests may finish first. Completed changes stay in place. |
 | `:plugin korg track` | Fetch missing synced lyrics beside the playing local track. |
@@ -47,7 +47,7 @@ Enable **Allow Korg lyrics requests** to send tags and duration to LRCLIB indepe
 
 Right-click a local track or album and choose **Fetch synced lyrics with Korg**. Playback can be stopped. Korg saves a matching `.lrc` beside each selected file and keeps existing files, including untimed ones. The player refreshes after a save.
 
-Menu actions search each selected file's folder. The `track` and `album` commands above use Destination or the configured Lyrics folder for the playing track. Korg needs a unique match by title, artist, album and duration (within one second).
+Menu actions pass each selected file directly to Korg, even when other tracks have identical tags. The `track` and `album` commands search Destination or the configured Lyrics folder for the playing track. These commands need a unique match by title, artist, album and duration (within one second).
 
 ## Shortcuts
 

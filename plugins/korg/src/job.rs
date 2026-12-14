@@ -193,7 +193,7 @@ impl Run<'_> {
                     return Err("Cancelled.".into());
                 }
                 self.progress(&format!("Lyrics {}/{total}", i + 1), i as u64, Some(total))?;
-                // Avoid a recursive Korg scan for each track that already has lyrics.
+                // Avoid starting Korg for each track that already has lyrics.
                 if path.with_extension("lrc").symlink_metadata().is_ok() {
                     kept += 1;
                     continue;
@@ -202,7 +202,7 @@ impl Run<'_> {
                 let cmd = t.config.command(&home, &dir, "lyrics", &tags)?;
                 let s = self.invoke(&dir, cmd)?;
                 if s["fetch"]["track"].as_str().map(Path::new) != Some(path.as_path()) {
-                    return Err("Korg reported a different file. Check the track tags.".into());
+                    return Err("Korg reported a different file. Check the Korg version.".into());
                 }
                 match s["fetch"]["outcome"].as_str() {
                     Some("saved") => saved += 1,
@@ -275,7 +275,7 @@ impl Run<'_> {
                     last = s;
                 }
             } else if exit.is_some() {
-                return Err("No new Korg result. Check --machine-v1 support and running jobs.".into());
+                return Err("No new Korg result. Check --machine-v1, fetch --file and running jobs.".into());
             } else if !initialized && started.elapsed() > Duration::from_secs(10) {
                 // Machine v1 writes its first snapshot before touching music.
                 let _ = child.kill();
@@ -348,9 +348,8 @@ fn tags(path: &Path) -> Result<Value, String> {
     use lofty::tag::Accessor;
     let file = lofty::read_from_path(path).map_err(|_| "Cannot read the selected audio file.")?;
     let tag = file.primary_tag().or_else(|| file.first_tag()).ok_or("Missing track tags.")?;
-    let folder = path.parent().and_then(Path::to_str).ok_or("Missing track folder.")?;
     Ok(json!({"source":"local","title":tag.title(),"artist":tag.artist(),"album":tag.album(),
-        "duration_ms":file.properties().duration().as_millis(),"folder":folder}))
+        "duration_ms":file.properties().duration().as_millis(),"path":path}))
 }
 
 #[cfg(test)]

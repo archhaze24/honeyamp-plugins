@@ -93,14 +93,16 @@ fn menu_passes_selection_without_querying_playback() {
 }
 
 #[test]
-fn menu_scopes_fetch_to_selected_folder_even_with_a_different_lyrics_root() {
+fn menu_scopes_fetch_to_selected_file_even_with_a_different_lyrics_root() {
     let dir = tempdir().unwrap();
     let mut config = configured(dir.path());
     config.lyrics = "~/Out".into();
     config.online = true;
     let folder = dir.path().join("In Box");
-    let track = json!({"source":"local","title":"First","artist":"A","album":"B","duration_ms":48000,"folder":folder});
+    let track = json!({"source":"local","title":"First","artist":"A","album":"B","duration_ms":48000,"path":folder.join("01.flac")});
     let cmd = config.command(dir.path(), dir.path(), "lyrics", &track).unwrap();
-    assert!(cmd.get_args().any(|a| a == folder));
+    let args = cmd.get_args().collect::<Vec<_>>();
+    assert!(args.windows(2).any(|p| p[0] == "--root" && p[1] == folder));
+    assert!(args.windows(2).any(|p| p[0] == "--file" && p[1] == folder.join("01.flac")));
     assert!(!cmd.get_args().any(|a| a == "--whole-album"));
 }

@@ -2,7 +2,7 @@
   "api": 1,
   "id": "korg",
   "name": "Korg",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "author": "archhaze24",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
@@ -69,10 +69,11 @@
     },
     "binary": {
       "label": "Korg executable",
-      "description": "Absolute path to a trusted korg with --machine-v1.",
+      "description": "Absolute path to a trusted korg with --machine-v1 and fetch --file.",
       "default": "~/.cargo/bin/korg",
       "kind": {
         "type": "string",
+        "picker": "file",
         "max_length": 256
       }
     },
@@ -82,6 +83,7 @@
       "default": "",
       "kind": {
         "type": "string",
+        "picker": "directory",
         "max_length": 256
       }
     },
@@ -91,6 +93,7 @@
       "default": "",
       "kind": {
         "type": "string",
+        "picker": "directory",
         "max_length": 256
       }
     },
@@ -100,6 +103,7 @@
       "default": "",
       "kind": {
         "type": "string",
+        "picker": "directory",
         "max_length": 256
       }
     },
@@ -109,6 +113,7 @@
       "default": "",
       "kind": {
         "type": "string",
+        "picker": "directory",
         "max_length": 256
       }
     },

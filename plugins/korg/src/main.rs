@@ -89,18 +89,18 @@ impl Settings {
                 if track["source"] != "local" {
                     return Err("Play a local track first.".into());
                 }
-                let root = if action == "lyrics" {
-                    track["folder"].as_str().ok_or("Missing track folder.")?
-                } else if self.lyrics.is_empty() {
-                    &self.destination
+                cmd.arg("fetch").arg("--root");
+                if action == "lyrics" {
+                    let file = Path::new(track["path"].as_str().ok_or("Missing selected file.")?);
+                    cmd.arg(file.parent().ok_or("Missing track folder.")?).arg("--file").arg(file);
                 } else {
-                    &self.lyrics
-                };
-                let root = path(home, root, "Lyrics folder")?;
-                if !root.is_dir() {
-                    return Err("Choose an existing Lyrics folder.".into());
+                    let root = if self.lyrics.is_empty() { &self.destination } else { &self.lyrics };
+                    let root = path(home, root, "Lyrics folder")?;
+                    if !root.is_dir() {
+                        return Err("Choose an existing Lyrics folder.".into());
+                    }
+                    cmd.arg(root);
                 }
-                cmd.arg("fetch").arg("--root").arg(root);
                 for key in ["title", "artist", "album"] {
                     let tag = track[key]
                         .as_str()
