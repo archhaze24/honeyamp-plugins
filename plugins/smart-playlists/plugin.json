@@ -2,13 +2,13 @@
   "api": 1,
   "id": "smart.playlists",
   "name": "Smart Playlists",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "author": "archhaze24",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
   "runtime": "wasm",
   "permissions": ["library_read", "playlist_read", "playlist_write", "history_read"],
-  "provides": { "honeyamp.playlist-rules": "1.1.0" },
+  "provides": { "honeyamp.playlist-rules": "1.2.0" },
   "settings": {
     "apply-to-edits": {
       "label": "Apply settings to existing playlists",

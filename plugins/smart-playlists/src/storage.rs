@@ -56,6 +56,7 @@ pub struct Edits {
     pub ordered: bool,
     pub pins: BTreeSet<u64>,
     pub skip: BTreeSet<String>,
+    pub previous: Option<Vec<usize>>,
 }
 
 impl Edits {
@@ -68,16 +69,16 @@ impl Edits {
             edits.ordered = record.ordered;
         }
         let mut counts = HashMap::new();
-        for (_, key) in &current.rows {
+        for (index, (_, key)) in current.rows.iter().enumerate() {
             if let Some(id) = key {
-                *counts.entry(id.as_str()).or_insert(0) += 1
+                counts.entry(id.as_str()).and_modify(|slot| *slot = None).or_insert(Some(index));
             }
         }
         // Never guess which of two identical occurrences the listener added.
         let mut kept = Vec::new();
         for (entry, key) in &current.rows {
             if let Some(id) = key {
-                if generated.contains(id.as_str()) && counts.get(id.as_str()) == Some(&1) {
+                if generated.contains(id.as_str()) && counts.get(id.as_str()).is_some_and(Option::is_some) {
                     kept.push(id);
                     continue;
                 }
@@ -91,19 +92,18 @@ impl Edits {
                     edits.excluded.insert(id.clone());
                 }
             }
-            let expected = record.generated.iter().filter(|id| counts.get(id.as_str()) == Some(&1));
+            let expected = record.generated.iter().filter(|id| counts.get(id.as_str()).is_some_and(Option::is_some));
             edits.ordered |= expected.ne(kept);
+            if edits.ordered == record.ordered && edits.excluded == record.excluded {
+                // Keep positions instead of another copy of all IDs in Wasm continuations.
+                edits.previous = record.generated.iter().map(|id| counts.get(id.as_str()).copied().flatten()).collect();
+            }
         }
         edits.skip.extend(edits.excluded.iter().cloned());
         edits
     }
 
     pub fn plan(&self, current: &Current, generated: &[String]) -> Plan {
-        if current.rows.len() == generated.len()
-            && current.rows.iter().zip(generated).all(|((_, key), id)| key.as_ref() == Some(id))
-        {
-            return Plan::default();
-        }
         let existing: HashMap<_, _> =
             current.rows.iter().filter_map(|(entry, id)| Some((id.as_deref()?, *entry))).collect();
         let mut plan = Plan::default();
@@ -112,54 +112,51 @@ impl Edits {
             let wanted: HashSet<_> = generated.iter().collect();
             for (entry, id) in &current.rows {
                 if self.pins.contains(entry) || id.as_ref().is_some_and(|key| wanted.contains(key)) {
-                    plan.order.push(*entry);
+                    plan.order.push(Some(*entry));
                 }
             }
         }
         for (index, id) in generated.iter().enumerate() {
             if let Some(entry) = existing.get(id.as_str()) {
                 if !preserve {
-                    plan.order.push(*entry)
+                    plan.order.push(Some(*entry))
                 }
             } else {
-                plan.order.push(0);
+                plan.order.push(None);
                 plan.add.push(index);
             }
-        }
-        let prefix = plan.order.len() == current.rows.len() + plan.add.len()
-            && plan.order.iter().zip(&current.rows).all(|(item, (entry, _))| item == entry);
-        if prefix {
-            plan.order.clear()
-        } else {
-            plan.replace = true
         }
         plan
     }
 }
 
-// Positive IDs keep a particular occurrence. Zero marks the next new track.
+// None consumes the next index in add. Entry ID zero is a valid occurrence.
 #[derive(Default, Serialize, Deserialize)]
 pub struct Plan {
-    pub replace: bool,
-    pub order: Vec<u64>,
+    pub order: Vec<Option<u64>>,
     pub add: Vec<usize>,
-    pub base: usize,
-    pub appended: usize,
-    pub received: usize,
+    pub offset: usize,
 }
 
 impl Plan {
-    pub fn items(&self, ids: &[String]) -> Vec<Value> {
-        let mut add = self.add.iter();
-        self.order
-            .iter()
+    pub fn batch(&mut self, ids: &[String]) -> Value {
+        let offset = self.offset;
+        let mut added = 0;
+        let items: Vec<_> = self
+            .order
+            .drain(..self.order.len().min(250))
             .map(|entry| {
-                if *entry == 0 {
-                    json!({"track":{"source":"local","id":ids[*add.next().expect("planned track")]}})
-                } else {
+                if let Some(entry) = entry {
                     json!({"entry_id":entry})
+                } else {
+                    let index = self.add[added];
+                    added += 1;
+                    json!({"track":{"source":"local","id":ids[index]}})
                 }
             })
-            .collect()
+            .collect();
+        self.add.drain(..added);
+        self.offset += items.len();
+        json!({"offset":offset,"items":items})
     }
 }

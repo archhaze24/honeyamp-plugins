@@ -27,7 +27,9 @@ struct Library {
     revision: usize,
     pages: usize,
     writes: usize,
-    stale: bool,
+    interrupt: bool,
+    draft: Vec<Value>,
+    rule: Value,
     next: usize,
 }
 
@@ -38,6 +40,10 @@ impl Library {
 }
 
 impl Host for Library {
+    fn cancelled(&self) -> bool {
+        self.interrupt && !self.draft.is_empty()
+    }
+
     fn call(&mut self, method: &str, p: Value) -> Reply {
         let offset = p["offset"].as_u64().unwrap_or_default() as usize;
         let limit = p["limit"].as_u64().unwrap_or_default() as usize;
@@ -58,11 +64,7 @@ impl Host for Library {
             "history.counts" => {
                 json!({"counts":p["track_ids"].as_array().unwrap().iter().enumerate().map(|(i,id)|json!({"track_id":id,"count":i%2,"last_played_ms":i})).collect::<Vec<_>>() })
             }
-            "playlists.create" => {
-                assert_eq!(self.revision, 0);
-                self.revision = 1;
-                self.summary()
-            }
+            "playlists.rule" => json!({"revision":self.revision,"value":self.rule}),
             "playlists.get" => {
                 assert_eq!(p["id"], 7);
                 let entries = self
@@ -74,39 +76,46 @@ impl Host for Library {
                     .collect::<Vec<_>>();
                 json!({"playlist":self.summary(),"offset":offset,"entries":entries})
             }
-            "playlists.replace" | "playlists.splice" => {
-                assert_eq!(p["id"], 7);
-                assert_eq!(p["revision"], self.revision);
-                self.revision += 1;
-                if std::mem::take(&mut self.stale) {
-                    return Err("the playlist has changed since it was opened".into());
-                }
-                let existing: std::collections::BTreeMap<_, _> = self.entries.iter().cloned().collect();
-                let items = p["items"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|item| {
-                        if let Some(entry) = item["entry_id"].as_u64() {
-                            let n = entry as usize;
-                            (n, existing[&n].clone())
-                        } else {
-                            self.next += 1;
-                            (self.next, item["track"]["id"].as_str().unwrap().to_owned())
-                        }
-                    })
-                    .collect();
-                if method == "playlists.splice" {
-                    assert_eq!(offset, self.entries.len());
-                    self.entries.extend(items);
-                } else {
-                    self.entries = items
-                }
-                self.writes += 1;
-                self.summary()
+            "playlists.stage" => {
+                assert_eq!(offset, self.draft.len());
+                self.draft.extend_from_slice(p["items"].as_array().unwrap());
+                json!({"count":self.draft.len()})
             }
             _ => panic!("Unexpected call {method}"),
         })
+    }
+}
+
+impl Library {
+    fn invoke(&mut self, registry: &Registry, op: &str, mut input: Value) -> Reply {
+        self.draft.clear();
+        if op == "refresh" {
+            input = json!({"op":"refresh","playlist_id":7,"revision":self.revision});
+        }
+        let result = registry.invoke_selected(INTERFACE, op, input, self)?.unwrap();
+        if let Some(commit) = result.get("commit") {
+            assert_eq!(commit["count"], self.draft.len());
+            self.rule = commit["value"].clone();
+            self.revision += 1;
+            let existing: std::collections::BTreeMap<_, _> = self.entries.iter().cloned().collect();
+            self.entries = self
+                .draft
+                .iter()
+                .map(|item| {
+                    if let Some(entry) = item["entry_id"].as_u64() {
+                        let n = entry as usize;
+                        (n, existing[&n].clone())
+                    } else {
+                        self.next += 1;
+                        (self.next, item["track"]["id"].as_str().unwrap().to_owned())
+                    }
+                })
+                .collect();
+            self.writes += 1;
+        } else {
+            assert!(self.draft.is_empty());
+        }
+        Ok(result)
     }
 }
 
@@ -131,26 +140,24 @@ fn installed_rules() {
     let groups = json!([[condition("artist", "contains", "alpha")]]);
     for op in ["preview", "save", "refresh"] {
         let input = if op == "refresh" { json!({}) } else { request(op, groups.clone()) };
-        let result = registry
-            .invoke_selected(INTERFACE, op, input, &mut library)
-            .unwrap_or_else(|e| panic!("{op} after {} pages, revision {}: {e}", library.pages, library.revision))
-            .unwrap();
+        let result = library
+            .invoke(&registry, op, input)
+            .unwrap_or_else(|e| panic!("{op} after {} pages, revision {}: {e}", library.pages, library.revision));
         assert_eq!(library.pages, 25);
         library.pages = 0;
         match op {
             "preview" => assert!(result["message"].as_str().unwrap().contains("1111")),
-            "save" => assert_eq!(result["id"], 7),
-            _ => assert_eq!(result["updated"], 0),
+            "save" => assert_eq!(result["commit"]["count"], 1111),
+            _ => assert_eq!(result, json!({})),
         }
     }
     assert_eq!(library.entries.len(), 1111);
-    assert_eq!(library.writes, 5);
-    library.stale = true;
+    assert_eq!(library.writes, 1);
     library.matches += 1;
     library.entries.swap(0, 1);
     library.entries.remove(2);
-    let result = registry.invoke_selected(INTERFACE, "refresh", json!({}), &mut library).unwrap().unwrap();
-    assert_eq!(result["updated"], 1);
+    let result = library.invoke(&registry, "refresh", json!({})).unwrap();
+    assert_eq!(result["commit"]["count"], 1111);
     assert_eq!(library.entries.len(), 1111);
     assert_eq!(library.entries[0], (2, id(1)));
     assert_eq!(library.entries.last().unwrap().1, id(1111));
@@ -164,16 +171,21 @@ fn installed_full_list() {
     let groups = json!([[condition("artist", "contains", "Alpha")]]);
     for op in ["save", "refresh"] {
         let input = if op == "refresh" { json!({}) } else { request(op, groups.clone()) };
-        registry
-            .invoke_selected(INTERFACE, op, input, &mut library)
-            .unwrap_or_else(|e| panic!("{op} after {} pages, revision {}: {e}", library.pages, library.revision))
-            .unwrap();
+        library
+            .invoke(&registry, op, input)
+            .unwrap_or_else(|e| panic!("{op} after {} pages, revision {}: {e}", library.pages, library.revision));
         assert_eq!(library.entries.len(), 5000);
-        assert_eq!(library.writes, 20);
+        assert_eq!(library.writes, 1);
     }
     library.matches = 4999;
-    let refreshed = registry.invoke_selected(INTERFACE, "refresh", json!({}), &mut library).unwrap().unwrap();
-    assert_eq!(refreshed["updated"], 1);
+    library.interrupt = true;
+    let before = (library.entries.clone(), library.rule.clone(), library.revision);
+    assert_eq!(library.invoke(&registry, "refresh", json!({})).unwrap_err(), "plugin action cancelled");
+    assert_eq!(library.draft.len(), 250);
+    assert_eq!(before, (library.entries.clone(), library.rule.clone(), library.revision));
+    library.interrupt = false;
+    let refreshed = library.invoke(&registry, "refresh", json!({})).unwrap();
+    assert_eq!(refreshed["commit"]["count"], 4999);
     assert_eq!(library.entries.len(), 4999);
     assert_eq!(library.entries[4998].0, 4999);
 }
@@ -257,18 +269,12 @@ fn keep_duplicates_foreign_entries_and_exclusions() {
     assert!(edits.excluded.contains(&id(1)));
     assert!(edits.skip.contains(&id(2)));
     assert_eq!(edits.pins.len(), 3);
-    assert!(!edits.plan(&current, &[id(3)]).replace);
+    assert_eq!(edits.plan(&current, &[id(3)]).order.len(), 4);
     let plan = edits.plan(&current, &[id(4), id(3)]);
-    assert!(!plan.replace);
+    assert_eq!(plan.order.last(), Some(&None));
     assert_eq!(plan.add, vec![0]);
-    let items = edits.plan(&current, &[id(4)]).items(&[id(4)]);
-    assert_eq!(
-        items,
-        json!([{"entry_id":92},{"entry_id":93},{"entry_id":94},{"track":{"source":"local","id":id(4)}}])
-            .as_array()
-            .unwrap()
-            .clone()
-    );
+    let items = edits.plan(&current, &[id(4)]).batch(&[id(4)])["items"].clone();
+    assert_eq!(items, json!([{"entry_id":92},{"entry_id":93},{"entry_id":94},{"track":{"source":"local","id":id(4)}}]));
     let converted = Edits::detect(&current, None);
     assert_eq!(converted.pins.len(), 4);
 }
@@ -287,10 +293,10 @@ fn reject_torn_playlist_reads() {
 fn manifest_and_sdk_agree() {
     let manifest = Manifest::parse(include_bytes!("../plugin.json")).unwrap();
     assert_eq!(manifest.version.to_string(), env!("CARGO_PKG_VERSION"));
-    assert_eq!(manifest.provides[INTERFACE].to_string(), "1.1.0");
-    let bytes=honeyamp_plugin_sdk::invoke(br#"{"api":1,"method":"interface.call","params":{"interface":"honeyamp.playlist-rules","method":"refresh","params":{}}}"#,handle);
+    assert_eq!(manifest.provides[INTERFACE].to_string(), "1.2.0");
+    let bytes=honeyamp_plugin_sdk::invoke(br#"{"api":1,"method":"interface.call","params":{"interface":"honeyamp.playlist-rules","method":"refresh","params":{"op":"refresh","playlist_id":7,"revision":1}}}"#,handle);
     let response: Value = serde_json::from_slice(&bytes).unwrap();
-    assert_eq!(response["result"]["$call"]["method"], "storage.list");
+    assert_eq!(response["result"]["$call"]["method"], "playlists.rule");
 }
 
 #[test]
@@ -303,7 +309,7 @@ fn installed_history_limit() {
     let mut library = Library { total: 1200, matches: 1200, ..Default::default() };
     let groups = json!([[condition("genre", "contains", "folk"), condition("seconds", "<", "100")]]);
     let input = request("save", groups.clone());
-    registry.invoke_selected(INTERFACE, "save", input, &mut library).unwrap();
+    library.invoke(&registry, "save", input).unwrap();
     assert_eq!(
         library.entries.iter().map(|(_, track)| track.clone()).collect::<Vec<_>>(),
         [id(1), id(3), id(5), id(7), id(9)]
@@ -328,11 +334,11 @@ fn installed_edit_replaces_a_large_result() {
     let registry = installed();
     let mut library = Library { total: 5000, matches: 4990, ..Default::default() };
     let input = request("save", json!([[condition("artist", "=", "Beta")]]));
-    registry.invoke_selected(INTERFACE, "save", input, &mut library).unwrap();
+    library.invoke(&registry, "save", input).unwrap();
     let mut edit = request("save", json!([[condition("genre", "=", "Jazz")]]));
     edit["playlist_id"] = json!(7);
     edit["revision"] = json!(library.revision);
-    registry.invoke_selected(INTERFACE, "save", edit, &mut library).unwrap();
+    library.invoke(&registry, "save", edit).unwrap();
     assert_eq!(library.entries.len(), 5000);
     assert_eq!(library.entries[4990], (1, id(4990)));
 }
@@ -344,23 +350,76 @@ fn installed_empty_and_limited() {
     registry.set_setting("smart.playlists", "limit", Some(json!(3))).unwrap();
     let mut library = Library { total: 12001, matches: 12001, ..Library::default() };
     let input = request("save", json!([[condition("artist", "=", "Alpha")]]));
-    registry.invoke_selected(INTERFACE, "save", input, &mut library).unwrap();
+    library.invoke(&registry, "save", input).unwrap();
     assert_eq!((library.pages, library.entries.len()), (1, 3));
     registry.set_setting("smart.playlists", "limit", Some(json!(1))).unwrap();
     let mut edit = request("save", json!([[condition("artist", "=", "Alpha")]]));
     edit["playlist_id"] = json!(7);
     edit["revision"] = json!(library.revision);
-    registry.invoke_selected(INTERFACE, "save", edit.clone(), &mut library).unwrap();
-    assert_eq!(library.writes, 1);
+    library.invoke(&registry, "save", edit.clone()).unwrap();
+    assert_eq!(library.writes, 2);
+    edit["revision"] = json!(library.revision);
     registry.set_setting("smart.playlists", "apply-to-edits", Some(json!(true))).unwrap();
-    registry.invoke_selected(INTERFACE, "save", edit, &mut library).unwrap();
+    library.invoke(&registry, "save", edit).unwrap();
     assert_eq!(library.entries.len(), 1);
     library.total = 0;
-    registry.invoke_selected(INTERFACE, "refresh", json!({}), &mut library).unwrap();
+    library.invoke(&registry, "refresh", json!({})).unwrap();
     assert_eq!(library.entries.len(), 1);
     library.total = 10;
     library.matches = 0;
-    registry.invoke_selected(INTERFACE, "refresh", json!({}), &mut library).unwrap();
+    library.invoke(&registry, "refresh", json!({})).unwrap();
     assert!(library.entries.is_empty());
-    assert_eq!(library.writes, 3);
+    assert_eq!(library.writes, 4);
+}
+
+#[test]
+fn legacy_rule_is_read_only_until_save_and_new_rule_takes_priority() {
+    let groups = json!([[condition("artist", "=", "Alpha")]]);
+    let record = json!({"groups":groups,"options":defaults(),"generated":[id(1)],"excluded":[id(2)],"ordered":true});
+    let read = |op: &str| Work {
+        op: op.into(),
+        playlist_id: Some(7),
+        revision: Some(8),
+        step: "read".into(),
+        ..Work::default()
+    };
+    let legacy = read("load").resume(json!({"revision":0,"value":null})).unwrap();
+    assert_eq!(legacy["$call"]["method"], "storage.get");
+    assert_eq!(legacy["$call"]["params"], json!({"area":"data","key":"list-7"}));
+    let state: Work = decode(legacy["$call"]["state"].clone()).unwrap();
+    assert_eq!(state.resume(json!({"revision":3,"value":record})).unwrap()["groups"], groups);
+    assert_eq!(read("refresh").resume(json!({"revision":0,"value":null})).unwrap(), json!({}));
+    assert_eq!(read("load").resume(json!({"revision":7,"value":record})).unwrap()["groups"], groups);
+    assert!(read("load").resume(json!({"revision":7,"value":null})).is_err());
+}
+
+#[test]
+fn reject_wrong_batch_count_and_oversized_draft() {
+    let mut work = Work { step: "staged".into(), ..Work::default() };
+    work.plan.offset = 250;
+    assert!(work.resume(json!({"count":249})).is_err());
+    let mut work = Work { op: "save".into(), options: Some(defaults()), ..Work::default() };
+    work.scan.total = Some(0);
+    work.edits.pins.extend(0..10_001);
+    assert!(work.accept(None).is_err());
+}
+
+#[test]
+#[ignore = "Build the release Wasm module first"]
+fn installed_manual_duplicates_survive_reordering_and_repeat_refresh() {
+    let registry = installed();
+    let mut library = Library { total: 5000, matches: 4999, ..Default::default() };
+    let groups = json!([[condition("artist", "=", "Alpha")]]);
+    library.invoke(&registry, "save", request("save", groups)).unwrap();
+    library.entries.swap(0, 4998);
+    library.entries.remove(2);
+    library.entries.insert(1, (0, id(1)));
+    library.matches = 5000;
+    library
+        .invoke(&registry, "refresh", json!({}))
+        .unwrap_or_else(|e| panic!("{e}, pages {}, draft {}", library.pages, library.draft.len()));
+    assert_eq!(&library.entries[..3], &[(4999, id(4998)), (0, id(1)), (2, id(1))]);
+    assert_eq!(library.entries.last().unwrap().1, id(4999));
+    assert_eq!(library.rule["excluded"], json!([id(2)]));
+    assert_eq!(library.invoke(&registry, "refresh", json!({})).unwrap(), json!({}));
 }
