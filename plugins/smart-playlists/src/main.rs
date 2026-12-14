@@ -5,320 +5,404 @@ mod storage;
 mod tests;
 
 use honeyamp_plugin_sdk::{Request, Value, export};
-use rules::Rule;
-use scan::{History, Scan};
+use rules::{Filter, Groups, Options};
+use scan::Scan;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use std::collections::BTreeMap;
-use storage::Storage;
+use storage::{Current, Edits, Plan, Saved};
 
 export!(handle);
 
 type Reply = Result<Value, String>;
+const PAGE: usize = 500;
 
-fn call(method: &str, params: Value, state: Value) -> Value {
-    json!({"$call":{"method":method,"params":params,"state":state}})
-}
-fn message(text: impl AsRef<str>) -> Value {
-    json!({"message":text.as_ref()})
-}
-
-#[derive(Serialize, Deserialize, Default)]
-struct Slot {
-    // The host commits creation before delivering its ID to the next process.
+#[derive(Default, Serialize, Deserialize)]
+struct Work {
+    op: String,
     #[serde(default)]
-    creating_since: Option<u64>,
-    generation: u64,
-    link: Option<Link>,
-    job: Option<Job>,
-}
-#[derive(Serialize, Deserialize)]
-struct Link {
-    id: u64,
-    tracks: Vec<String>,
-}
-#[derive(Serialize, Deserialize)]
-struct Job {
-    rule: Rule,
-    preview: bool,
-    scan: Scan,
-    history: History,
-    entries: Vec<(String, u64)>,
-    revision: Option<u64>,
     name: String,
-    phase: Phase,
-}
-#[derive(Serialize, Deserialize, PartialEq)]
-enum Phase {
-    Scan,
-    Get,
-    Create,
-    Replace,
+    playlist_id: Option<u64>,
+    revision: Option<u64>,
+    #[serde(default)]
+    groups: Groups,
+    options: Option<Options>,
+    #[serde(default)]
+    pending: Vec<u64>,
+    #[serde(default)]
+    updated: usize,
+    #[serde(default)]
+    skipped: usize,
+    #[serde(default)]
+    retried: bool,
+    #[serde(default)]
+    version: u64,
+    saved: Option<Saved>,
+    #[serde(default)]
+    current: Current,
+    #[serde(default)]
+    edits: Edits,
+    #[serde(default)]
+    scan: Scan,
+    #[serde(default)]
+    step: String,
+    #[serde(default)]
+    plan: Plan,
+    #[serde(default)]
+    same_order: bool,
+    #[serde(default)]
+    wrote: bool,
+    #[serde(default)]
+    override_options: bool,
 }
 
-fn positive(v: &Value) -> Result<u64, String> {
-    v.as_u64().filter(|n| *n > 0).ok_or_else(|| "Invalid playlist ID or revision.".into())
+fn decode<T: serde::de::DeserializeOwned>(v: Value) -> Result<T, String> {
+    serde_json::from_value(v).map_err(|e| format!("Invalid playlist data: {e}"))
 }
 
-fn count(n: usize) -> String {
-    format!("{n} {}", if n == 1 { "track" } else { "tracks" })
-}
+impl Work {
+    fn call(mut self, method: &str, params: Value, step: &str) -> Reply {
+        self.step = step.into();
+        let mut reply = json!({"$call":{"method":method,"state":self,"on_error":true}});
+        reply["$call"]["params"] = params;
+        Ok(reply)
+    }
 
-impl Job {
-    fn next(&mut self, link: &mut Option<Link>, result: Option<&Value>, left: u8) -> Result<Step, String> {
-        if let Some(r) = result {
-            match self.phase {
-                Phase::Scan => self.scan.page(&self.rule, &self.history, r)?,
-                Phase::Get => {
-                    let summary = &r["playlist"];
-                    let revision = positive(&summary["revision"])?;
-                    if Some(positive(&summary["id"])?) != link.as_ref().map(|l| l.id)
-                        || r["offset"] != self.entries.len()
-                        || self.revision.is_some_and(|v| v != revision)
-                    {
-                        return Err("Playlist changed while reading. Refresh again.".into());
-                    }
-                    self.name = summary["name"].as_str().ok_or("Missing playlist name.")?.into();
-                    self.revision = Some(revision);
-                    let count = summary["entry_count"].as_u64().ok_or("Missing playlist size.")? as usize;
-                    if count > 1000 {
-                        return Err("Playlist edited. Unlink to keep it and start a new one.".into());
-                    }
-                    let entries = r["entries"].as_array().ok_or("Missing playlist entries.")?;
-                    for entry in entries {
-                        let track = &entry["track"];
-                        if track["source"] != "local" {
-                            return Err("Playlist contains manual additions. Unlink to keep it.".into());
-                        }
-                        self.entries.push((
-                            track["id"].as_str().ok_or("Missing track ID.")?.into(),
-                            positive(&entry["entry_id"])?,
-                        ));
-                    }
-                    if self.entries.len() < count && !entries.is_empty() {
-                        return Ok(Step::Call(
-                            "playlists.get",
-                            json!({"id":summary["id"],"offset":self.entries.len(),"limit":500}),
-                        ));
-                    }
-                    if self.entries.len() != count {
-                        return Err("Incomplete playlist page.".into());
-                    }
-                }
-                Phase::Create => {
-                    if r["entry_count"] != 0 {
-                        return Err("Expected an empty new playlist.".into());
-                    }
-                    self.name = self.rule.name.clone();
-                    let revision = positive(&r["revision"])?;
-                    *link = Some(Link { id: positive(&r["id"])?, tracks: vec![] });
-                    self.revision = Some(revision);
-                }
-                Phase::Replace => {
-                    let stored = link.as_mut().ok_or("Missing playlist link.")?;
-                    if r["id"] != stored.id || r["entry_count"] != self.scan.best.len() {
-                        return Err("Unexpected playlist response.".into());
-                    }
-                    positive(&r["revision"])?;
-                    stored.tracks = self.ids();
-                    return Ok(Step::Done(format!("Updated {} in {}.", count(stored.tracks.len()), self.name)));
-                }
+    fn key(&self) -> Result<String, String> {
+        Ok(format!("list-{}", self.playlist_id.ok_or("Missing playlist ID.")?))
+    }
+
+    fn read(self) -> Reply {
+        let key = self.key()?;
+        self.call("storage.get", json!({"area":"data","key":key}), "read")
+    }
+
+    fn next(mut self, updated: bool, skipped: bool) -> Reply {
+        if self.op != "refresh" {
+            return Ok(json!({"id":self.playlist_id}));
+        }
+        self.updated += usize::from(updated);
+        self.skipped += usize::from(skipped);
+        let Some(id) = self.pending.pop() else { return Ok(json!({"updated":self.updated,"skipped":self.skipped})) };
+        Self {
+            op: self.op,
+            playlist_id: Some(id),
+            pending: self.pending,
+            updated: self.updated,
+            skipped: self.skipped,
+            ..Self::default()
+        }
+        .read()
+    }
+
+    fn entries(self) -> Reply {
+        let params = json!({"id":self.playlist_id,"offset":self.current.rows.len(),"limit":PAGE});
+        self.call("playlists.get", params, "entries")
+    }
+
+    fn tracks(self) -> Reply {
+        let params = json!({"offset":self.scan.offset,"limit":PAGE});
+        self.call("library.tracks", params, "tracks")
+    }
+
+    fn accept(mut self, stats: Option<&Value>) -> Reply {
+        let options = self.options.as_ref().ok_or("Missing sort order.")?;
+        if let Err(message) = self.scan.accept(options, stats) {
+            if self.op == "refresh" {
+                return self.next(false, true);
             }
+            return Err(message);
         }
-        if !self.scan.complete {
-            // Leave room for two playlist pages and the revision-checked replacement.
-            if left <= 3 {
-                return Ok(Step::Pause);
+        let full = options.order == "Library" && options.limit > 0 && self.scan.best.len() == options.limit;
+        if !full && self.scan.total != Some(self.scan.offset) {
+            return self.tracks();
+        }
+        if self.op == "refresh" && self.scan.offset == 0 {
+            return self.next(false, true);
+        }
+        if self.op == "preview" {
+            let matches = self.scan.best.len();
+            let manual = self.edits.pins.len();
+            let order = &options.order;
+            let kept = if self.edits.ordered || manual > 0 { " · manual order" } else { "" };
+            let plays = if options.plays == "Any" { String::new() } else { format!(", {}", options.plays) };
+            let limit = if options.limit == 0 { String::new() } else { format!(", limit {}", options.limit) };
+            let message = format!(
+                "{} tracks · {order}{limit}{plays}{kept} · {manual} manual, {} excluded",
+                matches + manual,
+                self.edits.excluded.len()
+            );
+            return Ok(json!({"message":message}));
+        }
+        self.apply()
+    }
+
+    fn apply(mut self) -> Reply {
+        let generated = std::mem::take(&mut self.scan.best);
+        self.scan.ranks.clear();
+        self.plan = self.edits.plan(&self.current, &generated);
+        self.plan.base = self.current.rows.len();
+        let changed = self.plan.replace || !self.plan.add.is_empty();
+        let saved = Saved {
+            groups: std::mem::take(&mut self.groups),
+            options: self.options.take().ok_or("Missing options.")?,
+            generated,
+            excluded: std::mem::take(&mut self.edits.excluded),
+            ordered: self.edits.ordered,
+        };
+        let dirty = if self.same_order && !changed {
+            self.saved.as_ref().is_none_or(|old| old.groups != saved.groups || old.options != saved.options)
+        } else {
+            self.saved.as_ref() != Some(&saved)
+        };
+        self.saved = (dirty || changed).then_some(saved);
+        self.edits = Edits::default();
+        self.current.rows.clear();
+        if self.playlist_id.is_none() {
+            let params = json!({"name":self.name});
+            return self.call("playlists.create", params, "created");
+        }
+        if self.plan.add.len() > 250 || !self.plan.replace && !self.plan.add.is_empty() {
+            return self.append();
+        }
+        self.replace()
+    }
+
+    fn replace(mut self) -> Reply {
+        if !self.plan.replace {
+            return self.finish();
+        }
+        let mut params = json!({"id":self.playlist_id,"revision":self.current.revision});
+        let ids = self.saved.as_ref().ok_or("Missing planned tracks.")?;
+        params["items"] = Value::Array(self.plan.items(&ids.generated));
+        self.plan = Plan::default();
+        self.call("playlists.replace", params, "replaced")
+    }
+
+    // Large nested replies exceed the Wasm execution budget. Append in bounded
+    // chunks before removing anything, then reorder using occurrence IDs.
+    fn append(mut self) -> Reply {
+        if self.plan.appended == self.plan.add.len() {
+            if self.plan.replace {
+                return self.read_back();
             }
-            let (method, params) = self.scan.request();
-            return Ok(Step::Call(method, params));
+            return self.finish();
         }
-        let ids = self.ids();
-        if ids.is_empty() {
-            return Ok(Step::Done("No matches. No playlist changed.".into()));
-        }
-        if self.preview {
-            let sample = self.scan.best.iter().take(3).map(|t| t.title.as_str()).collect::<Vec<_>>().join(", ");
-            return Ok(Step::Done(format!("{} after limit. First: {sample}", count(ids.len()))));
-        }
-        if self.phase == Phase::Scan {
-            if let Some(stored) = link {
-                self.phase = Phase::Get;
-                return Ok(Step::Call("playlists.get", json!({"id":stored.id,"limit":500})));
-            }
-            self.phase = Phase::Create;
-            return Ok(Step::Call("playlists.create", json!({"name":self.rule.name})));
-        }
-        let stored = link.as_mut().ok_or("Missing playlist link.")?;
-        let current: Vec<_> = self.entries.iter().map(|(id, _)| id.clone()).collect();
-        if current != stored.tracks && current != ids {
-            return Err(format!(
-                "Manual edits in {}. Restore the previous tracks or unlink and refresh to create a separate list.",
-                self.name
-            ));
-        }
-        let revision = self.revision.ok_or("Missing revision.")?;
-        if current == ids {
-            stored.tracks = ids;
-            return Ok(Step::Done(format!("Already up to date. {} in {}.", count(current.len()), self.name)));
-        }
-        let existing: BTreeMap<_, _> = self.entries.iter().cloned().collect();
-        let items: Vec<_> = ids
+        let ids = &self.saved.as_ref().ok_or("Missing new playlist.")?.generated;
+        let items = self.plan.add[self.plan.appended..]
             .iter()
-            .map(|id| match existing.get(id) {
-                Some(entry) => json!({"entry_id":entry}),
-                None => json!({"track":{"source":"local","id":id}}),
-            })
-            .collect();
-        self.phase = Phase::Replace;
-        Ok(Step::Call("playlists.replace", json!({"id":stored.id,"revision":revision,"items":items})))
+            .take(250)
+            .map(|i| json!({"track":{"source":"local","id":ids[*i]}}))
+            .collect::<Vec<_>>();
+        let mut params = json!({"id":self.playlist_id,"revision":self.current.revision,"offset":self.plan.base+self.plan.appended,"remove":0});
+        self.plan.appended += items.len();
+        params["items"] = Value::Array(items);
+        self.call("playlists.splice", params, "appended")
     }
-    fn ids(&self) -> Vec<String> {
-        self.scan.best.iter().map(|track| track.id.clone()).collect()
-    }
-}
-enum Step {
-    Call(&'static str, Value),
-    Pause,
-    Done(String),
-}
 
-fn error(e: std::io::Error) -> String {
-    format!("Smart Playlists: {e}")
-}
+    fn read_back(self) -> Reply {
+        let params = json!({"id":self.playlist_id,"offset":self.plan.base+self.plan.received,"limit":PAGE});
+        self.call("playlists.get", params, "read-back")
+    }
 
-fn action(slot: u8, path: &str, action: &str, settings: &Value, generation: Option<u64>) -> Reply {
-    if !(1..=4).contains(&slot) {
-        return Err("Invalid smart playlist number.".into());
-    }
-    let db = Storage::open(path).map_err(error)?;
-    let key = format!("mix-{slot}.json");
-    let mut state: Slot = db.read(&key).map_err(error)?;
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs();
-    if generation.is_none() && state.creating_since.is_some_and(|t| now.abs_diff(t) < 8) {
-        return Err("Playlist creation in progress. Try again in a few seconds.".into());
-    }
-    let left = if let Some(token) = generation {
-        if state.generation != token {
-            return Err("Another refresh started. Check the playlist and refresh again.".into());
-        }
-        settings["state"]["left"].as_u64().filter(|n| *n <= 14).ok_or("Invalid step.")? as u8
-    } else {
-        if action == "unlink" {
-            state.link = None;
-            state.job = None;
-            state.generation += 1;
-            db.save(&key, &state).map_err(error)?;
-            return Ok(message(format!("Unlinked {slot}. Existing playlists are unchanged.")));
-        }
-        let rule = Rule::read(settings, slot)?;
-        let preview = action == "preview";
-        if !state
-            .job
-            .as_ref()
-            .is_some_and(|j| j.rule == rule && j.preview == preview && j.phase == Phase::Scan && !j.scan.complete)
+    fn inserted(mut self, result: &Value) -> Reply {
+        if result["offset"] != self.plan.base + self.plan.received
+            || result["playlist"]["revision"].as_u64() != self.current.revision
+            || result["playlist"]["id"].as_u64() != self.playlist_id
         {
-            let history =
-                if rule.uses_history() { db.read("history.json").map_err(error)? } else { History::default() };
-            state.job = Some(Job {
-                scan: Scan::new(rule.albums()),
-                rule,
-                preview,
-                history,
-                entries: vec![],
-                revision: None,
-                name: String::new(),
-                phase: Phase::Scan,
-            });
+            return Err("The playlist changed during the update. Check your edits.".into());
         }
-        // The action and settings response have used two of the 16 invocations.
-        14
-    };
-    state.generation += 1;
-    let job = state.job.as_mut().ok_or("No scan in progress.")?;
-    let result = job.next(&mut state.link, generation.map(|_| &settings["result"]), left);
-    state.creating_since = matches!(result, Ok(Step::Call("playlists.create", _))).then_some(now);
-    let response = match result {
-        Ok(Step::Call(method, params)) if left > 0 => Ok(call(
-            method,
-            params,
-            json!({"phase":"job","slot":slot,"path":path,"token":state.generation,"left":left-1}),
-        )),
-        Ok(Step::Pause) => Ok(message(format!(
-            "Scanned {} {}. Repeat the same action to continue.",
-            job.scan.offset,
-            if job.scan.albums { "albums" } else { "tracks" }
-        ))),
-        Ok(Step::Done(text)) => {
-            state.job = None;
-            Ok(message(text))
+        let entries = result["entries"].as_array().filter(|v| !v.is_empty()).ok_or("Missing inserted entries.")?;
+        let ids = &self.saved.as_ref().ok_or("Missing saved rule.")?.generated;
+        let mut slots = self.plan.order.iter_mut().filter(|entry| **entry == 0);
+        for row in entries {
+            let index = *self.plan.add.get(self.plan.received).ok_or("Unexpected playlist size.")?;
+            if row["track"]["source"] != "local" || row["track"]["id"] != ids[index] {
+                return Err("Inserted tracks have changed.".into());
+            }
+            *slots.next().ok_or("Unexpected playlist entry.")? =
+                row["entry_id"].as_u64().filter(|n| *n > 0).ok_or("Invalid entry ID.")?;
+            self.plan.received += 1;
         }
-        Ok(Step::Call(..)) => Err("Refresh again to continue.".into()),
-        Err(e) => {
-            state.job = None;
-            Err(e)
+        if self.plan.received < self.plan.appended { self.read_back() } else { self.replace() }
+    }
+
+    fn finish(mut self) -> Reply {
+        if self.op == "save" && self.current.name != self.name {
+            let params = json!({"id":self.playlist_id,"revision":self.current.revision,"name":self.name});
+            return self.call("playlists.rename", params, "renamed");
         }
-    };
-    db.save(&key, &state).map_err(error)?;
-    response
+        if let Some(value) = self.saved.take() {
+            let params = json!({"area":"data","key":self.key()?,"if_revision":self.version,"value":value});
+            return self.call("storage.set", params, "stored");
+        }
+        let updated = self.step == "replaced";
+        self.next(updated, false)
+    }
+
+    fn error(self, error: &Value) -> Reply {
+        let message = error["message"].as_str().unwrap_or("Playlist request failed.");
+        if self.op == "refresh" {
+            if self.step == "entries" && message == "playlist no longer exists" {
+                let params = json!({"area":"data","key":self.key()?,"if_revision":self.version});
+                return self.call("storage.remove", params, "removed");
+            }
+            if error["code"] == "stale_revision" && !self.retried && !self.wrote {
+                return Self {
+                    op: self.op,
+                    playlist_id: self.playlist_id,
+                    pending: self.pending,
+                    updated: self.updated,
+                    skipped: self.skipped,
+                    retried: true,
+                    ..Self::default()
+                }
+                .read();
+            }
+            return self.next(false, true);
+        }
+        match error["code"].as_str() {
+            Some("stale_revision") => Err("The playlist changed. Reopen the editor and check your edits.".into()),
+            Some("quota_exceeded") => {
+                Err("Plugin storage is full. Check the playlist and reduce the match limit.".into())
+            }
+            _ => Err(message.to_owned()),
+        }
+    }
+
+    fn resume(mut self, mut result: Value) -> Reply {
+        match self.step.as_str() {
+            "keys" => {
+                let keys = result["keys"].as_array().ok_or("Missing saved playlists.")?;
+                self.pending = keys.iter().filter_map(|v| v.as_str()?.strip_prefix("list-")?.parse().ok()).collect();
+                self.next(false, false)
+            }
+            "settings" => {
+                self.override_options = result["apply-to-edits"] == true;
+                self.options = Some(decode(result)?);
+                if self.playlist_id.is_some() { self.read() } else { self.tracks() }
+            }
+            "read" => {
+                self.version = result["revision"].as_u64().ok_or("Missing rule revision.")?;
+                if self.version != 0 {
+                    self.saved = Some(decode(result["value"].take())?)
+                }
+                if self.op == "load" {
+                    return Ok(json!({"groups":self.saved.map(|r|r.groups).unwrap_or_default()}));
+                }
+                if self.op == "refresh" {
+                    let Some(record) = &self.saved else { return self.next(false, false) };
+                    self.groups.clone_from(&record.groups);
+                    self.options = Some(record.options.clone());
+                } else if !self.override_options
+                    && let Some(record) = &self.saved
+                {
+                    self.options = Some(record.options.clone());
+                }
+                self.entries()
+            }
+            "entries" => {
+                let id = self.playlist_id.ok_or("Missing playlist ID.")?;
+                match self.current.page(id, self.revision, &result) {
+                    Ok(false) => self.entries(),
+                    Ok(true) => {
+                        // Do not carry two copies of every track ID through the scan.
+                        if let Some(record) = &mut self.saved
+                            && record.generated.len() == self.current.rows.len()
+                            && record
+                                .generated
+                                .iter()
+                                .zip(&self.current.rows)
+                                .all(|(id, (_, key))| key.as_ref() == Some(id))
+                        {
+                            record.generated.clear();
+                            self.same_order = true;
+                            self.edits.excluded.clone_from(&record.excluded);
+                            self.edits.skip.clone_from(&record.excluded);
+                            self.edits.ordered = record.ordered;
+                        } else {
+                            self.edits = Edits::detect(&self.current, self.saved.as_ref());
+                        }
+                        self.tracks()
+                    }
+                    Err(_) if self.op == "refresh" => self.next(false, true),
+                    Err(message) => Err(message),
+                }
+            }
+            "tracks" => {
+                let options = self.options.as_ref().ok_or("Missing playlist options.")?;
+                self.scan.page(&self.groups, options, &result, &self.edits.skip)?;
+                if options.history() && !self.scan.batch.is_empty() {
+                    let ids = self.scan.batch.iter().map(|(id, _)| id).collect::<Vec<_>>();
+                    let params = json!({"track_ids":ids});
+                    return self.call("history.counts", params, "history");
+                }
+                self.accept(None)
+            }
+            "history" => self.accept(Some(&result)),
+            "read-back" => self.inserted(&result),
+            "created" | "appended" | "replaced" | "renamed" => {
+                let id = result["id"].as_u64().filter(|n| *n > 0).ok_or("Missing playlist ID.")?;
+                if self.playlist_id.is_some_and(|known| known != id) {
+                    return Err("Unexpected playlist ID.".into());
+                }
+                self.wrote = true;
+                self.playlist_id = Some(id);
+                self.current.name = result["name"].as_str().ok_or("Missing playlist name.")?.into();
+                self.current.revision = Some(result["revision"].as_u64().ok_or("Missing revision.")?);
+                if matches!(self.step.as_str(), "created" | "appended") {
+                    if result["entry_count"] != self.plan.base + self.plan.appended {
+                        return Err("Unexpected playlist size.".into());
+                    }
+                    return self.append();
+                }
+                self.finish()
+            }
+            "stored" => self.next(true, false),
+            "removed" => self.next(false, false),
+            _ => Err("Invalid playlist continuation.".into()),
+        }
+    }
 }
 
 fn handle(request: Request) -> Reply {
-    let p = &request.params;
-    let s = &p["state"];
-    let r = &p["result"];
-    match request.method.as_str() {
-        "action.run" => Ok(call("settings.get", json!({}), json!({"phase":"settings","action":p["action"]}))),
-        "player.changed" if p["playback"] == "playing" && p["entry_id"].is_u64() => {
-            Ok(call("settings.get", json!({}), json!({"phase":"event","entry":p["entry_id"],"seq":p["seq"]})))
+    let mut p = request.params;
+    if request.method == "resume" {
+        let state: Work = decode(p["state"].take())?;
+        if !p["error"].is_null() {
+            return state.error(&p["error"]);
         }
-        "player.changed" => Ok(Value::Null),
-        "resume" => match s["phase"].as_str() {
-            Some("settings") => {
-                let (name, slot) = s["action"].as_str().and_then(|a| a.split_once('-')).ok_or("Invalid action.")?;
-                if !matches!(name, "preview" | "refresh" | "unlink") {
-                    return Err("Unknown action.".into());
-                }
-                action(
-                    slot.parse().map_err(|_| "Invalid slot.")?,
-                    r["data"].as_str().unwrap_or_default(),
-                    name,
-                    r,
-                    None,
-                )
+        return state.resume(p["result"].take());
+    }
+    if request.method != "interface.call" || p["interface"] != "honeyamp.playlist-rules" {
+        return Err("Open Smart playlist in Playlists.".into());
+    }
+    if p["method"] == "refresh" && p["params"] == json!({}) {
+        return Work { op: "refresh".into(), ..Work::default() }.call("storage.list", json!({"area":"data"}), "keys");
+    }
+    let input = &p["params"];
+    if input["op"] != p["method"] {
+        return Err("Invalid playlist operation.".into());
+    }
+    let state = Work {
+        op: p["method"].as_str().ok_or("Missing operation.")?.into(),
+        name: input["name"].as_str().unwrap_or_default().trim().to_owned(),
+        playlist_id: decode(input["playlist_id"].clone())?,
+        revision: decode(input["revision"].clone())?,
+        groups: decode(input["groups"].clone())?,
+        ..Work::default()
+    };
+    match state.op.as_str() {
+        "load" => state.read(),
+        "save" | "preview" => {
+            if state.name.is_empty() {
+                return Err("Enter a playlist name.".into());
             }
-            Some("job") => action(
-                u8::try_from(positive(&s["slot"])?).map_err(|_| "Invalid slot.")?,
-                s["path"].as_str().ok_or("Missing path.")?,
-                "",
-                p,
-                Some(positive(&s["token"])?),
-            ),
-            Some("event") if r["history"] == true => Ok(call(
-                "events.read",
-                json!({"after":s["seq"]}),
-                json!({"phase":"session","entry":s["entry"],"path":r["data"]}),
-            )),
-            Some("event") => Ok(Value::Null),
-            Some("session") => Ok(call(
-                "player.state",
-                json!({}),
-                json!({"phase":"playing","entry":s["entry"],"path":s["path"],"session":r["session"]}),
-            )),
-            Some("playing") => {
-                let db = Storage::open(s["path"].as_str().ok_or("Missing path.")?).map_err(error)?;
-                let mut history: History = db.read("history.json").map_err(error)?;
-                if history.observe(
-                    s["session"].as_str().ok_or("Missing session.")?.into(),
-                    s["entry"].as_u64().ok_or("Missing queue entry.")?,
-                    r,
-                ) {
-                    db.save("history.json", &history).map_err(error)?;
-                }
-                Ok(Value::Null)
+            if state.playlist_id.is_some() != state.revision.is_some() {
+                return Err("Missing playlist revision.".into());
             }
-            _ => Err("Invalid continuation.".into()),
-        },
-        _ => Err("Use a Smart Playlists action in the command palette.".into()),
+            Filter::compile(&state.groups)?;
+            state.call("settings.get", json!({}), "settings")
+        }
+        _ => Err("Unknown playlist operation.".into()),
     }
 }

@@ -2,282 +2,37 @@
   "api": 1,
   "id": "smart.playlists",
   "name": "Smart Playlists",
-  "version": "0.1.2",
+  "version": "0.2.3",
   "author": "archhaze24",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
-  "runtime": "native",
-  "permissions": [
-    "native_code",
-    "library_read",
-    "playlist_read",
-    "playlist_write",
-    "player_events",
-    "player_read"
-  ],
+  "runtime": "wasm",
+  "permissions": ["library_read", "playlist_read", "playlist_write", "history_read"],
+  "provides": { "honeyamp.playlist-rules": "1.1.0" },
   "settings": {
-    "data": {
-      "label": "Data folder",
-      "description": "Absolute path to an existing private folder. Use a separate folder per player profile.",
-      "default": "",
-      "kind": {
-        "type": "string",
-        "max_length": 256
-      }
-    },
-    "history": {
-      "label": "Remember track starts",
-      "description": "Count local tracks observed playing in new queue entries. Stores track IDs and counts in the data folder.",
+    "apply-to-edits": {
+      "label": "Apply settings to existing playlists",
+      "description": "Use the settings below when you edit and save a playlist. Leave this off to keep each playlist's saved settings.",
       "default": false,
-      "kind": {
-        "type": "bool"
-      }
+      "kind": { "type": "bool" }
     },
-    "mix1-name": {
-      "label": "1 · Name",
-      "description": "Used on creation. Rename existing playlists in Playlists.",
-      "default": "Short songs",
-      "kind": {
-        "type": "string",
-        "max_length": 80
-      }
+    "order": {
+      "label": "Order on save",
+      "description": "Sort matches before applying the limit. Manual ordering takes priority.",
+      "default": "Library",
+      "kind": { "type": "choice", "options": ["Library", "Newest year", "Oldest year", "Shortest", "Longest", "Most plays", "Fewest plays", "Last played"] }
     },
-    "mix1-rule": {
-      "label": "1 · Filter",
-      "description": "Try artist~Miles & year>=1950 | title=Blue. Use * for all tracks. Starts require Remember track starts.",
-      "default": "seconds<240",
-      "kind": {
-        "type": "string",
-        "max_length": 256
-      }
+    "limit": {
+      "label": "Match limit on save",
+      "description": "Keep this many matches, plus manual tracks. Use 0 for all matches up to 5000.",
+      "default": 0,
+      "kind": { "type": "integer", "min": 0, "max": 5000 }
     },
-    "mix1-sort": {
-      "label": "1 · Sort",
-      "description": "Choose which tracks come first before applying the limit.",
-      "default": "Title",
-      "kind": {
-        "type": "choice",
-        "options": [
-          "Album",
-          "Artist",
-          "Title",
-          "Newest",
-          "Oldest",
-          "Shortest",
-          "Longest",
-          "Most starts",
-          "Fewest starts",
-          "Last started",
-          "Library"
-        ]
-      }
-    },
-    "mix1-limit": {
-      "label": "1 · Track limit",
-      "description": "Maximum number of matching tracks to keep.",
-      "default": 100,
-      "kind": {
-        "type": "integer",
-        "min": 1,
-        "max": 1000
-      }
-    },
-    "mix2-name": {
-      "label": "2 · Name",
-      "description": "Used on creation. Rename existing playlists in Playlists.",
-      "default": "Recent albums",
-      "kind": {
-        "type": "string",
-        "max_length": 80
-      }
-    },
-    "mix2-rule": {
-      "label": "2 · Filter",
-      "description": "Try artist~Miles & year>=1950 | title=Blue. Use * for all tracks. Starts require Remember track starts.",
-      "default": "year>=2020",
-      "kind": {
-        "type": "string",
-        "max_length": 256
-      }
-    },
-    "mix2-sort": {
-      "label": "2 · Sort",
-      "description": "Choose which tracks come first before applying the limit.",
-      "default": "Newest",
-      "kind": {
-        "type": "choice",
-        "options": [
-          "Album",
-          "Artist",
-          "Title",
-          "Newest",
-          "Oldest",
-          "Shortest",
-          "Longest",
-          "Most starts",
-          "Fewest starts",
-          "Last started",
-          "Library"
-        ]
-      }
-    },
-    "mix2-limit": {
-      "label": "2 · Track limit",
-      "description": "Maximum number of matching tracks to keep.",
-      "default": 100,
-      "kind": {
-        "type": "integer",
-        "min": 1,
-        "max": 1000
-      }
-    },
-    "mix3-name": {
-      "label": "3 · Name",
-      "description": "Used on creation. Rename existing playlists in Playlists.",
-      "default": "Unheard",
-      "kind": {
-        "type": "string",
-        "max_length": 80
-      }
-    },
-    "mix3-rule": {
-      "label": "3 · Filter",
-      "description": "Try artist~Miles & year>=1950 | title=Blue. Use * for all tracks. Starts require Remember track starts.",
-      "default": "starts=0",
-      "kind": {
-        "type": "string",
-        "max_length": 256
-      }
-    },
-    "mix3-sort": {
-      "label": "3 · Sort",
-      "description": "Choose which tracks come first before applying the limit.",
-      "default": "Album",
-      "kind": {
-        "type": "choice",
-        "options": [
-          "Album",
-          "Artist",
-          "Title",
-          "Newest",
-          "Oldest",
-          "Shortest",
-          "Longest",
-          "Most starts",
-          "Fewest starts",
-          "Last started",
-          "Library"
-        ]
-      }
-    },
-    "mix3-limit": {
-      "label": "3 · Track limit",
-      "description": "Maximum number of matching tracks to keep.",
-      "default": 100,
-      "kind": {
-        "type": "integer",
-        "min": 1,
-        "max": 1000
-      }
-    },
-    "mix4-name": {
-      "label": "4 · Name",
-      "description": "Used on creation. Rename existing playlists in Playlists.",
-      "default": "Favorites",
-      "kind": {
-        "type": "string",
-        "max_length": 80
-      }
-    },
-    "mix4-rule": {
-      "label": "4 · Filter",
-      "description": "Try artist~Miles & year>=1950 | title=Blue. Use * for all tracks. Starts require Remember track starts.",
-      "default": "starts>=2",
-      "kind": {
-        "type": "string",
-        "max_length": 256
-      }
-    },
-    "mix4-sort": {
-      "label": "4 · Sort",
-      "description": "Choose which tracks come first before applying the limit.",
-      "default": "Most starts",
-      "kind": {
-        "type": "choice",
-        "options": [
-          "Album",
-          "Artist",
-          "Title",
-          "Newest",
-          "Oldest",
-          "Shortest",
-          "Longest",
-          "Most starts",
-          "Fewest starts",
-          "Last started",
-          "Library"
-        ]
-      }
-    },
-    "mix4-limit": {
-      "label": "4 · Track limit",
-      "description": "Maximum number of matching tracks to keep.",
-      "default": 100,
-      "kind": {
-        "type": "integer",
-        "min": 1,
-        "max": 1000
-      }
-    }
-  },
-  "actions": {
-    "refresh-1": {
-      "label": "Refresh smart playlist 1",
-      "description": "Create or update the linked playlist. Repeat to continue a large scan."
-    },
-    "preview-1": {
-      "label": "Preview smart playlist 1",
-      "description": "Show matches without editing playlists."
-    },
-    "unlink-1": {
-      "label": "Unlink smart playlist 1",
-      "description": "Keep the old playlist. The next refresh creates a separate playlist."
-    },
-    "refresh-2": {
-      "label": "Refresh smart playlist 2",
-      "description": "Create or update the linked playlist. Repeat to continue a large scan."
-    },
-    "preview-2": {
-      "label": "Preview smart playlist 2",
-      "description": "Show matches without editing playlists."
-    },
-    "unlink-2": {
-      "label": "Unlink smart playlist 2",
-      "description": "Keep the old playlist. The next refresh creates a separate playlist."
-    },
-    "refresh-3": {
-      "label": "Refresh smart playlist 3",
-      "description": "Create or update the linked playlist. Repeat to continue a large scan."
-    },
-    "preview-3": {
-      "label": "Preview smart playlist 3",
-      "description": "Show matches without editing playlists."
-    },
-    "unlink-3": {
-      "label": "Unlink smart playlist 3",
-      "description": "Keep the old playlist. The next refresh creates a separate playlist."
-    },
-    "refresh-4": {
-      "label": "Refresh smart playlist 4",
-      "description": "Create or update the linked playlist. Repeat to continue a large scan."
-    },
-    "preview-4": {
-      "label": "Preview smart playlist 4",
-      "description": "Show matches without editing playlists."
-    },
-    "unlink-4": {
-      "label": "Unlink smart playlist 4",
-      "description": "Keep the old playlist. The next refresh creates a separate playlist."
+    "plays": {
+      "label": "Play history on save",
+      "description": "Filter matches by plays counted by honeyamp. Automatic refresh uses the settings saved with each playlist.",
+      "default": "Any",
+      "kind": { "type": "choice", "options": ["Any", "Played", "Unplayed"] }
     }
   }
 }

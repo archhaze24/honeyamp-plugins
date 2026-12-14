@@ -1,107 +1,99 @@
-use crate::rules::{Rule, Stats, Track};
+use crate::rules::{Filter, Groups, Options};
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet};
+use serde_json::Value;
+use std::collections::BTreeSet;
 
-#[derive(Default, Serialize, Deserialize)]
-pub struct History {
-    pub current: Option<(String, u64)>,
-    pub sequence: u64,
-    pub tracks: BTreeMap<String, Stats>,
-}
-
-impl History {
-    pub fn observe(&mut self, session: String, entry: u64, state: &Value) -> bool {
-        let current = &state["current"];
-        if state["playback"] != "playing" || current["entry_id"] != entry || current["source"] != "local" {
-            return false;
-        }
-        let Some(id) = current["id"].as_str() else { return false };
-        let identity = Some((session, entry));
-        if self.current == identity {
-            return false;
-        }
-        self.current = identity;
-        self.sequence += 1;
-        let stats = self.tracks.entry(id.to_owned()).or_default();
-        stats.count += 1;
-        stats.last = self.sequence;
-        true
-    }
-}
+pub const MAX: usize = 5000;
+type Hit = (String, u64);
 
 #[derive(Default, Serialize, Deserialize)]
 pub struct Scan {
-    pub albums: bool,
     pub offset: usize,
-    total: Option<usize>,
-    metadata: BTreeMap<String, (Option<u64>, String)>,
-    pub best: Vec<Track>,
-    pub complete: bool,
+    pub total: Option<usize>,
+    pub best: Vec<String>,
+    pub ranks: Vec<u64>,
+    pub batch: Vec<Hit>,
 }
 
 impl Scan {
-    pub fn new(albums: bool) -> Self {
-        Self { albums, ..Self::default() }
-    }
-    pub fn request(&self) -> (&'static str, Value) {
-        (if self.albums { "library.albums" } else { "library.tracks" }, json!({"offset":self.offset,"limit":500}))
-    }
-    pub fn page(&mut self, rule: &Rule, history: &History, result: &Value) -> Result<(), String> {
-        let total = result["total"].as_u64().ok_or("Missing library size.")? as usize;
+    pub fn page(
+        &mut self,
+        groups: &Groups,
+        options: &Options,
+        result: &Value,
+        skip: &BTreeSet<String>,
+    ) -> Result<(), String> {
+        let filter = Filter::compile(groups)?;
         let rows = result["items"].as_array().ok_or("Missing library page.")?;
-        if self.total.is_some_and(|n| n != total)
+        let total = result["total"].as_u64().ok_or("Missing library size.")? as usize;
+        if self.total.is_some_and(|old| old != total)
             || result["offset"] != self.offset
             || self.offset + rows.len() > total
             || (rows.is_empty() && self.offset < total)
         {
-            return Err("Library changed during the scan. Refresh again.".into());
+            return Err("The library changed. Try again after the scan.".into());
         }
         self.total = Some(total);
-        let filter = rule.parse()?;
-        let need_albums = rule.albums();
         for row in rows {
-            if row["source"] != "local" {
-                return Err("Expected a local library item.".into());
-            }
-            if self.albums {
-                let id = row["id"].as_str().ok_or("Missing album ID.")?;
-                self.metadata.insert(
-                    id.to_owned(),
-                    (row["year"].as_u64(), row["artist"].as_str().unwrap_or_default().to_lowercase()),
-                );
-            } else {
-                let mut track: Track =
-                    serde_json::from_value(row.clone()).map_err(|e| format!("Invalid track: {e}"))?;
-                track.index = self.offset;
-                track.title = track.title.to_lowercase();
-                track.artist = track.artist.to_lowercase();
-                track.album = track.album.to_lowercase();
-                track.stats = history.tracks.get(&track.id).copied().unwrap_or_default();
-                if need_albums {
-                    let meta = self.metadata.get(&track.album_id).ok_or("Album changed. Refresh again.")?;
-                    track.year = meta.0;
-                    track.albumartist.clone_from(&meta.1);
-                }
-                if track.matches(&filter) {
-                    self.best.push(track)
-                }
-            }
+            let rank = options.rank(row, self.offset as u64);
             self.offset += 1;
-        }
-        self.best.sort_by(|a, b| rule.compare(a, b));
-        let mut ids = BTreeSet::new();
-        self.best.retain(|t| ids.insert(t.id.clone()));
-        self.best.truncate(rule.limit);
-        if self.offset == total {
-            if self.albums {
-                self.albums = false;
-                self.offset = 0;
-                self.total = None
-            } else {
-                self.complete = true;
-                self.metadata.clear()
+            if row["source"] != "local" {
+                return Err("Expected local tracks.".into());
             }
+            if !filter.matches(row) {
+                continue;
+            }
+            let id = row["id"].as_str().filter(|s| !s.is_empty() && s.len() <= 48).ok_or("Invalid track ID.")?;
+            if !skip.contains(id) {
+                self.batch.push((id.into(), rank));
+            }
+        }
+        Ok(())
+    }
+
+    pub fn accept(&mut self, options: &Options, stats: Option<&Value>) -> Result<(), String> {
+        if let Some(result) = stats {
+            let rows = result["counts"].as_array().ok_or("Missing play counts.")?;
+            if rows.len() != self.batch.len() {
+                return Err("Incomplete play counts.".into());
+            }
+            let mut hits = Vec::new();
+            for ((id, rank), row) in self.batch.drain(..).zip(rows) {
+                if row["track_id"] != id {
+                    return Err("Unexpected play count order.".into());
+                }
+                if let Some(key) = options.play_rank(row, rank)? {
+                    hits.push((id, key))
+                }
+            }
+            self.batch = hits;
+        }
+        if self.batch.is_empty() {
+            return Ok(());
+        }
+        let mut seen: std::collections::HashSet<&str> = self.best.iter().map(String::as_str).collect();
+        let fresh: Vec<bool> = self.batch.iter().map(|(id, _)| seen.insert(id)).collect();
+        drop(seen);
+        for ((id, rank), unique) in self.batch.drain(..).zip(fresh) {
+            if unique {
+                self.best.push(id);
+                if options.order != "Library" {
+                    self.ranks.push(rank)
+                }
+            }
+        }
+        // Stable ties retain the library order, including across page boundaries.
+        if options.order != "Library" {
+            let mut rows: Vec<_> = self.best.drain(..).zip(self.ranks.drain(..)).collect();
+            rows.sort_by_key(|h| h.1);
+            (self.best, self.ranks) = rows.into_iter().unzip();
+        }
+        if options.limit > 0 {
+            self.best.truncate(options.limit);
+            self.ranks.truncate(options.limit)
+        }
+        if self.best.len() > MAX {
+            return Err("More than 5000 matches. Narrow the filter or set a match limit.".into());
         }
         Ok(())
     }
