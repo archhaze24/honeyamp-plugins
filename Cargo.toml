@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["plugins/*", "support", "tools"]
+members = ["plugins/*", "libs/honeyamp-streaming-common", "support", "tools"]
 
 [workspace.package]
 edition = "2024"

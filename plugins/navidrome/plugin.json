@@ -1,0 +1,15 @@
+{
+  "api": 1,
+  "id": "honeyamp.navidrome",
+  "name": "Navidrome",
+  "version": "0.1.0",
+  "author": "archhaze24",
+  "runtime": "native",
+  "license": "GPL-3.0-or-later",
+  "repository": "https://github.com/archhaze24/honeyamp-plugins",
+  "permissions": ["native_code", { "network": "music.example.org" }],
+  "provides": {
+    "honeyamp.music-source": "1.0.0",
+    "honeyamp.playback": "1.0.0"
+  }
+}

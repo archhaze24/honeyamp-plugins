@@ -3,6 +3,12 @@
 version = 4
 
 [[package]]
+name = "base64"
+version = "0.23.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
+
+[[package]]
 name = "base64ct"
 version = "1.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -256,7 +262,7 @@ dependencies = [
 name = "honeyamp-artist-pictures"
 version = "1.0.1"
 dependencies = [
- "honeyamp-plugin-sdk",
+ "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d)",
  "provider-support",
  "serde",
  "serde_json",
@@ -268,7 +274,7 @@ name = "honeyamp-catalog"
 version = "0.1.0"
 dependencies = [
  "ed25519-dalek",
- "honeyamp-plugins",
+ "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d)",
  "serde",
  "serde_json",
 ]
@@ -286,11 +292,31 @@ name = "honeyamp-lrclib"
 version = "1.0.1"
 dependencies = [
  "honeyamp-lrc",
- "honeyamp-plugin-sdk",
+ "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d)",
  "provider-support",
  "serde",
  "serde_json",
  "unicode-normalization",
+]
+
+[[package]]
+name = "honeyamp-navidrome"
+version = "0.1.0"
+dependencies = [
+ "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
+ "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
+ "honeyamp-streaming-common",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "honeyamp-plugin-sdk"
+version = "0.4.0"
+source = "git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6#18f6a53878f4125d6914e3293f1565c694628fd6"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -300,6 +326,25 @@ source = "git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "honeyamp-plugins"
+version = "0.4.0"
+source = "git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6#18f6a53878f4125d6914e3293f1565c694628fd6"
+dependencies = [
+ "base64",
+ "ed25519-dalek",
+ "getrandom 0.4.3",
+ "percent-encoding",
+ "rusqlite",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror",
+ "wasmi",
 ]
 
 [[package]]
@@ -317,6 +362,10 @@ dependencies = [
  "thiserror",
  "wasmi",
 ]
+
+[[package]]
+name = "honeyamp-streaming-common"
+version = "0.1.0"
 
 [[package]]
 name = "indexmap"
