@@ -303,8 +303,8 @@ dependencies = [
 name = "honeyamp-navidrome"
 version = "0.1.0"
 dependencies = [
- "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
- "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
+ "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=83bb4347baf2ecdf77565b057d54cbddc0664b71)",
+ "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=83bb4347baf2ecdf77565b057d54cbddc0664b71)",
  "honeyamp-streaming-common",
  "serde",
  "serde_json",
@@ -313,7 +313,7 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugin-sdk"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6#18f6a53878f4125d6914e3293f1565c694628fd6"
+source = "git+https://github.com/archhaze24/honeyamp?rev=83bb4347baf2ecdf77565b057d54cbddc0664b71#83bb4347baf2ecdf77565b057d54cbddc0664b71"
 dependencies = [
  "serde",
  "serde_json",
@@ -331,7 +331,7 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugins"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6#18f6a53878f4125d6914e3293f1565c694628fd6"
+source = "git+https://github.com/archhaze24/honeyamp?rev=83bb4347baf2ecdf77565b057d54cbddc0664b71#83bb4347baf2ecdf77565b057d54cbddc0664b71"
 dependencies = [
  "base64",
  "ed25519-dalek",

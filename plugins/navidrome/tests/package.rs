@@ -1,4 +1,4 @@
-use honeyamp_plugins::{Host, Manifest, Package, Registry, source};
+use honeyamp_plugins::{Host, Manifest, Package, Permission, Registry, source};
 use serde_json::Value;
 use std::{fs, path::Path};
 
@@ -24,7 +24,21 @@ fn native_package_requires_approval_and_describes_itself_offline() {
     registry.approve(id, digest).unwrap();
     registry.select(source::SOURCE, Some(id)).unwrap();
     assert_eq!(describe(&registry).unwrap().into_value()["tabs"][0]["id"], "tracks");
-    assert!(!registry.stream_allowed(id, digest, "localhost"));
+    let mut hosts = manifest.permissions.iter().filter_map(|permission| match permission {
+        Permission::Network(host) => Some(host.as_str()),
+        _ => None,
+    });
+    let server = hosts.next().unwrap();
+    assert!(hosts.next().is_none());
+    assert!(registry.stream_allowed(id, digest, server));
+    for host in ["localhost", "127.0.0.1", "::1", "192.168.1.1"] {
+        assert!(!registry.stream_allowed(id, digest, host));
+    }
+    if server == "music.example.org" {
+        let track = "music.example.org:track:7";
+        assert!(registry.resolve_queued(id, digest, track, &mut Offline).unwrap_err().starts_with("Rebuild"));
+    }
     registry.revoke(id).unwrap();
+    assert!(!registry.stream_allowed(id, digest, server));
     assert!(describe(&registry).is_err());
 }

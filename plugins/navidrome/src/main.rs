@@ -148,14 +148,12 @@ fn finish(host: &str, lookup: Lookup, data: &Value, key: impl Fn(&str) -> Result
             let extension = extension(song).ok_or("Unsupported audio format.")?;
             let format = if cfg!(feature = "mp3") { "mp3&maxBitRate=128" } else { "raw" };
             let url = format!("https://{host}{}", path("stream", &format!("id={id}&format={format}"), &key(host)?));
-            let mut stream = json!({
+            let stream = json!({
+                "sequential":true,
                 "url":url,"extension":extension,"duration_ms":duration(song).ok_or(UNAVAILABLE)?,
                 "title":label(&song["title"], "Untitled"),"artist":label(&song["artist"], "Unknown artist"),
                 "album":label(&song["album"], "Unknown album")
             });
-            if cfg!(feature = "sequential") {
-                stream["sequential"] = json!(true);
-            }
             return Ok(json!({"stream":stream}));
         }
         Lookup::Songs(page) => (list(&data["searchResult3"], "song")?, page, false, 0),

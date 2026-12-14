@@ -7,14 +7,13 @@ repository.workspace = true
 publish = false
 
 [features]
-sequential = []
-mp3 = ["sequential"]
+mp3 = []
 
 [dependencies]
-honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "18f6a53878f4125d6914e3293f1565c694628fd6" }
+honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "83bb4347baf2ecdf77565b057d54cbddc0664b71" }
 honeyamp-streaming-common = { path = "../../libs/honeyamp-streaming-common" }
 serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
-honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "18f6a53878f4125d6914e3293f1565c694628fd6" }
+honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "83bb4347baf2ecdf77565b057d54cbddc0664b71" }

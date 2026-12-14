@@ -2,7 +2,7 @@
 
 Browse tracks and albums, search for tracks and play them from your server. This native plugin runs with your user privileges. Build it only from source you trust.
 
-**Test data only.** Use a disposable account and a synthetic library. The honeyamp 0.4.0 development build at 18f6a53 can expose stream URLs containing your key to local API clients. Wait for a player update before connecting a personal library.
+Use [honeyamp at 83bb434](https://github.com/archhaze24/honeyamp/tree/83bb4347baf2ecdf77565b057d54cbddc0664b71) for both the player and the packaging tool. Test with a disposable account and a synthetic library first.
 
 ## Before you connect
 
@@ -19,7 +19,7 @@ cargo build --locked --release -p honeyamp-navidrome
 cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp-plugins --example pack -- plugins/navidrome/plugin.json target/release/honeyamp-navidrome navidrome.hamp
 ```
 
-Use this build to test the catalog. Files over 256 KiB fail to play on stock Navidrome 0.65.0. Two experimental options require an upcoming player update that can read a track in one request without seeking. After updating, append `--features sequential` to the build command for originals or `--features mp3` for server conversion to MP3 at up to 128 kbps.
+By default, the plugin requests the original file. To have Navidrome convert tracks to MP3 at up to 128 kbps, append `--features mp3` to the `cargo build` command before packaging. Both modes use one continuous response per track. You cannot seek within a track.
 
 ## Connect
 

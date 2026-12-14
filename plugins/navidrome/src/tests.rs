@@ -71,16 +71,18 @@ fn resolve_checks_identity_and_has_no_local_fallback() {
     let stream = &result["stream"];
     assert_eq!(stream["duration_ms"], 38000);
     assert_eq!(stream["extension"], if cfg!(feature = "mp3") { "mp3" } else { "flac" });
-    assert_eq!(stream.get("sequential").is_some(), cfg!(feature = "sequential"));
+    assert_eq!(stream["sequential"], true);
     let url = stream["url"].as_str().unwrap();
     assert!(url.starts_with("https://music.example.org/rest/stream.view?"));
     assert!(url.contains(if cfg!(feature = "mp3") { "&format=mp3&maxBitRate=128&" } else { "&format=raw&" }));
     assert!(url.ends_with(&fake(HOST).unwrap()));
     assert!(result.get("track_key").is_none());
-    if !cfg!(feature = "sequential") {
-        let saved = request.reply(result).unwrap().into_value();
-        assert!(saved["stream"].get("url").is_none());
-    }
+    let reply = request.reply(result).unwrap();
+    assert!(!format!("{reply:?}").contains(&fake(HOST).unwrap()));
+    let saved = reply.into_value();
+    assert_eq!(saved["stream"]["sequential"], true);
+    assert!(saved["stream"].get("url").is_none());
+    assert!(!saved.to_string().contains(&fake(HOST).unwrap()));
 }
 
 #[test]
