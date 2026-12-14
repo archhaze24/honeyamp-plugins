@@ -1,5 +1,5 @@
 use super::*;
-use std::fs::{self, File};
+use std::fs;
 use tempfile::tempdir;
 
 fn defaults() -> Settings {
@@ -13,17 +13,17 @@ fn defaults() -> Settings {
 }
 
 fn step(method: &str, params: Value) -> Result<Value, String> {
-    handle(Request { method: method.into(), params })
+    Session::default().handle(Request { method: method.into(), params })
 }
 
 #[test]
 fn actions_request_only_the_data_they_use() {
-    for action in ["run", "preview", "doctor", "status", "cancel"] {
-        let v = step("action.run", json!({"action":action})).unwrap();
+    for action in ["run", "preview", "doctor", "lyrics"] {
+        let v = step("action.run", json!({"action":action,"context":{"data_dir":std::env::temp_dir()}})).unwrap();
         assert_eq!(v["$call"]["method"], "settings.get");
     }
     for action in ["track", "album"] {
-        let v = step("action.run", json!({"action":action})).unwrap();
+        let v = step("action.run", json!({"action":action,"context":{"data_dir":std::env::temp_dir()}})).unwrap();
         assert_eq!(v["$call"]["method"], "player.state");
         let v = step("resume", json!({"state":v["$call"]["state"],"result":{"current":{"title":"First"}}})).unwrap();
         assert_eq!(v["$call"]["method"], "settings.get");
@@ -79,23 +79,28 @@ fn requires_opt_in_and_local_tags_and_keeps_option_like_text_in_one_argument() {
 }
 
 #[test]
-fn cancellation_targets_only_the_locked_run_and_detects_a_crash() {
+fn menu_passes_selection_without_querying_playback() {
+    let selection = json!({"kind":"album","tracks":[{"path":"/music/01.flac","id":"one"}]});
+    let v = step(
+        "action.run",
+        json!({"action":"lyrics","context":{"selection":selection,"data_dir":std::env::temp_dir()}}),
+    )
+    .unwrap();
+    assert_eq!(v["$call"]["state"]["selection"], selection);
+    assert_eq!(v["$call"]["method"], "settings.get");
+    assert!(step("action.tick", json!({})).is_err());
+    assert_eq!(step("action.cancel", json!({})).unwrap(), json!({}));
+}
+
+#[test]
+fn menu_scopes_fetch_to_selected_folder_even_with_a_different_lyrics_root() {
     let dir = tempdir().unwrap();
-    let root = dir.path();
-    let lock = File::create(root.join("job.lock")).unwrap();
-    lock.try_lock().unwrap();
-    let status = root.join("status.json");
-    let mut s = json!({"id":"first","version":1,"pid":123,"status":"running","message":"Encoding 1/2","plan":"","warning":"","error":""});
-    fs::write(&status, s.to_string()).unwrap();
-    assert!(job::start(root, Command::new("unused")).unwrap_err().contains("busy"));
-    assert!(job::inspect(root, true).unwrap().contains("requested"));
-    assert_eq!(fs::read_to_string(root.join("cancel")).unwrap(), "first");
-    s["id"] = json!("second");
-    fs::write(&status, s.to_string()).unwrap();
-    assert!(job::inspect(root, false).unwrap().contains("Encoding"));
-    drop(lock);
-    assert!(job::inspect(root, true).is_err());
-    s["version"] = json!(2);
-    fs::write(&status, s.to_string()).unwrap();
-    assert!(job::inspect(root, false).unwrap_err().contains("Unsupported"));
+    let mut config = configured(dir.path());
+    config.lyrics = "~/Out".into();
+    config.online = true;
+    let folder = dir.path().join("In Box");
+    let track = json!({"source":"local","title":"First","artist":"A","album":"B","duration_ms":48000,"folder":folder});
+    let cmd = config.command(dir.path(), dir.path(), "lyrics", &track).unwrap();
+    assert!(cmd.get_args().any(|a| a == folder));
+    assert!(!cmd.get_args().any(|a| a == "--whole-album"));
 }

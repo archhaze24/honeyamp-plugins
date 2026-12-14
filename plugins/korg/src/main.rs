@@ -1,5 +1,5 @@
-use honeyamp_plugin_sdk::{Request, Value, export};
-use serde::Deserialize;
+use honeyamp_plugin_sdk::{Request, Value, run_session};
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -8,7 +8,7 @@ mod job;
 #[cfg(test)]
 mod tests;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Settings {
     binary: String,
     home: String,
@@ -82,14 +82,20 @@ impl Settings {
                     cmd.arg("--dry-run");
                 }
             }
-            "track" | "album" => {
+            "track" | "album" | "lyrics" => {
                 if !self.online {
-                    return Err("Enable Allow Korg lyrics requests in Settings → Korg first.".into());
+                    return Err("Turn on 'Allow Korg lyrics requests' in Settings → Korg.".into());
                 }
                 if track["source"] != "local" {
                     return Err("Play a local track first.".into());
                 }
-                let root = if self.lyrics.is_empty() { &self.destination } else { &self.lyrics };
+                let root = if action == "lyrics" {
+                    track["folder"].as_str().ok_or("Missing track folder.")?
+                } else if self.lyrics.is_empty() {
+                    &self.destination
+                } else {
+                    &self.lyrics
+                };
                 let root = path(home, root, "Lyrics folder")?;
                 if !root.is_dir() {
                     return Err("Choose an existing Lyrics folder.".into());
@@ -114,40 +120,68 @@ impl Settings {
     }
 }
 
-fn settings(action: &str, track: &Value) -> Value {
-    json!({"$call":{"method":"settings.get","params":{},"state":{"action":action,"track":track}}})
+#[derive(Default)]
+struct Session {
+    job: Option<job::Client>,
 }
 
-fn handle(request: Request) -> Result<Value, String> {
-    let p = request.params;
-    match request.method.as_str() {
-        "action.run" => match p["action"].as_str() {
-            Some("track" | "album") => {
-                Ok(json!({"$call":{"method":"player.state","params":{},"state":{"playing":p["action"]}}}))
+impl Session {
+    fn handle(&mut self, request: Request) -> Result<Value, String> {
+        let p = request.params;
+        match request.method.as_str() {
+            "action.run" => {
+                let action = p["action"].as_str().ok_or("Missing action.")?;
+                let dir = p["context"]["data_dir"]
+                    .as_str()
+                    .map(PathBuf::from)
+                    .filter(|p| p.is_absolute())
+                    .ok_or("Korg needs a player profile folder.")?;
+                if matches!(action, "status" | "cancel") {
+                    return job::inspect(&dir, action == "cancel");
+                }
+                let mut state = json!({"action":action,"dir":dir});
+                match action {
+                    "track" | "album" => {
+                        return Ok(json!({"$call":{"method":"player.state","params":{},"state":state}}));
+                    }
+                    "lyrics" => state["selection"] = p["context"]["selection"].clone(),
+                    "run" | "preview" | "doctor" => {}
+                    _ => return Err("Unknown Korg action.".into()),
+                }
+                Ok(settings(state))
             }
-            Some(action @ ("preview" | "run" | "doctor" | "status" | "cancel")) => Ok(settings(action, &Value::Null)),
-            _ => Err("Unknown Korg action.".into()),
-        },
-        "resume" => {
-            let state = &p["state"];
-            if let Some(action) = state["playing"].as_str() {
-                return Ok(settings(action, &p["result"]["current"]));
+            "resume" => {
+                let mut state = p["state"].clone();
+                if matches!(state["action"].as_str(), Some("track" | "album")) && state.get("track").is_none() {
+                    state["track"] = p["result"]["current"].clone();
+                    return Ok(settings(state));
+                }
+                state["config"] = p["result"].clone();
+                self.job = Some(job::Client::start(serde_json::from_value(state).map_err(|e| e.to_string())?)?);
+                self.tick()
             }
-            let action = state["action"].as_str().ok_or("Missing action.")?;
-            let config: Settings = serde_json::from_value(p["result"].clone()).map_err(|e| e.to_string())?;
-            let home = config.home()?;
-            let dir = home.join(".honeyamp-korg");
-            if dir.is_symlink() {
-                return Err("The Korg job directory cannot be a symbolic link.".into());
+            "action.tick" => self.tick(),
+            "action.cancel" => {
+                self.job.take();
+                Ok(json!({}))
             }
-            let message = match action {
-                "status" | "cancel" => job::inspect(&dir, action == "cancel")?,
-                _ => job::start(&dir, config.command(&home, &dir, action, &state["track"])?)?,
-            };
-            Ok(json!({"message":message}))
+            _ => Err("Use a Korg action.".into()),
         }
-        _ => Err("Use action.run.".into()),
+    }
+
+    fn tick(&mut self) -> Result<Value, String> {
+        self.job.as_mut().ok_or("No active Korg job.")?.tick()
     }
 }
 
-export!(handle);
+fn settings(state: Value) -> Value {
+    json!({"$call":{"method":"settings.get","params":{},"state":state}})
+}
+
+fn main() -> std::io::Result<()> {
+    if std::env::args_os().nth(1).is_some_and(|s| s == "--worker") {
+        return job::worker();
+    }
+    let mut session = Session::default();
+    run_session(move |r| session.handle(r))
+}

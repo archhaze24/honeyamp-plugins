@@ -1,0 +1,148 @@
+//! Exercise the real session protocol and the worker's lifetime without a player.
+use serde_json::{Value, json};
+use std::fs;
+use std::io::{BufRead, BufReader, Write};
+use std::path::Path;
+use std::process::{Child, ChildStdout, Command, Stdio};
+use std::time::{Duration, Instant};
+
+struct Guest {
+    child: Child,
+    output: BufReader<ChildStdout>,
+}
+
+impl Guest {
+    fn new() -> Self {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_honeyamp-korg"))
+            .env_clear()
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let output = BufReader::new(child.stdout.take().unwrap());
+        Self { child, output }
+    }
+
+    fn send(&mut self, method: &str, params: Value) -> Value {
+        let request = json!({"api":1,"method":method,"params":params});
+        writeln!(self.child.stdin.as_mut().unwrap(), "{request}").unwrap();
+        let mut line = String::new();
+        self.output.read_line(&mut line).unwrap();
+        let reply: Value = serde_json::from_str(&line).unwrap();
+        assert!(reply.get("error").is_none(), "{reply}");
+        reply["result"].clone()
+    }
+
+    fn start(&mut self, action: &str, root: &Path, selection: Value, binary: &Path) -> Value {
+        let v = self.send("action.run", json!({"action":action,"context":{"data_dir":root,"selection":selection}}));
+        assert_eq!(v["$call"]["method"], "settings.get");
+        let settings = json!({"binary":binary,"home":root,"source":root.join("source"),
+            "destination":root.join("dest"),"lyrics":"","online":action=="lyrics","full":false,"jobs":1,"bitrate":160});
+        self.send("resume", json!({"state":v["$call"]["state"],"result":settings}))
+    }
+
+    fn finish(&mut self, mut reply: Value) -> Value {
+        let start = Instant::now();
+        while let Some(ms) = reply["next_ms"].as_u64() {
+            assert!(start.elapsed() < Duration::from_secs(60));
+            std::thread::sleep(Duration::from_millis(ms));
+            reply = self.send("action.tick", json!({}));
+        }
+        reply
+    }
+}
+
+impl Drop for Guest {
+    fn drop(&mut self) {
+        self.child.stdin.take();
+        self.child.wait().unwrap();
+    }
+}
+
+#[test]
+fn existing_lyrics_skip_external_requests_across_discs() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut tracks = vec![];
+    for disc in ["CD1", "CD2"] {
+        let dir = tmp.path().join(disc);
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("01.flac");
+        fs::write(&path, []).unwrap();
+        fs::write(path.with_extension("lrc"), "notes").unwrap();
+        tracks.push(json!({"path":path}));
+    }
+    let mut guest = Guest::new();
+    let first = guest.start("lyrics", tmp.path(), json!({"kind":"album","tracks":tracks}), &tmp.path().join("missing"));
+    let last = guest.finish(first);
+    assert_eq!(last["message"], "Lyrics: 0 saved, 2 kept, 0 unavailable");
+    assert_eq!(last["rescan"], false);
+}
+
+#[test]
+#[ignore = "set KORG_TEST_BIN to a machine-v1 executable and install ffmpeg and opusenc"]
+fn session_loss_stops_korg_and_next_import_resumes() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let album = root.join("source/Album");
+    fs::create_dir_all(&album).unwrap();
+    fs::create_dir(root.join("dest")).unwrap();
+    let binary = fs::canonicalize(std::env::var_os("KORG_TEST_BIN").unwrap()).unwrap();
+    let track = album.join("1.flac");
+    assert!(
+        Command::new("ffmpeg")
+            .args([
+                "-nostdin",
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=duration=120",
+                "-metadata",
+                "title=Tone",
+                "-metadata",
+                "album=Album",
+                "-metadata",
+                "artist=Fixture"
+            ])
+            .arg(&track)
+            .status()
+            .unwrap()
+            .success()
+    );
+    for i in 2..=6 {
+        fs::copy(&track, album.join(format!("{i}.flac"))).unwrap();
+    }
+    let mut guest = Guest::new();
+    let preview = guest.start("preview", root, Value::Null, &binary);
+    assert_eq!(guest.finish(preview)["rescan"], false);
+    assert!(!root.join("dest/Album").exists());
+    drop(guest);
+    let mut guest = Guest::new();
+    let first = guest.start("run", root, Value::Null, &binary);
+    assert!(first["next_ms"].is_u64());
+    let start = Instant::now();
+    let wait = || {
+        assert!(start.elapsed() < Duration::from_secs(30));
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    let encoded = root.join("dest/Album/1.opus");
+    while !encoded.exists() {
+        wait();
+    }
+    guest.child.kill().unwrap();
+    drop(guest);
+    let status = || serde_json::from_slice::<Value>(&fs::read(root.join("job.json")).unwrap()).unwrap();
+    while status()["progress"].is_object() {
+        wait();
+    }
+    assert!(status()["result"]["error"].as_str().unwrap().contains("Cancelled"));
+    assert!(root.join("dest/Album/.korg-incomplete").is_file());
+    let mtime = encoded.metadata().unwrap().modified().unwrap();
+    let mut guest = Guest::new();
+    let first = guest.start("run", root, Value::Null, &binary);
+    assert_eq!(guest.finish(first)["rescan"], true);
+    assert_eq!(mtime, encoded.metadata().unwrap().modified().unwrap());
+    assert!(root.join("dest/Album/6.opus").is_file());
+    assert!(!root.join("dest/Album/.korg-incomplete").exists());
+}
