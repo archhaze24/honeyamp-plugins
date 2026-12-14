@@ -1,6 +1,6 @@
 [package]
 name = "honeyamp-yandex-music"
-version = "0.1.0"
+version = "0.2.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -11,6 +11,6 @@ name = "yandex-music"
 path = "src/main.rs"
 
 [dependencies]
-honeyamp-plugin-sdk.workspace = true
+honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "b59da8ac87b49871397298b28cf2c2cc700e58e0" }
 serde.workspace = true
 serde_json.workspace = true

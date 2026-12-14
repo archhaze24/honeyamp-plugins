@@ -1,6 +1,8 @@
 use honeyamp_plugin_sdk::{Request, Value, export};
 use serde_json::json;
 use std::fmt::Write;
+mod bookmarks;
+mod cache;
 mod catalog;
 
 type Reply = Result<Value, String>;
@@ -10,7 +12,22 @@ const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 
 fn handle(request: Request) -> Reply {
     let v = request.params;
+    if request.method == "action.run" && v["action"] == "bookmark" {
+        return bookmarks::toggle(&v["context"]["selection"]);
+    }
     if request.method == "resume" {
+        if let Some(reply) = cache::resume(&v) {
+            return reply;
+        }
+        if v["error"].is_object() {
+            return Err(match v["error"]["code"].as_str() {
+                Some("stale_revision") => "Bookmarks changed. Reopen the tab and try again.",
+                Some("quota_exceeded") => "Bookmark storage is full.",
+                _ if v["state"]["op"] == "write" => "Could not save bookmarks.",
+                _ => "Cannot reach Yandex Music. Check network access and try again.",
+            }
+            .into());
+        }
         return resume(&v["state"], &v["result"]);
     }
     let p = &v["params"];
@@ -39,8 +56,21 @@ fn handle(request: Request) -> Reply {
     };
     match method {
         "describe" => Ok(json!({"name":"Yandex Music","icon":"cloud","search":true,"tabs":[
-            {"id":"chart","title":"Chart"},{"id":"saved","title":"Saved pages"}]})),
-        "browse" if p["tab"] == "chart" => detail(CHART, page),
+            {"id":"chart","title":"Chart"},{"id":"albums","title":"Chart albums"},
+            {"id":"artists","title":"Chart artists"},{"id":"picks","title":"Public playlists"},
+            {"id":"bookmarks","title":"Bookmarks"},
+            {"id":"saved","title":"Saved pages"}]})),
+        "browse" if p["tab"] == "chart" => cache::first(detail(CHART, page)?, "chart", page),
+        "browse" if p["tab"] == "picks" => cache::first(playlists("414787002", page)?, "picks", page),
+        "browse" if p["tab"] == "bookmarks" => bookmarks::read(page),
+        "browse" if p["tab"] == "albums" || p["tab"] == "artists" => {
+            let op = if p["tab"] == "albums" { "chart-albums" } else { "chart-artists" };
+            cache::first(
+                get(format!("/users/414787002/playlists/1076?page={page}&page-size=18"), op, page, CHART)?,
+                op,
+                page,
+            )
+        }
         "browse" if p["tab"] == "saved" && page == 0 => {
             Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"pins"}}}))
         }
@@ -54,12 +84,16 @@ fn handle(request: Request) -> Reply {
                     ["album", a, "track", t] if digits(a) => format!("track:{t}"),
                     [kind @ ("album" | "artist" | "track"), n] => format!("{kind}:{n}"),
                     ["users", u, "playlists", k] => format!("playlist:{u}:{k}"),
+                    ["users", u, "playlists"] => return playlists(u, page),
                     _ => return Err("Unsupported Yandex Music link".into()),
                 };
                 return detail(&id, page);
             }
             if public_id(query) {
                 return detail(query, page);
+            }
+            if let Some(uid) = query.strip_prefix("playlists:") {
+                return playlists(uid.trim(), page);
             }
             let (kind, term) = query.split_once(':').filter(|(k, _)| TYPES.contains(k)).unwrap_or(("track", query));
             search(kind, term.trim(), page)
@@ -93,8 +127,10 @@ fn public_id(id: &str) -> bool {
 }
 
 fn get(path: String, op: &str, page: u32, arg: &str) -> Reply {
-    Ok(json!({"$call":{"method":"http.get","params":{"host":"api.music.yandex.net","path":path},
-        "state":{"op":op,"page":page,"arg":arg}}}))
+    Ok(
+        json!({"$call":{"method":"http.get","on_error":true,"params":{"host":"api.music.yandex.net","path":path,"include_status":true},
+        "state":{"op":op,"page":page,"arg":arg}}}),
+    )
 }
 
 fn search(kind: &str, term: &str, page: u32) -> Reply {
@@ -110,6 +146,13 @@ fn search(kind: &str, term: &str, page: u32) -> Reply {
         }
     }
     get(format!("/search?type={kind}&text={encoded}&page={page}&page-size={SIZE}"), kind, page, term)
+}
+
+fn playlists(uid: &str, page: u32) -> Reply {
+    if !digits(uid) {
+        return Err("Use a numeric user ID for public playlists.".into());
+    }
+    get(format!("/users/{uid}/playlists/list?page={page}&page-size=18"), "public", page, uid)
 }
 
 fn detail(id: &str, page: u32) -> Reply {
@@ -133,7 +176,9 @@ fn detail(id: &str, page: u32) -> Reply {
         [kind, n] if digits(n) => match *kind {
             "album" => get(format!("/albums/{n}/with-tracks?{paging}"), "record", page, id),
             "artist" => get(format!("/artists/{n}/tracks?{paging}"), "songs", page, id),
+            "profile" => get(format!("/artists/{n}/similar"), "profile", page, id),
             "records" => get(format!("/artists/{n}/direct-albums?{paging}"), "records", page, id),
+            "appearances" => get(format!("/artists/{n}/also-albums?{paging}"), "records", page, id),
             "artists" => get(format!("/artists/{n}/similar"), "artists", page, id),
             "related" => get(format!("/tracks/{n}/similar"), "related", page, id),
             "track" if page == 0 => get(format!("/tracks/{n}"), "info", page, id),
@@ -189,10 +234,42 @@ fn row(kind: &str, v: &Value) -> Option<Value> {
         names.insert(0, "Unavailable".into());
     }
     let mut item = link(&id, kind, &title, &names.join(" · ").chars().take(512).collect::<String>());
+    if let Some(url) = artwork(v) {
+        item["artwork"] = json!(url);
+    }
     if let Some(ms) = v["durationMs"].as_u64() {
         item["duration_ms"] = json!(ms);
     }
     Some(item)
+}
+
+fn artwork(v: &Value) -> Option<String> {
+    let uri = [&v["coverUri"], &v["ogImage"], &v["cover"]["uri"]].into_iter().find_map(Value::as_str)?;
+    let (bucket, tail) = uri.strip_prefix("avatars.yandex.net/")?.split_once('/')?;
+    if !matches!(bucket, "get-music-content" | "get-music-user-playlist") {
+        return None;
+    }
+    let path = match tail.split_once('?') {
+        Some((base, version)) if digits(version) => base,
+        Some(_) => return None,
+        None => tail,
+    }
+    .strip_suffix("/%%")?;
+    if path.len() > 400
+        || !path.split('/').all(|segment| {
+            !matches!(segment, "" | "." | "..")
+                && segment.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
+        })
+    {
+        return None;
+    }
+    Some(format!("https://avatars.yandex.net/{bucket}/{path}/300x300"))
+}
+
+fn grid(items: Vec<Value>, more: bool, page: u64) -> Reply {
+    let mut reply = finish(items, more, page)?;
+    reply["layout"] = json!("grid");
+    Ok(reply)
 }
 
 fn array(v: &Value) -> &[Value] {
@@ -247,6 +324,21 @@ fn resume(state: &Value, result: &Value) -> Reply {
     let op = state["op"].as_str().ok_or("Missing operation")?;
     let page = state["page"].as_u64().unwrap_or_default().min(u32::MAX as u64);
     let arg = state["arg"].as_str().unwrap_or_default();
+    if matches!(op, "bookmarks" | "toggle" | "write") {
+        return bookmarks::resume(state, result);
+    }
+    match result["status"].as_u64() {
+        Some(401 | 403) => return Err("This page is not publicly available.".into()),
+        Some(404) => return Err("Yandex Music could not find this page.".into()),
+        Some(429) => {
+            return Err(match result["retry_after_seconds"].as_u64() {
+                Some(n) => format!("Too many requests. Try again in {n} seconds."),
+                None => "Too many requests. Try again later.".into(),
+            });
+        }
+        Some(200..=299) | None => (),
+        Some(_) => return Err("Yandex Music could not load this page.".into()),
+    }
     if op == "matches" {
         return match_files(state.clone(), result);
     }
@@ -281,6 +373,48 @@ fn resume(state: &Value, result: &Value) -> Reply {
     let body = catalog::parse(op, result["text"].as_str().ok_or("Missing response")?)
         .map_err(|_| "Invalid catalog response")?;
     let v = body.get("result").ok_or("Catalog unavailable")?;
+    if op == "public" {
+        let rows = v.as_array().ok_or("Missing public playlists")?;
+        let items = rows
+            .iter()
+            .filter(|x| x["visibility"] == "public" && number(&x["uid"]).as_deref() == Some(arg))
+            .filter_map(|x| row("playlist", x))
+            .take(18)
+            .collect();
+        return grid(items, rows.len() == 18, page);
+    }
+    if op == "profile" {
+        let artist = &v["artist"];
+        let mut card = row("artist", artist).ok_or("Artist unavailable")?;
+        card["open"] = json!(false);
+        let counts = &artist["counts"];
+        let mut items = vec![card];
+        for (field, kind, title) in [
+            ("tracks", "artist", "Tracks"),
+            ("directAlbums", "records", "Albums"),
+            ("alsoAlbums", "appearances", "Also appears on"),
+        ] {
+            if let Some(n) = counts[field].as_u64().filter(|n| *n > 0) {
+                let id = arg.replace("profile:", &format!("{kind}:"));
+                items.push(link(&id, "collection", &format!("{title} · {n}"), "Open list"));
+            }
+        }
+        items.push(link(&arg.replace("profile:", "artists:"), "collection", "Similar artists", "Open grid"));
+        return finish(items, false, 0);
+    }
+    if matches!(op, "chart-albums" | "chart-artists") {
+        let (key, kind) = if op == "chart-albums" { ("albums", "album") } else { ("artists", "artist") };
+        let mut seen = std::collections::BTreeSet::new();
+        let rows = array(&v["tracks"])
+            .iter()
+            .flat_map(|x| array(&x["track"][key]))
+            .filter_map(|x| row(kind, x))
+            .filter(|item| seen.insert(label(&item["id"])))
+            .take(100)
+            .collect();
+        let total = v["pager"]["total"].as_u64().ok_or("Missing chart size")?;
+        return grid(rows, (page + 1) * 18 < total, page);
+    }
     if op == "info" {
         let t = &v[0];
         let title = label(&t["title"]);
@@ -311,6 +445,7 @@ fn resume(state: &Value, result: &Value) -> Reply {
         "record" => ("track", array(&v["volumes"]).iter().flat_map(array).collect()),
         "songs" => {
             if page == 0 {
+                items.push(link(&arg.replace("artist:", "profile:"), "collection", "Artist details", arg));
                 items.push(link(&arg.replace("artist:", "records:"), "collection", "Albums", arg));
                 items.push(link(&arg.replace("artist:", "artists:"), "collection", "Similar artists", arg));
             }
@@ -321,7 +456,8 @@ fn resume(state: &Value, result: &Value) -> Reply {
             let (kind, key) = if op == "artists" { ("artist", "similarArtists") } else { ("track", "similarTracks") };
             let rows = array(&v[key]);
             items.extend(rows.iter().skip((page * SIZE) as usize).take(SIZE as usize).filter_map(|x| row(kind, x)));
-            return finish(items, (page + 1) * SIZE < rows.len() as u64, page);
+            let more = (page + 1) * SIZE < rows.len() as u64;
+            return if kind == "artist" { grid(items, more, page) } else { finish(items, more, page) };
         }
         k if TYPES.contains(&k) => {
             if page == 0 && arg.chars().count() <= 240 {
@@ -368,7 +504,7 @@ fn resume(state: &Value, result: &Value) -> Reply {
                 .unwrap_or_else(|| json!({"id":format!("missing:{page}:{i}"),"kind":"track","title":"Unavailable"})),
         );
     }
-    finish(items, more, page)
+    if kind == "track" { finish(items, more, page) } else { grid(items, more, page) }
 }
 
 export!(handle);

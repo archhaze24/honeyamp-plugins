@@ -1,4 +1,4 @@
-//! Skip artwork, labels and other nested payloads within the Wasm instruction budget.
+//! Keep just the catalog fields needed by the player.
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -10,6 +10,8 @@ struct Envelope<T> {
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Item {
+    cover_uri: Option<String>,
+    og_image: Option<String>,
     id: Option<Value>,
     title: Option<String>,
     name: Option<String>,
@@ -28,6 +30,8 @@ struct Item {
 struct Artist {
     id: Option<Value>,
     name: Option<String>,
+    #[serde(rename = "ogImage")]
+    image: Option<String>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -73,6 +77,8 @@ struct Song {
     title: Option<String>,
     artists: Option<Vec<Artist>>,
     duration_ms: Option<u64>,
+    cover_uri: Option<String>,
+    available: Option<bool>,
 }
 
 fn select<T: serde::de::DeserializeOwned + Serialize>(text: &str) -> serde_json::Result<Value> {
@@ -90,7 +96,7 @@ pub fn parse(op: &str, text: &str) -> serde_json::Result<Value> {
                 json!({"result":{"similarArtists":body.result.similar_artists,"similarTracks":body.result.similar_tracks}}),
             )
         }
-        "info" => serde_json::from_str(text),
+        "info" | "chart-albums" | "chart-artists" | "public" | "profile" => serde_json::from_str(text),
         _ => select::<Results>(text),
     }
 }

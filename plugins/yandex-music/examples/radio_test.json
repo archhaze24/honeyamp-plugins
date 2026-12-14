@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "test.yandex-radio",
+  "name": "Radio test tones",
+  "version": "0.1.0",
+  "author": "archhaze24",
+  "author_link": "https://github.com/archhaze24",
+  "runtime": "wasm",
+  "license": "GPL-3.0-or-later",
+  "repository": "https://github.com/archhaze24/honeyamp-plugins",
+  "permissions": [{ "network": "raw.githubusercontent.com" }],
+  "provides": {
+    "honeyamp.music-source": "1.0.0",
+    "honeyamp.playback": "1.1.0",
+    "honeyamp.radio": "1.0.0"
+  }
+}
