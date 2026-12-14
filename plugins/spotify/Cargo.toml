@@ -1,13 +1,16 @@
 [package]
 name = "honeyamp-spotify"
-version = "0.1.0"
+version = "0.2.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 publish = false
 
+[dev-dependencies]
+honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "b59da8ac87b49871397298b28cf2c2cc700e58e0" }
+
 [dependencies]
-honeyamp-plugin-sdk.workspace = true
+honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "b59da8ac87b49871397298b28cf2c2cc700e58e0" }
 serde.workspace = true
 serde_json.workspace = true
 base64 = "0.22"

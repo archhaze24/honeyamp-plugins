@@ -1,0 +1,138 @@
+use super::*;
+use honeyamp_plugins::source::{Page, Request as Source};
+const KEY: &str = "0123456789012345678901";
+
+fn call(method: &str, params: Value) -> Value {
+    let req = json!({"api":1,"method":method,"params":params});
+    let bytes = honeyamp_plugin_sdk::invoke(req.to_string().as_bytes(), handle);
+    serde_json::from_slice(&bytes).unwrap()
+}
+
+fn source(method: &str, params: Value, settings: Value) -> Value {
+    let start = call("interface.call", json!({"interface":"honeyamp.music-source","method":method,"params":params}));
+    let effect = &start["result"]["$call"];
+    assert_eq!(effect["method"], "settings.get");
+    call("resume", json!({"state":effect["state"],"result":settings}))
+}
+
+#[test]
+fn saved_album_through_sdk() {
+    let result = source("browse", json!({"tab":"albums"}), json!({"page-size":5}));
+    let effect = &result["result"]["$call"];
+    assert_eq!(effect["method"], "account.request");
+    assert_eq!(effect["params"]["path"], "/v1/me/albums?limit=5&offset=0");
+    let album = json!({"name":"Example\nAlbum","type":"album","id":KEY,"images":[{"width":300,"url":"https://i.scdn.co/image/sample"}]});
+    let body = json!({"items":[{"album":album}],"next":"https://invalid.example/never-follow"});
+    let out = call("resume", json!({"state":effect["state"],"result":{"status":200,"text":body.to_string()}}));
+    let page: Page = serde_json::from_value(out["result"].clone()).unwrap();
+    assert_eq!(page.next_cursor.as_deref(), Some("5"));
+    assert_eq!(page.items[0].title, "Example Album");
+    assert_eq!(page.items[0].artwork.as_ref().unwrap().as_str(), "https://i.scdn.co/image/sample");
+    assert!(!page.items[0].play);
+    Source::Browse { tab: "albums".into(), cursor: None }.reply(out["result"].clone()).unwrap();
+}
+
+#[test]
+fn search_bounds_and_encoding() {
+    let result = source("search", json!({"query":"x&market=US #музыка","cursor":"998"}), json!({}));
+    let path = result["result"]["$call"]["params"]["path"].as_str().unwrap();
+    assert!(path.starts_with("/v1/search?q=x%26market%3DUS+%23%"));
+    assert!(path.ends_with("limit=2&offset=998"));
+    for cursor in ["-1", "1000", "0&limit=1"] {
+        assert!(source("search", json!({"query":"a","cursor":cursor}), json!({}))["error"].is_string());
+    }
+}
+
+#[test]
+fn album_failure_stays_in_source_and_retries() {
+    let state = json!({"view":"albums","offset":0,"limit":5});
+    for error in [json!({"code":"host_error"}), json!({"code":"sign_in_required"})] {
+        let page = resume(&json!({"state":state,"error":error})).unwrap();
+        let again = source("detail", json!({"id":page["items"][0]["id"]}), json!({}));
+        assert_eq!(again["result"]["$call"]["params"]["path"], "/v1/me/albums?limit=10&offset=0");
+    }
+    for status in [401, 403, 404, 429, 500] {
+        assert!(resume(&json!({"state":{"command":true},"result":{"status":status}})).is_err())
+    }
+    assert!(resume(&json!({"state":{"command":true},"result":{"status":204}})).unwrap()["message"].is_string());
+}
+
+#[test]
+fn selection_is_scoped_and_never_plays_a_sample() {
+    let invoke = |name: &str, kind: &str, id: &str| {
+        action(&json!({"action":name,"context":{"selection":{"kind":kind,"id":id}}}))
+    };
+    for kind in ["artist", "album", "playlist", "track"] {
+        let id = format!("{kind}:{KEY}");
+        let play = invoke("play-item", kind, &id).unwrap();
+        let params = &play["$call"]["params"];
+        assert_eq!(params["method"], "PUT");
+        assert_eq!(params["path"], "/v1/me/player/play");
+        let body = &params["body"];
+        assert_eq!(if kind == "track" { &body["uris"][0] } else { &body["context_uri"] }, &format!("spotify:{id}"));
+        let queue = invoke("queue-item", kind, &id);
+        assert_eq!(queue.is_ok(), kind == "track");
+        assert!(invoke("play-item", kind, &format!("sample:{id}")).unwrap()["$call"].is_null());
+    }
+    assert!(invoke("play-item", "album", &format!("track:{KEY}")).is_err());
+    assert!(invoke("play-item", "track", "track:../me").is_err());
+}
+
+#[test]
+fn pagination_keeps_occurrences() {
+    let settings = json!({"sample":true});
+    let list = source("browse", json!({"tab":"playlists"}), settings.clone());
+    let mut params = json!({"id":list["result"]["items"][0]["id"]});
+    let mut items = Vec::new();
+    for _ in 0..13 {
+        let page = source("detail", params.clone(), settings.clone());
+        items.extend(page["result"]["items"].as_array().unwrap().iter().cloned());
+        params["cursor"] = page["result"]["next_cursor"].clone();
+    }
+    assert!(params["cursor"].is_null());
+    assert_eq!(items.len(), 122);
+    assert_eq!(items[0], items[121]);
+    assert_eq!(items[120]["title"], "Unavailable item");
+    assert!(items.iter().all(|i| i["play"] != true));
+}
+
+#[test]
+fn followed_artists_and_track_relations() {
+    let settings = json!({"sample":true,"page-size":2});
+    let artists = source("browse", json!({"tab":"artists"}), settings.clone());
+    let cursor = &artists["result"]["next_cursor"];
+    let next = source("browse", json!({"tab":"artists","cursor":cursor}), settings.clone());
+    assert_ne!(artists["result"]["items"], next["result"]["items"]);
+    let query = source("search", json!({"query":"Track 119"}), settings.clone());
+    let detail = source("detail", json!({"id":query["result"]["items"][0]["id"]}), settings);
+    assert_eq!(detail["result"]["items"][0]["title"], "Demo album 011");
+    assert_eq!(detail["result"]["items"][1]["title"], "Demo artist 005");
+}
+
+#[test]
+fn seek_is_bounded_and_device_specific() {
+    let mut device = json!({"currently_playing_type":"track","device":{"id":"fixture&id"},"progress_ms":3000,"item":{"duration_ms":9000}});
+    for (name, target) in [("forward", 8999), ("backward", 0)] {
+        let effect = action(&json!({"action":name})).unwrap();
+        let state = &effect["$call"]["state"];
+        let req = resume(&json!({"state":state,"result":{"status":200,"text":device.to_string()}})).unwrap();
+        assert_eq!(
+            req["$call"]["params"]["path"],
+            format!("/v1/me/player/seek?position_ms={target}&device_id=fixture%26id")
+        );
+        assert!(resume(&json!({"state":state,"result":{"status":204}})).is_err());
+    }
+    device["device"]["is_restricted"] = true.into();
+    assert!(resume(&json!({"state":{"seek":"forward"},"result":{"status":200,"text":device.to_string()}})).is_err());
+}
+
+#[test]
+fn invalid_rows_are_inert() {
+    let data = json!({"items":[{"item":{"type":"track","name":"Test","id":KEY,"is_playable":false}},{"track":{"id":KEY,"name":"Local","type":"track","is_local":true}},null]});
+    let state = json!({"view":"playlist","offset":0,"limit":5});
+    let page = catalog::page(&state, &data).unwrap();
+    for row in page["items"].as_array().unwrap() {
+        assert!(catalog::split(row["id"].as_str().unwrap()).is_err());
+        assert_ne!(row["open"], true);
+    }
+}

@@ -2,12 +2,27 @@
   "api": 1,
   "id": "honeyamp.spotify",
   "name": "Spotify",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
   "permissions": [
-    "native_code"
+    "native_code",
+    {
+      "network": "accounts.spotify.com"
+    },
+    {
+      "network": "api.spotify.com"
+    },
+    {
+      "network": "i.scdn.co"
+    },
+    {
+      "network": "mosaic.scdn.co"
+    },
+    {
+      "network": "image-cdn-ak.spotifycdn.com"
+    }
   ],
   "provides": {
     "honeyamp.music-source": "1.0.0"
@@ -63,7 +78,7 @@
     },
     "discover": {
       "label": "Spotify · Discover",
-      "description": "Open Discover in the Spotify web player."
+      "description": "Open Home in the Spotify web player."
     },
     "search": {
       "label": "Spotify · Search",
@@ -83,19 +98,62 @@
     },
     "logout": {
       "label": "Spotify · Sign out",
-      "description": "Remove the Connect session from macOS Keychain."
+      "description": "Remove the Spotify session from this honeyamp profile.",
+      "mode": "logout"
+    },
+    "login": {
+      "mode": "login",
+      "label": "Spotify · Sign in",
+      "description": "Authorize Spotify in your browser."
+    },
+    "play-item": {
+      "targets": [
+        "item"
+      ],
+      "label": "Play on Spotify Connect",
+      "description": "Start this selection on your active Spotify device."
+    },
+    "queue-item": {
+      "targets": [
+        "item"
+      ],
+      "label": "Add to Spotify queue",
+      "description": "Append this track to the active Spotify device."
+    },
+    "open-item": {
+      "targets": [
+        "item"
+      ],
+      "label": "Open in Spotify",
+      "description": "Open this item on open.spotify.com on Mac."
+    },
+    "forward": {
+      "label": "Spotify Connect · Seek forward 15 seconds",
+      "description": "Move within the current Spotify track."
+    },
+    "backward": {
+      "label": "Spotify Connect · Seek backward 15 seconds",
+      "description": "Move within the current Spotify track."
     }
   },
   "settings": {
     "page-size": {
-      "label": "Demo page size",
-      "description": "Number of fictional items per page in the offline demo.",
-      "default": 20,
+      "label": "Page size",
+      "description": "Items per collection page. Reduce this for large responses.",
+      "default": 10,
       "kind": {
         "type": "integer",
-        "min": 5,
-        "max": 50
+        "min": 2,
+        "max": 10
       }
     }
+  },
+  "account": {
+    "client_id": "CLIENT_ID",
+    "authorization": "https://accounts.spotify.com/authorize",
+    "token_url": "https://accounts.spotify.com/api/token",
+    "api_host": "api.spotify.com",
+    "scope": "user-library-read playlist-read-private playlist-read-collaborative user-follow-read user-top-read user-read-playback-state user-modify-playback-state",
+    "port": 43687
   }
 }

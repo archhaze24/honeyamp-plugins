@@ -112,7 +112,7 @@ pub fn exchange(client: &str, fields: &[(&str, &str)], previous: Option<String>)
     Ok(updated)
 }
 
-fn problem(status: u16) -> &'static str {
+pub fn problem(status: u16) -> &'static str {
     match status {
         401 => LOGIN,
         403 => "Spotify refused control. Check Premium, app access and device restrictions.",
@@ -123,7 +123,7 @@ fn problem(status: u16) -> &'static str {
     }
 }
 
-fn command(action: &str) -> Result<(&'static str, bool)> {
+pub fn command(action: &str) -> Result<(&'static str, bool)> {
     Ok(match action {
         "play" => ("play", false),
         "pause" => ("pause", false),

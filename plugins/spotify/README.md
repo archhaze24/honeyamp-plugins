@@ -1,36 +1,46 @@
 # Spotify for honeyamp
 
-Control the active Spotify Connect device from honeyamp on macOS. Audio stays in Spotify. The optional music source is an offline demo with fictional tracks. It never imports your library or changes the honeyamp queue.
+Browse Spotify in honeyamp and control an active Spotify Connect device. Spotify plays the audio. The player bar, local queue and honeyamp playlists cannot play Spotify tracks. Starting Connect does not pause local audio.
+
+This experimental plugin targets macOS. You can try the sample library on Linux too. Live sign-in, artwork and device control still need testing with an authorized account. Review [Spotify's policy](https://developer.spotify.com/personal/documentation/policy) before using Spotify content or distributing an integration. The source shows text attribution and an item menu link. It has no slot for Spotify's logo.
 
 ## Build and install
 
-Install Rust with [rustup](https://rustup.rs). Clone [honeyamp](https://github.com/archhaze24/honeyamp) and [honeyamp-plugins](https://github.com/archhaze24/honeyamp-plugins/tree/feat/spotify) into sibling directories. For a fresh checkout, use `git clone -b feat/spotify https://github.com/archhaze24/honeyamp-plugins.git` and `git clone https://github.com/archhaze24/honeyamp.git`. In the fresh honeyamp directory run `git switch --detach 7362d6713346b54a7199d8292b549036aa4c5163` for the tested player. From the honeyamp-plugins root, run these commands. Choose a new output filename if spotify.hamp already exists.
+Use [rustup](https://rustup.rs) and the [required honeyamp revision](https://github.com/archhaze24/honeyamp/tree/b59da8ac87b49871397298b28cf2c2cc700e58e0). In a fresh clone of honeyamp, run `git switch --detach b59da8ac87b49871397298b28cf2c2cc700e58e0`. Follow the [Mac build guide](https://github.com/archhaze24/honeyamp/blob/b59da8ac87b49871397298b28cf2c2cc700e58e0/docs/getting-started.md#building-on-macos) to start the player. You can skip setup without choosing a music folder.
+
+In a directory outside honeyamp, get the plugins and build an offline sample with fictional data.
 
 ```sh
+git clone --branch feat/spotify https://github.com/archhaze24/honeyamp-plugins.git
+cd honeyamp-plugins
 cargo build --locked --release -p honeyamp-spotify
-cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp-plugins --example pack -- plugins/spotify/plugin.json target/release/honeyamp-spotify spotify.hamp
+cargo run --locked -p honeyamp-spotify --example spotify-pack -- sample target/release/honeyamp-spotify sample.hamp
 ```
 
-[Build and start honeyamp](https://github.com/archhaze24/honeyamp/blob/7362d6713346b54a7199d8292b549036aa4c5163/docs/getting-started.md#building-on-macos) at the tested revision (`0.4.0-dev+7362d67`). In Settings → Plugins → Installed, choose Install from file and select spotify.hamp. Enable it only if you trust the build. Native code runs as your user and can use the network independently of honeyamp’s network switch.
+Installing the sample is optional. In Settings, open Plugins, then Installed. Choose Install from file, select the package and enable it. Only approve builds you trust. Both packages run native code with your account's privileges. Select `honeyamp.spotify.sample` in the Music source menu on the Installed tab. Press `/`, type `track 119` and press Enter. Press Enter again to open the album and artist links. Sample actions never contact a device.
 
-## Connect on Mac
+## Connect your account
 
-With Spotify Premium, open the [dashboard](https://developer.spotify.com/dashboard), create a personal app and choose Web API. Copy its Client ID from app settings. Register exactly `http://127.0.0.1:43687/callback` as a redirect URI. Return to the honeyamp-plugins root. Replace CLIENT_ID with the public client ID. Keep the client secret out of the command.
+With Premium, create a personal Web API app in the [Spotify dashboard](https://developer.spotify.com/dashboard). Register exactly `http://127.0.0.1:43687/callback` as a redirect URI. In the same directory, replace CLIENT_ID with the public Client ID in the app settings. Never supply the client secret. Use a fresh output filename each time.
 
 ```sh
-target/release/honeyamp-spotify login CLIENT_ID
+cargo run --locked -p honeyamp-spotify --example spotify-pack -- CLIENT_ID target/release/honeyamp-spotify spotify.hamp
 ```
 
-Approve playback control in the browser within three minutes. Check the terminal for success. The plugin stores one session in macOS Keychain and refreshes it when needed. Allow the installed copy to access the Keychain item if prompted. Run login again to change accounts.
+Install and enable spotify.hamp as above. Enable network access in honeyamp Settings under Network. Press `:` in the player, type `plugin honeyamp.spotify login`, press Enter and approve access in the browser. The player stores and refreshes the session using the system credential store. Select `honeyamp.spotify` under Music source. If Albums shows a retry row, press Enter on it after sign-in.
 
-Start music in Spotify and select your device there. In honeyamp press `:`, type `plugin honeyamp.spotify pause` and press Enter. Replace `pause` with `play`, `previous`, `next`, `restart`, `shuffle`, `ordered`, `repeat-track`, `repeat-all` or `repeat-off`. `restart` seeks to the beginning of the track. To bind pause in the album grid to comma then s with the default leader, run `:open-config`, add `"<leader> s" = "plugin honeyamp.spotify pause"` under `[keymap.grid]` and run `:reload-config`.
+The plugin reads saved tracks and albums, followed artists, top tracks, playlists and playback state. It requests playback control. It cannot edit your Spotify library or playlists. Spotify playlists and Playlists · honeyamp are separate. If a response is too large, reduce Page size in the plugin settings. Spotify can hide editorial playlists.
 
-In the same command, the actions `library`, `liked`, `albums`, `artists`, `playlists`, `discover` and `search` open the Spotify web player. The browser has its own sign-in. Discover opens Home.
+## Listen on Spotify
 
-From the same directory, use `target/release/honeyamp-spotify play 'LINK'` with a Spotify track, album, artist or playlist link. Use `queue 'LINK'` for a track or `seek 45` to jump to 0:45. After a timeout, check playback before repeating a command.
+Select a device in Spotify and start playback there. In honeyamp, right-click a track, album, artist or playlist and choose Play on Spotify Connect. Add to Spotify queue accepts one track. Open in Spotify opens the web player on Mac. Enter browses details. Reopen Connect queue to refresh it.
 
-Before uninstalling, run `:plugin honeyamp.spotify logout` or `target/release/honeyamp-spotify logout` to remove the local session. Disabling the plugin leaves it in Keychain. Revoke access separately in [Spotify account settings](https://www.spotify.com/account/apps/).
+Press `:` and type `plugin honeyamp.spotify pause`. Replace `pause` with `play`, `previous`, `next`, `restart` for the start of the track, `forward` and `backward` for 15 seconds, `shuffle`, `ordered`, `repeat-track`, `repeat-all` and `repeat-off`. After a timeout, check the device before repeating a command.
 
-## Offline demo on Mac or Linux
+For a shortcut, run `:open-config`, add `"<leader> s" = "plugin honeyamp.spotify play-item"` under `[keymap.grid]` and run `:reload-config`. By default, press comma then s on a selection.
 
-Select honeyamp.spotify under Music source in Installed. In Demo playlists, press Enter to open the list. Press `/`, type `Track 119` and press Enter. Open the track to browse its artist and album. Adjust Demo page size in plugin settings. Select Local library to return to your music.
+## Upgrade and sign out
+
+Updating 0.1.0 requires fresh approval and sign-in. Its standalone Mac commands `login CLIENT_ID`, `play LINK`, `queue LINK`, `seek SECONDS` and `logout` still use a separate Keychain entry. Remove that old session with `target/release/honeyamp-spotify logout` if you no longer use it.
+
+Run `:plugin honeyamp.spotify logout` to sign out of the plugin. Disabling it also revokes local access. Revoke the grant separately in [Spotify account settings](https://www.spotify.com/account/apps/).
