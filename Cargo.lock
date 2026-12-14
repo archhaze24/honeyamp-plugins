@@ -296,7 +296,7 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugin-sdk"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=b59da8ac87b49871397298b28cf2c2cc700e58e0#b59da8ac87b49871397298b28cf2c2cc700e58e0"
+source = "git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6#18f6a53878f4125d6914e3293f1565c694628fd6"
 dependencies = [
  "serde",
  "serde_json",
@@ -328,10 +328,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "honeyamp-streaming-common"
+version = "0.1.0"
+source = "git+https://github.com/archhaze24/honeyamp-plugins?rev=41babd5755d1b5efb34400e621a9bcf80bdff2dd#41babd5755d1b5efb34400e621a9bcf80bdff2dd"
+
+[[package]]
 name = "honeyamp-yandex-music"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
- "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=b59da8ac87b49871397298b28cf2c2cc700e58e0)",
+ "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
+ "honeyamp-streaming-common",
  "serde",
  "serde_json",
 ]

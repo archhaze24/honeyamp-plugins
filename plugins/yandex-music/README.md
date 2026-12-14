@@ -1,17 +1,22 @@
 # Yandex Music for honeyamp
 
-Browse the public catalog and play matching files from your local library. This experimental
-plugin cannot stream Yandex audio or sign in. It uses undocumented endpoints that may change.
+Browse the public catalog without signing in. This experimental plugin cannot play audio,
+access your collection or start My Wave. Version 0.3 removes local file matching.
+Old local entries in Yandex Music playlists may no longer play.
+
 Search terms and catalog IDs go to `api.music.yandex.net`. The player loads covers from
-`avatars.yandex.net`. Local library results stay on your computer.
+`avatars.yandex.net`. These undocumented endpoints may change.
+
+Thanks to [Plastinka](https://github.com/welcomeforalone/plastinka-yamusic-rust)
+for examples of how Yandex Music handles collections, audio formats and radio sessions.
 
 ## Build and install
 
-Get the [plugins repository](https://github.com/archhaze24/honeyamp-plugins/tree/feat/yandex-music)
+Download and extract the [plugin branch ZIP](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/feat/yandex-music.zip)
 and install Rust through [rustup](https://rustup.rs/). Download the
-[tested honeyamp source archive](https://github.com/archhaze24/honeyamp/archive/b59da8ac87b49871397298b28cf2c2cc700e58e0.zip)
-and extract it beside the plugins repository as `honeyamp`. Run these commands from the plugins
-repository root. Use a new output filename if `yandex-music.hamp` already exists.
+[tested honeyamp source archive](https://github.com/archhaze24/honeyamp/archive/18f6a53878f4125d6914e3293f1565c694628fd6.zip)
+and rename its extracted folder to `honeyamp`. From the plugins folder, check that both `Cargo.toml`
+and `../honeyamp/Cargo.toml` exist. Run these commands there. Use a new output filename if `yandex-music.hamp` already exists.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -19,14 +24,14 @@ cargo build --locked --release -p honeyamp-yandex-music --target wasm32-unknown-
 cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp-plugins --example pack -- plugins/yandex-music/plugin.json target/wasm32-unknown-unknown/release/yandex-music.wasm yandex-music.hamp
 ```
 
-Follow the [player build instructions](https://github.com/archhaze24/honeyamp/blob/b59da8ac87b49871397298b28cf2c2cc700e58e0/docs/getting-started.md)
-in the extracted player folder and launch honeyamp. You can skip folder setup for browsing and test tones. Turn on Settings → Network.
+Follow the [player build instructions](https://github.com/archhaze24/honeyamp/blob/18f6a53878f4125d6914e3293f1565c694628fd6/docs/getting-started.md)
+in the extracted player folder and launch honeyamp. You can skip folder setup for browsing and test tones. Enable network access in Settings → Network.
 In Settings → Plugins → Installed, choose **Install from file…**,
-open the package, enable it and approve network and library access. Select **Yandex Music**
+open `yandex-music.hamp` in the plugins folder, enable it and approve network access. Select **Yandex Music**
 under **Music source**. When updating, approve the new permissions to enable the plugin again.
 Updates preserve bookmarks and saved IDs. Uninstalling clears bookmarks and settings.
 
-## Browse and play
+## Browse the catalog
 
 - Open **Chart albums**, **Chart artists** or **Public playlists** to browse the grids.
   If the network goes down, the first page of each of these tabs and **Chart** can show
@@ -35,13 +40,9 @@ Updates preserve bookmarks and saved IDs. Uninstalling clears bookmarks and sett
   to see artists, albums or playlists. You can also search directly with `artist:piano`,
   `album:piano` or `playlist:piano`.
 - Use `j` and `k` to move, Enter to open a row and Esc to go back. Open a track to see
-  similar tracks, artists, albums and local files with the same title. Check the artist
-  and album before playing. To index your own files, type `:library-add ~/Music` in the
-  player and press Enter. Replace `~/Music` with your music folder.
-- On an album or playlist, **Find local files** lists matches by title and first artist.
-  If several files match or more than 50 results come back, open the track to choose a file.
-  On a **Local file** row, Enter plays, `i` queues next, `a` appends and `P` adds to a
-  playlist in **Playlists · honeyamp**. These playlists belong to this source on this computer.
+  similar tracks, artists and albums. Choose **Check audio access** to see whether
+  Yandex lists only previews or a full track for an anonymous request. The plugin
+  never opens the audio link.
 - Right-click a track, album, artist or playlist and choose **Save or remove bookmark**.
   Reopen **Bookmarks** to see your changes. To enter IDs by hand, use Settings → Yandex Music
   → Saved pages, for example `artist:332307 album:123`. Open **Saved pages** to see those IDs.

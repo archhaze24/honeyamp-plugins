@@ -1,0 +1,147 @@
+//! Account protocol experiments. No credentials, transport or account manifest.
+//! Kept separate from the public catalog until a Music client grant is available.
+use serde_json::{Value, json};
+
+pub mod rotor;
+
+#[derive(Debug, PartialEq)]
+pub enum Error {
+    SignIn,
+    Denied,
+    Expired,
+    RateLimited,
+    Invalid,
+    Unsupported,
+}
+
+type Result<T> = std::result::Result<T, Error>;
+
+/// Interpret only the broker status and the result envelope. Never echo an error body.
+pub fn response(reply: &Value) -> Result<Value> {
+    match reply["status"].as_u64() {
+        Some(401) => return Err(Error::SignIn),
+        Some(403) => return Err(Error::Denied),
+        Some(404 | 410) => return Err(Error::Expired),
+        Some(429) => return Err(Error::RateLimited),
+        Some(200) => (),
+        _ => return Err(Error::Invalid),
+    }
+    let body: Value =
+        serde_json::from_str(reply["text"].as_str().ok_or(Error::Invalid)?).map_err(|_| Error::Invalid)?;
+    body.get("result").filter(|v| !v.is_null()).cloned().ok_or(Error::Invalid)
+}
+
+fn id(value: &Value) -> Result<u64> {
+    value
+        .as_u64()
+        .or_else(|| value.as_str().filter(|s| s.bytes().all(|b| b.is_ascii_digit()))?.parse().ok())
+        .filter(|n| *n != 0)
+        .ok_or(Error::Invalid)
+}
+
+pub fn account_status() -> Value {
+    json!({"method":"account.request","params":{"path":"/account/status"}})
+}
+
+pub struct Account {
+    uid: u64,
+    pub plus: Option<bool>,
+}
+
+impl Account {
+    pub fn parse(status: &Value) -> Result<Self> {
+        let uid = id(&status["account"]["uid"]).map_err(|_| Error::SignIn)?;
+        Ok(Self { uid, plus: status["plus"]["hasPlus"].as_bool() })
+    }
+
+    pub fn request(&self, shelf: Shelf) -> Value {
+        let suffix = match shelf {
+            Shelf::Tracks => "likes/tracks",
+            Shelf::Albums => "likes/albums?rich=true",
+            Shelf::Artists => "likes/artists?with-timestamps=true",
+            Shelf::Playlists => "likes/playlists",
+            Shelf::Owned => "playlists/list",
+        };
+        json!({"method":"account.request","params":{"path":format!("/users/{}/{suffix}",self.uid)}})
+    }
+
+    /// Keep unavailable positions and duplicates. Resolve only the requested page of IDs.
+    pub fn page(&self, shelf: Shelf, result: &Value, offset: usize) -> Result<Page> {
+        let rows = match shelf {
+            Shelf::Tracks => {
+                let library = &result["library"];
+                if id(&library["uid"])? != self.uid {
+                    return Err(Error::Denied);
+                }
+                &library["tracks"]
+            }
+            _ => result,
+        }
+        .as_array()
+        .ok_or(Error::Invalid)?;
+        let rows = rows.get(offset..).ok_or(Error::Invalid)?;
+        let items = rows.iter().take(20).map(|row| self.item(shelf, row).ok()).collect();
+        Ok(Page { items, next: (rows.len() > 20).then(|| offset + 20) })
+    }
+
+    fn item(&self, shelf: Shelf, row: &Value) -> Result<String> {
+        Ok(match shelf {
+            Shelf::Tracks => format!("track:{}", id(&row["id"])?),
+            Shelf::Albums => format!("album:{}", id(&row["album"]["id"])?),
+            Shelf::Artists => format!("artist:{}", id(&row["artist"]["id"])?),
+            Shelf::Owned | Shelf::Playlists => {
+                let list = if shelf == Shelf::Owned { row } else { &row["playlist"] };
+                let uid = id(&list["uid"])?;
+                if shelf == Shelf::Owned && uid != self.uid {
+                    return Err(Error::Denied);
+                }
+                format!("playlist:{uid}:{}", id(&list["kind"])?)
+            }
+        })
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Shelf {
+    Tracks,
+    Albums,
+    Artists,
+    Playlists,
+    Owned,
+}
+
+pub struct Page {
+    pub items: Vec<Option<String>>,
+    pub next: Option<usize>,
+}
+
+/// A candidate still needs the host's network checks and full duration verification.
+/// Never infer permission from a subscription, a catalog flag or a preview URL.
+pub struct Candidate<'a> {
+    pub url: &'a str,
+    pub extension: &'static str,
+}
+
+pub fn raw_candidate<'a>(result: &'a Value, approved_host: &str) -> Result<Candidate<'a>> {
+    let info = &result["downloadInfo"];
+    if info["transport"] != "raw" || !info["key"].is_null() || info["preview"] != false {
+        return Err(Error::Unsupported);
+    }
+    let extension = match info["codec"].as_str() {
+        Some("flac") => "flac",
+        Some("flac-mp4" | "aac-mp4") => "m4a",
+        Some("mp3") => "mp3",
+        _ => return Err(Error::Unsupported),
+    };
+    let url = info["url"].as_str().ok_or(Error::Invalid)?;
+    if approved_host.is_empty()
+        || !approved_host.bytes().all(|b| b.is_ascii_alphanumeric() || b".-".contains(&b))
+        || !url.starts_with(&format!("https://{approved_host}/"))
+        || url.contains(['#', '\\'])
+        || url.contains(char::is_whitespace)
+        || url.contains(char::is_control)
+    {
+        return Err(Error::Denied);
+    }
+    Ok(Candidate { url, extension })
+}

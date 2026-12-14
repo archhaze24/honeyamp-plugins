@@ -1,4 +1,5 @@
 use honeyamp_plugin_sdk::{Request, Value, export};
+use honeyamp_streaming_common::{next_cursor, page_index};
 use serde_json::json;
 use std::fmt::Write;
 mod bookmarks;
@@ -36,24 +37,15 @@ fn handle(request: Request) -> Reply {
     }
     let method = v["method"].as_str().ok_or("Missing method")?;
     let id = p["id"].as_str().unwrap_or_default();
-    if v["interface"] == "honeyamp.playback" {
-        return match method {
-            "metadata" => {
-                let ids = p["ids"].as_array().filter(|a| (1..=100).contains(&a.len())).ok_or("Invalid batch")?;
-                Ok(Value::Array(ids.iter().map(|id| local(id.as_str().unwrap_or_default())).collect()))
-            }
-            "resolve" if !local(id).is_null() => Ok(local(id)),
-            _ => Err("Only local files can play".into()),
-        };
-    }
     if v["interface"] != "honeyamp.music-source" {
         return Err("Unknown interface".into());
     }
-    let page = match &p["cursor"] {
-        Value::Null => 0,
-        Value::String(s) if digits(s) => s.parse::<u32>().map_err(|_| "Invalid cursor")?,
+    let cursor = match &p["cursor"] {
+        Value::Null => None,
+        Value::String(s) => Some(s.as_str()),
         _ => return Err("Invalid cursor".into()),
     };
+    let page = page_index(cursor, u32::MAX)?;
     match method {
         "describe" => Ok(json!({"name":"Yandex Music","icon":"cloud","search":true,"tabs":[
             {"id":"chart","title":"Chart"},{"id":"albums","title":"Chart albums"},
@@ -102,18 +94,6 @@ fn handle(request: Request) -> Reply {
     }
 }
 
-fn local(key: &str) -> Value {
-    let hash = key.strip_prefix("h:").is_some_and(|s| s.len() == 32 && s.bytes().all(|b| b.is_ascii_hexdigit()));
-    let mb = key.strip_prefix("mb:").is_some_and(|s| {
-        s.len() == 36
-            && s != "00000000-0000-0000-0000-000000000000"
-            && s.bytes()
-                .enumerate()
-                .all(|(i, b)| if matches!(i, 8 | 13 | 18 | 23) { b == b'-' } else { b.is_ascii_hexdigit() })
-    });
-    if hash || mb { json!({"track_key":key}) } else { Value::Null }
-}
-
 fn digits(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) && s.parse::<u64>().is_ok()
 }
@@ -156,14 +136,6 @@ fn playlists(uid: &str, page: u32) -> Reply {
 }
 
 fn detail(id: &str, page: u32) -> Reply {
-    if let Some(target) = id.strip_prefix("matches:") {
-        if !public_id(target) || !(target.starts_with("album:") || target.starts_with("playlist:")) {
-            return Err("Invalid collection".into());
-        }
-        let mut call = detail(target, page)?;
-        call["$call"]["state"]["match_files"] = json!(true);
-        return Ok(call);
-    }
     if let Some(q) = id.strip_prefix("find:").and_then(|s| s.split_once(':')) {
         return search(q.0, q.1, page);
     }
@@ -181,6 +153,7 @@ fn detail(id: &str, page: u32) -> Reply {
             "appearances" => get(format!("/artists/{n}/also-albums?{paging}"), "records", page, id),
             "artists" => get(format!("/artists/{n}/similar"), "artists", page, id),
             "related" => get(format!("/tracks/{n}/similar"), "related", page, id),
+            "access" if page == 0 => get(format!("/tracks/{n}/download-info"), "access", page, id),
             "track" if page == 0 => get(format!("/tracks/{n}"), "info", page, id),
             _ => Err("Unknown page".into()),
         },
@@ -277,47 +250,9 @@ fn array(v: &Value) -> &[Value] {
 }
 
 fn finish(items: Vec<Value>, more: bool, page: u64) -> Reply {
-    let next = (!items.is_empty() && more).then(|| (page + 1).to_string());
+    let index = u32::try_from(page).map_err(|_| "Invalid cursor")?;
+    let next = next_cursor(index, u32::MAX, !items.is_empty() && more);
     Ok(json!({"items":items,"next_cursor":next}))
-}
-
-// Keep each lookup inside the broker. No local metadata goes into a network request.
-fn match_files(mut state: Value, result: &Value) -> Reply {
-    let mut pending = array(&state["pending"]).iter();
-    let mut items = array(&state["items"]).to_vec();
-    if let Some(song) = state.get("current") {
-        let title = label(&song["title"]).to_lowercase();
-        let artist = label(&song["artist"]).to_lowercase();
-        let mut candidates = array(&result["items"]).iter().filter(|t| {
-            !artist.is_empty()
-                && label(&t["artist"]).to_lowercase() == artist
-                && label(&t["title"]).to_lowercase() == title
-                && !local(t["id"].as_str().unwrap_or_default()).is_null()
-        });
-        let mut item = json!({"kind":"track","id":song["id"],"title":song["title"],"subtitle":"No unique local match","open":true});
-        if let Some(t) = candidates.next()
-            && candidates.next().is_none()
-            && result["total"].as_u64().is_some_and(|n| n <= 50)
-        {
-            item = json!({"kind":"track","id":t["id"],"title":t["title"],
-                "subtitle":format!("Local file · {} · {}",label(&t["artist"]),label(&t["album"])).chars().take(512).collect::<String>(),
-                "play":true,"duration_ms":t["duration_ms"]});
-        }
-        items.push(item);
-    }
-    while let Some(next) = pending.next().cloned() {
-        if next["title"].is_null() {
-            items.push(json!({"id":next["id"],"kind":"track","title":"Unavailable"}));
-            continue;
-        }
-        state["pending"] = json!(pending.as_slice());
-        state["items"] = json!(items);
-        state["current"] = next;
-        return Ok(
-            json!({"$call":{"method":"library.tracks","params":{"query":state["current"]["title"],"limit":50},"state":state}}),
-        );
-    }
-    finish(items, state["more"] == true, state["page"].as_u64().unwrap_or_default().min(u32::MAX as u64))
 }
 
 fn resume(state: &Value, result: &Value) -> Reply {
@@ -339,9 +274,6 @@ fn resume(state: &Value, result: &Value) -> Reply {
         Some(200..=299) | None => (),
         Some(_) => return Err("Yandex Music could not load this page.".into()),
     }
-    if op == "matches" {
-        return match_files(state.clone(), result);
-    }
     if op == "pins" {
         let mut items = Vec::new();
         for id in result["pins"].as_str().unwrap_or_default().split_whitespace() {
@@ -355,24 +287,28 @@ fn resume(state: &Value, result: &Value) -> Reply {
         }
         return finish(items, false, 0);
     }
-    if op == "local" {
-        let mut items = array(&state["items"]).to_vec();
-        let title = label(&state["title"]).to_lowercase();
-        for t in array(&result["items"]) {
-            let key = t["id"].as_str().unwrap_or_default();
-            if label(&t["title"]).to_lowercase() == title && !local(key).is_null() {
-                let sub = format!("Local file · {} · {}", label(&t["artist"]), label(&t["album"]));
-                items.push(
-                    json!({"id":key,"title":label(&t["title"]),"subtitle":sub.chars().take(512).collect::<String>(),
-                    "kind":"track","duration_ms":t["duration_ms"],"play":true}),
-                );
-            }
-        }
-        return finish(items, false, 0);
-    }
     let body = catalog::parse(op, result["text"].as_str().ok_or("Missing response")?)
         .map_err(|_| "Invalid catalog response")?;
     let v = body.get("result").ok_or("Catalog unavailable")?;
+    if op == "access" {
+        let variants = v.as_array().ok_or("Missing audio formats")?;
+        let title = if variants.is_empty() {
+            "No audio formats returned"
+        } else if variants.iter().all(|variant| variant["preview"] == true) {
+            "Only previews available without signing in"
+        } else if variants.iter().any(|variant| variant["preview"] == false) {
+            "Full track listed, playback unverified"
+        } else {
+            "Unknown playback access"
+        };
+        return finish(
+            vec![
+                json!({"id":arg,"kind":"collection","title":title,"subtitle":"This plugin only browses the catalog."}),
+            ],
+            false,
+            0,
+        );
+    }
     if op == "public" {
         let rows = v.as_array().ok_or("Missing public playlists")?;
         let items = rows
@@ -417,6 +353,9 @@ fn resume(state: &Value, result: &Value) -> Reply {
     }
     if op == "info" {
         let t = &v[0];
+        if number(&t["id"]).map(|n| format!("track:{n}")).as_deref() != Some(arg) {
+            return Err("Track unavailable".into());
+        }
         let title = label(&t["title"]);
         if title.is_empty() {
             return Err("Track unavailable".into());
@@ -430,13 +369,13 @@ fn resume(state: &Value, result: &Value) -> Reply {
         };
         let mut items = vec![
             json!({"id":arg,"kind":"collection","title":title,"subtitle":format!("{arg} · Catalog only{lyrics}"),"duration_ms":t["durationMs"]}),
+            link(&arg.replace("track:", "access:"), "collection", "Check audio access", "Without signing in"),
             link(&arg.replace("track:", "related:"), "collection", "Similar tracks", arg),
         ];
         for kind in ["artist", "album"] {
             items.extend(array(&t[format!("{kind}s")]).iter().filter_map(|a| row(kind, a)).take(15));
         }
-        return Ok(json!({"$call":{"method":"library.tracks","params":{"query":title,"limit":50},
-            "state":{"op":"local","title":title,"items":items}}}));
+        return finish(items, false, 0);
     }
     let mut items = Vec::new();
     let mut pager = &v["pager"];
@@ -455,7 +394,12 @@ fn resume(state: &Value, result: &Value) -> Reply {
         "artists" | "related" => {
             let (kind, key) = if op == "artists" { ("artist", "similarArtists") } else { ("track", "similarTracks") };
             let rows = array(&v[key]);
-            items.extend(rows.iter().skip((page * SIZE) as usize).take(SIZE as usize).filter_map(|x| row(kind, x)));
+            items.extend(
+                rows.iter()
+                    .skip(usize::try_from(page * SIZE).unwrap_or(usize::MAX))
+                    .take(SIZE as usize)
+                    .filter_map(|x| row(kind, x)),
+            );
             let more = (page + 1) * SIZE < rows.len() as u64;
             return if kind == "artist" { grid(items, more, page) } else { finish(items, more, page) };
         }
@@ -478,26 +422,6 @@ fn resume(state: &Value, result: &Value) -> Reply {
     }
     let total = pager["total"].as_u64().ok_or("Missing page information")?;
     let more = !rows.is_empty() && (page + 1) * SIZE < total;
-    if state["match_files"] == true {
-        let pending: Vec<_> = rows
-            .iter()
-            .take(SIZE as usize)
-            .enumerate()
-            .map(|(i, t)| {
-                let title = label(&t["title"]);
-                match number(&t["id"]) {
-                    Some(id) if !title.is_empty() => {
-                        json!({"id":format!("track:{id}"),"title":title,"artist":label(&t["artists"][0]["name"])})
-                    }
-                    _ => json!({"id":format!("missing:{page}:{i}")}),
-                }
-            })
-            .collect();
-        return match_files(json!({"op":"matches","pending":pending,"page":page,"more":more}), &Value::Null);
-    }
-    if page == 0 && matches!(op, "list" | "record") && !rows.is_empty() {
-        items.push(link(&format!("matches:{arg}"), "collection", "Find local files", "Match title and first artist"));
-    }
     for (i, r) in rows.into_iter().take(SIZE as usize).enumerate() {
         items.push(
             row(kind, r)

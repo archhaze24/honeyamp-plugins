@@ -96,7 +96,7 @@ pub fn parse(op: &str, text: &str) -> serde_json::Result<Value> {
                 json!({"result":{"similarArtists":body.result.similar_artists,"similarTracks":body.result.similar_tracks}}),
             )
         }
-        "info" | "chart-albums" | "chart-artists" | "public" | "profile" => serde_json::from_str(text),
+        "access" | "info" | "chart-albums" | "chart-artists" | "public" | "profile" => serde_json::from_str(text),
         _ => select::<Results>(text),
     }
 }

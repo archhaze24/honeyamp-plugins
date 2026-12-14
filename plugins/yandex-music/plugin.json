@@ -4,11 +4,11 @@
   "name": "Yandex Music",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "runtime": "wasm",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
-  "permissions": ["library_read", { "network": "api.music.yandex.net" }, { "network": "avatars.yandex.net" }],
+  "permissions": [{ "network": "api.music.yandex.net" }, { "network": "avatars.yandex.net" }],
   "actions": {
     "bookmark": {
       "label": "Save or remove bookmark",
@@ -17,8 +17,7 @@
     }
   },
   "provides": {
-    "honeyamp.music-source": "1.0.0",
-    "honeyamp.playback": "1.1.0"
+    "honeyamp.music-source": "1.0.0"
   },
   "settings": {
     "pins": {

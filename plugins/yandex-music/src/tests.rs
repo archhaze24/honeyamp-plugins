@@ -49,38 +49,27 @@ fn chart_keeps_order_and_missing_entries() {
     let r = call("browse", json!({"tab":"chart"})).unwrap();
     let t = json!({"track":{"title":"First","id":9,"available":false}});
     let p = response(r, json!({"tracks":[t,null,t],"pager":{"total":3}}));
-    assert_eq!(p["items"][1], p["items"][3]);
-    assert_eq!(p["items"][2]["title"], "Unavailable");
+    assert_eq!(p["items"][0], p["items"][2]);
+    assert_eq!(p["items"][1]["title"], "Unavailable");
     assert!(p["items"].as_array().unwrap().iter().all(|i| i["play"] != true));
     assert!(p["next_cursor"].is_null());
 }
 
 #[test]
-fn matches_multiple_discs_without_guessing() {
+fn catalog_never_looks_up_local_files() {
     let t = json!({"title":"Sun","id":1,"artists":[{"name":"Sky"}]});
-    let mut r = response(detail("matches:album:2", 0).unwrap(), json!({"volumes":[[t],[t,t]],"pager":{"total":3}}));
-    let file = json!({"title":"SUN","id":FILE,"artist":"sky","album":"Air"});
-    for files in [json!([file]), json!([file, file]), json!([])] {
-        assert_eq!(r["$call"]["method"], "library.tracks");
-        r = resume(&r["$call"]["state"], &json!({"total":files.as_array().unwrap().len(),"items":files})).unwrap();
+    let album = response(detail("album:2", 0).unwrap(), json!({"volumes":[[t],[t,t]],"pager":{"total":3}}));
+    assert_eq!(array(&album["items"]).len(), 3);
+    for item in array(&album["items"]) {
+        assert_eq!(item["id"], "track:1");
+        assert_ne!(item["play"], true);
     }
-    assert_eq!(r["items"][0]["id"], FILE);
-    for i in [1, 2] {
-        assert_eq!(r["items"][i]["id"], "track:1");
-        assert_ne!(r["items"][i]["play"], true);
-    }
-}
-
-#[test]
-fn local_lookup_and_metadata_are_offline() {
-    let r = response(detail("track:1", 0).unwrap(), json!([{"id":1,"title":"Sky"}]));
-    let p = resume(&r["$call"]["state"], &json!({"items":[{"id":FILE,"title":"Sky"},{"id":FILE,"title":"Skylight"}]}))
-        .unwrap();
-    assert_eq!(p["items"].as_array().unwrap().len(), 3);
-    let resolved = call("resolve", json!({"id":FILE})).unwrap();
-    assert_eq!(call("metadata", json!({"ids":[FILE,"track:1",FILE]})).unwrap(), json!([resolved, null, resolved]));
-    assert!(call("metadata", json!({"ids":vec![FILE;101]})).is_err());
-    assert!(call("resolve", json!({"id":"track:1"})).is_err());
+    let track = response(detail("track:1", 0).unwrap(), json!([t]));
+    assert_eq!(track["items"][0]["id"], "track:1");
+    assert!(track.get("$call").is_none());
+    assert!(detail("matches:album:2", 0).is_err());
+    assert!(call("resolve", json!({"id":FILE})).is_err());
+    assert!(call("metadata", json!({"ids":[FILE]})).is_err());
 }
 
 #[test]
@@ -198,4 +187,37 @@ fn artist_profile_links_to_appearances() {
     );
     let id = page["items"][1]["id"].as_str().unwrap();
     assert_eq!(detail(id, 0).unwrap()["$call"]["params"]["path"], "/artists/42/also-albums?page=0&page-size=6");
+}
+
+#[test]
+fn audio_access_never_returns_urls_or_queues_a_preview() {
+    let request = detail("access:42", 0).unwrap();
+    assert_eq!(request["$call"]["params"]["path"], "/tracks/42/download-info");
+    for (variants, expected) in [
+        (json!([]), "No audio"),
+        (json!([{"preview":true,"downloadInfoUrl":"private"}]), "Only previews"),
+        (json!([{"preview":true},{"preview":false}]), "Full track listed"),
+        (json!([{}]), "Unknown"),
+    ] {
+        let page = response(request.clone(), variants);
+        assert!(page["items"][0]["title"].as_str().unwrap().starts_with(expected));
+        assert!(page["items"][0]["play"].is_null());
+        assert!(!page.to_string().contains("private"));
+    }
+    let req = detail("track:42", 0).unwrap();
+    let result = json!({"status":200,"text":json!({"result":[{"id":43,"title":"Other"}]}).to_string()});
+    assert!(continuation(&req, result, Value::Null).is_err());
+}
+
+#[test]
+fn catalog_cursors_stop_at_the_last_page() {
+    let last = call("browse", json!({"tab":"chart","cursor":"4294967295"})).unwrap();
+    let result = response(last, json!({"pager":{"total":99999999999_u64},"tracks":[{"track":{"id":1,"title":"Sky"}}]}));
+    assert!(result["next_cursor"].is_null());
+    for cursor in [json!("00000000001"), json!(""), json!(1), json!(false)] {
+        assert!(call("browse", json!({"tab":"chart","cursor":cursor})).is_err());
+    }
+    let req = detail("related:1", 1 << 31).unwrap();
+    let page = response(req, json!({"similarTracks":[{"id":2,"title":"Other"}]}));
+    assert!(array(&page["items"]).is_empty());
 }
