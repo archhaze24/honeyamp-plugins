@@ -98,6 +98,23 @@ fn reflected_urls_never_become_track_or_playlist_labels() {
 }
 
 #[test]
+fn reflected_credentials_are_filtered_before_display_truncation() {
+    let key = fake(HOST).unwrap();
+    let prefix = "ю".repeat(487);
+    let mut row = song(3);
+    row["title"] = json!(format!("{prefix}{key}"));
+    row["artist"] = json!(format!("https://{HOST}/rest/getSong.view?id=3&apiKey=redacted"));
+    row["album"] = json!(format!("{}\n{}", &key[..10], &key[10..]));
+    let request = source::Request::Resolve { id: format!("{HOST}:track:3") };
+    let result = resume(call(&request).unwrap(), json!({"song":row})).unwrap();
+    let saved = request.reply(result).unwrap().into_value();
+    assert_eq!(saved["stream"]["title"], "Untitled");
+    assert_eq!(saved["stream"]["artist"], "Unknown artist");
+    assert_eq!(saved["stream"]["album"], "Unknown album");
+    assert_eq!(label(&json!("ю".repeat(513)), "Untitled"), "ю".repeat(512));
+}
+
+#[test]
 fn invalid_inputs_and_server_errors_do_not_leak_details() {
     for id in ["other.org:track:7", "music.example.org:album:7", "music.example.org:track:7&x=8"] {
         assert!(call(&source::Request::Resolve { id: id.into() }).is_err());

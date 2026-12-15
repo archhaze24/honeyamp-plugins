@@ -208,9 +208,13 @@ fn label(value: &Value, fallback: &str) -> String {
         .unwrap_or_default()
         .chars()
         .filter(|c| !c.is_control() && !matches!(c, '\u{2028}' | '\u{2029}'))
-        .take(512)
         .collect();
-    if text.trim().is_empty() || credential::contains_key(&text) { fallback.to_owned() } else { text }
+    // Truncating first can leave most of a reflected key in a saved title.
+    if credential::contains_key(&text) || text.contains("?apiKey=") || text.contains("&apiKey=") {
+        return fallback.to_owned();
+    }
+    let label: String = text.chars().take(512).collect();
+    if label.trim().is_empty() { fallback.to_owned() } else { label }
 }
 
 #[cfg(test)]
