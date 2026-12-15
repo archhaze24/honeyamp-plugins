@@ -1,0 +1,33 @@
+{
+  "api": 1,
+  "id": "honeyamp.apple-music",
+  "name": "Apple Music",
+  "author": "archhaze24",
+  "author_link": "https://github.com/archhaze24",
+  "version": "0.1.0",
+  "runtime": "wasm",
+  "license": "GPL-3.0-or-later",
+  "repository": "https://github.com/archhaze24/honeyamp-plugins",
+  "permissions": [{"network":"itunes.apple.com"}, {"open_url":"music.apple.com"}],
+  "provides": {"honeyamp.music-source":"1.0.0"},
+  "actions": {
+    "open": {
+      "label": "Open in Apple Music",
+      "description": "Open this item on music.apple.com. Sign in there to listen.",
+      "targets": ["item"]
+    },
+    "bookmark": {
+      "label": "Save or remove bookmark",
+      "description": "Keep this item in Bookmarks on this computer or remove it.",
+      "targets": ["item"]
+    }
+  },
+  "settings": {
+    "country": {
+      "label": "Storefront",
+      "description": "Enter a two-letter country code such as US, GB or JP. Links and bookmarks keep their own storefront.",
+      "default": "US",
+      "kind": {"type":"string","max_length":2}
+    }
+  }
+}

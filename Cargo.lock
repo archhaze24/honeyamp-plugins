@@ -253,6 +253,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "honeyamp-apple-music"
+version = "0.1.0"
+dependencies = [
+ "honeyamp-plugin-sdk",
+ "provider-support",
+ "serde_json",
+]
+
+[[package]]
 name = "honeyamp-artist-pictures"
 version = "1.0.1"
 dependencies = [
