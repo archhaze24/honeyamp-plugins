@@ -9,7 +9,8 @@ fn manifest(client: &str) -> Result<Manifest, String> {
         m["name"] = "Spotify sample".into();
         m.as_object_mut().unwrap().remove("account");
         m["permissions"] = json!(["native_code"]);
-        m["actions"].as_object_mut().unwrap().retain(|_, v| v["targets"].is_array());
+        m["actions"].as_object_mut().unwrap().retain(|k, v| !k.starts_with("soloist-") && v["targets"].is_array());
+        m["settings"].as_object_mut().unwrap().retain(|k, _| !k.starts_with("soloist-"));
         m["settings"]["sample"] = json!({"kind":{"type":"bool"},"default":true,"label":"Sample responses","description":"Turn off to check the missing account error. This package has no network access through honeyamp."});
     } else if client.len() == 32 && client.bytes().all(|b| b.is_ascii_hexdigit()) {
         m["account"]["client_id"] = client.into();

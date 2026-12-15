@@ -2,7 +2,7 @@
   "api": 1,
   "id": "honeyamp.spotify",
   "name": "Spotify",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
@@ -28,6 +28,44 @@
     "honeyamp.music-source": "1.0.0"
   },
   "actions": {
+    "soloist-play": {
+      "label": "Soloist · Resume",
+      "description": "Resume on your active local Soloist device."
+    },
+    "soloist-pause": {
+      "label": "Soloist · Pause",
+      "description": "Pause on your active local Soloist device."
+    },
+    "soloist-next": {
+      "label": "Soloist · Next track",
+      "description": "Next track on your active local Soloist device."
+    },
+    "soloist-previous": {
+      "label": "Soloist · Previous track",
+      "description": "Previous track on your active local Soloist device."
+    },
+    "soloist-restart": {
+      "label": "Soloist · Seek to start",
+      "description": "Seek to start on your active local Soloist device."
+    },
+    "soloist-play-item": {
+      "label": "Soloist · Play selection",
+      "description": "Play selection on your active local Soloist device.",
+      "targets": [
+        "item"
+      ]
+    },
+    "soloist-queue-item": {
+      "label": "Soloist · Append track to queue",
+      "description": "Append track to queue on your active local Soloist device.",
+      "targets": [
+        "item"
+      ]
+    },
+    "soloist-status": {
+      "label": "Soloist · Check playback status",
+      "description": "Check playback status on your active local Soloist device."
+    },
     "play": {
       "label": "Spotify Connect · Resume",
       "description": "Resume on the active Spotify device."
@@ -137,6 +175,18 @@
     }
   },
   "settings": {
+    "soloist-consent": {
+      "label": "I agree to local Soloist control",
+      "description": "Spotify's closed-source player runs separately with your user privileges, network and audio access. Other apps or websites could control its unauthenticated local port. Audio bypasses honeyamp. Install and update manually. Builds expire after 90 days. Read the Spotify plugin README before starting Soloist.",
+      "default": false,
+      "kind": { "type": "bool" }
+    },
+    "soloist-port": {
+      "label": "Soloist port on 127.0.0.1",
+      "description": "Enter the number from ws.port after starting Soloist. Clear it to disable access. Never enter your API key.",
+      "default": "",
+      "kind": { "type": "string", "max_length": 5 }
+    },
     "page-size": {
       "label": "Page size",
       "description": "Items per collection page. Reduce this for large responses.",

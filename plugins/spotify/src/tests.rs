@@ -2,6 +2,60 @@ use super::*;
 use honeyamp_plugins::source::{Page, Request as Source};
 const KEY: &str = "0123456789012345678901";
 
+#[test]
+fn soloist_requires_consent_and_an_active_device_on_every_connection() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port().to_string();
+    let settings = json!({"soloist-consent":true,"soloist-port":port});
+    let action = json!({"action":"soloist-pause"});
+    let disabled = json!({"soloist-port":port});
+    assert!(soloist::action(&action, &disabled).is_err());
+    assert!(soloist::queue(&disabled, &Value::Null).is_err());
+    let tabs = |prefs| source("describe", json!({}), prefs)["result"]["tabs"].clone();
+    assert_eq!(tabs(disabled).as_array().unwrap().len(), 6);
+    assert_eq!(tabs(settings.clone())[6]["id"], "soloist");
+    for bad in ["0", "80", "65536", "-1", "localhost:9000"] {
+        assert!(soloist::action(&action, &json!({"soloist-consent":true,"soloist-port":bad})).is_err());
+    }
+    let server = std::thread::spawn(move || {
+        for scenario in ["signed-out", "inactive", "restricted", "disconnect", "transfer", "wrong", "error", "ok"] {
+            let (stream, _) = listener.accept().unwrap();
+            stream.set_read_timeout(Some(std::time::Duration::from_secs(3))).unwrap();
+            let mut socket = tungstenite::accept(stream).unwrap();
+            let send = |ws: &mut tungstenite::WebSocket<_>, data: Value| {
+                ws.send(tungstenite::Message::text(data.to_string())).unwrap();
+            };
+            send(&mut socket, json!({"type":"auth_state","logged_in":scenario!="signed-out","is_active":true}));
+            if scenario != "signed-out" {
+                let actions = if scenario == "restricted" { json!({}) } else { json!({"pause":{}}) };
+                send(
+                    &mut socket,
+                    json!({"type":"playback_state","is_active":scenario!="inactive","available_actions":actions}),
+                );
+            }
+            if matches!(scenario, "signed-out" | "inactive" | "restricted") {
+                assert!(socket.read().is_err());
+                continue;
+            }
+            let message: Value = serde_json::from_str(socket.read().unwrap().to_text().unwrap()).unwrap();
+            assert_eq!(message, json!({"type":"command","command":"pause"}));
+            let response = match scenario {
+                "disconnect" => continue,
+                "transfer" => json!({"type":"device_changed","is_active":false}),
+                "wrong" => json!({"type":"command_result","command":"play"}),
+                "error" => json!({"type":"error","message":"untrusted data"}),
+                _ => json!({"type":"command_result","command":"pause"}),
+            };
+            send(&mut socket, response);
+        }
+    });
+    for _ in 0..7 {
+        assert!(!soloist::action(&action, &settings).unwrap_err().contains("untrusted data"));
+    }
+    assert!(soloist::action(&action, &settings).is_ok());
+    server.join().unwrap();
+}
+
 fn call(method: &str, params: Value) -> Value {
     let req = json!({"api":1,"method":method,"params":params});
     let bytes = honeyamp_plugin_sdk::invoke(req.to_string().as_bytes(), handle);

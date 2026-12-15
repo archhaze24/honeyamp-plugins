@@ -70,6 +70,74 @@ fn installed_catalog_and_connect() {
     }
     assert_eq!(api.calls[2]["body"]["uris"][0], "spotify:track:0123456789012345678901");
     assert_eq!(api.calls[3]["method"], "POST");
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port().to_string();
+    registry.set_setting(id, "soloist-port", Some(json!(port))).unwrap();
+    assert!(registry.invoke_item_action(id, digest, "soloist-play-item", track, &mut api).is_err());
+    listener.set_nonblocking(true).unwrap();
+    assert_eq!(listener.accept().unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
+    listener.set_nonblocking(false).unwrap();
+    registry.set_setting(id, "soloist-consent", Some(json!(true))).unwrap();
+    let server = std::thread::spawn(move || {
+        for (index, expected) in
+            ["play", "add_to_queue", "get_queue", "get_queue", "status", "play", "skip_next", "skip_prev", "seek"]
+                .into_iter()
+                .enumerate()
+        {
+            let (stream, _) = listener.accept().unwrap();
+            stream.set_read_timeout(Some(std::time::Duration::from_secs(3))).unwrap();
+            let mut socket = tungstenite::accept(stream).unwrap();
+            let send = |ws: &mut tungstenite::WebSocket<_>, data: Value| {
+                ws.send(tungstenite::Message::text(data.to_string())).unwrap();
+            };
+            send(&mut socket, json!({"type":"auth_state","logged_in":true,"is_active":true}));
+            send(
+                &mut socket,
+                json!({"type":"playback_state","is_active":true,"status":"paused",
+                       "available_actions":{"play":{},"add_to_queue":{},"skip_next":{},"skip_prev":{},"seek":{}}}),
+            );
+            if expected == "status" {
+                continue;
+            }
+            let request: Value = serde_json::from_str(socket.read().unwrap().to_text().unwrap()).unwrap();
+            assert_eq!(request["type"], "command");
+            assert_eq!(request["command"], expected);
+            let uri = "spotify:track:0123456789012345678901";
+            if expected == "get_queue" {
+                assert_eq!(request["limit"], 0);
+                let entry = json!({"uid":uri,"source":"queue","item":{"uri":uri,"decorations":{"identity":{"name":"Same track"}}}});
+                send(&mut socket, json!({"type":"queue_changed","upcoming":vec![entry;53]}));
+            } else {
+                if expected == "seek" {
+                    assert_eq!(request["position_ms"], 0);
+                }
+                if index < 2 {
+                    assert_eq!(request["uri"], uri);
+                } else {
+                    assert!(request.get("uri").is_none());
+                }
+                send(&mut socket, json!({"type":"command_result","command":expected}));
+            }
+        }
+    });
+    for action in ["soloist-play-item", "soloist-queue-item"] {
+        registry.invoke_item_action(id, digest, action, track, &mut api).unwrap();
+    }
+    let mut cursor = None;
+    for size in [50, 3] {
+        let request = Request::Browse { tab: "soloist".into(), cursor };
+        let Reply::Page(page) = registry.invoke_source(id, digest, &request, &mut api).unwrap() else { panic!() };
+        assert_eq!(page.items.len(), size);
+        assert!(page.items.iter().all(|item| item.id == track.id && !item.play && item.title == "Same track"));
+        cursor = page.next_cursor;
+    }
+    assert!(cursor.is_none());
+    let status = registry.invoke_action(id, "soloist-status", &mut api).unwrap();
+    assert!(status["message"].as_str().unwrap().contains("paused"));
+    for action in ["soloist-play", "soloist-next", "soloist-previous", "soloist-restart"] {
+        registry.invoke_action(id, action, &mut api).unwrap();
+    }
+    server.join().unwrap();
     registry.revoke(id).unwrap();
     assert!(registry.invoke_item_action(id, digest, "play-item", track, &mut api).is_err());
     assert_eq!(api.calls.len(), 4);

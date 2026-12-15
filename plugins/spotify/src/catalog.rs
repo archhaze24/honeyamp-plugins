@@ -29,9 +29,16 @@ fn valid_key(s: &str) -> bool {
 pub fn request(call: &Value, settings: &Value) -> Reply {
     let sample = settings["sample"] == true;
     if call["method"] == "describe" {
-        return Ok(describe(sample));
+        let mut source = describe(sample);
+        if !sample && settings["soloist-consent"] == true {
+            source["tabs"].as_array_mut().unwrap().push(json!({"id":"soloist","title":"Soloist queue"}));
+        }
+        return Ok(source);
     }
     let p = &call["params"];
+    if call["method"] == "browse" && p["tab"] == "soloist" {
+        return crate::soloist::queue(settings, &p["cursor"]);
+    }
     if call["method"] == "detail" && p["id"] == "retry-albums" {
         return request(&json!({"method":"browse","params":{"tab":"albums"}}), settings);
     }
@@ -104,7 +111,7 @@ pub fn request(call: &Value, settings: &Value) -> Reply {
     Ok(json!({"$call":{"method":"account.request","params":{"path":path},"state":state,"on_error":true}}))
 }
 
-fn clean(s: &str) -> String {
+pub fn clean(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ").chars().filter(|c| !c.is_control()).take(500).collect()
 }
 

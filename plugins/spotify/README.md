@@ -39,6 +39,26 @@ Press `:` and type `plugin honeyamp.spotify pause`. Replace `pause` with `play`,
 
 For a shortcut, run `:open-config`, add `"<leader> s" = "plugin honeyamp.spotify play-item"` under `[keymap.grid]` and run `:reload-config`. By default, press comma then s on a selection.
 
+## Play through Soloist on Apple Silicon
+
+This optional player needs Premium and the live plugin above. Spotify's closed-source Soloist runs with your user privileges, connects to Spotify, stores a session on disk and plays audio outside honeyamp. Its local control port has no authentication. Even websites or other apps on your Mac could send commands. Leave it off unless you accept those risks. The plugin never downloads, launches, updates or stops Soloist.
+
+1. In the Spotify plugin settings, turn on "I agree to local Soloist control" only if you accept. Pause local playback yourself.
+2. Download and unpack the [Mac ARM64 build](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates). Get a [personal Soloist key](https://developer.spotify.com/personal/documentation/soloist/concepts/authentication). Never paste it into honeyamp or a command. Soloist receives it as a process argument, which local tools may see.
+3. Open Terminal with zsh in the extracted directory. Check the build date. Enter the key only at the hidden prompt and press Return.
+
+   ```sh
+   ./soloist --version
+   (read -rs 'key?Soloist key: ' && print && ./soloist --device-name "My Mac" --api-key "${key:?Missing key}" --ws 127.0.0.1:0)
+   ```
+
+4. Choose "My Mac" in Spotify's device list on the same network. In Finder press Command-Shift-G, enter `~/Library/Application Support/soloist` and open `ws.port` as text. Copy the number to "Soloist port on 127.0.0.1" in the plugin settings. Check it after every restart.
+5. Run `:plugin honeyamp.spotify soloist-status`. Right-click a track, album or playlist and choose "Soloist · Play selection". Only tracks can go into the queue. Replace `soloist-status` with `soloist-pause`, `soloist-play`, `soloist-next`, `soloist-previous` or `soloist-restart` to control playback. Restart seeks to the beginning of the track.
+
+Reopen Soloist queue to refresh upcoming tracks. Each page reads the queue again, so changes can shift rows. A command acknowledgement only confirms dispatch. Check Spotify before retrying. Soloist commands stop working when you switch devices.
+
+Turn off local control and stop Soloist with Ctrl-C in its terminal when finished. Signing out of honeyamp leaves the Soloist session intact. Builds expire 90 days after the build date. If Soloist exits with code 10, replace it manually from the download page and repeat steps 3 and 4.
+
 ## Upgrade and sign out
 
 Updating 0.1.0 requires fresh approval and sign-in. Its standalone Mac commands `login CLIENT_ID`, `play LINK`, `queue LINK`, `seek SECONDS` and `logout` still use a separate Keychain entry. Remove that old session with `target/release/honeyamp-spotify logout` if you no longer use it.

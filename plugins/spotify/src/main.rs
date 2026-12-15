@@ -2,6 +2,7 @@ mod catalog;
 mod connect;
 mod demo;
 mod login;
+mod soloist;
 #[cfg(test)]
 mod tests;
 
@@ -10,6 +11,9 @@ use serde_json::json;
 
 fn action(params: &Value) -> Result<Value, String> {
     let name = params["action"].as_str().ok_or("Missing action.")?;
+    if name.starts_with("soloist-") {
+        return Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"soloist":params}}}));
+    }
     if matches!(name, "forward" | "backward") {
         return Ok(json!({"$call":{"method":"account.request","params":{"path":"/v1/me/player"},
             "state":{"seek":name},"on_error":true}}));
@@ -74,6 +78,9 @@ fn resume(p: &Value) -> Result<Value, String> {
 fn response(p: &Value) -> Result<Value, String> {
     let state = &p["state"];
     let result = &p["result"];
+    if let Some(params) = state.get("soloist") {
+        return soloist::action(params, result);
+    }
     if let Some(call) = state.get("catalog") {
         return catalog::request(call, result);
     }
