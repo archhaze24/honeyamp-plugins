@@ -41,6 +41,8 @@ Type `:` and search for Korg, or enter the full command. Start with a preview.
 
 Watch progress in the player. Click the indicator or repeat the running action to cancel. Quitting honeyamp or disabling Korg also requests cancellation. Wait for the current operation to finish, then run the import again to resume. Each player profile allows one Korg job at a time and stores its last result, including local paths. Successful imports refresh the library. If an album is missing, try `:rescan-library`.
 
+After a crash, check `:plugin korg status` in the player. If Korg is still running, wait or use `:plugin korg cancel`. After cancellation, resume with `:plugin korg run`. The player uses the source and destination in Settings → Korg and never requests a full ReplayGain rescan.
+
 ## Synced lyrics
 
 Enable **Allow Korg lyrics requests** to send tags and duration to LRCLIB independently of honeyamp's network switch. Imports never request lyrics.

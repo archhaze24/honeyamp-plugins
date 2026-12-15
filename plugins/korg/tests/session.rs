@@ -81,6 +81,17 @@ fn existing_lyrics_skip_external_requests_across_discs() {
 #[test]
 #[ignore = "set KORG_TEST_BIN to a machine-v1 executable and install ffmpeg and opusenc"]
 fn session_loss_stops_korg_and_next_import_resumes() {
+    interrupted_import(false);
+}
+
+#[cfg(unix)]
+#[test]
+#[ignore = "set KORG_TEST_BIN to a machine-v1 executable and install ffmpeg and opusenc"]
+fn worker_loss_allows_cancellation_and_resume_from_a_new_session() {
+    interrupted_import(true);
+}
+
+fn interrupted_import(lose_worker: bool) {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path();
     let album = root.join("source/Album");
@@ -130,13 +141,32 @@ fn session_loss_stops_korg_and_next_import_resumes() {
     while !encoded.exists() {
         wait();
     }
-    guest.child.kill().unwrap();
-    drop(guest);
     let status = || serde_json::from_slice::<Value>(&fs::read(root.join("job.json")).unwrap()).unwrap();
-    while status()["progress"].is_object() {
-        wait();
+    if lose_worker {
+        let worker = status()["worker"].as_u64().unwrap();
+        assert!(Command::new("kill").args(["-KILL", &worker.to_string()]).status().unwrap().success());
+        drop(guest);
+        let mut next = Guest::new();
+        let action = |name| json!({"action":name,"context":{"data_dir":root}});
+        while !next.send("action.run", action("status"))["message"].as_str().unwrap().contains("still running") {
+            wait();
+        }
+        let result = next.send("action.run", action("cancel"));
+        assert!(result["message"].as_str().unwrap().contains("requested"));
+        let lock = fs::File::open(root.join("machine/job.lock")).unwrap();
+        while lock.try_lock().is_err() {
+            wait();
+        }
+        let snapshot: Value = serde_json::from_slice(&fs::read(root.join("machine/status.json")).unwrap()).unwrap();
+        assert_eq!(snapshot["status"], "cancelled");
+    } else {
+        guest.child.kill().unwrap();
+        drop(guest);
+        while status()["progress"].is_object() {
+            wait();
+        }
+        assert!(status()["result"]["error"].as_str().unwrap().contains("Cancelled"));
     }
-    assert!(status()["result"]["error"].as_str().unwrap().contains("Cancelled"));
     assert!(root.join("dest/Album/.korg-incomplete").is_file());
     let mtime = encoded.metadata().unwrap().modified().unwrap();
     let mut guest = Guest::new();

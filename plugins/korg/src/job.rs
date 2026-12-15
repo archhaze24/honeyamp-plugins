@@ -83,12 +83,11 @@ fn latest(dir: &Path) -> Option<Value> {
 }
 
 fn lock(dir: &Path) -> Result<Option<File>, String> {
-    let f = File::options()
-        .create(true)
-        .write(true)
-        .truncate(false)
-        .open(dir.join("worker.lock"))
-        .map_err(|e| e.to_string())?;
+    try_lock(&dir.join("worker.lock"))
+}
+
+fn try_lock(path: &Path) -> Result<Option<File>, String> {
+    let f = File::options().create(true).write(true).truncate(false).open(path).map_err(|e| e.to_string())?;
     match f.try_lock() {
         Ok(()) => Ok(Some(f)),
         Err(fs::TryLockError::WouldBlock) => Ok(None),
@@ -96,13 +95,54 @@ fn lock(dir: &Path) -> Result<Option<File>, String> {
     }
 }
 
+// The worker can die while Korg still owns the machine directory. Do not
+// overwrite its job record or send a cancellation to a stale snapshot.
+fn machine_busy(dir: &Path) -> Result<bool, String> {
+    let path = dir.join("machine/job.lock");
+    Ok(path.try_exists().map_err(|e| e.to_string())? && try_lock(&path)?.is_none())
+}
+
 pub fn inspect(dir: &Path, cancel: bool) -> Result<Value, String> {
     let idle = lock(dir)?;
+    if idle.is_some() && machine_busy(dir)? {
+        let machine = dir.join("machine");
+        let retry = "Korg is busy. Run :plugin korg status in the player again before retrying.";
+        let snapshot = read_status(&machine).ok_or(retry)?;
+        if snapshot["version"] != 1 || snapshot["status"] != "running" {
+            return Err(retry.into());
+        }
+        if cancel {
+            let id = snapshot["id"].as_str().filter(|s| !s.is_empty()).ok_or(retry)?;
+            atomic(&machine.join("cancel"), id.as_bytes()).map_err(|e| e.to_string())?;
+            return Ok(json!({"message":"Cancellation requested."}));
+        }
+        return Ok(json!({"message":"Korg is still running. Wait or use :plugin korg cancel."}));
+    }
     let Some(view) = latest(dir) else {
         return Ok(json!({"message":"No Korg jobs yet."}));
     };
     if view["progress"].is_object() {
         if idle.is_some() {
+            // Only recover a terminal snapshot observed by this import. A
+            // previous job may have left status.json in the same profile.
+            if let Some(id) = view["import"].as_str()
+                && let Some(s) = read_status(&dir.join("machine"))
+                && s["version"] == 1
+                && s["id"] == id
+            {
+                match s["status"].as_str() {
+                    Some("cancelled") => return Err("Cancelled. Resume in the player with :plugin korg run.".into()),
+                    Some("failed") => {
+                        if let Some(error) = s["error"].as_str().filter(|e| !e.is_empty()) {
+                            return Err(clean(error, 180));
+                        }
+                    }
+                    Some("done") => {
+                        return Ok(json!({"message":"Import finished. Run :rescan-library in the player."}));
+                    }
+                    _ => {}
+                }
+            }
             return Err("Korg stopped without a result. Check the folders before restarting.".into());
         }
         if cancel {
@@ -140,6 +180,9 @@ fn clean(s: &str, len: usize) -> String {
 
 fn supervise(task: Task) -> Result<Value, String> {
     let _guard = lock(&task.dir)?.ok_or("Korg is busy. Check progress or cancel the current job.")?;
+    if machine_busy(&task.dir)? {
+        return Err("Korg is still running. Wait or use :plugin korg cancel.".into());
+    }
     let run = Run {
         task: &task,
         id: format!(
@@ -148,10 +191,14 @@ fn supervise(task: Task) -> Result<Value, String> {
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos()
         ),
     };
-    run.progress("Starting Korg", 0, None)?;
+    run.progress("Starting Korg", 0, None, None)?;
     let result = run.execute().unwrap_or_else(|e| json!({"error":clean(&e,180)}));
     run.publish(json!({"result":result}))?;
     Ok(result)
+}
+
+fn read_status(dir: &Path) -> Option<Value> {
+    serde_json::from_slice(&fs::read(dir.join("status.json")).ok()?).ok()
 }
 
 struct Run<'a> {
@@ -166,8 +213,8 @@ impl Run<'_> {
         atomic(&self.task.dir.join("job.json"), view.to_string().as_bytes()).map_err(|e| e.to_string())
     }
 
-    fn progress(&self, message: &str, done: u64, total: Option<u64>) -> Result<(), String> {
-        self.publish(json!({"progress":{"message":clean(message,64),"done":done,"total":total}}))
+    fn progress(&self, message: &str, done: u64, total: Option<u64>, import: Option<&str>) -> Result<(), String> {
+        self.publish(json!({"progress":{"message":clean(message,64),"done":done,"total":total},"import":import}))
     }
 
     fn stopping(&self) -> bool {
@@ -192,7 +239,7 @@ impl Run<'_> {
                 if self.stopping() {
                     return Err("Cancelled.".into());
                 }
-                self.progress(&format!("Lyrics {}/{total}", i + 1), i as u64, Some(total))?;
+                self.progress(&format!("Lyrics {}/{total}", i + 1), i as u64, Some(total), None)?;
                 // Avoid starting Korg for each track that already has lyrics.
                 if path.with_extension("lrc").symlink_metadata().is_ok() {
                     kept += 1;
@@ -230,8 +277,7 @@ impl Run<'_> {
         if self.stopping() {
             return Err("Cancelled.".into());
         }
-        let read = || -> Option<Value> { serde_json::from_slice(&fs::read(dir.join("status.json")).ok()?).ok() };
-        let old = read().unwrap_or_default()["id"].take();
+        let old = read_status(dir).unwrap_or_default()["id"].take();
         let mut child = cmd
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -244,7 +290,7 @@ impl Run<'_> {
         let mut cancelled = false;
         loop {
             let exit = child.try_wait().map_err(|e| e.to_string())?;
-            let s = read().unwrap_or_default();
+            let s = read_status(dir).unwrap_or_default();
             if s["version"] == 1
                 && s["pid"] == child.id()
                 && s["id"] != old
@@ -254,6 +300,9 @@ impl Run<'_> {
                 if let Some(code) = exit {
                     return match s["status"].as_str() {
                         Some("done") if code.success() => Ok(s),
+                        Some("cancelled") if self.task.action == "run" => {
+                            Err("Cancelled. Resume in the player with :plugin korg run.".into())
+                        }
                         Some("cancelled") => Err("Cancelled. Run the action again to continue.".into()),
                         _ => Err(s["error"]
                             .as_str()
@@ -262,16 +311,17 @@ impl Run<'_> {
                             .into()),
                     };
                 }
+                let import = (self.task.action == "run").then_some(id);
                 if !cancelled && self.stopping() {
                     cancelled = atomic(&dir.join("cancel"), id.as_bytes()).is_ok();
                     if cancelled {
-                        let _ = self.progress("Waiting for Korg to stop", 0, None);
+                        let _ = self.progress("Waiting for Korg to stop", 0, None, import);
                     }
                 }
                 if !cancelled && s != last && self.task.action != "lyrics" {
                     let (msg, done, total) = progress(&s, self.task.config.full && self.task.action == "run");
                     // Continue supervising even if the profile fills up.
-                    let _ = self.progress(msg, done, total);
+                    let _ = self.progress(msg, done, total, import);
                     last = s;
                 }
             } else if exit.is_some() {
@@ -391,6 +441,36 @@ mod tests {
         assert_eq!(inspect(dir, false).unwrap(), json!({"message":"Done"}));
         atomic(&file, br#"{"result":{"error":"No tags"}}"#).unwrap();
         assert_eq!(inspect(dir, false).unwrap_err(), "No tags");
+    }
+
+    #[test]
+    fn lost_worker_does_not_hide_or_cancel_a_finished_machine_job() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path();
+        let machine = dir.join("machine");
+        fs::create_dir(&machine).unwrap();
+        let guard = try_lock(&machine.join("job.lock")).unwrap().unwrap();
+        let status = machine.join("status.json");
+        atomic(&status, br#"{"version":1,"id":"old","status":"done"}"#).unwrap();
+        assert!(inspect(dir, true).is_err());
+        let cancel = machine.join("cancel");
+        assert!(!cancel.exists());
+        atomic(&status, br#"{"version":1,"id":"current","status":"running"}"#).unwrap();
+        assert!(inspect(dir, false).unwrap()["message"].as_str().unwrap().contains("still running"));
+        assert!(!cancel.exists());
+        assert!(inspect(dir, true).is_ok());
+        assert_eq!(fs::read_to_string(&cancel).unwrap(), "current");
+        drop(guard);
+        fs::remove_file(&cancel).unwrap();
+        assert!(inspect(dir, true).is_ok());
+        assert!(!cancel.exists());
+        atomic(&dir.join("job.json"), br#"{"progress":{},"import":"current"}"#).unwrap();
+        atomic(&status, br#"{"version":1,"id":"old","status":"done"}"#).unwrap();
+        assert!(inspect(dir, false).is_err());
+        atomic(&status, br#"{"version":1,"id":"current","status":"done"}"#).unwrap();
+        let result = inspect(dir, false).unwrap();
+        assert!(result["message"].as_str().unwrap().contains("rescan-library"));
+        assert!(result.get("rescan").is_none());
     }
 
     #[test]
