@@ -354,7 +354,7 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-smart-playlists"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
  "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",

@@ -1,7 +1,7 @@
 use crate::rules::{Filter, Groups, Options};
+use crate::storage::Edits;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::BTreeSet;
 
 pub const MAX: usize = 5000;
 type Hit = (String, u64);
@@ -16,16 +16,10 @@ pub struct Scan {
 }
 
 impl Scan {
-    pub fn page(
-        &mut self,
-        groups: &Groups,
-        options: &Options,
-        result: &Value,
-        skip: &BTreeSet<String>,
-    ) -> Result<(), String> {
+    pub fn page(&mut self, groups: &Groups, options: &Options, result: &Value, edits: &Edits) -> Result<(), String> {
         let filter = Filter::compile(groups)?;
         let rows = result["items"].as_array().ok_or("Missing library page.")?;
-        let total = result["total"].as_u64().ok_or("Missing library size.")? as usize;
+        let total = result["total"].as_u64().and_then(|n| usize::try_from(n).ok()).ok_or("Missing library size.")?;
         if self.total.is_some_and(|old| old != total)
             || result["offset"] != self.offset
             || self.offset + rows.len() > total
@@ -44,7 +38,7 @@ impl Scan {
                 continue;
             }
             let id = row["id"].as_str().filter(|s| !s.is_empty() && s.len() <= 48).ok_or("Invalid track ID.")?;
-            if !skip.contains(id) {
+            if edits.skip.binary_search_by(|key| key.as_str().cmp(id)).is_err() && !edits.excluded.contains(id) {
                 self.batch.push((id.into(), rank));
             }
         }

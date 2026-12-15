@@ -19,7 +19,9 @@ In **Settings → Plugins → Installed**, choose **Install from file…**, sele
 
 ## Upgrade existing playlists
 
-**From 0.2.x**. Leave **Apply settings to existing playlists** off in **Settings → Smart Playlists**. In **Local**, press `g` then `s` to open **Playlists**, right-click each smart playlist cover and choose **Smart playlist**. Check the conditions, sort order and excluded count in the preview. If the rule is missing or looks wrong, cancel. Saving a replacement makes it the active rule. To recover the original, quit the player and restore the whole backup. This also undoes later changes to your data. Otherwise choose **Save** once per playlist. Until then, the playlist stays playable but automatic updates pause. Saving copies the rule, order settings and exclusions into the player's database. The old copy stays in plugin storage. The player now keeps the rule until you delete the playlist.
+**From 0.2.x**. Leave **Apply settings to existing playlists** off in **Settings → Smart Playlists**. In **Local**, press `g` then `s` to open **Playlists**, right-click each smart playlist cover and choose **Smart playlist**. Check the conditions, sort order and excluded count in the preview. If the rule is missing or looks wrong, cancel. Saving a replacement makes it the active rule. Otherwise choose **Save** once per playlist. Until then, the playlist stays playable but automatic updates pause. Saving copies the rule, order settings and exclusions into the player's database. The player keeps the rule until you delete the playlist.
+
+To roll back, quit the player, move the current data folder aside and put a copy of the entire backup in its place. Open the player version you used to make the backup. Changes made after the backup will be absent.
 
 **From 0.1.x**. Your old playlists stay in place. Recreate the rules in new playlists. This version stores rules in honeyamp and cannot read the old data folder or import its play counts.
 
@@ -40,6 +42,12 @@ With a match limit of 0, the plugin keeps all matches and refuses to save more t
 
 Manual additions and duplicate entries stay. Removing a generated track excludes it from later updates, even after changing the rule. Add it back manually to hear it again. If you reorder tracks or add your own, the plugin keeps the remaining order and appends new matches. Refresh leaves the current queue alone.
 
-The player saves the name, tracks and rule together. Cancelling before the final save leaves the playlist unchanged. If someone edits the playlist during a save, reopen it and check the preview before retrying.
+## If a save fails
 
-Each playlist can hold up to 10,000 entries including manual tracks. The player stops each update after 30 seconds. Each rule can use 512 KiB. All Smart Playlists rules share 4 MiB and a limit of 1,024 playlists. If a rule is too large, lower the match limit and save again.
+The player saves the name, tracks and rule together. If the operation fails, times out or is cancelled before the final write, it leaves the playlist unchanged. If someone edits the playlist during a save, reopen it and check the preview before retrying. If the library is empty, the plugin blocks a save that would remove generated tracks. Wait for the scan to finish.
+
+If the plugin cannot read a saved rule, keep the original playlist. The track list alone cannot tell you the conditions or which tracks you added manually. Restore the [backup you made before upgrading](#build-and-install) as described in [Upgrade existing playlists](#upgrade-existing-playlists), or start a new playlist with the conditions and tracks you want.
+
+Each playlist can hold up to 10,000 entries including manual tracks. The player stops each update after 30 seconds. Each rule can use 512 KiB. All Smart Playlists rules share 4 MiB and a limit of 1,024 playlists.
+
+The rule stores the conditions, settings and IDs of matched and excluded tracks. If it is too large, keep the original playlist and create a smaller one. In **Settings → Smart Playlists**, leave **Apply settings to existing playlists** off. Set **Match limit on save** to a positive number below the current match count. Check the order and play history filter, then preview the new playlist before saving. Only the first matches in the selected order go into the new playlist. Manual additions have no separate label. Compare both playlists and add any missing tracks you want. If even a small rule fails, check whether you have reached the shared limits.

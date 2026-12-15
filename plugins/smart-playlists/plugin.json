@@ -2,7 +2,7 @@
   "api": 1,
   "id": "smart.playlists",
   "name": "Smart Playlists",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "archhaze24",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",

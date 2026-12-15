@@ -12,6 +12,7 @@ pub struct Condition {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
 pub struct Options {
     pub order: String,
     pub limit: usize,

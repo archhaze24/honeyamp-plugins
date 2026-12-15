@@ -30,6 +30,8 @@ struct Work {
     #[serde(default)]
     current: Current,
     #[serde(default)]
+    snapshot: String,
+    #[serde(default)]
     edits: Edits,
     #[serde(default)]
     scan: Scan,
@@ -61,7 +63,7 @@ impl Work {
     }
 
     fn entries(self) -> Reply {
-        let params = json!({"id":self.playlist_id,"offset":self.current.rows.len(),"limit":PAGE});
+        let params = json!({"id":self.playlist_id,"offset":self.current.entries.len(),"limit":PAGE});
         self.call("playlists.get", params, "entries")
     }
 
@@ -80,12 +82,15 @@ impl Work {
         if self.op == "refresh" && self.scan.offset == 0 {
             return Ok(json!({}));
         }
-        if self.scan.best.len() + self.edits.pins.len() > 10_000 {
+        if self.scan.offset == 0 && self.current.total.unwrap_or_default() > self.edits.manual {
+            return Err("The library is empty. Wait for the scan to finish before saving this playlist.".into());
+        }
+        if self.scan.best.len() + self.edits.manual > 10_000 {
             return Err("Over 10,000 tracks including manual additions. Lower the match limit.".into());
         }
         if self.op == "preview" {
             let matches = self.scan.best.len();
-            let manual = self.edits.pins.len();
+            let manual = self.edits.manual;
             let order = &options.order;
             let kept = if self.edits.ordered || manual > 0 { " · manual order" } else { "" };
             let plays = if options.plays == "Any" { String::new() } else { format!(", {}", options.plays) };
@@ -101,12 +106,15 @@ impl Work {
     }
 
     fn apply(mut self) -> Reply {
+        if !self.snapshot.is_empty() {
+            self.current = serde_json::from_str(&self.snapshot).map_err(|e| e.to_string())?;
+            self.snapshot.clear();
+        }
         let generated = std::mem::take(&mut self.scan.best);
         self.scan.ranks.clear();
         if self.op == "refresh"
             && self.same_order
-            && generated.iter().zip(&self.current.rows).all(|(id, (_, key))| key.as_ref() == Some(id))
-            && generated.len() == self.current.rows.len()
+            && generated.iter().map(Some).eq(self.current.keys.iter().map(Option::as_ref))
         {
             return Ok(json!({}));
         }
@@ -120,15 +128,18 @@ impl Work {
         };
         if self.op == "refresh"
             && self.edits.previous.as_ref().is_some_and(|indices| {
-                indices.iter().map(|&i| self.current.rows[i].1.as_ref()).eq(saved.generated.iter().map(Some))
+                indices.iter().map(|&i| self.current.keys[i].as_ref()).eq(saved.generated.iter().map(Some))
             })
-            && self.plan.order.iter().copied().eq(self.current.rows.iter().map(|(entry, _)| Some(*entry)))
+            && self.plan.order.iter().copied().eq(self.current.entries.iter().copied().map(Some))
         {
             return Ok(json!({}));
         }
+        if serde_json::to_vec(&saved).map_err(|e| e.to_string())?.len() > 512 * 1024 {
+            return Err("The rule is too large. Lower the match limit or create a new playlist.".into());
+        }
         self.saved = Some(saved);
         self.edits = Edits::default();
-        self.current.rows.clear();
+        self.current = Current::default();
         self.stage()
     }
 
@@ -144,17 +155,22 @@ impl Work {
     fn resume(mut self, mut result: Value) -> Reply {
         match self.step.as_str() {
             "settings" => {
-                self.override_options = result["apply-to-edits"] == true;
+                let settings = result.as_object_mut().ok_or("Missing playlist options.")?;
+                self.override_options = settings.remove("apply-to-edits") == Some(Value::Bool(true));
                 self.options = Some(decode(result)?);
                 if self.playlist_id.is_some() { self.read() } else { self.tracks() }
             }
-            "read" if result["revision"] == 0 && self.op != "refresh" => {
+            "read" if result["revision"] == 0 && result.get("value") == Some(&Value::Null) && self.op != "refresh" => {
                 let key = format!("list-{}", self.playlist_id.ok_or("Missing playlist ID.")?);
                 self.call("storage.get", json!({"area":"data","key":key}), "legacy")
             }
             "read" | "legacy" => {
                 if result["revision"].as_u64().ok_or("Missing rule revision.")? != 0 {
-                    self.saved = Some(decode(result["value"].take())?)
+                    let saved: Saved = decode(result["value"].take())?;
+                    saved.validate()?;
+                    self.saved = Some(saved);
+                } else if result.get("value") != Some(&Value::Null) {
+                    return Err("Cannot read the saved rule. Keep the original playlist and create a new one.".into());
                 }
                 if self.op == "load" {
                     return Ok(json!({"groups":self.saved.map(|r|r.groups).unwrap_or_default()}));
@@ -177,21 +193,20 @@ impl Work {
                     Ok(true) => {
                         // Do not carry two copies of every track ID through the scan.
                         if let Some(record) = &self.saved
-                            && record.generated.len() == self.current.rows.len()
-                            && record
-                                .generated
-                                .iter()
-                                .zip(&self.current.rows)
-                                .all(|(id, (_, key))| key.as_ref() == Some(id))
+                            && record.generated.iter().map(Some).eq(self.current.keys.iter().map(Option::as_ref))
                         {
                             self.same_order = true;
                             self.edits.excluded.clone_from(&record.excluded);
-                            self.edits.skip.clone_from(&record.excluded);
                             self.edits.ordered = record.ordered;
                         } else {
-                            self.edits = Edits::detect(&self.current, self.saved.as_ref());
+                            self.edits = Edits::detect(&mut self.current, self.saved.as_ref());
                         }
                         self.saved = None;
+                        // The scan does not use occurrence IDs. Carry one string
+                        // instead of rebuilding thousands of JSON values per page.
+                        self.snapshot = serde_json::to_string(&self.current).map_err(|e| e.to_string())?;
+                        self.current.entries.clear();
+                        self.current.keys.clear();
                         self.tracks()
                     }
                     Err(message) => Err(message),
@@ -199,7 +214,7 @@ impl Work {
             }
             "tracks" => {
                 let options = self.options.as_ref().ok_or("Missing playlist options.")?;
-                self.scan.page(&self.groups, options, &result, &self.edits.skip)?;
+                self.scan.page(&self.groups, options, &result, &self.edits)?;
                 if options.history() && !self.scan.batch.is_empty() {
                     let ids = self.scan.batch.iter().map(|(id, _)| id).collect::<Vec<_>>();
                     let params = json!({"track_ids":ids});
