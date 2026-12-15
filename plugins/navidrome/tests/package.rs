@@ -17,6 +17,7 @@ fn native_package_requires_approval_and_describes_itself_offline() {
     let package = Package::build(&manifest, &executable).unwrap();
     let mut registry = Registry::open(Path::new(":memory:")).unwrap();
     let id = &manifest.id;
+    assert_eq!(id, "honeyamp.navidrome");
     let digest = package.digest();
     registry.install(&package, "file").unwrap();
     let describe = |registry: &Registry| registry.invoke_source(id, digest, &source::Request::Describe, &mut Offline);
@@ -31,7 +32,9 @@ fn native_package_requires_approval_and_describes_itself_offline() {
     let server = hosts.next().unwrap();
     assert!(hosts.next().is_none());
     assert!(registry.stream_allowed(id, digest, server));
-    for host in ["localhost", "127.0.0.1", "::1", "192.168.1.1"] {
+    assert!(!registry.stream_allowed(id, digest, &format!("other.{server}")));
+    assert!(!registry.stream_allowed(id, [0; 32], server));
+    for host in ["localhost", "127.0.0.1", "::1", "192.168.1.1", "fd00::1"] {
         assert!(!registry.stream_allowed(id, digest, host));
     }
     if server == "music.example.org" {

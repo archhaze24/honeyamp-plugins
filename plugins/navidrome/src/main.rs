@@ -17,12 +17,28 @@ fn main() -> std::io::Result<()> {
 
 fn handle(request: Request) -> Result<Value, String> {
     let manifest: Value = serde_json::from_str(include_str!("../plugin.json")).map_err(|_| "Invalid manifest")?;
-    let host = manifest["permissions"]
+    dispatch(request, server(&manifest)?, credential::key).map_err(String::from)
+}
+
+fn server(manifest: &Value) -> Result<&str, &'static str> {
+    const INVALID_SERVER: &str = "Set one network hostname in plugin.json and rebuild the Navidrome plugin.";
+    let mut hosts = manifest["permissions"]
         .as_array()
-        .and_then(|permissions| permissions.iter().find_map(|p| p["network"].as_str()))
-        .filter(|s| s.len() <= 185)
-        .ok_or("Missing or oversized server name")?;
-    dispatch(request, host, credential::key).map_err(String::from)
+        .ok_or(INVALID_SERVER)?
+        .iter()
+        .filter_map(|permission| permission.get("network"));
+    let host = hosts.next().and_then(Value::as_str).ok_or(INVALID_SERVER)?;
+    if hosts.next().is_some() {
+        return Err(INVALID_SERVER);
+    }
+    // The packer checks DNS syntax. Leave space for ":track:" and a 64-byte ID.
+    if host.len() > 185
+        || host == "home.arpa"
+        || [".localhost", ".local", ".internal", ".home.arpa"].iter().any(|suffix| host.ends_with(suffix))
+    {
+        return Err("Use a supported DNS name of at most 185 characters in plugin.json and rebuild the plugin.");
+    }
+    Ok(host)
 }
 
 type Reply = Result<Value, &'static str>;

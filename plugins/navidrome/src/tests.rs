@@ -3,6 +3,20 @@ use honeyamp_plugins::source;
 
 const HOST: &str = "music.example.org";
 
+#[test]
+fn server_requires_one_supported_network_permission() {
+    let manifest = |host: &str| json!({"permissions":["native_code",{"network":host}]});
+    assert_eq!(server(&manifest("audio.example.net")), Ok("audio.example.net"));
+    assert!(server(&json!({"permissions":["native_code"]})).is_err());
+    assert!(server(&json!({"permissions":[{"network":HOST},{"network":"audio.example.net"}]})).is_err());
+    for host in ["music.local", "music.localhost", "music.internal", "home.arpa", "audio.home.arpa"] {
+        assert!(server(&manifest(host)).is_err());
+    }
+    let longest = format!("{}.{}.{}.org", "a".repeat(60), "b".repeat(60), "c".repeat(59));
+    assert_eq!(server(&manifest(&longest)), Ok(longest.as_str()));
+    assert!(server(&manifest(&format!("x{longest}"))).is_err());
+}
+
 fn fake(_: &str) -> Result<String, &'static str> {
     Ok(format!("nds_{}", "x".repeat(22)))
 }

@@ -6,19 +6,42 @@ Test with a disposable account and a library of generated tones first.
 
 ## Before you connect
 
-Use Navidrome 0.65.0 with player API keys and a public HTTPS hostname on port 443. honeyamp blocks local addresses and private networks. Servers with a path prefix are unsupported.
+Use Navidrome 0.65.0 with player API keys. Serve it at the root of an HTTPS domain on port 443, without redirects. The certificate must cover that name and chain to a Mozilla trusted root. A self-signed certificate will fail even if your browser trusts it.
 
-OpenSubsonic sends the key in the URL. Before using a key, open `https://music.example.org/rest/ping.view?c=logcheck&v=1.16.1&f=json` with your hostname. Expect a JSON authentication error from Navidrome.
+Use the same lowercase DNS name in the plugin, honeyamp and your keyring. Replace `music.example.org` throughout. The plugin refuses this placeholder. Use at most 185 ASCII characters. IP literals, single names such as `nas`, and names ending in `.local`, `.localhost`, `.internal` or `.home.arpa` are unsupported.
 
-Check the reverse proxy access log and Navidrome's standard error or its `--logfile` at the request time. If you see `logcheck`, configure the proxy to log paths without queries or reduce Navidrome's `--loglevel` and retest. A missing log entry proves nothing. If you cannot verify that request logging is disabled or excludes query strings, stop before creating a key.
+### Private servers
+
+Skip this section for a public server. If Navidrome listens on HTTP port 4533, put an HTTPS reverse proxy on port 443 in front of it. You can get a certificate for a domain you control through [DNS validation](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) without exposing the server to the internet.
+
+Quit honeyamp and create or edit `~/.config/honeyamp/config.toml` on Linux or macOS. If `[network]` already exists, add only the `private_server` line to it.
+
+```toml
+[network]
+private_server = { plugin = "honeyamp.navidrome", host = "music.example.org", address = "192.168.1.23" }
+```
+
+Use one private IPv4 address (RFC 1918) or unique local IPv6 address (ULA, without brackets) for the HTTPS endpoint. Configure local DNS to return only that address for the hostname. honeyamp rejects loopback and mixed answers, including a second address of another family. If the address changes, update both DNS and `address` in the file.
+
+In your router's DNS settings, use a single A record for IPv4 or AAAA for IPv6. Check that the name resolves to the proxy and that the HTTPS test below reaches Navidrome without a certificate warning.
+
+### Check the logs
+
+The plugin sends the key in the URL. Before using a key, open `https://music.example.org/rest/ping.view?c=logcheck&v=1.16.1&f=json` with your hostname. Expect a JSON authentication error from Navidrome.
+
+Check the reverse proxy access log and Navidrome's standard error or its `--logfile` at the request time. If you see `logcheck`, configure the proxy to log paths without queries or set [Navidrome's LogLevel](https://www.navidrome.org/docs/usage/configuration/options/) to `error` and retest. A missing log entry proves nothing. If you cannot verify that request logging is disabled or excludes query strings, stop before creating a key.
+
+If the test request is missing, inspect the active log format on each server. A format that records the full request line includes the key.
 
 ## Build and install
 
 Download and extract the [plugins source with Navidrome](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/feat/navidrome.zip). Open a terminal in the folder containing `Cargo.toml` and `plugins/`.
 
-Install Rust with Cargo and the player build dependencies for [Linux](https://github.com/archhaze24/honeyamp/blob/83bb4347baf2ecdf77565b057d54cbddc0664b71/docs/getting-started.md#building-on-linux) or [macOS](https://github.com/archhaze24/honeyamp/blob/83bb4347baf2ecdf77565b057d54cbddc0664b71/docs/getting-started.md#building-on-macos). Extract the [compatible player source](https://github.com/archhaze24/honeyamp/archive/83bb4347baf2ecdf77565b057d54cbddc0664b71.zip) beside this repository as `../honeyamp`. Use it for both the player and the packaging tool.
+Install Rust with Cargo and the player build dependencies for [Linux](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#building-on-linux) or [macOS](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#building-on-macos). Extract the [player source](https://github.com/archhaze24/honeyamp/archive/refs/heads/main.zip) beside this repository as `../honeyamp`.
 
-In `plugins/navidrome/plugin.json`, replace `music.example.org` with your lowercase hostname, without a scheme, port or path. The build embeds this name. Run these commands from the plugins repository root.
+For private servers, check that `../honeyamp/crates/honeyamp-core/src/config/mod.rs` contains `pub private_server` before building. If absent, wait for a player source update. Older players ignore the setting and block private addresses.
+
+In `plugins/navidrome/plugin.json`, replace the single `network` value with your hostname, without a scheme, port or path. The build embeds this name. If it changes, rebuild and reinstall with a new output filename. Run these commands from the plugins repository root.
 
 ```sh
 cargo build --locked --release --manifest-path ../honeyamp/Cargo.toml -p honeyamp
@@ -39,6 +62,6 @@ Start `../honeyamp/target/release/honeyamp`. In Navidrome, open **Players**, cre
 secret-tool store --label="Navidrome for honeyamp" service honeyamp.navidrome server music.example.org
 ```
 
-In honeyamp, enable **Settings → Network**. Open **Settings → Plugins → Installed → Install from file…**, select `navidrome.hamp`, check the hostname, then choose **Install**, **Enable** and **Allow and enable**. Choose **honeyamp.navidrome** under **Music source**. Press `/` to search and Enter to open an album or play a track.
+In honeyamp, enable **Settings → Network → Network access**. Open **Settings → Plugins → Installed → Install from file…**, select `navidrome.hamp`, check the hostname, then choose **Install**, **Enable** and **Allow and enable**. Choose **honeyamp.navidrome** under **Music source**. Press `/` to search and Enter to open an album or play a track.
 
-To revoke access, delete the player in Navidrome and remove the saved key from your keyring. Disabling the plugin leaves the key in place.
+To revoke access, disable the plugin, delete the player in Navidrome and remove the saved key from your keyring. For a private server, also remove the `private_server` line while honeyamp is closed. Removing that line alone still allows public addresses.
