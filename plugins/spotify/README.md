@@ -6,22 +6,37 @@ This experimental plugin targets macOS. You can try the sample library on Linux 
 
 ## Build and install
 
-Install [rustup](https://rustup.rs). In Terminal, run `git clone https://github.com/archhaze24/honeyamp.git`, then `cd honeyamp` and `git switch --detach b59da8ac87b49871397298b28cf2c2cc700e58e0`. Follow the [Mac build guide](https://github.com/archhaze24/honeyamp/blob/b59da8ac87b49871397298b28cf2c2cc700e58e0/docs/getting-started.md#building-on-macos) to start the player. You can skip setup without choosing a music folder.
+Install [rustup](https://rustup.rs). In Terminal, get the honeyamp version with [external playback support](https://github.com/archhaze24/honeyamp/blob/9ee9bc757c9ea204bcb80bd15b1ac584903fa904/docs/plugins.md#external-playback).
 
-In a directory outside honeyamp, get the plugins and build an offline sample with fictional data.
+```sh
+git clone https://github.com/archhaze24/honeyamp.git
+cd honeyamp
+git switch --detach 9ee9bc757c9ea204bcb80bd15b1ac584903fa904
+```
+
+Follow the [Mac build guide](https://github.com/archhaze24/honeyamp/blob/9ee9bc757c9ea204bcb80bd15b1ac584903fa904/docs/getting-started.md#building-on-macos) to start the player. You can skip setup without choosing a music folder.
+
+In a directory outside honeyamp, build the plugin for both the live and sample packages.
 
 ```sh
 git clone --branch feat/spotify https://github.com/archhaze24/honeyamp-plugins.git
 cd honeyamp-plugins
 cargo build --locked --release -p honeyamp-spotify
+```
+
+Both packages run native code with your account's privileges. Only approve builds you trust. To install either package, open Settings, then Plugins, then Installed. Choose Install from file, select the package and enable it.
+
+For the live package, skip to [Connect your account](#connect-your-account). To try an offline sample with fictional data, run this extra command.
+
+```sh
 cargo run --locked -p honeyamp-spotify --example spotify-pack -- sample target/release/honeyamp-spotify sample.hamp
 ```
 
-Installing the sample is optional. In Settings, open Plugins, then Installed. Choose Install from file, select the package and enable it. Only approve builds you trust. Both packages run native code with your account's privileges. Select `honeyamp.spotify.sample` in the Music source menu on the Installed tab. Press `/`, type `track 119` and press Enter. Press Enter again to open the album and artist links. Sample actions never contact a device.
+Install `sample.hamp` and select `honeyamp.spotify.sample` in the Music source menu on the Installed tab. Press `/`, type `track 119` and press Enter. Press Enter again to open the album and artist links. Sample actions never contact a device.
 
 ## Connect your account
 
-With Premium, create a personal Web API app in the [Spotify dashboard](https://developer.spotify.com/dashboard). Register exactly `http://127.0.0.1:43687/callback` as a redirect URI. In the same directory, replace CLIENT_ID with the public Client ID in the app settings. Never supply the client secret. Use a fresh output filename each time.
+With Premium, create a personal Web API app in the [Spotify dashboard](https://developer.spotify.com/dashboard). Register exactly `http://127.0.0.1:43687/callback` as a redirect URI. Run this command in `honeyamp-plugins`, replacing CLIENT_ID with the public Client ID in the app settings. Never supply the client secret. Use a fresh output filename each time.
 
 ```sh
 cargo run --locked -p honeyamp-spotify --example spotify-pack -- CLIENT_ID target/release/honeyamp-spotify spotify.hamp
@@ -45,29 +60,29 @@ This optional player needs Premium and the live plugin above. Spotify's closed-s
 
 1. Open Settings and select Spotify in the sidebar. Turn on "I agree to local Soloist control" only if you accept. Pause local playback yourself.
 2. Download and unpack the [Mac ARM64 build](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates). Get a [personal Soloist key](https://developer.spotify.com/personal/documentation/soloist/concepts/authentication). Never paste it into honeyamp or a command. Soloist receives it as a process argument, which local tools may see.
-3. Open Terminal with zsh in the extracted directory. Check the build date. Enter the key only at the hidden prompt and press Return.
+3. Open Terminal with zsh in the extracted directory. Check the build date. Builds expire after 90 days. Enter the key only at the hidden prompt and press Return.
 
    ```sh
    ./soloist --version
    (read -rs 'key?Soloist key: ' && print && ./soloist --device-name "My Mac" --api-key "${key:?Missing key}" --ws 127.0.0.1:0)
    ```
 
-4. Choose "My Mac" in Spotify's device list on the same network. In Finder press Command-Shift-G, enter `~/Library/Application Support/soloist` and open `ws.port` as text. Copy the number to "Soloist port on 127.0.0.1" in the plugin settings. Check it after every restart.
-5. Run `:plugin honeyamp.spotify soloist-status`. Right-click a track, album or playlist and choose "Soloist · Play selection". Only tracks can go into the queue. Replace `soloist-status` with `soloist-pause`, `soloist-play`, `soloist-next`, `soloist-previous` or `soloist-restart` to control playback. Restart seeks to the beginning of the track.
+4. Choose "My Mac" in Spotify's device list on the same network. In Finder press Command-Shift-G, enter `~/Library/Application Support/soloist` and open `ws.port` as text. Copy the number to "Soloist port on 127.0.0.1" in the plugin settings. Port 0 lets Soloist choose a free port. Check it after each Soloist restart.
+5. Run `:plugin honeyamp.spotify soloist-status`. Check that the message shows the Soloist playback status. Choose the [player bar](#use-the-player-bar) or use the individual commands below.
+
+Right-click a track, album or playlist and choose "Soloist · Play selection". Only tracks can go into the queue. Replace `soloist-status` with `soloist-pause`, `soloist-play`, `soloist-next`, `soloist-previous` or `soloist-restart` to control playback. Restart seeks to the beginning of the track.
 
 Reopen Soloist queue to refresh upcoming tracks. Each page reads the queue again, so changes can shift rows. Soloist can accept a command before playback changes. Check Spotify before retrying. Soloist commands stop working when you switch devices.
 
 ### Use the player bar
 
-Skip this section for the honeyamp build above. The live package requests playback control, but the required honeyamp changes are still unpublished. Use the commands in step 5 until a build with external playback support is available.
+Play a track on "My Mac" in Spotify and pause it. Run `:plugin honeyamp.spotify soloist-session` to start "Soloist · Use player controls". Honeyamp pauses its local queue and routes the player bar and media keys to Soloist. Wait for the track title in the bar, then press Play. You can pause, skip, go back and use `:seek +15` to advance 15 seconds when Soloist allows it.
 
-On a compatible build, play a track in Spotify on "My Mac" after step 4 and pause it. Run `:plugin honeyamp.spotify soloist-session` to start "Soloist · Use player controls". Wait for the track title in the player bar, then press Play. You can pause, skip, go back and use `:seek +15` to advance 15 seconds when Soloist allows it.
-
-Before quitting honeyamp, click the × in the player bar or run `:stop`. Both ask Soloist to pause and end the session. Quitting alone can leave Soloist playing. If the connection drops, check playback in Spotify and run the session command again.
+Click the × in the player bar or run `:stop` to pause Soloist and end the session. The local queue stays paused. Honeyamp also requests a pause when you choose Quit. Closing the window keeps honeyamp running. If the connection drops or Soloist takes too long to respond, check playback in Spotify.
 
 ### Shut down Soloist
 
-Turn off local control and stop Soloist with Ctrl-C in its terminal when finished. Signing out of honeyamp leaves the Soloist session intact. Builds expire 90 days after the build date. If Soloist exits with code 10, replace it manually from the download page and repeat steps 3 and 4.
+Turn off "I agree to local Soloist control" in Settings and stop Soloist with Ctrl-C in its terminal when finished. Signing out of honeyamp leaves the Soloist session intact. If Soloist exits with code 10, replace it manually from the download page and repeat steps 3 and 4.
 
 ## Upgrade and sign out
 
