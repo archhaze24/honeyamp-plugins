@@ -281,11 +281,11 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-freedoom"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cc",
- "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
- "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
+ "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=9ee9bc757c9ea204bcb80bd15b1ac584903fa904)",
+ "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=9ee9bc757c9ea204bcb80bd15b1ac584903fa904)",
  "serde_json",
  "sha2",
  "tempfile",
@@ -314,7 +314,7 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugin-sdk"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6#18f6a53878f4125d6914e3293f1565c694628fd6"
+source = "git+https://github.com/archhaze24/honeyamp?rev=9ee9bc757c9ea204bcb80bd15b1ac584903fa904#9ee9bc757c9ea204bcb80bd15b1ac584903fa904"
 dependencies = [
  "serde",
  "serde_json",
@@ -332,7 +332,7 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugins"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6#18f6a53878f4125d6914e3293f1565c694628fd6"
+source = "git+https://github.com/archhaze24/honeyamp?rev=9ee9bc757c9ea204bcb80bd15b1ac584903fa904#9ee9bc757c9ea204bcb80bd15b1ac584903fa904"
 dependencies = [
  "base64",
  "ed25519-dalek",

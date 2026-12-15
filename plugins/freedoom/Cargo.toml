@@ -1,13 +1,13 @@
 [package]
 name = "honeyamp-freedoom"
-version = "0.1.0"
+version = "0.2.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 publish = false
 
 [dependencies]
-honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "18f6a53878f4125d6914e3293f1565c694628fd6" }
+honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "9ee9bc757c9ea204bcb80bd15b1ac584903fa904" }
 serde_json.workspace = true
 sha2 = "0.10"
 tempfile = "3"
@@ -16,4 +16,4 @@ tempfile = "3"
 cc = "1"
 
 [dev-dependencies]
-honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "18f6a53878f4125d6914e3293f1565c694628fd6" }
+honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "9ee9bc757c9ea204bcb80bd15b1ac584903fa904" }

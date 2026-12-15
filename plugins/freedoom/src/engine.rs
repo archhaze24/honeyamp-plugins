@@ -8,7 +8,7 @@ use std::{
 use sha2::{Digest, Sha256};
 use tempfile::TempDir;
 
-use super::Session;
+use super::{Frame, Session};
 
 const WAD_BYTES: u64 = 28_787_752;
 const SHA256: &str = "487d63ebd8a5aacbeac9a1ddf7c1ff9404440779264e4b362b4710e9b2aa34c9";
@@ -82,6 +82,11 @@ impl Game {
             first: None,
             changed: false,
         };
+        if fps != 60.0 || rate != 44100.0 {
+            return Err(format!(
+                "PrBoom reported {fps} fps and {rate} Hz. Rebuild with the engine in the README for 60 fps and 44100 Hz."
+            ));
+        }
         // The native host may kill a cancelled job without running destructors.
         // The loaded core keeps its own open file on Linux.
         #[cfg(target_os = "linux")]
@@ -91,17 +96,23 @@ impl Game {
 }
 
 impl Session for Game {
-    fn step(&mut self, buttons: u16) -> Result<(), String> {
+    fn step(&mut self, buttons: u16) -> Result<Option<Frame<'_>>, String> {
         // SAFETY: bridge.c checks both slice lengths and borrows only during retro_run.
         let n = unsafe {
             game_step(buttons, self.frame.as_mut_ptr(), self.frame.len(), self.pcm.as_mut_ptr(), self.pcm.len())
         };
-        let pcm = self.pcm.get(..n as usize).ok_or("PrBoom returned an invalid frame.")?;
+        if n == -2 {
+            return Ok(None);
+        }
+        if n != 735 * 2 {
+            return Err("PrBoom returned an invalid frame.".into());
+        }
+        let pcm = &self.pcm[..n as usize];
         self.peak = self.peak.max(pcm.iter().map(|x| x.unsigned_abs()).max().unwrap_or_default());
         self.audio_frames += pcm.len() / 2;
         self.frames += 1;
         self.changed |= self.first.get_or_insert_with(|| self.frame.clone()) != &self.frame;
-        Ok(())
+        Ok(Some(Frame { pixels: &self.frame, samples: pcm }))
     }
 
     fn report(&self) -> Result<String, String> {

@@ -2,10 +2,10 @@
   "api": 1,
   "id": "honeyamp.freedoom",
   "name": "Freedoom",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
-  "permissions": ["native_code"],
+  "permissions": ["native_code", "panel"],
   "settings": {
     "wad": {
       "label": "Freedoom: Phase 2 data",
@@ -15,9 +15,14 @@
     }
   },
   "actions": {
+    "play": {
+      "label": "Play Freedoom",
+      "description": "Open the game in the player. Press M for the menu, E or Enter to confirm and Esc to close. Closing the panel discards progress.",
+      "mode": "job"
+    },
     "check": {
       "label": "Test Freedoom",
-      "description": "Run a silent engine check and report video and audio counts. The player cannot display the game yet.",
+      "description": "Run a silent engine check and report video and audio counts.",
       "mode": "job"
     }
   }

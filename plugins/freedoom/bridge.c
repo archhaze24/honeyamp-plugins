@@ -4,7 +4,7 @@
 /* One core per native job. No pointers into the core survive a callback. */
 static const char *directory;
 static uint16_t buttons;
-static bool failed, rgb565;
+static bool failed, rgb565, quit;
 static uint16_t *pixels;
 static int16_t *samples;
 static size_t capacity, used;
@@ -37,7 +37,7 @@ static bool environment(unsigned cmd, void *data) {
         *(bool *)data = false;
         return true;
     case RETRO_ENVIRONMENT_SHUTDOWN:
-        failed = true;
+        quit = true;
         return true;
     default:
         return false;
@@ -80,7 +80,7 @@ bool game_open(const char *dir, const char *path, double *fps, double *rate) {
     struct retro_game_info info = { .path = path };
     struct retro_system_av_info av = {0};
     directory = dir;
-    failed = rgb565 = false;
+    failed = rgb565 = quit = false;
     retro_set_environment(environment);
     retro_set_video_refresh(video);
     retro_set_audio_sample(sample);
@@ -112,6 +112,8 @@ int game_step(uint16_t keys, uint16_t *frame, size_t length, int16_t *pcm, size_
         failed = true;
     pixels = NULL;
     samples = NULL;
+    if (quit)
+        return -2;
     return failed ? -1 : (int)used;
 }
 
