@@ -1,0 +1,38 @@
+{
+  "api": 1,
+  "id": "honeyamp.apple-musickit",
+  "name": "Apple Music for Mac",
+  "version": "0.1.0",
+  "author": "archhaze24",
+  "author_link": "https://github.com/archhaze24",
+  "license": "GPL-3.0-or-later",
+  "repository": "https://github.com/archhaze24/honeyamp-plugins",
+  "runtime": "native",
+  "permissions": ["native_code", "playback_control", {"network":"itunes.apple.com"}, {"open_url":"music.apple.com"}],
+  "provides": {"honeyamp.music-source":"1.0.0"},
+  "settings": {
+    "country": {
+      "label": "Catalog country",
+      "description": "Use the two-letter country code of your Apple Music subscription, such as US or GB.",
+      "default": "US",
+      "kind": {"type":"string","max_length":2}
+    }
+  },
+  "actions": {
+    "queue": {
+      "label": "Add to or remove from Mac queue",
+      "description": "Change the songs for your next Apple Music session on this Mac.",
+      "targets": ["item"]
+    },
+    "open": {
+      "label": "Open in Apple Music",
+      "description": "Open this item on music.apple.com.",
+      "targets": ["item"]
+    },
+    "session": {
+      "label": "Start Apple Music on Mac",
+      "description": "Allow MusicKit access, then press Play to listen to the Mac queue. Requires HoneyampMusic.app and an Apple Music subscription.",
+      "mode": "service"
+    }
+  }
+}

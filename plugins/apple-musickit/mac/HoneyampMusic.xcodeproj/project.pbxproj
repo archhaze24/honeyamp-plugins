@@ -1,0 +1,104 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        010000000000000000000001 = {
+            isa = PBXProject;
+            buildConfigurationList = 010000000000000000000002;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = en;
+            knownRegions = (en, Base);
+            mainGroup = 010000000000000000000003;
+            productRefGroup = 010000000000000000000004;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (010000000000000000000005,);
+        };
+        010000000000000000000002 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (010000000000000000000006,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        010000000000000000000003 = {
+            isa = PBXGroup;
+            children = (010000000000000000000007, 010000000000000000000008, 010000000000000000000004,);
+            sourceTree = "<group>";
+        };
+        010000000000000000000004 = {
+            isa = PBXGroup;
+            children = (010000000000000000000009,);
+            name = Products;
+            sourceTree = "<group>";
+        };
+        010000000000000000000005 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = 01000000000000000000000A;
+            buildPhases = (01000000000000000000000B,);
+            buildRules = ();
+            dependencies = ();
+            name = HoneyampMusic;
+            productName = HoneyampMusic;
+            productReference = 010000000000000000000009;
+            productType = "com.apple.product-type.application";
+        };
+        010000000000000000000006 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                MACOSX_DEPLOYMENT_TARGET = 14.0;
+                SDKROOT = macosx;
+                SWIFT_VERSION = 5.0;
+            };
+            name = Release;
+        };
+        010000000000000000000007 = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = HoneyampMusic.swift;
+            sourceTree = "<group>";
+        };
+        010000000000000000000008 = {
+            isa = PBXFileReference;
+            lastKnownFileType = text.plist.xml;
+            path = Info.plist;
+            sourceTree = "<group>";
+        };
+        010000000000000000000009 = {
+            isa = PBXFileReference;
+            explicitFileType = wrapper.application;
+            path = HoneyampMusic.app;
+            sourceTree = BUILT_PRODUCTS_DIR;
+        };
+        01000000000000000000000A = {
+            isa = XCConfigurationList;
+            buildConfigurations = (01000000000000000000000C,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        01000000000000000000000B = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (01000000000000000000000D,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        01000000000000000000000C = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                ENABLE_HARDENED_RUNTIME = YES;
+                INFOPLIST_FILE = Info.plist;
+                OTHER_SWIFT_FLAGS = "-parse-as-library";
+                PRODUCT_NAME = HoneyampMusic;
+                SWIFT_COMPILATION_MODE = wholemodule;
+            };
+            name = Release;
+        };
+        01000000000000000000000D = {
+            isa = PBXBuildFile;
+            fileRef = 010000000000000000000007;
+        };
+    };
+    rootObject = 010000000000000000000001;
+}
