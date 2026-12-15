@@ -26,6 +26,18 @@ fn install() -> (Registry, Package) {
 }
 
 #[test]
+fn manifest_exposes_commands_and_lets_users_disable_startup() {
+    let manifest = Manifest::parse(include_bytes!("../plugin.json")).unwrap();
+    let settings = &manifest.settings;
+    assert_eq!(manifest.actions["listen"].command.as_deref(), Some("toggle-gamepad"));
+    assert_eq!(manifest.actions["identify"].command.as_deref(), Some("identify-gamepad"));
+    assert_eq!(manifest.actions["listen"].start_when.as_deref(), Some("startup"));
+    assert!(manifest.actions["identify"].start_when.is_none());
+    assert_eq!(settings["startup"].default, true);
+    assert!(settings["startup"].accepts(&json!(false)));
+}
+
+#[test]
 #[ignore = "the release executable fits the 16 MiB package limit"]
 fn installed_gamepad_requires_approval_and_respects_remapping() {
     let (mut registry, package) = install();
@@ -53,13 +65,18 @@ fn resident_is_exclusive_and_releases_the_profile() {
     let mut player = Player::default();
     registry.approve(id, digest).unwrap();
     let mut service = registry.resident(id, digest, "listen").unwrap();
-    assert!(service.step(context.clone(), &mut player).unwrap()["next_ms"].as_u64().unwrap() >= 100);
+    let idle = service.step(context.clone(), &mut player).unwrap();
+    assert!(idle["next_ms"].as_u64().unwrap() >= 100);
+    assert!(idle.get("progress").is_none());
     let mut other = registry.resident(id, digest, "identify").unwrap();
     assert!(other.step(context.clone(), &mut player).unwrap_err().contains("Stop Gamepad"));
     drop(other);
     drop(service);
+    let mut check = registry.resident(id, digest, "identify").unwrap();
+    assert!(check.step(context.clone(), &mut player).unwrap()["progress"]["message"].is_string());
+    drop(check);
     let mut restarted = registry.resident(id, digest, "listen").unwrap();
-    assert!(restarted.step(context, &mut player).is_ok());
+    assert!(restarted.step(context, &mut player).unwrap().get("progress").is_none());
     assert!(player.0.is_empty());
 }
 
@@ -77,6 +94,7 @@ fn virtual_hotplug_and_focus_use_the_installed_service() {
         std::fs::write(profile.path().join("virtual.json"), frame.to_string()).unwrap();
         let reply = service.step(json!({"focused":focused,"data_dir":profile.path()}), &mut player).unwrap();
         assert!(reply["next_ms"].is_number());
+        assert!(reply.get("progress").is_none());
         std::thread::sleep(Duration::from_millis(45));
     };
     turn(true, json!({}));
@@ -94,6 +112,40 @@ fn virtual_hotplug_and_focus_use_the_installed_service() {
     turn(true, json!({}));
     turn(true, json!({"r-down":100}));
     assert_eq!(player.0, ["play-pause", "right", "volume -5"]);
+}
+
+#[cfg(feature = "virtual-controller")]
+#[test]
+#[ignore = "run with --release --features virtual-controller"]
+fn identify_reports_the_same_remapping_that_listen_sends() {
+    let (mut registry, package) = install();
+    let id = &package.manifest().id;
+    let digest = package.digest();
+    registry.approve(id, digest).unwrap();
+    registry.set_setting(id, "x", Some(json!("Go to queue"))).unwrap();
+    let profile = tempfile::tempdir().unwrap();
+    let frame = profile.path().join("virtual.json");
+    let context = json!({"focused":true,"data_dir":profile.path()});
+    let mut player = Player::default();
+    for action in ["identify", "listen"] {
+        let mut service = registry.resident(id, digest, action).unwrap();
+        std::fs::write(&frame, "{}").unwrap();
+        let first = service.step(context.clone(), &mut player).unwrap();
+        assert_eq!(first.get("progress").is_some(), action == "identify");
+        std::thread::sleep(Duration::from_millis(50));
+        service.step(context.clone(), &mut player).unwrap();
+        std::fs::write(&frame, r#"{"x":100}"#).unwrap();
+        let reply = service.step(context.clone(), &mut player).unwrap();
+        if action == "identify" {
+            assert_eq!(reply["message"], "X → Go to queue");
+            assert!(player.0.is_empty());
+        } else {
+            assert_eq!(player.0, ["g"]);
+            assert!(reply.get("progress").is_none());
+            service.step(context.clone(), &mut player).unwrap();
+            assert_eq!(player.0, ["g", "q"]);
+        }
+    }
 }
 
 #[cfg(feature = "virtual-controller")]
@@ -250,7 +302,8 @@ fn installed_service_scopes_replacements_to_the_active_field() {
         let frame = if pressed { r#"{"up":100}"# } else { "{}" };
         std::fs::write(profile.path().join("virtual.json"), frame).unwrap();
         let context = json!({"focused":true,"editing":true,"focus_id":field,"data_dir":profile.path()});
-        service.step(context, &mut editor).unwrap();
+        let reply = service.step(context, &mut editor).unwrap();
+        assert!(reply.get("progress").is_none());
         std::thread::sleep(Duration::from_millis(45));
     }
     assert_eq!(

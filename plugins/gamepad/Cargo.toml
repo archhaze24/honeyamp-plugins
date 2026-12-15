@@ -1,6 +1,6 @@
 [package]
 name = "honeyamp-gamepad"
-version = "0.3.1"
+version = "0.4.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -9,11 +9,11 @@ repository.workspace = true
 virtual-controller = []
 
 [dependencies]
-honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b" }
+honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "01a2dbd9b8c762b79605f0dfdbb1c7377de9846e" }
 serde.workspace = true
 serde_json.workspace = true
 sdl2 = { version = "0.39", features = ["bundled", "static-link"] }
 
 [dev-dependencies]
 tempfile = "3"
-honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b" }
+honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "01a2dbd9b8c762b79605f0dfdbb1c7377de9846e" }

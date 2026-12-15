@@ -58,55 +58,59 @@ fn shortcut(text: &str) -> Option<VecDeque<Value>> {
 }
 
 pub fn keys(action: &str, settings: &Value) -> VecDeque<Value> {
-    if matches!(action, "Shortcut 1" | "Shortcut 2") {
-        let slot = if action == "Shortcut 1" { "shortcut-1" } else { "shortcut-2" };
-        return settings[slot].as_str().and_then(shortcut).unwrap_or_default();
-    }
-    let mut keys = VecDeque::new();
-    let key = match action {
+    let binding = match action {
+        "Shortcut 1" => settings["shortcut-1"].as_str().unwrap_or_default(),
+        "Shortcut 2" => settings["shortcut-2"].as_str().unwrap_or_default(),
+        "Full screen" if cfg!(target_os = "macos") => "ctrl+cmd+f",
         "Enter" => "enter",
         "Escape" => "escape",
-        "Tab" | "Previous tab" => "tab",
+        "Tab" => "tab",
+        "Previous tab" => "shift+tab",
+        "Next view" => "g t",
+        "Previous view" => "g shift+t",
+        "Full screen" => "f11",
+        "Albums" => "g a",
+        "Artists" => "g r",
+        "Years" => "g y",
+        "Genres" => "g n",
+        "Recently added" => "g d",
+        "Recently played" => "g h",
+        "Playlists" => "g s",
+        "Go to queue" => "g q",
+        "Go to lyrics" => "g l",
+        "Full-screen lyrics" => "f",
+        "Playing track" => "g shift+p",
+        "Left panel" => ", h",
+        "Queue panel" => ", l",
+        "Selection order" => "shift+space",
         "Left" => "left",
         "Right" => "right",
-        "Up" | "Move up" => "up",
-        "Down" | "Move down" => "down",
+        "Up" => "up",
+        "Down" => "down",
+        "Move up" => "shift+up",
+        "Move down" => "shift+down",
         "Home" => "home",
         "Bottom" => "end",
         "Page up" => "pageup",
         "Page down" => "pagedown",
-        "Mark" | "Range" => "v",
+        "Mark" => "v",
+        "Range" => "shift+v",
         "Queue" => "a",
         "Play next" => "i",
-        "Play selection" | "Add to playlist" => "p",
+        "Play selection" => "p",
+        "Add to playlist" => "shift+p",
         "Rename" => "r",
         "Remove" => "delete",
         "Undo" => "u",
-        "New playlist" => {
-            keys.push_back(json!({"key":","}));
-            "n"
-        }
-        "Playlists" => {
-            keys.push_back(json!({"key":"g"}));
-            "s"
-        }
+        "New playlist" => ", n",
         "Filter" => "/",
-        "Settings" => ",",
-        "Search" => "f",
-        "Palette" => "p",
+        "Settings" => "app+,",
+        "Search" => "app+shift+f",
+        "Palette" => "app+shift+p",
         "Backspace" => "backspace",
-        _ => return keys,
+        _ => return VecDeque::new(),
     };
-    let mut params = json!({});
-    if matches!(action, "Search" | "Settings" | "Palette") {
-        params[if cfg!(target_os = "macos") { "platform" } else { "alt" }] = json!(true);
-    }
-    if matches!(action, "Previous tab" | "Move up" | "Move down" | "Range" | "Add to playlist" | "Search" | "Palette") {
-        params["shift"] = json!(true);
-    }
-    params["key"] = json!(key);
-    keys.push_back(params);
-    keys
+    shortcut(binding).unwrap_or_default()
 }
 
 #[derive(Default)]

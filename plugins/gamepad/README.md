@@ -5,59 +5,64 @@ Gamepad uses SDL2's built-in list of supported controllers.
 An Xbox or PlayStation layout is a good starting point. Use the control
 check below to test your model.
 
-Run `honeyamp --version` to check for the tested player build, `0.4.0-dev+767a6f3`.
-If your version differs, try installing Gamepad first. If it fails, build the tested version using the
-[macOS instructions](https://github.com/archhaze24/honeyamp/blob/767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b/docs/getting-started.md#building-on-macos) or
-[Linux instructions](https://github.com/archhaze24/honeyamp/blob/767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b/docs/getting-started.md#building-on-linux).
-In the fresh player clone, run `git switch --detach 767a6f3` right after `cd honeyamp`.
+Gamepad 0.4 requires honeyamp with plugin commands and automatic startup after approval.
+Run `honeyamp --version` to check for the matching build, `0.4.0-dev+01a2dbd`.
+If the suffix differs, try installing Gamepad first. If honeyamp rejects the package,
+build the matching player using the
+[macOS instructions](https://github.com/archhaze24/honeyamp/blob/01a2dbd9b8c762b79605f0dfdbb1c7377de9846e/docs/getting-started.md#building-on-macos) or
+[Linux instructions](https://github.com/archhaze24/honeyamp/blob/01a2dbd9b8c762b79605f0dfdbb1c7377de9846e/docs/getting-started.md#building-on-linux).
+After `cd honeyamp` in the fresh player clone, run `git switch --detach 01a2dbd`.
 
-Gamepad stops sending commands and exits typing mode when honeyamp loses focus.
-Playback continues. Use a keyboard or mouse to approve plugin permissions.
-In the tested build, volume and playback controls still work during permission prompts.
-If the player signals that input is blocked, Gamepad pauses all controls.
+Gamepad pauses input when honeyamp loses focus or asks for plugin permissions.
+Playback continues. Use a keyboard or mouse to approve permissions.
 
 ## Install on macOS or Linux
 
 Build on the computer that runs honeyamp. Install [Rust and Cargo](https://rustup.rs/),
 [CMake](https://cmake.org/download/) and a C/C++ toolchain. On macOS, run
-`xcode-select --install` for the compiler. Cargo builds SDL2 from source.
+`xcode-select --install` for the compiler.
 On Linux with X11 headers, install the Xext development headers too (`libxext-dev` on Debian or Ubuntu).
 
 In Terminal, get the plugin source and build with Cargo's default target directory.
-Skip the first two commands if you already have this branch open.
+If you already have a clean checkout of `feat/gamepad`, run `git pull --ff-only` there
+and start with the `cargo build` line.
 
 ```sh
 git clone --branch feat/gamepad https://github.com/archhaze24/honeyamp-plugins.git
 cd honeyamp-plugins
 cargo build --locked --release -p honeyamp-gamepad --bin honeyamp-gamepad --example pack-gamepad
-target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad.hamp
+target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad-0.4.0.hamp
 ```
 
-The packer requires a new output filename. In **Settings → Plugins → Installed**,
-choose **Install from file…** and open `target/gamepad.hamp`. Review the permissions,
+If the output file already exists, change the last argument to a new `.hamp` filename.
+In **Settings → Plugins → Installed**, choose **Install from file…** and open the
+file you just built, normally `target/gamepad-0.4.0.hamp`. Review the permissions,
 install, select Gamepad and choose **Allow and enable**. Only enable builds you
 trust. Native code runs with your account's access.
 
-After an update, choose **Allow and enable** again. Custom bindings carry over if the action is still available.
-Check **Settings → Gamepad** for the new defaults, especially A, B and Back.
+After an update, choose **Allow and enable** again. Custom bindings carry over.
+Upgrading from 0.3.1 turns on automatic startup after approval, even if it was off before.
 
 ## Start and stop
 
-In honeyamp, press `:`, type `plugin honeyamp.gamepad listen` and press Enter. Repeat to stop.
-For automatic startup, turn on **Settings → Gamepad → Start Gamepad automatically**.
-The Gamepad indicator in the player bar shows 0 while waiting, 1 when connected and 2 while typing.
-Click it to stop. After reconnecting, returning to honeyamp or switching text fields,
-release all buttons and triggers and center both sticks before pressing again.
+Gamepad starts when you approve it and each time you open honeyamp.
+It waits for a controller without showing a progress indicator.
+To start or stop it for this session, type `:toggle-gamepad` in the player and press Enter.
+If the suggestion says **Stop Gamepad**, it is already running.
+For manual startup, turn off **Settings → Gamepad → Start Gamepad automatically**.
 
-To check a mapping, stop Gamepad and run `:plugin honeyamp.gamepad identify`.
-Press a control within ten seconds. Start Gamepad again after the check.
-If the indicator stays at 0, leave one controller connected and set
-**Settings → Gamepad → Controller number** to 1. Gamepad checks again automatically.
-Device order can change on reconnect.
+To check a binding, stop Gamepad, type `:identify-gamepad` and press Enter.
+Release all controls, then press one within ten seconds. The player shows its name and action.
+Run `:toggle-gamepad` to resume. If detection fails, leave one controller connected and set
+**Settings → Gamepad → Controller number** to 1. Device order can change on reconnect.
+After reconnecting, returning to honeyamp or switching text fields, release all buttons
+and triggers and center both sticks before pressing again.
 
 ## Default controls
 
-A, B, X and Y usually mean bottom, right, left and top. Back is often called Select.
+A, B, X and Y usually mean bottom, right, left and top. On a DualShock 4 they are
+Cross, Circle, Square and Triangle. Use Share for Back and Options for Start.
+L1/R1 are the bumpers, L2/R2 the triggers and L3/R3 the stick clicks.
 Hold Back first for a combination. Return the stick to center between gestures.
 
 | Control | Tap or move | With Back held |
@@ -69,11 +74,13 @@ Hold Back first for a combination. Return the stick to center between gestures.
 | B | Go back | Undo |
 | X | Play or pause | Append to queue |
 | Y | Change focus | Play next |
-| Start | Play selection | Settings |
-| Left/right bumper | Previous/next track | Previous/next focus area |
+| Start | Play selection | Toggle full screen |
+| Left/right bumper | Previous/next track | Previous/next library view |
 | Left/right trigger | Seek back/forward | Add to playlist/create playlist |
 | Left/right stick click | Type (opens search)/mute | Search/filter |
 
+On a DualShock 4, hold Share and press L1 or R1 to switch library tabs.
+Hold Share and press Options to enter or leave full screen.
 Tap Back alone for the command palette. Hold A to play the selection, Y to search
 or Start for Settings. Previous restarts a track unless it is near the start.
 
@@ -83,15 +90,21 @@ A button with a hold action sends its tap on release. Set the hold to Off for
 immediate taps. Toggle plays or pauses. Stop ends playback. End stops Gamepad.
 Track skips repeat only if enabled.
 
+**Previous view** and **Next view** switch library tabs. **Previous tab** and **Tab**
+move focus between the grid and panels. You can also assign a view such as **Artists**
+directly. **Go to queue** selects the playing track in the queue. **Queue panel**
+shows or hides the queue. **Full-screen lyrics** expands the lyrics inside the player.
+**Selection order** lets you reorder marked items before playback.
+
 Navigation uses the player's default shortcuts. For a custom keymap, assign
-**Shortcut 1** or **Shortcut 2** to a hold or Back combination. Enter up to
+**Shortcut 1** or **Shortcut 2** to a control. Enter up to
 four space-separated keys, for example `g q` or `shift+enter`. Modifiers are
 `shift`, `ctrl`, `alt`, `cmd` and `app`. The last means Command on macOS and Alt on Linux.
 
 ## Type with the controller
 
-Hold Y to open search. You can also select another text field. When the Gamepad indicator shows 2,
-you can type immediately. If it stays at 1, use the keyboard for that field.
+Hold Y to open search. Typing starts automatically in supported text fields.
+Use the keyboard for protected fields.
 Use the D-pad for directions. Tap a button repeatedly to
 cycle its letters. Wait 750 ms before the next letter on the same button.
 For example, to type "rain", tap B three times, Up once, Down three times and A twice.

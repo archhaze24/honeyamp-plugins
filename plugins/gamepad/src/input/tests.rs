@@ -34,6 +34,7 @@ fn assignments_cover_every_control_and_offer_only_implemented_actions() {
             continue;
         }
         if let Some(options) = spec["kind"]["options"].as_array() {
+            assert_eq!(spec["kind"]["options"], m["settings"]["a"]["kind"]["options"], "{key}");
             for name in options.iter().map(|v| v.as_str().unwrap()) {
                 assert!(
                     matches!(name, "Type" | "End" | "Off")
@@ -56,6 +57,38 @@ fn sequence(s: &Value, frames: &[(u64, &str)]) -> Vec<String> {
         }
     }
     out
+}
+
+#[test]
+fn view_and_window_controls_are_distinct_from_focus_and_lyrics() {
+    let s = defaults();
+    assert_eq!(
+        sequence(
+            &s,
+            &[
+                (0, ""),
+                (10, "back lb"),
+                (30, "back"),
+                (50, "back rb"),
+                (70, "back"),
+                (90, "back start"),
+                (700, "back start"),
+                (800, "")
+            ]
+        ),
+        ["Previous view", "Next view", "Full screen"]
+    );
+    let keys = |action| actions::keys(action, &s).into_iter().collect::<Vec<_>>();
+    assert_eq!(keys("Previous view"), [json!({"key":"g"}), json!({"key":"t","shift":true})]);
+    assert_eq!(keys("Next view"), [json!({"key":"g"}), json!({"key":"t"})]);
+    assert_eq!(keys("Previous tab"), [json!({"key":"tab","shift":true})]);
+    assert_eq!(keys("Tab"), [json!({"key":"tab"})]);
+    assert_eq!(keys("Full-screen lyrics"), [json!({"key":"f"})]);
+    if cfg!(target_os = "macos") {
+        assert_eq!(keys("Full screen"), [json!({"key":"f","control":true,"platform":true})]);
+    } else {
+        assert_eq!(keys("Full screen"), [json!({"key":"f11"})]);
+    }
 }
 
 #[test]

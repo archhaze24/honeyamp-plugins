@@ -92,7 +92,7 @@ struct Service {
     settings: Value,
     start: Instant,
     refresh: u64,
-    status: Option<(bool, bool, bool)>,
+    status: Option<(bool, bool)>,
 }
 
 impl Service {
@@ -119,7 +119,6 @@ impl Service {
 
     fn idle(&mut self, focused: bool) -> Value {
         let connected = self.device.connected();
-        let typing = self.controls.keyboard.is_some();
         let delay = if !connected {
             250
         } else if !focused {
@@ -128,22 +127,17 @@ impl Service {
             20
         };
         let mut reply = json!({"next_ms":delay});
-        let status = (connected, focused, typing);
-        if self.status != Some(status) {
+        let status = (connected, focused);
+        if self.identify && self.status != Some(status) {
             self.status = Some(status);
             let message = if !connected {
                 "Waiting for a controller"
             } else if !focused {
                 "Waiting for focus"
-            } else if self.identify {
-                "Press a control"
-            } else if typing {
-                "Typing. Click a stick to navigate."
             } else {
-                "Listening"
+                "Press a control"
             };
-            let mode = if typing { 2 } else { u8::from(connected) };
-            reply["progress"] = json!({"done":mode,"message":message});
+            reply["progress"] = json!({"done":u8::from(connected),"message":message});
         }
         reply
     }
