@@ -14,5 +14,9 @@ fn main() {
     cc::Build::new().include(include).file("bridge.c").file(dirent).compile("bridge");
     println!("cargo:rustc-link-search=native={}", dir.display());
     println!("cargo:rustc-link-lib=static=prboom");
+    // The static archive leaves libretro's CFBundle calls for the final link.
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        println!("cargo:rustc-link-lib=framework=CoreFoundation");
+    }
     println!("cargo:rustc-cfg=prboom");
 }
