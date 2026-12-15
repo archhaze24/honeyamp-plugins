@@ -13,6 +13,11 @@ const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 
 fn handle(request: Request) -> Reply {
     let v = request.params;
+    if request.method == "action.run" && v["action"] == "check" {
+        let mut call = honeyamp_yandex_music::account_status();
+        call["state"] = json!({"op":"account"});
+        return Ok(json!({"$call":call}));
+    }
     if request.method == "action.run" && v["action"] == "bookmark" {
         return bookmarks::toggle(&v["context"]["selection"]);
     }
@@ -257,6 +262,19 @@ fn finish(items: Vec<Value>, more: bool, page: u64) -> Reply {
 
 fn resume(state: &Value, result: &Value) -> Reply {
     let op = state["op"].as_str().ok_or("Missing operation")?;
+    if op == "account" {
+        use honeyamp_yandex_music::{Account, Error, response};
+        let message = match response(result).and_then(|value| Account::parse(&value)) {
+            Ok(account) if account.service_available == Some(false) => "Account recognized. Music is unavailable.",
+            Ok(_) => "Yandex Music recognized your account. Playback access has not been tested.",
+            Err(Error::Guest) => "Yandex Music returned a guest session. Check your app permissions.",
+            Err(Error::SignIn) => "Sign in to Yandex Music again.",
+            Err(Error::Denied) => "Yandex Music denied the account request.",
+            Err(Error::RateLimited) => "Too many requests. Try again later.",
+            Err(_) => return Err("Unexpected Yandex Music account response.".into()),
+        };
+        return Ok(json!({"message":message}));
+    }
     let page = state["page"].as_u64().unwrap_or_default().min(u32::MAX as u64);
     let arg = state["arg"].as_str().unwrap_or_default();
     if matches!(op, "bookmarks" | "toggle" | "write") {

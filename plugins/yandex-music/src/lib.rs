@@ -1,5 +1,4 @@
-//! Account protocol experiments. No credentials, transport or account manifest.
-//! Kept separate from the public catalog until a Music client grant is available.
+//! Parse Music account responses without handling credentials.
 use serde_json::{Value, json};
 
 pub mod rotor;

@@ -1,5 +1,27 @@
 use super::*;
 
+#[test]
+fn check_uses_the_host_account_and_keeps_private_data_out_of_messages() {
+    let check = handle(Request { method: "action.run".into(), params: json!({"action":"check"}) }).unwrap();
+    let call = &check["$call"];
+    assert_eq!(call["method"], "account.request");
+    assert_eq!(call["params"], json!({"path":"/account/status"}));
+    for (account, expected) in [
+        (json!({"uid":12345}), "recognized your account"),
+        (json!({"serviceAvailable":true}), "guest session"),
+        (json!({"uid":12345,"serviceAvailable":false}), "unavailable"),
+    ] {
+        let text = json!({"result":{"account":account}}).to_string();
+        let reply = resume(&call["state"], &json!({"status":200,"text":text})).unwrap();
+        assert!(reply["message"].as_str().unwrap().contains(expected));
+        assert!(!reply.to_string().contains("12345"));
+    }
+    for (status, expected) in [(401, "Sign in"), (403, "denied"), (429, "Too many")] {
+        let reply = resume(&call["state"], &json!({"status":status})).unwrap();
+        assert!(reply["message"].as_str().unwrap().contains(expected));
+    }
+}
+
 const FILE: &str = "h:1234567890abcdef1234567890abcdef";
 
 fn call(method: &str, params: Value) -> Reply {

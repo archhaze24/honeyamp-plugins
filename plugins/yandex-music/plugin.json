@@ -4,12 +4,34 @@
   "name": "Yandex Music",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "runtime": "wasm",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
-  "permissions": [{ "network": "api.music.yandex.net" }, { "network": "avatars.yandex.net" }],
+  "permissions": [{ "network": "api.music.yandex.net" }, { "network": "avatars.yandex.net" }, { "network": "oauth.yandex.ru" }],
+  "account": {
+    "authorization": "https://oauth.yandex.ru/authorize",
+    "token_url": "https://oauth.yandex.ru/token",
+    "api_host": "api.music.yandex.net",
+    "api_auth": "oauth",
+    "scope": "",
+    "port": 8391
+  },
   "actions": {
+    "login": {
+      "label": "Sign in",
+      "description": "Set up your OAuth client in Yandex Music settings first, then sign in through the browser.",
+      "mode": "login"
+    },
+    "logout": {
+      "label": "Sign out",
+      "description": "Remove your Yandex tokens and app credentials from this player.",
+      "mode": "logout"
+    },
+    "check": {
+      "label": "Check Music account",
+      "description": "Check whether Yandex Music recognizes your account after sign-in."
+    },
     "bookmark": {
       "label": "Save or remove bookmark",
       "description": "Toggle this catalog item in Bookmarks on this computer.",
