@@ -93,6 +93,16 @@ fn taps_holds_and_combinations_do_not_leak_into_each_other() {
 }
 
 #[test]
+fn an_axis_in_the_release_band_cannot_arm_a_new_session() {
+    let s = defaults();
+    let mut g = Gesture::default();
+    for (ms, level) in [(0, 50), (100, 60), (600, 100), (700, 42), (800, 55), (900, 41)] {
+        assert!(g.sample(&s, ms, &press("r-down", level), false, false).is_none());
+    }
+    assert_eq!(g.sample(&s, 950, &press("r-down", 55), false, false).as_deref(), Some("Volume down"));
+}
+
+#[test]
 fn hysteresis_requires_release_and_repeat_never_catches_up() {
     let mut g = Gesture::default();
     let s = defaults();
@@ -185,9 +195,10 @@ fn shortcut_boundaries_and_acceptance() {
     c.sample(&s, 0, &Levels::new(), false);
     let params = c.sample(&s, 25, &Levels::from([("back".into(), 100), ("a".into(), 100)]), false).unwrap();
     assert_eq!(params["$call"]["params"], json!({"key":"enter","control":true,"shift":true}));
-    assert_eq!(c.accepted(true).unwrap()["$call"]["params"], json!({"key":"g"}));
-    assert!(c.accepted(false).is_none());
-    assert!(c.accepted(true).is_none());
+    assert_eq!(c.sample(&s, 50, &Levels::new(), false).unwrap()["$call"]["params"], json!({"key":"g"}));
+    c.focus(&json!({"editing":true,"focus_id":5}), &s);
+    assert!(c.sample(&s, 75, &Levels::new(), false).is_none());
+    assert!(c.keys.is_empty());
     for bad in ["g bogus+q", "a b c d e", "shift+"] {
         s["shortcut-1"] = json!(bad);
         assert!(actions::keys("Shortcut 1", &s).is_empty());
@@ -228,5 +239,48 @@ fn sdl_virtual_controller_maps_buttons_axes_and_detach() {
         assert!(!values.contains_key("l-right"));
         assert_eq!(sys::SDL_JoystickDetachVirtual(index), 0);
         assert!(!pad.attached());
+    }
+    // Keep SDL initialization on a single test thread.
+    #[cfg(not(feature = "virtual-controller"))]
+    check_controller_selection();
+}
+
+#[cfg(not(feature = "virtual-controller"))]
+fn check_controller_selection() {
+    use sdl2::sys;
+    let mut device = Device::new(&Value::Null).unwrap();
+    let existing =
+        (0..device.controllers.num_joysticks().unwrap()).filter(|&i| device.controllers.is_game_controller(i)).count();
+    if existing > 6 {
+        return; // Both test controllers must fit in the eight selectable slots.
+    }
+    let first = json!({"controller":existing + 1});
+    let second = json!({"controller":existing + 2});
+    // SAFETY: attach process-local devices and detach in reverse order to keep indices valid.
+    unsafe {
+        let attach = || {
+            let i = sys::SDL_JoystickAttachVirtual(sys::SDL_JoystickType::SDL_JOYSTICK_TYPE_GAMECONTROLLER, 6, 15, 0);
+            assert!(i >= 0);
+            i
+        };
+        let a = attach();
+        let b = attach();
+        assert!(device.read(&first).unwrap().is_none());
+        let first_id = device.pad.as_ref().unwrap().instance_id();
+        assert!(device.read(&second).unwrap().is_none());
+        let second_id = device.pad.as_ref().unwrap().instance_id();
+        assert_ne!(first_id, second_id);
+        assert_eq!(sys::SDL_JoystickDetachVirtual(b), 0);
+        assert!(device.read(&second).unwrap().is_none());
+        assert!(!device.connected());
+        let replacement = attach();
+        assert!(device.read(&second).unwrap().is_none());
+        let new_id = device.pad.as_ref().unwrap().instance_id();
+        assert_ne!(new_id, second_id);
+        assert_ne!(new_id, first_id);
+        assert!(device.read(&first).unwrap().is_none());
+        assert_eq!(device.pad.as_ref().unwrap().instance_id(), first_id);
+        assert_eq!(sys::SDL_JoystickDetachVirtual(replacement), 0);
+        assert_eq!(sys::SDL_JoystickDetachVirtual(a), 0);
     }
 }

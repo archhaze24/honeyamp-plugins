@@ -5,14 +5,16 @@ Gamepad uses SDL2's built-in list of supported controllers.
 An Xbox or PlayStation layout is a good starting point. Use the control
 check below to test your model.
 
-Use `honeyamp --version` to check for `0.4.0-dev+18f6a53`. Other player versions
-are untested. To build this version, follow the
-[macOS instructions](https://github.com/archhaze24/honeyamp/blob/18f6a53878f4125d6914e3293f1565c694628fd6/docs/getting-started.md#building-on-macos) or
-[Linux instructions](https://github.com/archhaze24/honeyamp/blob/18f6a53878f4125d6914e3293f1565c694628fd6/docs/getting-started.md#building-on-linux).
-In the fresh player clone, run `git switch --detach 18f6a53` right after `cd honeyamp`.
+Run `honeyamp --version` to check for the tested player build, `0.4.0-dev+767a6f3`.
+If your version differs, try installing Gamepad first. If it fails, build the tested version using the
+[macOS instructions](https://github.com/archhaze24/honeyamp/blob/767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b/docs/getting-started.md#building-on-macos) or
+[Linux instructions](https://github.com/archhaze24/honeyamp/blob/767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b/docs/getting-started.md#building-on-linux).
+In the fresh player clone, run `git switch --detach 767a6f3` right after `cd honeyamp`.
 
 Gamepad stops sending commands and exits typing mode when honeyamp loses focus.
 Playback continues. Use a keyboard or mouse to approve plugin permissions.
+In the tested build, volume and playback controls still work during permission prompts.
+If the player signals that input is blocked, Gamepad pauses all controls.
 
 ## Install on macOS or Linux
 
@@ -36,21 +38,22 @@ choose **Install from file…** and open `target/gamepad.hamp`. Review the permi
 install, select Gamepad and choose **Allow and enable**. Only enable builds you
 trust. Native code runs with your account's access.
 
-Upgrading from 0.1.2 or 0.2.0 requires approval again. Custom bindings carry over if the action is still available.
+After an update, choose **Allow and enable** again. Custom bindings carry over if the action is still available.
 Check **Settings → Gamepad** for the new defaults, especially A, B and Back.
-The old `plugin honeyamp.gamepad listen` shortcut now starts or stops the service.
 
 ## Start and stop
 
 In honeyamp, press `:`, type `plugin honeyamp.gamepad listen` and press Enter. Repeat to stop.
 For automatic startup, turn on **Settings → Gamepad → Start Gamepad automatically**.
 The Gamepad indicator in the player bar shows 0 while waiting, 1 when connected and 2 while typing.
-Click it to stop. After connecting or returning to honeyamp, release all controls first.
+Click it to stop. After reconnecting, returning to honeyamp or switching text fields,
+release all buttons and triggers and center both sticks before pressing again.
 
-To check a mapping, stop the service and run `:plugin honeyamp.gamepad identify`.
+To check a mapping, stop Gamepad and run `:plugin honeyamp.gamepad identify`.
 Press a control within ten seconds. Start Gamepad again after the check.
-If detection fails, connect one controller,
-set **Controller number** to 1 and try again. Device order can change on reconnect.
+If the indicator stays at 0, leave one controller connected and set
+**Settings → Gamepad → Controller number** to 1. Gamepad checks again automatically.
+Device order can change on reconnect.
 
 ## Default controls
 

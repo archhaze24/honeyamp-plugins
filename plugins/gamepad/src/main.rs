@@ -33,6 +33,10 @@ impl Controls {
     }
 
     fn sample(&mut self, s: &Value, now: u64, levels: &Levels, identify: bool) -> Option<Value> {
+        // Check the device and the current field again between shortcut keys.
+        if !self.keys.is_empty() {
+            return self.next_key();
+        }
         let action = self.gesture.sample(s, now, levels, self.keyboard.is_some(), identify)?;
         if identify {
             let manifest: Value = serde_json::from_str(include_str!("../plugin.json")).ok()?;
@@ -77,13 +81,6 @@ impl Controls {
         } else {
             *self = Self::default();
         }
-    }
-
-    fn accepted(&mut self, accepted: bool) -> Option<Value> {
-        if !accepted {
-            *self = Self::default();
-        }
-        self.next_key()
     }
 }
 
@@ -152,7 +149,6 @@ impl Service {
     }
 
     fn tick(&mut self, context: &Value) -> Result<Value, String> {
-        let focused = context["focused"] == true;
         let now = self.start.elapsed().as_millis() as u64;
         if self.identify && now >= 10000 {
             let message = if self.device.connected() {
@@ -162,21 +158,19 @@ impl Service {
             };
             return Ok(json!({"message":message}));
         }
+        let editing = context["editing"] == true;
+        let has_field = context["focus_id"].as_u64().is_some_and(|id| id != 0);
+        let focused = context["focused"] == true && context["input_blocked"] != true && editing == has_field;
         if !focused {
             self.controls = Controls::default();
+        } else if !self.identify {
+            self.controls.focus(context, &self.settings);
         }
         if now >= self.refresh {
             self.refresh = now + 1000;
-            return Ok(call(
-                "settings.get",
-                json!({}),
-                json!({"focused":focused,"editing":context["editing"],"focus_id":context["focus_id"]}),
-            ));
+            return Ok(call("settings.get", json!({}), json!({"focused":focused})));
         }
         if let Some(levels) = self.device.read(&self.settings)? {
-            if focused && !self.identify {
-                self.controls.focus(context, &self.settings);
-            }
             if focused && let Some(reply) = self.controls.sample(&self.settings, now, &levels, self.identify) {
                 return Ok(reply);
             }
@@ -188,25 +182,22 @@ impl Service {
 
     fn resume(&mut self, p: &Value) -> Result<Value, String> {
         let state = &p["state"];
-        if state["focused"].is_boolean() {
+        if let Some(focused) = state["focused"].as_bool() {
             if !p["result"].is_object() {
                 return Err("Could not read gamepad settings.".into());
             }
             if self.settings != p["result"] {
                 self.controls = Controls::default();
                 self.settings = p["result"].clone();
+                // Open the selected device, but never act on input using an old focus snapshot.
+                self.device.read(&self.settings)?;
             }
-            return self.tick(state);
+            return Ok(self.idle(focused));
         }
         if state == "text" {
             self.controls.text_result(&p["result"]);
         }
-        if state == "key"
-            && let Some(next) = self.controls.accepted(p["result"]["accepted"] == true)
-        {
-            return Ok(next);
-        }
-        if p.get("error").is_some() {
+        if p.get("error").is_some() || (state == "key" && p["result"]["accepted"] != true) {
             self.controls = Controls::default();
         }
         Ok(self.idle(true))

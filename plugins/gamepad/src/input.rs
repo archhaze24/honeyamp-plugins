@@ -129,9 +129,11 @@ impl Gesture {
         let threshold = s["threshold"].as_u64().unwrap_or(55);
         let value = |k: &str| u64::from(*levels.get(k).unwrap_or(&0));
         let pressed = |k: &str| value(k) >= threshold;
+        let released = |k: &str| value(k) * 4 < threshold * 3;
         let back = pressed("back") && !typing && !identify;
         if !self.ready {
-            self.ready = !controls().any(pressed);
+            // A reconnect or a focus change can catch an axis between its two thresholds.
+            self.ready = controls().all(released);
             if self.ready {
                 self.back = false;
                 self.chord = false;
@@ -150,7 +152,7 @@ impl Gesture {
             self.held = None;
             self.pending = None;
             if !back {
-                self.ready = !controls().any(pressed);
+                self.ready = controls().all(released);
                 return tap.then(|| s["back"].as_str().unwrap_or("Off").to_string());
             }
         }
@@ -163,9 +165,9 @@ impl Gesture {
                     || (!back && s[format!("hold-{k}")].as_str().is_some_and(|v| v != "Off")))
         };
         if let Some(key) = self.held {
-            if value(key) * 4 < threshold * 3 {
+            if released(key) {
                 self.held = None;
-                self.ready = !controls().any(|k| active(k) && pressed(k));
+                self.ready = controls().all(|k| !active(k) || released(k));
                 return self.pending.take().map(|_| self.action.clone());
             }
             if now < self.next {

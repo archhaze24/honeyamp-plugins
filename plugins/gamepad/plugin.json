@@ -2,7 +2,7 @@
   "api": 1,
   "id": "honeyamp.gamepad",
   "name": "Gamepad",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
   "runtime": "native",

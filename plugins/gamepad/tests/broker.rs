@@ -99,6 +99,122 @@ fn virtual_hotplug_and_focus_use_the_installed_service() {
 #[cfg(feature = "virtual-controller")]
 #[test]
 #[ignore = "run with --release --features virtual-controller"]
+fn settings_refresh_waits_for_a_fresh_input_context() {
+    let (mut registry, package) = install();
+    let id = &package.manifest().id;
+    registry.approve(id, package.digest()).unwrap();
+    let profile = tempfile::tempdir().unwrap();
+    let mut service = registry.resident(id, package.digest(), "listen").unwrap();
+    let mut player = Player::default();
+    let mut turn = |blocked, frame: Value| {
+        std::fs::write(profile.path().join("virtual.json"), frame.to_string()).unwrap();
+        let context = json!({"focused":true,"input_blocked":blocked,"data_dir":profile.path()});
+        service.step(context, &mut player).unwrap();
+    };
+    turn(false, json!({}));
+    std::thread::sleep(Duration::from_millis(50));
+    turn(false, json!({}));
+    // The next step fetches settings. The window becomes protected before the next tick.
+    std::thread::sleep(Duration::from_secs(1));
+    turn(false, json!({"x":100}));
+    turn(true, json!({"x":100}));
+    turn(false, json!({"x":100}));
+    turn(false, json!({}));
+    turn(false, json!({"rb":100}));
+    assert_eq!(player.0, ["next"]);
+}
+
+#[cfg(feature = "virtual-controller")]
+#[test]
+#[ignore = "run with --release --features virtual-controller"]
+fn blocked_input_cancels_pending_taps_shortcuts_and_repeats() {
+    let (mut registry, package) = install();
+    let id = &package.manifest().id;
+    registry.approve(id, package.digest()).unwrap();
+    let profile = tempfile::tempdir().unwrap();
+    let mut service = registry.resident(id, package.digest(), "listen").unwrap();
+    let mut player = Player::default();
+    let mut turn = |blocked, field, levels: Value| {
+        std::fs::write(profile.path().join("virtual.json"), levels.to_string()).unwrap();
+        let context = json!({
+            "focused":true, "input_blocked":blocked, "editing":field != 0,
+            "focus_id":field, "data_dir":profile.path()
+        });
+        service.step(context, &mut player).unwrap();
+    };
+    turn(false, 0, json!({}));
+    std::thread::sleep(Duration::from_millis(50));
+    turn(false, 0, json!({}));
+    turn(false, 0, json!({"a":100}));
+    turn(true, 0, json!({}));
+    turn(true, 0, json!({"x":100}));
+    turn(false, 0, json!({"x":100}));
+    turn(false, 0, json!({}));
+    turn(false, 0, json!({"back":100,"rt":100}));
+    turn(true, 0, json!({}));
+    turn(false, 0, json!({}));
+    turn(false, 0, json!({"r-down":100}));
+    turn(true, 0, json!({"r-down":100}));
+    turn(false, 0, json!({"r-down":50}));
+    turn(false, 0, json!({"r-down":100}));
+    turn(true, 9, json!({}));
+    turn(true, 9, json!({"up":100}));
+    turn(false, 9, json!({"up":100}));
+    turn(false, 0, json!({}));
+    turn(false, 0, json!({"x":100}));
+    assert_eq!(player.0, [",", "volume -5", "play-pause"]);
+}
+
+#[cfg(feature = "virtual-controller")]
+#[test]
+#[ignore = "run with --release --features virtual-controller"]
+fn shortcut_stops_on_rejection_focus_change_or_unplug() {
+    #[derive(Default)]
+    struct Window(Vec<String>);
+    impl Host for Window {
+        fn call(&mut self, method: &str, params: Value) -> Result<Value, String> {
+            assert_eq!(method, "input.key");
+            self.0.push(params["key"].as_str().unwrap().into());
+            Ok(json!({"accepted":self.0.len() != 1}))
+        }
+    }
+
+    let (mut registry, package) = install();
+    let id = &package.manifest().id;
+    registry.approve(id, package.digest()).unwrap();
+    let profile = tempfile::tempdir().unwrap();
+    let mut service = registry.resident(id, package.digest(), "listen").unwrap();
+    let mut window = Window::default();
+    let mut turn = |editing, field, levels: Value| {
+        std::fs::write(profile.path().join("virtual.json"), levels.to_string()).unwrap();
+        let context = json!({"focused":true,"editing":editing,"focus_id":field,"data_dir":profile.path()});
+        service.step(context, &mut window).unwrap();
+    };
+    let chord = json!({"back":100,"rt":100});
+    turn(false, 0, json!({}));
+    std::thread::sleep(Duration::from_millis(50));
+    turn(false, 0, json!({}));
+    turn(false, 0, chord.clone()); // The host rejects the prefix.
+    turn(false, 0, json!({}));
+    turn(false, 0, chord.clone());
+    turn(true, 7, json!({})); // The second key must not reach a new field.
+    turn(true, 0, json!({}));
+    turn(true, 0, json!({"x":100})); // Incomplete editing context is not navigation.
+    turn(false, 0, json!({}));
+    turn(false, 0, chord.clone());
+    turn(false, 0, Value::Null);
+    turn(false, 0, chord.clone());
+    std::thread::sleep(Duration::from_millis(50));
+    turn(false, 0, chord.clone());
+    turn(false, 0, json!({}));
+    turn(false, 0, chord);
+    turn(false, 0, json!({}));
+    assert_eq!(window.0, [",", ",", ",", ",", "n"]);
+}
+
+#[cfg(feature = "virtual-controller")]
+#[test]
+#[ignore = "run with --release --features virtual-controller"]
 fn installed_service_scopes_replacements_to_the_active_field() {
     #[derive(Default)]
     struct Editor(Vec<Value>);

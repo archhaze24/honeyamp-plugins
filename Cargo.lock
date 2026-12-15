@@ -290,10 +290,10 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-gamepad"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
- "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
- "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
+ "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b)",
+ "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b)",
  "sdl2",
  "serde",
  "serde_json",
@@ -323,7 +323,7 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugin-sdk"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6#18f6a53878f4125d6914e3293f1565c694628fd6"
+source = "git+https://github.com/archhaze24/honeyamp?rev=767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b#767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b"
 dependencies = [
  "serde",
  "serde_json",
@@ -341,7 +341,7 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugins"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6#18f6a53878f4125d6914e3293f1565c694628fd6"
+source = "git+https://github.com/archhaze24/honeyamp?rev=767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b#767a6f3bfd3d6d4362acbe2e78e79ac8a93d222b"
 dependencies = [
  "base64",
  "ed25519-dalek",
