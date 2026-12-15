@@ -1,8 +1,8 @@
-//! One connection per explicit request. Never retry a mutation after a lost reply.
+//! Keep one connection per service or standalone request. Never retry a mutation after a lost reply.
 use crate::catalog;
 use serde_json::{Value, json};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tungstenite::{Message, WebSocket, client::client_with_config, protocol::WebSocketConfig};
 
 const LOST: &str =
@@ -14,18 +14,23 @@ const WAIT: Duration = Duration::from_secs(2);
 struct Session {
     socket: WebSocket<TcpStream>,
     deadline: Instant,
+    port: u16,
 }
 
 impl Session {
-    fn open(settings: &Value) -> Result<(Self, Value), String> {
+    fn port(settings: &Value) -> Result<u16, String> {
         if settings["soloist-consent"] != true || settings["sample"] == true {
             return Err("Read the Spotify plugin README and allow local Soloist control in plugin settings.".into());
         }
-        let port = settings["soloist-port"]
+        settings["soloist-port"]
             .as_str()
             .and_then(|s| s.parse::<u16>().ok())
             .filter(|n| *n >= 1024)
-            .ok_or("Set the Soloist port from ws.port in plugin settings. Use a port above 1023.")?;
+            .ok_or_else(|| "Set the Soloist port from ws.port in plugin settings. Use a port above 1023.".into())
+    }
+
+    fn open(settings: &Value) -> Result<(Self, Value), String> {
+        let port = Self::port(settings)?;
         let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
         let deadline = Instant::now() + WAIT;
         let stream = TcpStream::connect_timeout(&addr, WAIT).map_err(|_| LOST)?;
@@ -33,7 +38,7 @@ impl Session {
         stream.set_write_timeout(Some(WAIT)).map_err(|_| LOST)?;
         let config = WebSocketConfig::default().max_message_size(Some(2 << 20)).max_frame_size(Some(2 << 20));
         let (socket, _) = client_with_config(format!("ws://{addr}/"), stream, Some(config)).map_err(|_| LOST)?;
-        let mut session = Self { socket, deadline };
+        let mut session = Self { socket, deadline, port };
         session.receive("auth_state")?;
         let state = session.receive("playback_state")?;
         Ok((session, state))
@@ -41,6 +46,19 @@ impl Session {
 
     fn send(&mut self, data: &Value) -> Result<(), String> {
         self.socket.send(Message::text(data.to_string())).map_err(|_| LOST.into())
+    }
+
+    fn command(&mut self, state: &Value, request: &Value) -> Result<(), String> {
+        let command = request["command"].as_str().ok_or(INVALID)?;
+        if !state["available_actions"][command].is_object() {
+            return Err("Soloist does not allow this action right now.".into());
+        }
+        self.send(request)?;
+        let reply = self.receive("command_result")?;
+        if reply["command"] != command {
+            return Err(LOST.into());
+        }
+        Ok(())
     }
 
     fn receive(&mut self, expected: &str) -> Result<Value, String> {
@@ -102,15 +120,139 @@ pub fn action(params: &Value, settings: &Value) -> Result<Value, String> {
         let message = catalog::clean(&format!("Soloist · {status} · {title}"));
         return Ok(json!({"message":message}));
     }
-    if !state["available_actions"][command].is_object() {
-        return Err("Soloist does not allow this action right now.".into());
-    }
-    session.send(&request)?;
-    let reply = session.receive("command_result")?;
-    if reply["command"] != command {
-        return Err(LOST.into());
-    }
+    session.command(&state, &request)?;
     Ok(json!({"message":"Soloist accepted the command. Check playback in Spotify."}))
+}
+
+#[derive(Default)]
+pub struct Service {
+    session: Option<Session>,
+    acquired: bool,
+    waiting_since: Option<Instant>,
+}
+
+impl Service {
+    pub fn step(&mut self, settings: &Value, control: &Value) -> Result<Value, String> {
+        let command = control["command"].as_str();
+        if !self.acquired && command == Some("stop") {
+            return Ok(json!({}));
+        }
+        let state = match &mut self.session {
+            None => {
+                let (session, state) = Session::open(settings)?;
+                self.session = Some(session);
+                self.waiting_since = Some(Instant::now());
+                state
+            }
+            Some(session) => {
+                if Session::port(settings)? != session.port {
+                    return Err(
+                        "Soloist port changed. Copy the number from ws.port to settings and restart the session."
+                            .into(),
+                    );
+                }
+                session.deadline = Instant::now() + WAIT;
+                session.send(&json!({"type":"command","command":"get_state"}))?;
+                session.receive("playback_state")?
+            }
+        };
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64;
+        let external = snapshot(&state, now)?;
+        if command == Some("acquired") {
+            self.acquired = true;
+        }
+        if !self.acquired && self.waiting_since.is_some_and(|start| start.elapsed() > Duration::from_secs(5)) {
+            return Err("Honeyamp did not grant control. Use a build with external playback support.".into());
+        }
+        if self.acquired
+            && let Some(cmd) = command
+        {
+            let paused = matches!(state["status"].as_str(), Some("paused" | "idle"));
+            let name = match cmd {
+                "acquired" => None,
+                "play" if state["status"] == "playing" => None,
+                "play" => Some("play"),
+                "pause" | "stop" if paused && !state["available_actions"]["pause"].is_object() => None,
+                "pause" | "stop" => Some("pause"),
+                "next" => Some("skip_next"),
+                "previous" => Some("skip_prev"),
+                "seek" => Some("seek"),
+                _ => return Err(INVALID.into()),
+            };
+            if let Some(name) = name {
+                let mut request = json!({"type":"command","command":name});
+                if name == "seek" {
+                    request["position_ms"] = control["position_ms"].as_u64().ok_or(INVALID)?.into();
+                }
+                self.session.as_mut().ok_or(LOST)?.command(&state, &request)?;
+            }
+            if cmd == "stop" {
+                return Ok(json!({}));
+            }
+        }
+        // A command_result only confirms dispatch. Publish the last observed snapshot.
+        Ok(json!({"next_ms":100,"external":external}))
+    }
+}
+
+fn field(text: &str) -> String {
+    let mut value = catalog::clean(text);
+    value.truncate(value.floor_char_boundary(1024));
+    value
+}
+
+fn snapshot(state: &Value, now: u64) -> Result<Value, String> {
+    const MAX_MS: u64 = 604_800_000;
+    let playing = match state["status"].as_str() {
+        Some("playing") => true,
+        Some("paused" | "idle" | "buffering") => false,
+        _ => return Err(INVALID.into()),
+    };
+    let item = &state["item"];
+    let mut external = json!({"playing":playing,"title":field(&title(item))});
+    let decorations = &item["decorations"];
+    let album = &decorations["parent"]["entity"];
+    if album["entity_type"] == "album" {
+        let name = field(album["decorations"]["identity"]["name"].as_str().unwrap_or_default());
+        if !name.is_empty() {
+            external["album"] = name.into();
+        }
+    }
+    if let Some(creators) = decorations["creators"].as_array() {
+        let names = creators.iter().filter_map(|c| c["entity"]["decorations"]["identity"]["name"].as_str());
+        let artist = field(&names.collect::<Vec<_>>().join(", "));
+        if !artist.is_empty() {
+            external["artist"] = artist.into();
+        }
+    }
+    let duration = decorations["playback"]["duration_ms"].as_u64().filter(|n| (1..=MAX_MS).contains(n));
+    if let Some(ms) = duration {
+        external["duration_ms"] = ms.into();
+    }
+    let position = &state["position"];
+    if let Some(ms) = position["position_ms"].as_u64().filter(|n| *n <= MAX_MS) {
+        // Soloist timestamps the position anchor, not the snapshot itself.
+        let elapsed = match (playing, position["timestamp_ms"].as_u64(), position["speed"].as_f64()) {
+            (true, Some(time), Some(speed)) if speed > 0.0 => (now.saturating_sub(time) as f64 * speed) as u64,
+            _ => 0,
+        };
+        external["position_ms"] = ms.saturating_add(elapsed).min(duration.unwrap_or(MAX_MS)).into();
+    }
+    Ok(external)
+}
+
+#[test]
+fn external_position_follows_only_the_reported_anchor() {
+    let mut state = json!({"status":"playing","item":{"decorations":{"identity":{"name":"界".repeat(500)},
+        "playback":{"duration_ms":9000}}},"position":{"position_ms":1000,"timestamp_ms":2000,"speed":1.5}});
+    let result = snapshot(&state, 3000).unwrap();
+    assert_eq!(result["position_ms"], 2500);
+    assert_eq!(result["title"].as_str().unwrap().len(), 1023);
+    assert_eq!(snapshot(&state, 10000).unwrap()["position_ms"], 9000);
+    state["status"] = "paused".into();
+    assert_eq!(snapshot(&state, 3000).unwrap()["position_ms"], 1000);
+    assert_eq!(snapshot(&json!({"status":"idle"}), 0).unwrap(), json!({"playing":false,"title":"Spotify item"}));
+    assert!(snapshot(&json!({"status":"unknown"}), 0).is_err());
 }
 
 fn title(item: &Value) -> String {

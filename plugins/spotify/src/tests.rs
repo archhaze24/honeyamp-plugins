@@ -3,6 +3,35 @@ use honeyamp_plugins::source::{Page, Request as Source};
 const KEY: &str = "0123456789012345678901";
 
 #[test]
+fn soloist_service_stops_using_the_socket_after_settings_change() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port().to_string();
+    let settings = json!({"soloist-consent":true,"soloist-port":port});
+    let server = std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(std::time::Duration::from_secs(3))).unwrap();
+        let mut ws = tungstenite::accept(stream).unwrap();
+        for event in [
+            json!({"type":"auth_state","logged_in":true,"is_active":true}),
+            json!({"type":"playback_state","status":"paused","is_active":true,"available_actions":{"play":{}}}),
+        ] {
+            ws.send(tungstenite::Message::text(event.to_string())).unwrap();
+        }
+        assert!(ws.read().is_err());
+    });
+    let mut service = soloist::Service::default();
+    service.step(&settings, &Value::Null).unwrap();
+    let mut changed = settings.clone();
+    changed["soloist-port"] = if port == "1234" { "1235" } else { "1234" }.into();
+    assert!(service.step(&changed, &json!({"command":"acquired"})).is_err());
+    let mut disabled = settings;
+    disabled["soloist-consent"] = false.into();
+    assert!(service.step(&disabled, &json!({"command":"play"})).is_err());
+    drop(service);
+    server.join().unwrap();
+}
+
+#[test]
 fn soloist_requires_consent_and_an_active_device_on_every_connection() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port().to_string();

@@ -2,12 +2,13 @@
   "api": 1,
   "id": "honeyamp.spotify",
   "name": "Spotify",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
   "permissions": [
     "native_code",
+    "playback_control",
     {
       "network": "accounts.spotify.com"
     },
@@ -28,6 +29,11 @@
     "honeyamp.music-source": "1.0.0"
   },
   "actions": {
+    "soloist-session": {
+      "label": "Soloist · Use player controls",
+      "description": "Control the active Soloist device with the player bar. Requires a honeyamp build with external playback support.",
+      "mode": "service"
+    },
     "soloist-play": {
       "label": "Soloist · Resume",
       "description": "Resume on your active local Soloist device."

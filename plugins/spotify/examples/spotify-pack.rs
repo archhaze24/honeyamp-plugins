@@ -38,8 +38,10 @@ fn profiles() {
     let offline = manifest("sample").unwrap();
     assert!(offline.account.is_none());
     assert_eq!(offline.permissions.len(), 1);
+    assert!(!offline.actions.contains_key("soloist-session"));
     let live = manifest(&"0".repeat(32)).unwrap();
     assert!(live.account.is_some());
+    assert!(live.actions["soloist-session"].start_when.is_none());
     assert_ne!(live.id, offline.id);
     assert!(manifest("CLIENT_ID").is_err());
 }

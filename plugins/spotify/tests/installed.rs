@@ -142,3 +142,86 @@ fn installed_catalog_and_connect() {
     assert!(registry.invoke_item_action(id, digest, "play-item", track, &mut api).is_err());
     assert_eq!(api.calls.len(), 4);
 }
+
+#[test]
+#[ignore = "requires a native executable below the 16 MiB package limit"]
+fn installed_soloist_service() {
+    let mut registry = Registry::open(":memory:".as_ref()).unwrap();
+    let mut api = AccountFixture::default();
+    let manifest = Manifest::parse(include_bytes!("../plugin.json")).unwrap();
+    let binary = std::fs::read(env!("CARGO_BIN_EXE_honeyamp-spotify")).unwrap();
+    let package = Package::build(&manifest, &binary).unwrap();
+    let id = manifest.id.as_str();
+    let digest = package.digest();
+    registry.install(&package, "local").unwrap();
+    registry.approve(id, digest).unwrap();
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    registry.set_setting(id, "soloist-port", Some(json!(listener.local_addr().unwrap().port().to_string()))).unwrap();
+    let start = || registry.resident(id, digest, "soloist-session").unwrap();
+    assert!(start().step(json!({}), &mut api).is_err());
+    listener.set_nonblocking(true).unwrap();
+    assert_eq!(listener.accept().unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
+    listener.set_nonblocking(false).unwrap();
+    registry.set_setting(id, "soloist-consent", Some(json!(true))).unwrap();
+    let mut service = registry.resident(id, digest, "soloist-session").unwrap();
+    let server = std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(std::time::Duration::from_secs(3))).unwrap();
+        let mut ws = tungstenite::accept(stream).unwrap();
+        let send = |ws: &mut tungstenite::WebSocket<_>, data: Value| {
+            ws.send(tungstenite::Message::text(data.to_string())).unwrap();
+        };
+        let read = |ws: &mut tungstenite::WebSocket<_>| {
+            serde_json::from_str::<Value>(ws.read().unwrap().to_text().unwrap()).unwrap()
+        };
+        send(&mut ws, json!({"type":"auth_state","logged_in":true,"is_active":true}));
+        for (i, cmd) in
+            ["", "", "", "play", "", "seek", "skip_next", "skip_prev", "pause", "play", "pause"].into_iter().enumerate()
+        {
+            if i > 0 {
+                assert_eq!(read(&mut ws), json!({"type":"command","command":"get_state"}));
+            }
+            let status = if i < 5 || i == 9 { "paused" } else { "playing" };
+            send(
+                &mut ws,
+                json!({"type":"playback_state","is_active":true,"status":status,
+                "item":{"decorations":{"identity":{"name":"Track"},"playback":{"duration_ms":90000},
+                    "parent":{"entity":{"entity_type":"album","decorations":{"identity":{"name":"Album"}}}},
+                    "creators":[{"entity":{"decorations":{"identity":{"name":"Artist"}}}}]}},
+                "position":{"position_ms":if i < 6 { 1000 } else { 32123 }},
+                "available_actions":{"play":{},"pause":{},"skip_next":{},"skip_prev":{},"seek":{}}}),
+            );
+            if !cmd.is_empty() {
+                let mut expected = json!({"type":"command","command":cmd});
+                if cmd == "seek" {
+                    expected["position_ms"] = 32123.into();
+                }
+                assert_eq!(read(&mut ws), expected);
+                send(&mut ws, json!({"type":"command_result","command":cmd}));
+            }
+        }
+    });
+    for (i, cmd) in ["", "play", "acquired", "play", "", "seek", "next", "previous", "pause", "play", "stop"]
+        .into_iter()
+        .enumerate()
+    {
+        let context = match cmd {
+            "" => json!({}),
+            "seek" => json!({"external_control":{"command":cmd,"position_ms":32123}}),
+            _ => json!({"external_control":{"command":cmd}}),
+        };
+        let reply = service.step(context, &mut api).unwrap();
+        if cmd == "stop" {
+            assert_eq!(reply, json!({}));
+        } else {
+            assert_eq!(
+                reply,
+                json!({"next_ms":100,"external":{"playing":i >= 5 && i != 9,
+                "title":"Track","artist":"Artist","album":"Album","duration_ms":90000,
+                "position_ms":if i < 6 { 1000 } else { 32123 }}})
+            );
+        }
+    }
+    server.join().unwrap();
+    assert!(api.calls.is_empty());
+}

@@ -154,7 +154,24 @@ fn handle(request: Request) -> Result<Value, String> {
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.as_slice() {
-        [] => honeyamp_plugin_sdk::run(handle).map_err(|_| "Plugin I/O failed.".into()),
+        [] => {
+            let mut service = soloist::Service::default();
+            honeyamp_plugin_sdk::run_session(move |request| {
+                let p = &request.params;
+                match request.method.as_str() {
+                    "action.run" | "action.tick" if p["action"] == "soloist-session" => {
+                        Ok(json!({"$call":{"method":"settings.get","params":{},
+                            "state":{"control":p["context"]["external_control"]}}}))
+                    }
+                    "resume" if p["state"].get("control").is_some() => {
+                        service.step(&p["result"], &p["state"]["control"])
+                    }
+                    "action.cancel" => Ok(json!({})),
+                    _ => handle(request),
+                }
+            })
+            .map_err(|_| "Plugin I/O failed.".into())
+        }
         [cmd, client] if cmd == "login" => {
             login::login(client)?;
             println!("Spotify Connect signed in.");
