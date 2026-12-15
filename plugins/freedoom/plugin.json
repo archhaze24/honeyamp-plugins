@@ -1,0 +1,24 @@
+{
+  "api": 1,
+  "id": "honeyamp.freedoom",
+  "name": "Freedoom",
+  "version": "0.1.0",
+  "runtime": "native",
+  "license": "GPL-3.0-or-later",
+  "permissions": ["native_code"],
+  "settings": {
+    "wad": {
+      "label": "Freedoom: Phase 2 data",
+      "description": "Choose freedoom2.wad from Ubuntu package freedoom 0.13.0-3.",
+      "default": "",
+      "kind": {"type": "string", "max_length": 256, "picker": "file"}
+    }
+  },
+  "actions": {
+    "check": {
+      "label": "Test Freedoom",
+      "description": "Run a silent engine check and report video and audio counts. The player cannot display the game yet.",
+      "mode": "job"
+    }
+  }
+}
