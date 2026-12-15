@@ -1,0 +1,44 @@
+{
+  "api": 1,
+  "id": "archhaze.lastfm",
+  "name": "Last.fm",
+  "version": "0.1.0",
+  "author": "archhaze24",
+  "author_link": "https://github.com/archhaze24",
+  "repository": "https://github.com/archhaze24/honeyamp-plugins",
+  "license": "GPL-3.0-or-later",
+  "runtime": "native",
+  "permissions": ["native_code", "player_read", {"network":"ws.audioscrobbler.com"}, {"network":"www.last.fm"}],
+  "actions": {
+    "share": {
+      "label": "Start or stop Last.fm",
+      "description": "Share the current track and send eligible plays, including queued plays. Run again to stop.",
+      "mode": "service",
+      "start_when": "startup"
+    },
+    "preview": {
+      "label": "Test Last.fm offline",
+      "description": "Count track starts and eligible plays without signing in, saving history or sending data. Run again to stop.",
+      "mode": "service"
+    },
+    "status": {
+      "label": "Last.fm queue",
+      "description": "Show pending and rejected plays.",
+      "mode": "job"
+    }
+  },
+  "settings": {
+    "startup": {
+      "label": "Start sharing when honeyamp opens",
+      "description": "Start Last.fm automatically and send pending plays.",
+      "default": false,
+      "kind": {"type":"bool"}
+    },
+    "legacy": {
+      "label": "Allow direct uploads on older players",
+      "description": "Older players cannot report the network setting. Allow Last.fm uploads even when honeyamp network access is off.",
+      "default": false,
+      "kind": {"type":"bool"}
+    }
+  }
+}
