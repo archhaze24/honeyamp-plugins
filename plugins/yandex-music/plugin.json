@@ -4,23 +4,23 @@
   "name": "Yandex Music",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "runtime": "wasm",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
   "permissions": [{ "network": "api.music.yandex.net" }, { "network": "avatars.yandex.net" }, { "network": "oauth.yandex.ru" }],
   "account": {
-    "authorization": "https://oauth.yandex.ru/authorize",
+    "authorization": "https://oauth.yandex.ru/device",
+    "device_code_url": "https://oauth.yandex.ru/device/code",
     "token_url": "https://oauth.yandex.ru/token",
     "api_host": "api.music.yandex.net",
     "api_auth": "oauth",
-    "scope": "",
-    "port": 8391
+    "scope": ""
   },
   "actions": {
     "login": {
       "label": "Sign in",
-      "description": "Set up your OAuth client in Yandex Music settings first, then sign in through the browser.",
+      "description": "Enter the code shown in honeyamp on the Yandex device page.",
       "mode": "login"
     },
     "logout": {

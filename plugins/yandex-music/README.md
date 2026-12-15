@@ -8,14 +8,14 @@ Search terms and catalog IDs go to `api.music.yandex.net`. The player loads cove
 `avatars.yandex.net`. These undocumented endpoints may change.
 
 Thanks to [Plastinka](https://github.com/welcomeforalone/plastinka-yamusic-rust)
-for examples of how Yandex Music handles collections, audio formats and radio sessions.
+for examples of how Yandex Music handles device sign-in, collections, audio formats and radio sessions.
 
 ## Build and install
 
 Download and extract the [plugin branch ZIP](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/feat/yandex-music.zip)
 and install Rust through [rustup](https://rustup.rs/). Download the
 [honeyamp source archive](https://github.com/archhaze24/honeyamp/archive/refs/heads/main.zip)
-and rename its extracted folder to `honeyamp`. From the plugins folder, check that both `Cargo.toml`
+and rename its extracted folder to `honeyamp`. From the repository root, check that both `Cargo.toml`
 and `../honeyamp/Cargo.toml` exist. Run these commands there. Use a new output filename if `yandex-music.hamp` already exists.
 
 ```sh
@@ -33,19 +33,23 @@ Updates preserve bookmarks and saved IDs. Uninstalling clears bookmarks and sett
 
 ## Check a Yandex Music account
 
-This optional test needs a build of honeyamp with **OAuth client** in plugin settings.
+Build both the player and the packer from the latest main branch for device sign-in.
 Signing in to Yandex ID does not guarantee access to Music.
 
 1. [Register your own Yandex app](https://oauth.yandex.ru/) for user sign-in.
-   Set the redirect URL to `http://127.0.0.1:8391/callback`. Ask Yandex which permissions
-   grant your app access to the Music account status endpoint. No public permission name is confirmed.
-   Continue only once Yandex confirms access for your app.
+   Your app must support device codes. This flow needs no callback URL.
+   Yandex does not list a confirmed public Music permission in the material linked here.
+   Use the account check below to test the access you have.
 2. Open Settings → Yandex Music → **OAuth client**. Enter your app’s `client_id`.
    Leave `client_secret` blank unless Yandex instructs you to use it for this app. Check that the destination is
    `https://oauth.yandex.ru/token` before entering it. Choose **Apply**.
    The player stores both values in the system credential store. Replacing them signs you out.
 3. In the player, press `:` and enter `plugin honeyamp.yandex-music login`.
-   After browser sign-in, wait for **Signed in** in honeyamp. Run `:plugin honeyamp.yandex-music check` in the player to see the result.
+   Read the short code in the player next to **Sign in**. The browser opens
+   [Yandex device authorization](https://oauth.yandex.ru/device). Enter the code there.
+   Check the app name and permissions before confirming. To cancel, click the code in honeyamp.
+   If it expires, start sign-in again.
+4. Wait for **Signed in** in honeyamp. Run `:plugin honeyamp.yandex-music check` in the player to see the result.
    This asks `api.music.yandex.net/account/status` whether Music recognizes your account.
    A guest response means Music did not identify you. Recognition does not prove playback access.
 
