@@ -256,7 +256,7 @@ dependencies = [
 name = "honeyamp-artist-pictures"
 version = "1.0.1"
 dependencies = [
- "honeyamp-plugin-sdk",
+ "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d)",
  "provider-support",
  "serde",
  "serde_json",
@@ -286,11 +286,20 @@ name = "honeyamp-lrclib"
 version = "1.0.1"
 dependencies = [
  "honeyamp-lrc",
- "honeyamp-plugin-sdk",
+ "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d)",
  "provider-support",
  "serde",
  "serde_json",
  "unicode-normalization",
+]
+
+[[package]]
+name = "honeyamp-plugin-sdk"
+version = "0.4.0"
+source = "git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6#18f6a53878f4125d6914e3293f1565c694628fd6"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -316,6 +325,23 @@ dependencies = [
  "tempfile",
  "thiserror",
  "wasmi",
+]
+
+[[package]]
+name = "honeyamp-streaming-common"
+version = "0.1.0"
+source = "git+https://github.com/archhaze24/honeyamp-plugins?rev=41babd5755d1b5efb34400e621a9bcf80bdff2dd#41babd5755d1b5efb34400e621a9bcf80bdff2dd"
+
+[[package]]
+name = "honeyamp-yandex-music"
+version = "0.6.0-beta.4"
+dependencies = [
+ "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
+ "honeyamp-streaming-common",
+ "md5",
+ "quick-xml",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -362,6 +388,12 @@ name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
+
+[[package]]
+name = "md5"
+version = "0.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7ebb8d8732c6a6df3d8f032a82911cfc747e00efb95cc46e8d0acd5b5b88570c"
 
 [[package]]
 name = "memchr"
@@ -412,6 +444,16 @@ version = "0.1.0"
 dependencies = [
  "percent-encoding",
  "serde_json",
+]
+
+[[package]]
+name = "quick-xml"
+version = "0.41.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1"
+dependencies = [
+ "memchr",
+ "serde",
 ]
 
 [[package]]
