@@ -4,7 +4,7 @@
   "name": "Yandex Music",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
-  "version": "0.6.0-beta.9",
+  "version": "0.6.0-beta.10",
   "runtime": "wasm",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",

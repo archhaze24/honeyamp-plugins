@@ -4,7 +4,7 @@ use serde::Deserialize;
 
 pub fn message(e: Error) -> String {
     match e {
-        Error::Guest | Error::SignIn => "Sign in to Yandex Music.",
+        Error::Guest | Error::SignIn => SIGN_IN,
         Error::Denied => "Yandex Music denied access. Check your account and subscription.",
         Error::RateLimited => "Too many requests. Try again later.",
         Error::Expired => "This item is no longer available.",

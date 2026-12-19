@@ -547,7 +547,14 @@ fn modern_navigation_keeps_search_and_artist_links_out_of_results() {
     }
     let req = call("detail", json!({"locale":"ru","links":true,"id":"artist:4"})).unwrap();
     let body = json!({"artist":{"id":4,"name":"Rain","cover":{"uri":"avatars.yandex.net/get-music-content/42/img/%%"}},"popularTracks":[song(9)],"albums":[{"title":"Sky","id":7}]});
-    let page = api(&req, body).unwrap();
+    let page = api(&req, body.clone()).unwrap();
+    assert!(page.get("subject").is_none());
+    let req =
+        call("detail", json!({"locale":"en","links":true,"id":"artist:4","subject":true,"item_actions":true})).unwrap();
+    let subject = api(&req, body).unwrap()["subject"].clone();
+    assert_eq!(subject["id"], "artist:4");
+    assert_eq!(subject["actions"], json!(["like", "unlike", "bookmark"]));
+    assert_eq!(subject["open"], false);
     assert_eq!(page["heading"]["title"], "Rain");
     assert!(page["heading"]["artwork"].is_string());
     assert_eq!(page["sections"][1]["start"], 1);
@@ -626,5 +633,16 @@ fn wave_bounds_history_when_the_player_prefetches_without_events() {
         let reload = api(&fetch, batch).unwrap();
         save = continuation(&reload, cache, Value::Null).unwrap();
         assert!(array(&save["$call"]["params"]["value"]["history"]).len() <= 24);
+    }
+}
+
+#[test]
+fn guest_and_expired_collection_requests_use_the_host_sign_in_prompt() {
+    let req = call("browse", json!({"tab":"home"})).unwrap();
+    let guest = json!({"account":{"serviceAvailable":true}});
+    assert_eq!(api(&req, guest).unwrap_err(), "Sign in to this music service.");
+    for req in [req, detail("personal:42:1", 0).unwrap()] {
+        assert_eq!(continuation(&req, json!({"status":401}), Value::Null).unwrap_err(), SIGN_IN);
+        assert_ne!(continuation(&req, json!({"status":403}), Value::Null).unwrap_err(), SIGN_IN);
     }
 }

@@ -11,6 +11,7 @@ mod playback;
 mod wave;
 
 type Reply = Result<Value, String>;
+const SIGN_IN: &str = "Sign in to this music service.";
 const SIZE: u64 = 24;
 const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 
@@ -144,7 +145,11 @@ fn dispatch(request: Request) -> Reply {
             Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"start"}}}))
         }
         "detail" if p["links"] == true && page == 0 && id.strip_prefix("artist:").is_some_and(digits) => {
-            get(format!("/artists/{}/brief-info", &id[7..]), "overview", page, id)
+            let mut request = get(format!("/artists/{}/brief-info", &id[7..]), "overview", page, id)?;
+            if p["subject"] == true {
+                request["$call"]["state"]["subject"] = json!(true);
+            }
+            Ok(request)
         }
         "detail" => detail(id, page),
         "search" => {
@@ -404,7 +409,7 @@ fn resume(state: &Value, result: &Value) -> Reply {
         return bookmarks::resume(state, result);
     }
     match result["status"].as_u64() {
-        Some(401) if arg.starts_with("personal:") => return Err("Sign in to Yandex Music again.".into()),
+        Some(401) if arg.starts_with("personal:") => return Err(SIGN_IN.into()),
         Some(403) if arg.starts_with("personal:") => return Err("This account cannot open the playlist.".into()),
         Some(401 | 403) => return Err("This page is not publicly available.".into()),
         Some(404) => return Err("Yandex Music could not find this page.".into()),
@@ -444,7 +449,7 @@ fn resume(state: &Value, result: &Value) -> Reply {
         return grid(items, rows.len() == 18, page);
     }
     if op == "overview" {
-        return overview(v, arg);
+        return overview(v, arg, state);
     }
     if op == "profile" {
         let artist = &v["artist"];
@@ -545,7 +550,7 @@ fn search_page(state: &Value, kind: &str, items: Vec<Value>, more: bool, page: u
     Ok(reply)
 }
 
-fn overview(v: &Value, arg: &str) -> Reply {
+fn overview(v: &Value, arg: &str, state: &Value) -> Reply {
     let artist = row("artist", &v["artist"]).filter(|a| a["id"] == arg).ok_or("Artist unavailable")?;
     let mut heading = json!({"title":artist["title"]});
     for key in ["subtitle", "artwork"] {
@@ -571,7 +576,16 @@ fn overview(v: &Value, arg: &str) -> Reply {
             sections.push(json!({"start":start,"title":title,"layout":layout}));
         }
     }
-    Ok(json!({"items":items,"heading":heading,"links":links,"sections":sections}))
+    let mut page = json!({"items":items,"heading":heading,"links":links,"sections":sections});
+    if state["subject"] == true {
+        let mut subject = artist;
+        subject["open"] = json!(false);
+        if state["item_actions"] == true {
+            subject["actions"] = library::actions(&subject);
+        }
+        page["subject"] = subject;
+    }
+    Ok(page)
 }
 
 export!(handle);
