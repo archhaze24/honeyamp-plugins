@@ -167,6 +167,29 @@ fn menu_requires_explicit_host_support_even_on_cached_pages() {
 }
 
 #[test]
+fn liked_collection_is_opt_in_and_does_not_replace_item_state() {
+    for (method, key, value, data) in [
+        ("browse", "tab", "library-albums", json!([{"album":{"id":7,"title":"Sea"}}])),
+        ("browse", "tab", "library-artists", json!([{"artist":{"id":4,"name":"Rain"}}])),
+        ("detail", "id", "tab:library-playlists", json!([{"playlist":{"uid":17,"kind":9,"title":"Night"}}])),
+    ] {
+        for enabled in [false, true] {
+            let req = call(method, json!({(key):value,"locale":"en","item_actions":true,"liked_collection":enabled}))
+                .unwrap();
+            let list = api(&req, json!({"account":{"uid":42}})).unwrap();
+            let page = api(&list, data.clone()).unwrap();
+            assert_eq!(page.get("liked_collection").and_then(Value::as_bool), enabled.then_some(true));
+            assert_eq!(page["items"][0]["liked"], true);
+            assert_eq!(page["items"][0]["actions"], json!(["unlike"]));
+        }
+    }
+    for tab in ["home", "library-owned", "picks"] {
+        let req = call("browse", json!({"tab":tab,"locale":"en","liked_collection":true})).unwrap();
+        assert!(req["$call"]["state"].get("liked_collection").is_none());
+    }
+}
+
+#[test]
 fn search_checks_membership_once_per_page_and_keeps_guest_results() {
     let data = json!({"tracks":{"total":2,"results":[song(8),song(9)]}});
     let search =

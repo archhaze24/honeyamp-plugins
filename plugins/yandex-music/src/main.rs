@@ -38,11 +38,27 @@ fn handle(request: Request) -> Reply {
     let item_actions = flags["item_actions"] == true;
     let action_labels = flags["action_labels"] == true && display == Some("ru");
     let likes = flags["likes"] == true && item_actions;
+    let liked_collection = flags["liked_collection"] == true;
     let details = flags["stream_details"] == true;
     let categories = flags["categories"] == true;
     let links = flags["links"] == true;
     let metadata_ids = (details && item_actions && flags["op"] == "audio:tracks").then(|| flags["ids"].clone());
     let mut reply = dispatch(request)?;
+    if liked_collection {
+        if reply["$call"].is_object() {
+            let state = &mut reply["$call"]["state"];
+            if resume
+                || matches!(
+                    state["tab"].as_str(),
+                    Some("library-albums" | "library-artists" | "library-tracks" | "library-playlists")
+                )
+            {
+                state["liked_collection"] = json!(true);
+            }
+        } else if resume && reply["items"].is_array() {
+            reply["liked_collection"] = json!(true);
+        }
+    }
     if reply["$call"].is_object() {
         let state = &mut reply["$call"]["state"];
         if likes {
