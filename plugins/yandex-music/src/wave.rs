@@ -109,6 +109,40 @@ fn batch_data(result: &Value) -> Reply {
     Ok(data)
 }
 
+// Reload the cache after a network request so concurrent feedback survives.
+// Carry only the fields needed by Session::accept and playback::stream across
+// the cache read and a possible revision retry. Full catalog rows exhaust Wasm fuel.
+fn compact_batch(mut data: Value) -> Value {
+    if let Some(fields) = data.as_object_mut() {
+        fields
+            .retain(|key, _| matches!(key.as_str(), "batchId" | "radioSessionId" | "terminated" | "sequence" | "wave"));
+        if let Some(wave) = fields.get_mut("wave").and_then(Value::as_object_mut) {
+            wave.retain(|k, _| k == "idForFrom");
+        }
+    }
+    if let Some(rows) = data.get_mut("sequence").and_then(Value::as_array_mut) {
+        for row in rows.iter_mut().filter_map(Value::as_object_mut) {
+            row.retain(|k, _| k == "type" || k == "track");
+            let Some(track) = row.get_mut("track").and_then(Value::as_object_mut) else { continue };
+            track.retain(|k, _| {
+                matches!(k.as_str(), "id" | "available" | "durationMs" | "title" | "artists" | "albums")
+            });
+            if let Some(albums) = track.get_mut("albums").and_then(Value::as_array_mut) {
+                albums.truncate(1);
+                if let Some(album) = albums.first_mut().and_then(Value::as_object_mut) {
+                    album.retain(|k, _| k == "id" || k == "title");
+                }
+            }
+            if let Some(artists) = track.get_mut("artists").and_then(Value::as_array_mut) {
+                for artist in artists.iter_mut().filter_map(Value::as_object_mut) {
+                    artist.retain(|k, _| k == "name");
+                }
+            }
+        }
+    }
+    data
+}
+
 pub fn resume(v: &Value) -> Reply {
     let state = &v["state"];
     let result = &v["result"];
@@ -144,7 +178,7 @@ pub fn resume(v: &Value) -> Reply {
             wave.emit(true, &Value::Null, Value::Null)
         }
         "wave:received" => {
-            let data = batch_data(result)?;
+            let data = compact_batch(batch_data(result)?);
             load(json!({"op":"wave:read","cursor":state["cursor"],"batch":data}))
         }
         "wave:read" | "wave:event" => {

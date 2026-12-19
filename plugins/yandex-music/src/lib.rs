@@ -26,12 +26,12 @@ pub fn response(reply: &Value) -> Result<Value> {
         Some(200) => (),
         _ => return Err(Error::Invalid),
     }
-    let body: Value =
+    let mut body: Value =
         serde_json::from_str(reply["text"].as_str().ok_or(Error::Invalid)?).map_err(|_| Error::Invalid)?;
     if !body["error"].is_null() {
         return Err(Error::Invalid);
     }
-    body.get("result").filter(|v| !v.is_null()).cloned().ok_or(Error::Invalid)
+    body.get_mut("result").filter(|v| !v.is_null()).map(Value::take).ok_or(Error::Invalid)
 }
 
 fn id(value: &Value) -> Result<u64> {

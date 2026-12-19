@@ -189,6 +189,32 @@ fn menu_changes_only_after_a_confirmed_like() {
 }
 
 #[test]
+fn wave_refill_keeps_only_playback_fields_during_revision_retry() {
+    let first = api(
+        &wave::next(&json!("start:wave")).unwrap(),
+        json!({"radioSessionId":"test","batchId":"b1","sequence":[{"track":song(9)}]}),
+    )
+    .unwrap();
+    let value = &first["$call"]["params"]["value"];
+    let reply = continuation(&first, json!({"revision":1}), Value::Null).unwrap();
+    let read = wave::next(&reply["next_cursor"]).unwrap();
+    let next = continuation(&read, json!({"revision":1,"value":value}), Value::Null).unwrap();
+    let mut track = song(12);
+    track["albums"][0]["coverUri"] = json!("x".repeat(8192));
+    track["artists"][0]["popularTracks"] = json!("x".repeat(8192));
+    let batch = json!({"batchId":"b2","sequence":vec![json!({"track":track});5],"wave":{"idForFrom":"source","image":"x".repeat(8192)}});
+    let reload = api(&next, batch).unwrap();
+    assert!(reload.to_string().len() < 3000);
+    let save = continuation(&reload, json!({"revision":2,"value":value}), Value::Null).unwrap();
+    let retry = continuation(&save, Value::Null, json!({"code":"stale_revision"})).unwrap();
+    let save = continuation(&retry, json!({"revision":3,"value":value}), Value::Null).unwrap();
+    assert_eq!(save["$call"]["params"]["if_revision"], 3);
+    let page = continuation(&save, json!({"revision":4}), Value::Null).unwrap();
+    assert_eq!(array(&page["items"]).len(), 5);
+    assert_eq!(page["items"][0]["stream"], playback::stream(&track).unwrap());
+}
+
+#[test]
 fn wave_buffers_first_batch_and_sends_only_real_playback_events() {
     let start = wave::next(&json!("start:wave")).unwrap();
     let save =
