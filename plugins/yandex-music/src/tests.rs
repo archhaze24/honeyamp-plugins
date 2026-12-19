@@ -582,6 +582,23 @@ fn catalog_cursors_stop_at_the_last_page() {
 }
 
 #[test]
+fn home_only_marks_liked_album_tiles_when_supported() {
+    for enabled in [false, true] {
+        let req =
+            call("browse", json!({"tab":"home","locale":"ru","liked_sections":enabled,"item_actions":true})).unwrap();
+        let likes = api(&req, json!({"account":{"uid":42}})).unwrap();
+        let own = api(&likes, json!([{"album":{"id":7,"title":"Sky"}}])).unwrap();
+        let page = api(&own, json!([{"uid":42,"kind":9,"title":"Mix"}])).unwrap();
+        assert!(page.get("liked_collection").is_none());
+        assert!(page["sections"][0].get("liked_collection").is_none());
+        assert_eq!(page["sections"][1]["liked_collection"].as_bool(), enabled.then_some(true));
+        assert!(page["sections"][2].get("liked_collection").is_none());
+        assert_eq!(page["items"][1]["liked"], true);
+        assert_eq!(page["items"][1]["actions"], json!(["unlike"]));
+    }
+}
+
+#[test]
 fn home_keeps_personal_playlists_authenticated_and_waits_for_play() {
     let req = library::browse("home", 0).unwrap();
     let likes = api(&req, json!({"account":{"uid":42}})).unwrap();

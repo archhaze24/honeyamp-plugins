@@ -102,9 +102,15 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
                 "open":false,"radio_cursor":"start:wave"})];
             let mut sections = vec![json!({"title":"Radio","layout":"rows","start":0})];
             let playlists = page(&json!({"tab":"library-owned","page":0,"uid":state["uid"]}), &data)?;
-            for (title, items) in [("Liked albums", &state["albums"]), ("My playlists", &playlists["items"])] {
+            for (title, items, liked) in
+                [("Liked albums", &state["albums"], true), ("My playlists", &playlists["items"], false)]
+            {
                 if !array(items).is_empty() {
-                    sections.push(json!({"title":title,"layout":"grid","start":rows.len()}));
+                    let mut section = json!({"title":title,"layout":"grid","start":rows.len()});
+                    if liked && state["liked_sections"] == true {
+                        section["liked_collection"] = json!(true);
+                    }
+                    sections.push(section);
                     rows.extend(array(items).iter().take(8).cloned());
                 }
             }

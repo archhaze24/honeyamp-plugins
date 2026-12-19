@@ -39,6 +39,7 @@ fn handle(request: Request) -> Reply {
     let action_labels = flags["action_labels"] == true && display == Some("ru");
     let likes = flags["likes"] == true && item_actions;
     let liked_collection = flags["liked_collection"] == true;
+    let liked_sections = flags["liked_sections"] == true;
     let details = flags["stream_details"] == true;
     let categories = flags["categories"] == true;
     let links = flags["links"] == true;
@@ -61,6 +62,9 @@ fn handle(request: Request) -> Reply {
     }
     if reply["$call"].is_object() {
         let state = &mut reply["$call"]["state"];
+        if liked_sections && (state["tab"] == "home" || state["op"] == "library:home") {
+            state["liked_sections"] = json!(true);
+        }
         if likes {
             state["likes"] = json!(true);
         }
