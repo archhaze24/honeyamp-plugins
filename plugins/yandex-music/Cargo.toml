@@ -1,6 +1,6 @@
 [package]
 name = "honeyamp-yandex-music"
-version = "0.5.0"
+version = "0.6.0-beta.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -11,6 +11,8 @@ name = "yandex-music"
 path = "src/main.rs"
 
 [dependencies]
+md5 = "0.8"
+quick-xml = { version = "0.41", features = ["serialize"] }
 honeyamp-streaming-common = { git = "https://github.com/archhaze24/honeyamp-plugins", rev = "41babd5755d1b5efb34400e621a9bcf80bdff2dd" }
 honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "18f6a53878f4125d6914e3293f1565c694628fd6" }
 serde.workspace = true

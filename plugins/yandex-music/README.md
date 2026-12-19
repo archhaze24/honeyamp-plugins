@@ -1,22 +1,27 @@
 # Yandex Music for honeyamp
 
-Browse the public catalog without signing in. This experimental plugin cannot play audio,
-access your collection or start My Wave. Version 0.3 removes local file matching.
-Old local entries in Yandex Music playlists may no longer play.
+Browse the public catalog without signing in. Sign in to open your collection,
+like tracks, stream full MP3s and start My Wave. Availability depends on your
+account and the track. The plugin skips previews.
 
-Search terms and catalog IDs go to `api.music.yandex.net`. The player loads covers from
-`avatars.yandex.net`. These undocumented endpoints may change.
+Streaming requires a [Yandex OAuth app](https://oauth.yandex.ru/) for device sign-in in addition to your listener account.
+We know of no way to confirm Music access before signing in. The account check confirms identity only.
+Play a track to test streaming.
+
+Searches, catalog IDs and account requests go to `api.music.yandex.net`.
+The player loads covers from `avatars.yandex.net` and requests audio from
+`storage.mds.yandex.net` and `mds.storage.yandex.net`. These undocumented endpoints may change.
 
 Thanks to [Plastinka](https://github.com/welcomeforalone/plastinka-yamusic-rust)
 for examples of how Yandex Music handles device sign-in, collections, audio formats and radio sessions.
 
 ## Build and install
 
-Download and extract the [plugin branch ZIP](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/feat/yandex-music.zip)
+Download and extract the [plugin branch ZIP](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/feat/yandex-native.zip)
 and install Rust through [rustup](https://rustup.rs/). Download the
-[honeyamp source archive](https://github.com/archhaze24/honeyamp/archive/refs/heads/main.zip)
-and rename its extracted folder to `honeyamp`. From the repository root, check that both `Cargo.toml`
-and `../honeyamp/Cargo.toml` exist. Run these commands there. Use a new output filename if `yandex-music.hamp` already exists.
+[honeyamp source archive](https://github.com/archhaze24/honeyamp/archive/refs/heads/feat/native-sources.zip)
+and rename its extracted folder to `honeyamp`. Put both extracted folders side by side.
+Run these commands from the plugin archive's top folder, which contains `plugins` and `Cargo.toml`. Use a new output filename if `yandex-music.hamp` already exists.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -25,24 +30,22 @@ cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp-plugins --
 ```
 
 Follow the [player build instructions](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md)
-in the extracted player folder and launch honeyamp. You can skip folder setup for browsing and test tones. Enable network access in Settings → Network.
+in the extracted player folder and launch honeyamp. You can skip music folder setup. Enable network access in Settings → Network.
 In Settings → Plugins → Installed, choose **Install from file…**,
-open `yandex-music.hamp` in the plugins folder, enable it and approve network access. Select **Yandex Music**
-under **Music source**. When updating, approve the new permissions to enable the plugin again.
+open `yandex-music.hamp` from the directory where you ran Cargo. Enable the plugin and approve network access and playback events. Select **Yandex Music**
+under **Settings → Plugins → Music source**. When updating, approve the new permissions to enable the plugin again.
+Updating from plugin 0.5.0 can sign you out. Keep your app credentials available.
 Updates preserve bookmarks and saved IDs. Uninstalling clears bookmarks and settings.
 
 ## Check a Yandex Music account
 
-Build both the player and the packer from the latest main branch for device sign-in.
-Signing in to Yandex ID does not guarantee access to Music.
-
-1. [Register your own Yandex app](https://oauth.yandex.ru/) for user sign-in.
-   Your app must support device codes. This flow needs no callback URL.
-   Yandex does not list a confirmed public Music permission in the material linked here.
-   Use the account check below to test the access you have.
+1. [Register your own Yandex app](https://yandex.ru/dev/id/doc/ru/register-client) for user sign-in
+   or use an existing one that supports [device codes](https://yandex.ru/dev/id/doc/ru/codes/screen-code-oauth).
+   Open the app in [Yandex OAuth](https://oauth.yandex.ru/) and copy its Client ID.
+   Registration does not guarantee access to Yandex Music.
 2. Open Settings → Yandex Music → **OAuth client**. Enter your app’s `client_id`.
-   Leave `client_secret` blank unless Yandex instructs you to use it for this app. Check that the destination is
-   `https://oauth.yandex.ru/token` before entering it. Choose **Apply**.
+   Check that the OAuth client dialog shows `https://oauth.yandex.ru/token`.
+   Leave `client_secret` blank unless Yandex instructs you to use it for this app. Choose **Apply**.
    The player stores both values in the system credential store. Replacing them signs you out.
 3. In the player, press `:` and enter `plugin honeyamp.yandex-music login`.
    Read the short code in the player next to **Sign in**. The browser opens
@@ -50,10 +53,22 @@ Signing in to Yandex ID does not guarantee access to Music.
    Check the app name and permissions before confirming. To cancel, click the code in honeyamp.
    If it expires, start sign-in again.
 4. Wait for **Signed in** in honeyamp. Run `:plugin honeyamp.yandex-music check` in the player to see the result.
-   This asks `api.music.yandex.net/account/status` whether Music recognizes your account.
-   A guest response means Music did not identify you. Recognition does not prove playback access.
+   A guest response means this sign-in cannot open your collection or play tracks.
+   You can still use **Chart** and search.
 
 Run `:plugin honeyamp.yandex-music logout` to remove local tokens and app credentials.
+
+## Play music
+
+- In **Settings → Yandex Music → Start screen**, choose `home` for Home or `library-albums` for Albums.
+  Home opens by default.
+- Open **Albums** for your liked albums or **Home** for My Wave, liked albums and your playlists.
+  Press Enter on an album, select a track and press Enter to play from there. To retry an expired link, play the track again.
+- Right-click a track and choose **Like track** or **Remove like**. Reopen **Liked tracks** to see
+  the change in your account. Bookmarks stay on this device.
+- Open **Home**, select **My Wave** and press Enter. For this station, the plugin sends starts, skips,
+  completions and listening time to Yandex Music. If the session expires, start My Wave again.
+- A collection may fail to load if its list exceeds 512 KiB. This limit does not apply to audio.
 
 ## Browse the catalog
 
@@ -63,28 +78,12 @@ Run `:plugin honeyamp.yandex-music logout` to remove local tokens and app creden
 - Press `/`, type a track name and press Enter. Choose a search category
   to see artists, albums or playlists. You can also search directly with `artist:piano`,
   `album:piano` or `playlist:piano`.
-- Use `j` and `k` to move, Enter to open a row and Esc to go back. Open a track to see
-  similar tracks, artists and albums. Choose **Check audio access** to see whether
-  Yandex lists only previews or a full track for an anonymous request. The plugin
-  never opens the audio link.
+- Use `j` and `k` to move and Esc to go back. Right-click a track and choose **Open** to see
+  similar tracks, artists and albums.
 - Right-click a track, album, artist or playlist and choose **Save or remove bookmark**.
   Reopen **Bookmarks** to see your changes. To enter IDs by hand, use Settings → Yandex Music
   → Saved pages, for example `artist:332307 album:123`. Open **Saved pages** to see those IDs.
 - To open a single page, search for an ID such as `track:60847681` or paste a `https://music.yandex.ru/` link
   to an artist, album, track or playlist with numeric user and playlist IDs.
   Search for `playlists:414787002` to see public playlists by numeric user ID.
-  Short links and private pages are unsupported.
-
-## Test radio playback
-
-The separate **Radio test tones** example plays a one-second 440 Hz WAV from Web Platform Tests
-nine times. It uses `raw.githubusercontent.com` and needs no music folder. It does not contact Yandex.
-
-```sh
-cargo build --locked --release -p honeyamp-yandex-music --example radio_test --target wasm32-unknown-unknown
-cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp-plugins --example pack -- plugins/yandex-music/examples/radio_test.json target/wasm32-unknown-unknown/release/examples/radio_test.wasm radio-test.hamp
-```
-
-Install and enable `radio-test.hamp`, choose `test.yandex-radio` under **Music source** and
-lower the volume. Press Enter on the first row. The queue grows to five and then nine tracks.
-The second row tests an unavailable track. Switch back to Yandex Music when finished.
+  For private playlists, use **My playlists**. Short links are unsupported.

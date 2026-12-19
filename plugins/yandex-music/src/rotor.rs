@@ -1,5 +1,6 @@
-//! Offline Rotor request builder. Only actual playback events may drive feedback.
+//! Only actual playback events may drive Rotor feedback.
 use super::{Error, Result, id};
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::VecDeque;
 
@@ -17,6 +18,7 @@ pub fn start(track: Option<u64>) -> Value {
     )
 }
 
+#[derive(Serialize, Deserialize)]
 pub struct Session {
     session: String,
     from: Option<String>,
@@ -27,6 +29,7 @@ pub struct Session {
     expired: bool,
 }
 
+#[derive(Serialize, Deserialize)]
 pub struct Entry {
     session: String,
     batch: String,
@@ -37,7 +40,7 @@ pub struct Entry {
     playback: Option<(u64, u64)>,
 }
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Serialize, Deserialize)]
 enum State {
     Pending,
     Playing,
@@ -58,6 +61,10 @@ fn identifier(value: &Value) -> Result<&str> {
 }
 
 impl Session {
+    pub fn ended(&self) -> bool {
+        self.ended
+    }
+
     pub fn open(result: &Value) -> Result<(Self, Vec<Entry>)> {
         let session = identifier(&result["radioSessionId"])?;
         if !session.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_".contains(&b)) {

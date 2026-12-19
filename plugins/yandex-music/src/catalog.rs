@@ -10,6 +10,7 @@ struct Envelope<T> {
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Item {
+    albums: Option<Vec<Album>>,
     cover_uri: Option<String>,
     og_image: Option<String>,
     id: Option<Value>,
@@ -24,6 +25,13 @@ struct Item {
     kind: Option<Value>,
     track_count: Option<u64>,
     genres: Option<Vec<String>>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct Album {
+    id: Option<Value>,
+    #[serde(rename = "trackPosition")]
+    position: Option<Value>,
 }
 
 #[derive(Deserialize, Serialize)]

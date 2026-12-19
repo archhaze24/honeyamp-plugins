@@ -334,10 +334,12 @@ source = "git+https://github.com/archhaze24/honeyamp-plugins?rev=41babd5755d1b5e
 
 [[package]]
 name = "honeyamp-yandex-music"
-version = "0.5.0"
+version = "0.6.0-beta.1"
 dependencies = [
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
  "honeyamp-streaming-common",
+ "md5",
+ "quick-xml",
  "serde",
  "serde_json",
 ]
@@ -388,6 +390,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
+name = "md5"
+version = "0.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7ebb8d8732c6a6df3d8f032a82911cfc747e00efb95cc46e8d0acd5b5b88570c"
+
+[[package]]
 name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -436,6 +444,16 @@ version = "0.1.0"
 dependencies = [
  "percent-encoding",
  "serde_json",
+]
+
+[[package]]
+name = "quick-xml"
+version = "0.41.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1"
+dependencies = [
+ "memchr",
+ "serde",
 ]
 
 [[package]]

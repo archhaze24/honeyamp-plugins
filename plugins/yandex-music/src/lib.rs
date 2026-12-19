@@ -53,6 +53,10 @@ pub struct Account {
 }
 
 impl Account {
+    pub fn uid(&self) -> u64 {
+        self.uid
+    }
+
     /// Only a Music UID identifies the account. Neither flag grants playback.
     pub fn parse(status: &Value) -> Result<Self> {
         let account = status["account"].as_object().ok_or(Error::Invalid)?;
@@ -99,9 +103,9 @@ impl Account {
         Ok(match shelf {
             Shelf::Tracks => format!("track:{}", id(&row["id"])?),
             Shelf::Albums => format!("album:{}", id(&row["album"]["id"])?),
-            Shelf::Artists => format!("artist:{}", id(&row["artist"]["id"])?),
+            Shelf::Artists => format!("artist:{}", id(&row.get("artist").unwrap_or(row)["id"])?),
             Shelf::Owned | Shelf::Playlists => {
-                let list = if shelf == Shelf::Owned { row } else { &row["playlist"] };
+                let list = if shelf == Shelf::Owned { row } else { row.get("playlist").unwrap_or(row) };
                 let uid = id(&list["uid"])?;
                 if shelf == Shelf::Owned && uid != self.uid {
                     return Err(Error::Denied);

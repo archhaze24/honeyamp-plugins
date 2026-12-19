@@ -1,6 +1,126 @@
 use super::*;
 
 #[test]
+fn describe_places_the_selected_start_screen_first() {
+    let req = call("describe", json!({})).unwrap();
+    assert_eq!(req["$call"]["method"], "settings.get");
+    for (settings, first) in [(json!({}), "home"), (json!({"start":"library-albums"}), "library-albums")] {
+        let desc = continuation(&req, settings, Value::Null).unwrap();
+        assert_eq!(desc["tabs"][0]["id"], first);
+        assert_eq!(array(&desc["tabs"]).len(), 12);
+    }
+}
+
+fn api(req: &Value, data: Value) -> Reply {
+    continuation(req, json!({"status":200,"text":json!({"result":data}).to_string()}), Value::Null)
+}
+
+fn song(id: u64) -> Value {
+    json!({"id":id,"title":"Sky","available":true,"durationMs":123000,"artists":[{"id":4,"name":"Rain"}],
+        "albums":[{"id":7,"title":"Sea","trackPosition":{"volume":2,"index":3}}]})
+}
+
+#[test]
+fn queue_metadata_matches_ids_and_never_resolves_urls() {
+    let req = call("metadata", json!({"ids":["track:9","track:8","track:9","track:7"]})).unwrap();
+    assert_eq!(req["$call"]["params"]["path"], "/tracks?track-ids=9,8,9,7");
+    let reply = api(&req, json!([song(7), song(9)])).unwrap();
+    assert_eq!(reply[0], reply[2]);
+    assert_eq!(reply[0]["stream"]["artist"], "Rain");
+    assert_eq!(reply[3]["stream"]["album"], "Sea");
+    assert!(reply[1].is_null());
+    assert!(!reply.to_string().contains("url"));
+    let page = response(detail("album:7", 0).unwrap(), json!({"volumes":[[song(9)]],"pager":{"total":1}}));
+    let item = &page["items"][0];
+    assert_eq!(item["disc"], 2);
+    assert_eq!(item["number"], 3);
+    assert_eq!(item["album_id"], "album:7");
+    assert_eq!(item["artist_id"], "artist:4");
+}
+
+#[test]
+fn playback_rejects_previews_and_refreshes_once() {
+    let req = call("resolve", json!({"id":"track:9"})).unwrap();
+    assert!(api(&req, json!([song(8)])).is_err());
+    let info = api(&req, json!([song(9)])).unwrap();
+    assert_eq!(info["$call"]["method"], "account.request");
+    let mut entry = json!({"preview":true,"codec":"mp3","downloadInfoUrl":"https://storage.mds.yandex.net/info/9"});
+    assert!(api(&info, json!([entry])).is_err());
+    entry["preview"] = json!(false);
+    let location = api(&info, json!([entry])).unwrap();
+    assert_eq!(location["$call"]["params"]["path"], "/info/9");
+    let expired = json!({"status":403,"text":"private"});
+    let refresh = continuation(&location, expired.clone(), Value::Null).unwrap();
+    assert_eq!(refresh["$call"]["params"], info["$call"]["params"]);
+    let second = api(&refresh, json!([entry])).unwrap();
+    assert!(continuation(&second, expired, Value::Null).is_err());
+    let xml = "<download-info><host>mds.storage.yandex.net</host><path>/a/b.mp3</path><ts>123abcde123abcde</ts><s>test</s></download-info>";
+    for bad in [xml.replace("mds.storage.yandex.net", "example.org"), xml.replace("/a/", "/../")] {
+        assert!(continuation(&second, json!({"status":200,"text":bad}), Value::Null).is_err());
+    }
+    let audio = continuation(&second, json!({"status":200,"text":xml}), Value::Null).unwrap();
+    let url = audio["stream"]["url"].as_str().unwrap();
+    assert!(url.starts_with("https://mds.storage.yandex.net/get-mp3/") && url.ends_with("/123abcde123abcde/a/b.mp3"));
+    assert_eq!(audio["stream"]["duration_ms"], 123000);
+    entry["downloadInfoUrl"] = json!("https://storage.mds.yandex.net.example.org/info");
+    assert!(api(&info, json!([entry])).is_err());
+}
+
+#[test]
+fn collection_binds_to_account_and_handles_missing_tracks() {
+    let req = library::browse("library-tracks", 0).unwrap();
+    let list = api(&req, json!({"account":{"uid":42}})).unwrap();
+    assert!(api(&list, json!({"library":{"uid":43,"tracks":[]}})).is_err());
+    let meta = api(&list, json!({"library":{"uid":42,"tracks":[{"id":9},null,{"id":9}]}})).unwrap();
+    let page = api(&meta, json!([song(9)])).unwrap();
+    assert_eq!(page["items"][0], page["items"][2]);
+    assert_eq!(page["items"][0]["liked"], true);
+    assert_eq!(page["items"][1]["title"], "Unavailable");
+    assert!(page["items"][1]["play"].is_null());
+    for (add, action) in [(true, "add-multiple"), (false, "remove")] {
+        let change = library::like(&json!("track:9"), add).unwrap();
+        let write = api(&change, json!({"account":{"uid":42}})).unwrap();
+        assert_eq!(
+            write["$call"]["params"],
+            json!({"path":format!("/users/42/likes/tracks/{action}"),"method":"POST","form":{"track-ids":"9"}})
+        );
+        assert!(api(&write, json!({"revision":3})).is_ok());
+    }
+}
+
+#[test]
+fn wave_buffers_first_batch_and_sends_only_real_playback_events() {
+    let start = wave::next(&json!("start:wave")).unwrap();
+    let save =
+        api(&start, json!({"radioSessionId":"test","batchId":"b1","sequence":[{"track":song(9)},{"track":song(9)}]}))
+            .unwrap();
+    let cache = json!({"value":save["$call"]["params"]["value"],"revision":1});
+    let first = continuation(&save, json!({"revision":1}), Value::Null).unwrap();
+    assert_eq!(array(&first["items"]).len(), 1);
+    let next = wave::next(&first["next_cursor"]).unwrap();
+    let store = continuation(&next, cache.clone(), Value::Null).unwrap();
+    assert_eq!(store["$call"]["method"], "storage.set");
+    let second = continuation(&store, json!({"revision":2}), Value::Null).unwrap();
+    assert_ne!(first["items"][0]["event_context"], second["items"][0]["event_context"]);
+    let mut event = json!({"id":"track:9","entry":1,"play_id":1,"kind":"started","at_ms":1000,"played_ms":0,"event_context":first["items"][0]["event_context"]});
+    let update = continuation(&wave::event(&event).unwrap(), cache, Value::Null).unwrap();
+    let radio = continuation(&update, json!({"revision":3}), Value::Null).unwrap();
+    assert_eq!(radio["$call"]["params"]["body"]["event"]["type"], "radioStarted");
+    let started = continuation(&radio, json!({"status":200}), Value::Null).unwrap();
+    assert_eq!(started["$call"]["params"]["body"]["event"]["type"], "trackStarted");
+    event["kind"] = json!("skipped");
+    event["played_ms"] = json!(1250);
+    let update = continuation(
+        &wave::event(&event).unwrap(),
+        json!({"value":update["$call"]["params"]["value"],"revision":3}),
+        Value::Null,
+    )
+    .unwrap();
+    let skip = continuation(&update, json!({"revision":4}), Value::Null).unwrap();
+    assert_eq!(skip["$call"]["params"]["body"]["event"]["totalPlayedSeconds"], 1.25);
+}
+
+#[test]
 fn check_uses_the_host_account_and_keeps_private_data_out_of_messages() {
     let check = handle(Request { method: "action.run".into(), params: json!({"action":"check"}) }).unwrap();
     let call = &check["$call"];
@@ -40,8 +160,8 @@ fn response(request: Value, body: Value) -> Value {
 #[test]
 fn search_encodes_utf8_and_preserves_filters() {
     let req = call("search", json!({"query":"artist: Я &?"})).unwrap();
-    assert_eq!(req["$call"]["params"]["path"], "/search?type=artist&text=%D0%AF%20%26%3F&page=0&page-size=6");
-    let page = response(req, json!({"artists":{"total":7,"results":[{"id":"9","name":"One"}]}}));
+    assert_eq!(req["$call"]["params"]["path"], "/search?type=artist&text=%D0%AF%20%26%3F&page=0&page-size=24");
+    let page = response(req, json!({"artists":{"total":25,"results":[{"id":"9","name":"One"}]}}));
     assert_eq!(page["next_cursor"], "1");
     assert_eq!(page["items"][3]["id"], "artist:9");
     let other = detail(page["items"][0]["id"].as_str().unwrap(), 1).unwrap();
@@ -84,7 +204,7 @@ fn catalog_never_looks_up_local_files() {
     assert_eq!(array(&album["items"]).len(), 3);
     for item in array(&album["items"]) {
         assert_eq!(item["id"], "track:1");
-        assert_ne!(item["play"], true);
+        assert_eq!(item["play"], true);
     }
     let track = response(detail("track:1", 0).unwrap(), json!([t]));
     assert_eq!(track["items"][0]["id"], "track:1");
@@ -114,7 +234,7 @@ fn continuation(request: &Value, result: Value, error: Value) -> Reply {
 #[test]
 fn cache_is_bounded_and_only_for_discovery() {
     let req = call("browse", json!({"tab":"chart"})).unwrap();
-    let data = json!({"result":{"tracks":[{"track":{"id":7,"title":"Sky","coverUri":"avatars.yandex.net/get-music-content/42/song/%%"}}],"pager":{"total":8}}});
+    let data = json!({"result":{"tracks":[{"track":{"id":7,"title":"Sky","coverUri":"avatars.yandex.net/get-music-content/42/song/%%"}}],"pager":{"total":28}}});
     let save = continuation(&req, json!({"status":200,"text":data.to_string()}), Value::Null).unwrap();
     assert_eq!(save["$call"]["method"], "storage.set");
     let live = continuation(&save, Value::Null, json!({"code":"quota_exceeded"})).unwrap();
@@ -208,7 +328,7 @@ fn artist_profile_links_to_appearances() {
         json!({"artist":{"name":"Artist","id":42,"counts":{"alsoAlbums":1}}}),
     );
     let id = page["items"][1]["id"].as_str().unwrap();
-    assert_eq!(detail(id, 0).unwrap()["$call"]["params"]["path"], "/artists/42/also-albums?page=0&page-size=6");
+    assert_eq!(detail(id, 0).unwrap()["$call"]["params"]["path"], "/artists/42/also-albums?page=0&page-size=24");
 }
 
 #[test]
@@ -242,4 +362,20 @@ fn catalog_cursors_stop_at_the_last_page() {
     let req = detail("related:1", 1 << 31).unwrap();
     let page = response(req, json!({"similarTracks":[{"id":2,"title":"Other"}]}));
     assert!(array(&page["items"]).is_empty());
+}
+
+#[test]
+fn home_keeps_personal_playlists_authenticated_and_waits_for_play() {
+    let req = library::browse("home", 0).unwrap();
+    let likes = api(&req, json!({"account":{"uid":42}})).unwrap();
+    let own = api(&likes, json!([{"album":{"id":7,"title":"Album"}}])).unwrap();
+    let page = api(&own, json!([{"uid":42,"kind":9,"title":"Private"},{"uid":43,"kind":8,"title":"Other"}])).unwrap();
+    assert_eq!(page["items"][0]["radio_cursor"], "start:wave");
+    assert_eq!(page["items"][1]["id"], "album:7");
+    assert_eq!(page["items"][2]["id"], "personal:42:9");
+    assert_eq!(array(&page["items"]).len(), 3);
+    assert_eq!(page["sections"][2]["start"], 2);
+    let request = detail("personal:42:9", 0).unwrap();
+    assert_eq!(request["$call"]["method"], "account.request");
+    assert!(detail("personal:42:9?x", 0).is_err());
 }
