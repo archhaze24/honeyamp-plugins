@@ -26,9 +26,27 @@ pub fn browse(tab: &str, page: u32) -> Reply {
     call(account_status(), json!({"op":"library:account","tab":tab,"page":page}))
 }
 
-pub fn like(id: &Value, add: bool) -> Reply {
-    let n = playback::track_id(id)?;
-    call(account_status(), json!({"op":"library:like","id":n,"add":add}))
+fn track_actions(liked: Option<bool>) -> Value {
+    match liked {
+        Some(true) => json!(["unlike", "bookmark"]),
+        Some(false) => json!(["like", "bookmark"]),
+        None => json!(["like", "unlike", "bookmark"]),
+    }
+}
+
+pub fn actions(item: &Value) -> Value {
+    if item["play"] == true && playback::track_id(&item["id"]).is_ok() {
+        track_actions(item["liked"].as_bool())
+    } else if item["id"].as_str().is_some_and(public_id) {
+        json!(["bookmark"])
+    } else {
+        json!([])
+    }
+}
+
+pub fn like(selection: &Value, add: bool) -> Reply {
+    let n = playback::track_id(&selection["id"])?;
+    call(account_status(), json!({"op":"library:like","id":n,"add":add,"update":selection["actions"].is_array()}))
 }
 
 pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
@@ -40,14 +58,19 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
             let path = format!("/users/{}/likes/tracks/{action}", account.uid());
             call(
                 json!({"method":"account.request","params":{"method":"POST","path":path,"form":{"track-ids":state["id"]}}}),
-                json!({"op":"library:changed","add":state["add"]}),
+                json!({"op":"library:changed","add":state["add"],"update":state["update"]}),
             )
         }
         "library:changed" => {
             if !data["revision"].is_number() && data != "ok" {
                 return Err("Yandex Music did not confirm the change.".into());
             }
-            Ok(json!({"message":if state["add"]==true {"Track liked."}else{"Like removed."}}))
+            let liked = state["add"] == true;
+            let mut reply = json!({"message":if liked {"Track liked."}else{"Like removed."}});
+            if state["update"] == true {
+                reply["item_state"] = json!({"liked":liked,"actions":track_actions(Some(liked))});
+            }
+            Ok(reply)
         }
         "library:account" => {
             let account = Account::parse(&data).map_err(message)?;

@@ -120,13 +120,62 @@ fn collection_binds_to_account_and_handles_missing_tracks() {
     assert_eq!(page["items"][1]["title"], "Unavailable");
     assert!(page["items"][1]["play"].is_null());
     for (add, action) in [(true, "add-multiple"), (false, "remove")] {
-        let change = library::like(&json!("track:9"), add).unwrap();
+        let change = library::like(&json!({"id":"track:9"}), add).unwrap();
         let write = api(&change, json!({"account":{"uid":42}})).unwrap();
         assert_eq!(
             write["$call"]["params"],
             json!({"path":format!("/users/42/likes/tracks/{action}"),"method":"POST","form":{"track-ids":"9"}})
         );
-        assert!(api(&write, json!({"revision":3})).is_ok());
+        assert!(api(&write, json!({"revision":3})).unwrap().get("item_state").is_none());
+    }
+}
+
+#[test]
+fn menu_requires_explicit_host_support_even_on_cached_pages() {
+    let req = call("browse", json!({"tab":"chart","locale":"ru","item_actions":true})).unwrap();
+    let save = api(&req, json!({"tracks":[{"track":song(9)}],"pager":{"total":1}})).unwrap();
+    assert!(save["$call"]["params"]["value"]["items"][0].get("actions").is_none());
+    let live = continuation(&save, Value::Null, Value::Null).unwrap();
+    assert_eq!(live["items"][0]["actions"], json!(["like", "unlike", "bookmark"]));
+    for params in [
+        json!({"tab":"chart"}),
+        json!({"tab":"chart","locale":"ru"}),
+        json!({"tab":"chart","locale":"en","item_actions":false}),
+    ] {
+        let old = call("browse", params).unwrap();
+        let read = continuation(&old, Value::Null, json!({"code":"host_error"})).unwrap();
+        let page = continuation(&read, json!({"value":live}), Value::Null).unwrap();
+        assert!(array(&page["items"]).iter().all(|i| i.get("actions").is_none()));
+    }
+    let read = continuation(&req, Value::Null, json!({"code":"host_error"})).unwrap();
+    let page = continuation(&read, json!({"value":live}), Value::Null).unwrap();
+    assert_eq!(page["items"][0]["actions"], json!([]));
+    assert_eq!(page["items"][1]["actions"], json!(["bookmark"]));
+    for id in ["wave", "personal:1:2", "missing:0", "records:3"] {
+        assert_eq!(library::actions(&json!({"id":id})), json!([]));
+    }
+    assert_eq!(library::actions(&json!({"id":"artist:7"})), json!(["bookmark"]));
+}
+
+#[test]
+fn menu_changes_only_after_a_confirmed_like() {
+    let req = call("browse", json!({"tab":"library-tracks","locale":"en","item_actions":true})).unwrap();
+    let list = api(&req, json!({"account":{"uid":42}})).unwrap();
+    let meta = api(&list, json!({"library":{"uid":42,"tracks":[{"id":9}]}})).unwrap();
+    let page = api(&meta, json!([song(9)])).unwrap();
+    let mut selection = page["items"][0].clone();
+    assert_eq!(selection["actions"], json!(["unlike", "bookmark"]));
+    for (action, next, liked) in [("unlike", "like", false), ("like", "unlike", true)] {
+        let req = handle(Request {
+            method: "action.run".into(),
+            params: json!({"action":action,"context":{"selection":selection}}),
+        })
+        .unwrap();
+        let write = api(&req, json!({"account":{"uid":42}})).unwrap();
+        assert!(api(&write, json!({})).is_err());
+        let reply = api(&write, json!({"revision":4})).unwrap();
+        assert_eq!(reply["item_state"], json!({"liked":liked,"actions":[next,"bookmark"]}));
+        selection["actions"] = reply["item_state"]["actions"].clone();
     }
 }
 

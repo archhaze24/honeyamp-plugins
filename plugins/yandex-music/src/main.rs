@@ -16,6 +16,13 @@ const CHART: &str = "playlist:414787002:1076";
 const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 
 fn handle(request: Request) -> Reply {
+    let item_actions = match request.method.as_str() {
+        "interface.call" if request.params["interface"] == "honeyamp.music-source" => {
+            request.params["params"]["item_actions"] == true
+        }
+        "resume" => request.params["state"]["item_actions"] == true,
+        _ => false,
+    };
     let display = match request.method.as_str() {
         "interface.call" if request.params["interface"] == "honeyamp.music-source" => {
             match request.params["params"]["locale"].as_str() {
@@ -29,6 +36,18 @@ fn handle(request: Request) -> Reply {
         _ => None,
     };
     let mut reply = dispatch(request)?;
+    if item_actions && reply["$call"].is_object() {
+        reply["$call"]["state"]["item_actions"] = json!(true);
+    } else if let Some(items) = reply.get_mut("items").and_then(Value::as_array_mut) {
+        // Apply the host capability after cache reads, never to the cached copy.
+        for item in items {
+            if item_actions && item.is_object() {
+                item["actions"] = library::actions(item);
+            } else if let Some(row) = item.as_object_mut() {
+                row.remove("actions");
+            }
+        }
+    }
     if let Some(display) = display {
         if reply["$call"].is_object() {
             reply["$call"]["state"]["display"] = json!(display);
@@ -47,7 +66,7 @@ fn dispatch(request: Request) -> Reply {
         return Ok(Value::Null);
     }
     if request.method == "action.run" && matches!(v["action"].as_str(), Some("like" | "unlike")) {
-        return library::like(&v["context"]["selection"]["id"], v["action"] == "like");
+        return library::like(&v["context"]["selection"], v["action"] == "like");
     }
     if request.method == "action.run" && v["action"] == "check" {
         let mut call = honeyamp_yandex_music::account_status();
