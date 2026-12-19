@@ -2,10 +2,10 @@ use honeyamp_plugin_sdk::{Request, Value, export};
 use honeyamp_streaming_common::{next_cursor, page_index};
 use serde_json::json;
 use std::fmt::Write;
-mod bookmarks;
 mod cache;
 mod catalog;
 mod library;
+mod likes;
 mod locale;
 mod playback;
 mod wave;
@@ -17,6 +17,9 @@ const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 
 fn handle(request: Request) -> Reply {
     let resume = request.method == "resume";
+    if resume && request.params["state"]["op"] == "likes" {
+        return likes::resume(request.params);
+    }
     let source = request.method == "interface.call" && request.params["interface"] == "honeyamp.music-source";
     let flags = if resume { &request.params["state"] } else { &request.params["params"] };
     let display = if source {
@@ -33,12 +36,21 @@ fn handle(request: Request) -> Reply {
         }
     };
     let item_actions = flags["item_actions"] == true;
+    let action_labels = flags["action_labels"] == true && display == Some("ru");
+    let likes = flags["likes"] == true && item_actions;
     let details = flags["stream_details"] == true;
     let categories = flags["categories"] == true;
     let links = flags["links"] == true;
+    let metadata_ids = (details && item_actions && flags["op"] == "audio:tracks").then(|| flags["ids"].clone());
     let mut reply = dispatch(request)?;
     if reply["$call"].is_object() {
         let state = &mut reply["$call"]["state"];
+        if likes {
+            state["likes"] = json!(true);
+        }
+        if action_labels {
+            state["action_labels"] = json!(true);
+        }
         if links {
             state["links"] = json!(true);
         }
@@ -54,7 +66,7 @@ fn handle(request: Request) -> Reply {
     }
     if item_actions && reply["$call"].is_object() {
         reply["$call"]["state"]["item_actions"] = json!(true);
-    } else if let Some(items) = reply.get_mut("items").and_then(Value::as_array_mut) {
+    } else if !details && let Some(items) = reply.get_mut("items").and_then(Value::as_array_mut) {
         // Apply the host capability after cache reads, never to the cached copy.
         for item in items {
             if item_actions && item.is_object() {
@@ -71,6 +83,21 @@ fn handle(request: Request) -> Reply {
             locale::legacy(&mut reply);
         } else {
             locale::russian(&mut reply);
+            if action_labels && reply["items"].is_array() {
+                reply["action_labels"] = json!({
+                    "like":"Мне нравится",
+                    "unlike":"Убрать лайк"
+                });
+            }
+        }
+    }
+    if !reply["$call"].is_object() && item_actions {
+        if details && reply["stream"].is_object() {
+            reply["stream"]["actions"] = json!(["like"]);
+        } else if details && (reply.is_array() || reply["items"][0]["stream"].is_object()) {
+            return likes::streams(reply, metadata_ids.unwrap_or_default());
+        } else if likes && reply["items"].is_array() {
+            return likes::catalog(reply);
         }
     }
     Ok(reply)
@@ -89,9 +116,6 @@ fn dispatch(request: Request) -> Reply {
         call["state"] = json!({"op":"account"});
         return Ok(json!({"$call":call}));
     }
-    if request.method == "action.run" && v["action"] == "bookmark" {
-        return bookmarks::toggle(&v["context"]["selection"]);
-    }
     if request.method == "resume" {
         if v["state"]["op"].as_str().is_some_and(|op| op.starts_with("wave:")) {
             return wave::resume(&v);
@@ -100,13 +124,7 @@ fn dispatch(request: Request) -> Reply {
             return reply;
         }
         if v["error"].is_object() {
-            return Err(match v["error"]["code"].as_str() {
-                Some("stale_revision") => "Bookmarks changed. Reopen the tab and try again.",
-                Some("quota_exceeded") => "Bookmark storage is full.",
-                _ if v["state"]["op"] == "write" => "Could not save bookmarks.",
-                _ => "Cannot reach Yandex Music. Check network access and try again.",
-            }
-            .into());
+            return Err("Cannot reach Yandex Music. Check network access and try again.".into());
         }
         return resume(&v["state"], &v["result"]);
     }
@@ -140,7 +158,6 @@ fn dispatch(request: Request) -> Reply {
         "browse" if tab == "home" || tab.starts_with("library-") => library::browse(tab, page),
         "detail" if id == "tab:library-playlists" => library::browse("library-playlists", page),
         "browse" if tab == "picks" => cache::first(playlists("414787002", page)?, "picks", page),
-        "browse" if p["tab"] == "bookmarks" => bookmarks::read(page),
         "browse" if matches!(tab, "albums" | "artists" | "chart" | "saved") && page == 0 => {
             Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"start"}}}))
         }
@@ -372,8 +389,7 @@ fn resume(state: &Value, result: &Value) -> Reply {
             {"id":"home","title":"Home"},{"id":"library-albums","title":"Albums"},
             {"id":"library-tracks","title":"Liked tracks"},{"id":"library-artists","title":"Artists"},
             {"id":"library-owned","title":"My playlists"},{"id":"library-playlists","title":"Liked playlists"},
-            {"id":"picks","title":"Public playlists"},
-            {"id":"bookmarks","title":"Bookmarks"}]});
+            {"id":"picks","title":"Public playlists"}]});
         if state["links"] == true {
             descriptor["tabs"].as_array_mut().unwrap().retain(|t| t["id"] != "library-playlists");
         }
@@ -405,9 +421,6 @@ fn resume(state: &Value, result: &Value) -> Reply {
     }
     let page = state["page"].as_u64().unwrap_or_default().min(u32::MAX as u64);
     let arg = state["arg"].as_str().unwrap_or_default();
-    if matches!(op, "bookmarks" | "toggle" | "write") {
-        return bookmarks::resume(state, result);
-    }
     match result["status"].as_u64() {
         Some(401) if arg.starts_with("personal:") => return Err(SIGN_IN.into()),
         Some(403) if arg.starts_with("personal:") => return Err("This account cannot open the playlist.".into()),

@@ -26,15 +26,8 @@ pub fn browse(tab: &str, page: u32) -> Reply {
     call(account_status(), json!({"op":"library:account","tab":tab,"page":page}))
 }
 
-fn like_actions(liked: Option<bool>, personal: bool) -> Value {
-    if personal {
-        return if liked == Some(true) { json!(["unlike"]) } else { json!(["like"]) };
-    }
-    match liked {
-        Some(true) => json!(["unlike", "bookmark"]),
-        Some(false) => json!(["like", "bookmark"]),
-        None => json!(["like", "unlike", "bookmark"]),
-    }
+pub fn like_actions(liked: bool) -> Value {
+    if liked { json!(["unlike"]) } else { json!(["like"]) }
 }
 
 fn target(id: &Value) -> Option<(&str, &str)> {
@@ -54,9 +47,7 @@ pub fn actions(item: &Value) -> Value {
     if target(&item["id"])
         .is_some_and(|(kind, _)| if kind == "track" { item["play"] == true } else { item["open"].is_boolean() })
     {
-        like_actions(item["liked"].as_bool(), personal)
-    } else if item["id"].as_str().is_some_and(public_id) {
-        json!(["bookmark"])
+        like_actions(item["liked"] == true)
     } else {
         json!([])
     }
@@ -70,7 +61,7 @@ pub fn like(selection: &Value, add: bool) -> Reply {
     }
     call(
         account_status(),
-        json!({"op":"library:like","personal":personal,"kind":kind,"id":n,"add":add,"update":selection["actions"].is_array()}),
+        json!({"op":"library:like","kind":kind,"id":n,"add":add,"update":selection["actions"].is_array()}),
     )
 }
 
@@ -84,7 +75,7 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
             let path = format!("/users/{}/likes/{kind}s/{action}", account.uid());
             call(
                 json!({"method":"account.request","params":{"method":"POST","path":path,"form":{format!("{kind}-ids"):state["id"]}}}),
-                json!({"op":"library:changed","personal":state["personal"],"kind":kind,"add":state["add"],"update":state["update"]}),
+                json!({"op":"library:changed","kind":kind,"add":state["add"],"update":state["update"]}),
             )
         }
         "library:changed" => {
@@ -94,8 +85,7 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
             let liked = state["add"] == true;
             let mut reply = json!({"message":if liked {"Added to your collection."}else{"Like removed."}});
             if state["update"] == true {
-                reply["item_state"] =
-                    json!({"liked":liked,"actions":like_actions(Some(liked),state["personal"]==true)});
+                reply["item_state"] = json!({"liked":liked,"actions":like_actions(liked)});
             }
             Ok(reply)
         }

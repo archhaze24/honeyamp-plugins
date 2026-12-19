@@ -34,12 +34,11 @@ in the extracted player folder and launch honeyamp. You can skip music folder se
 In Settings → Plugins → Installed, choose **Install from file…** and open the `.hamp` file you just built.
 
 - **First install:** Enable the plugin and approve network access and playback events.
-- **Updating:** The update dialog shows the installed version first. Review the new permissions.
+- **Updating:** Review the new permissions.
   To stay signed in, select the checkbox that lets the update use your saved account before you click **Update**.
   If you leave it unchecked, enable the plugin and sign in again.
 
 Select **Yandex Music** under **Settings → Plugins → Music source**.
-Updates preserve bookmarks. Uninstalling clears bookmarks and settings.
 
 ## Check a Yandex Music account
 
@@ -71,9 +70,10 @@ Run `:plugin honeyamp.yandex-music logout` to remove local tokens and app creden
   Home opens by default.
 - Open **Albums** for your liked albums or **Home** for My Wave, liked albums and your playlists.
   Press Enter on an album, select a track and press Enter to play from there. To retry an expired link, play the track again.
-- Right-click a track, album, artist or public playlist and choose **Like** or **Remove like**.
-  Open the **Liked tracks**, **Albums** or **Artists** tab to see the change. Open **My playlists** and
-  choose **Liked playlists** for playlists you like.
+- [Sign in](#check-a-yandex-music-account) to change your likes. Right-click a track, album, artist or public playlist
+  in search results and choose **Like** or **Remove like**. If only **Like** appears for something you already
+  like, open **Liked tracks**, **Albums** or **Artists** and remove the like there.
+  For playlists, open **My playlists** and choose **Liked playlists**.
 - Open **Home**, select **My Wave** and press Enter. For this station, the plugin sends starts, skips,
   completions and listening time to Yandex Music. If the session expires, start My Wave again.
 - A collection may fail to load if its list exceeds 512 KiB. This limit does not apply to audio.
@@ -88,8 +88,6 @@ Run `:plugin honeyamp.yandex-music logout` to remove local tokens and app creden
 - Open an artist to see popular tracks and albums. Choose **All tracks** for the full list.
 - Use `j` and `k` to move and Esc to go back. Right-click a track and choose **Open** to see
   similar tracks, artists and albums.
-- Right-click a track, album, artist or playlist and choose **Save or remove bookmark**.
-  Bookmarks work without signing in and stay on this device.
 - To open a single page, search for an ID such as `track:60847681` or paste a `https://music.yandex.ru/` link
   to an artist, album, track or playlist with numeric user and playlist IDs.
   Search for `playlists:414787002` to see public playlists by numeric user ID.

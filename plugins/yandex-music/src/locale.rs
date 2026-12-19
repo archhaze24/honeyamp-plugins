@@ -27,7 +27,6 @@ pub fn russian(reply: &mut Value) {
                 "library-owned" => "Мои плейлисты",
                 "library-playlists" => "Любимые плейлисты",
                 "picks" => "Публичные плейлисты",
-                "bookmarks" => "Закладки",
                 _ => continue,
             };
             tab["title"] = json!(name);
@@ -90,9 +89,6 @@ fn translate_item(item: &mut Value) {
             "Similar tracks" => "Похожие треки",
             "Artist details" => "Об исполнителе",
             "Saved copy" => "Сохранённая копия",
-            "Right-click a catalog item to save it here." => {
-                "Чтобы добавить закладку, нажмите на запись правой кнопкой мыши."
-            }
             _ => return,
         };
         let offline = key == "Saved copy";
