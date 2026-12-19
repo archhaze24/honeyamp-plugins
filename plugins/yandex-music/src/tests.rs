@@ -101,6 +101,15 @@ fn playback_rejects_previews_and_refreshes_once() {
         assert!(continuation(&second, json!({"status":200,"text":bad}), Value::Null).is_err());
     }
     let audio = continuation(&second, json!({"status":200,"text":xml}), Value::Null).unwrap();
+    assert_eq!(continuation(&second, json!({"text":xml}), Value::Null).unwrap(), audio);
+    for bad in [
+        json!({"status":null,"text":xml}),
+        json!({"status":"200","text":xml}),
+        json!({"error":true,"text":xml}),
+        json!({"text":"bad"}),
+    ] {
+        assert!(continuation(&second, bad, Value::Null).is_err());
+    }
     let url = audio["stream"]["url"].as_str().unwrap();
     assert!(url.starts_with("https://mds.storage.yandex.net/get-mp3/") && url.ends_with("/123abcde123abcde/a/b.mp3"));
     assert_eq!(audio["stream"]["duration_ms"], 123000);

@@ -129,6 +129,9 @@ struct Location {
 fn location(state: &Value, reply: &Value) -> Reply {
     match reply["status"].as_u64() {
         Some(200) => (),
+        // Older queue resolvers return only text on success and reject non-2xx
+        // responses before resuming the plugin. Never ignore an explicit status.
+        None if reply.as_object().is_some_and(|r| r.len() == 1 && r.contains_key("text")) => (),
         Some(401 | 403 | 404 | 410) if state["retried"] == false => {
             return variants(&state["id"], &state["stream"], true);
         }
