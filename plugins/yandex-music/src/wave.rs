@@ -83,7 +83,9 @@ impl Wave {
             let context = format!("ym_{}_{}_{}", self.generation, self.page, i);
             self.pending.push(json!({"id":format!("track:{}",entry.track),"stream":stream,"event_context":context}));
             self.history.push_back((context, entry));
-            if self.history.len() > 60 {
+            // Keep a full 20-track response plus the tail playing during prefetch.
+            // Serializing longer histories on every refill exhausts Wasm fuel.
+            if self.history.len() > 24 {
                 self.history.pop_front();
             }
         }
@@ -123,10 +125,15 @@ fn compact_batch(mut data: Value) -> Value {
     if let Some(rows) = data.get_mut("sequence").and_then(Value::as_array_mut) {
         for row in rows.iter_mut().filter_map(Value::as_object_mut) {
             row.retain(|k, _| k == "type" || k == "track");
+            let cover =
+                row.get("track").and_then(|v| artwork_sources(v).find(|s| image_url(s).is_some())).map(str::to_owned);
             let Some(track) = row.get_mut("track").and_then(Value::as_object_mut) else { continue };
             track.retain(|k, _| {
                 matches!(k.as_str(), "id" | "available" | "durationMs" | "title" | "artists" | "albums")
             });
+            if let Some(uri) = cover {
+                track.insert("coverUri".into(), json!(uri));
+            }
             if let Some(albums) = track.get_mut("albums").and_then(Value::as_array_mut) {
                 albums.truncate(1);
                 if let Some(album) = albums.first_mut().and_then(Value::as_object_mut) {
@@ -135,7 +142,7 @@ fn compact_batch(mut data: Value) -> Value {
             }
             if let Some(artists) = track.get_mut("artists").and_then(Value::as_array_mut) {
                 for artist in artists.iter_mut().filter_map(Value::as_object_mut) {
-                    artist.retain(|k, _| k == "name");
+                    artist.retain(|k, _| k == "name" || k == "id");
                 }
             }
         }
@@ -193,6 +200,8 @@ pub fn resume(v: &Value) -> Reply {
                     return Ok(Value::Null);
                 };
                 let Ok(calls) = wave.session.playback(entry, p) else { return Ok(Value::Null) };
+                // The calls own their payloads. A terminal occurrence cannot emit another event.
+                wave.history.retain(|(_, entry)| !entry.done());
                 return save(wave, revision, json!({"calls":calls,"retry":retry}));
             }
             if state["cursor"] != wave.cursor() {

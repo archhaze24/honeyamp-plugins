@@ -40,6 +40,12 @@ pub struct Entry {
     playback: Option<(u64, u64)>,
 }
 
+impl Entry {
+    pub fn done(&self) -> bool {
+        self.state == State::Done
+    }
+}
+
 #[derive(PartialEq, Serialize, Deserialize)]
 enum State {
     Pending,

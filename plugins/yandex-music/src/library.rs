@@ -26,7 +26,10 @@ pub fn browse(tab: &str, page: u32) -> Reply {
     call(account_status(), json!({"op":"library:account","tab":tab,"page":page}))
 }
 
-fn track_actions(liked: Option<bool>) -> Value {
+fn like_actions(liked: Option<bool>, personal: bool) -> Value {
+    if personal {
+        return if liked == Some(true) { json!(["unlike"]) } else { json!(["like"]) };
+    }
     match liked {
         Some(true) => json!(["unlike", "bookmark"]),
         Some(false) => json!(["like", "bookmark"]),
@@ -34,9 +37,24 @@ fn track_actions(liked: Option<bool>) -> Value {
     }
 }
 
+fn target(id: &Value) -> Option<(&str, &str)> {
+    let (kind, n) = id.as_str()?.split_once(':')?;
+    if kind == "playlist" || kind == "personal" {
+        let (owner, list) = n.split_once(':')?;
+        return [owner, list].iter().all(|v| digits(v) && !v.starts_with('0')).then_some(("playlist", n));
+    }
+    (matches!(kind, "track" | "artist" | "album") && digits(n) && !n.starts_with('0')).then_some((kind, n))
+}
+
 pub fn actions(item: &Value) -> Value {
-    if item["play"] == true && playback::track_id(&item["id"]).is_ok() {
-        track_actions(item["liked"].as_bool())
+    let personal = item["id"].as_str().is_some_and(|id| id.starts_with("personal:"));
+    if personal && !item["liked"].is_boolean() {
+        return json!([]);
+    }
+    if target(&item["id"])
+        .is_some_and(|(kind, _)| if kind == "track" { item["play"] == true } else { item["open"].is_boolean() })
+    {
+        like_actions(item["liked"].as_bool(), personal)
     } else if item["id"].as_str().is_some_and(public_id) {
         json!(["bookmark"])
     } else {
@@ -45,8 +63,15 @@ pub fn actions(item: &Value) -> Value {
 }
 
 pub fn like(selection: &Value, add: bool) -> Reply {
-    let n = playback::track_id(&selection["id"])?;
-    call(account_status(), json!({"op":"library:like","id":n,"add":add,"update":selection["actions"].is_array()}))
+    let (kind, n) = target(&selection["id"]).ok_or("Invalid selection")?;
+    let personal = selection["id"].as_str().is_some_and(|id| id.starts_with("personal:"));
+    if personal && !selection["liked"].is_boolean() {
+        return Err("Expected a liked playlist".into());
+    }
+    call(
+        account_status(),
+        json!({"op":"library:like","personal":personal,"kind":kind,"id":n,"add":add,"update":selection["actions"].is_array()}),
+    )
 }
 
 pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
@@ -55,20 +80,22 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
         "library:like" => {
             let account = Account::parse(&data).map_err(message)?;
             let action = if state["add"] == true { "add-multiple" } else { "remove" };
-            let path = format!("/users/{}/likes/tracks/{action}", account.uid());
+            let kind = state["kind"].as_str().ok_or("Missing kind")?;
+            let path = format!("/users/{}/likes/{kind}s/{action}", account.uid());
             call(
-                json!({"method":"account.request","params":{"method":"POST","path":path,"form":{"track-ids":state["id"]}}}),
-                json!({"op":"library:changed","add":state["add"],"update":state["update"]}),
+                json!({"method":"account.request","params":{"method":"POST","path":path,"form":{format!("{kind}-ids"):state["id"]}}}),
+                json!({"op":"library:changed","personal":state["personal"],"kind":kind,"add":state["add"],"update":state["update"]}),
             )
         }
         "library:changed" => {
-            if !data["revision"].is_number() && data != "ok" {
+            if data != "ok" && (state["kind"] != "track" || !data["revision"].is_number()) {
                 return Err("Yandex Music did not confirm the change.".into());
             }
             let liked = state["add"] == true;
-            let mut reply = json!({"message":if liked {"Track liked."}else{"Like removed."}});
+            let mut reply = json!({"message":if liked {"Added to your collection."}else{"Like removed."}});
             if state["update"] == true {
-                reply["item_state"] = json!({"liked":liked,"actions":track_actions(Some(liked))});
+                reply["item_state"] =
+                    json!({"liked":liked,"actions":like_actions(Some(liked),state["personal"]==true)});
             }
             Ok(reply)
         }
@@ -168,5 +195,9 @@ fn page(state: &Value, data: &Value) -> Reply {
             "albums":items.into_iter().take(8).collect::<Vec<_>>()}),
         );
     }
-    grid(items, more, index)
+    let mut page = grid(items, more, index)?;
+    if shelf == Shelf::Owned && state["links"] == true {
+        page["links"] = json!([{"id":"tab:library-playlists","title":"Liked playlists"}]);
+    }
+    Ok(page)
 }

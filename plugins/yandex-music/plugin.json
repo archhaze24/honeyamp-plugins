@@ -4,7 +4,7 @@
   "name": "Yandex Music",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
-  "version": "0.6.0-beta.4",
+  "version": "0.6.0-beta.9",
   "runtime": "wasm",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
@@ -27,13 +27,13 @@
   },
   "actions": {
     "like": {
-      "label": "Like track",
-      "description": "Add the selected track to Liked tracks in Yandex Music.",
+      "label": "Like",
+      "description": "Add this track, album, artist or public playlist to your collection in Yandex Music.",
       "targets": ["item"]
     },
     "unlike": {
       "label": "Remove like",
-      "description": "Remove the selected track from Liked tracks in Yandex Music.",
+      "description": "Remove this track, album, artist or public playlist from your collection in Yandex Music.",
       "targets": ["item"]
     },
     "login": {
@@ -57,10 +57,10 @@
     }
   },
   "provides": {
-    "honeyamp.radio": "1.0.0",
+    "honeyamp.radio": "1.1.0",
     "honeyamp.playback-events": "1.0.0",
-    "honeyamp.music-source": "1.2.0",
-    "honeyamp.playback": "1.1.0"
+    "honeyamp.music-source": "1.3.0",
+    "honeyamp.playback": "1.2.0"
   },
   "settings": {
     "start": {
@@ -68,12 +68,6 @@
       "description": "Open Home with My Wave and your collection, or go straight to liked albums.",
       "default": "home",
       "kind": { "type": "choice", "options": ["home", "library-albums"] }
-    },
-    "pins": {
-      "label": "Saved pages",
-      "description": "Enter public IDs separated by spaces, e.g. artist:332307 album:123 track:60847681. Find IDs in item details.",
-      "default": "",
-      "kind": { "type": "string", "max_length": 256 }
     }
   }
 }

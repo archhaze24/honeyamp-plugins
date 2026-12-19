@@ -26,21 +26,35 @@ pub fn russian(reply: &mut Value) {
                 "library-artists" => "Исполнители",
                 "library-owned" => "Мои плейлисты",
                 "library-playlists" => "Любимые плейлисты",
-                "chart" => "Чарт",
-                "albums" => "Альбомы чарта",
-                "artists" => "Исполнители чарта",
                 "picks" => "Публичные плейлисты",
                 "bookmarks" => "Закладки",
-                "saved" => "Сохранённые страницы",
                 _ => continue,
             };
             tab["title"] = json!(name);
         }
         reply["name"] = json!("Яндекс Музыка");
     }
+    for field in ["categories", "links"] {
+        for link in reply.get_mut(field).and_then(Value::as_array_mut).into_iter().flatten() {
+            link["title"] = json!(match link["title"].as_str() {
+                Some("Public playlists") => "Публичные плейлисты",
+                Some("Liked playlists") => "Любимые плейлисты",
+                Some("Tracks") => "Треки",
+                Some("Artists") => "Исполнители",
+                Some("Albums") => "Альбомы",
+                Some("Playlists") => "Плейлисты",
+                Some("All tracks") => "Все треки",
+                Some("Also appears on") => "Также участвует",
+                Some("Similar artists") => "Похожие исполнители",
+                _ => continue,
+            });
+        }
+    }
     if let Some(sections) = reply.get_mut("sections").and_then(Value::as_array_mut) {
         for section in sections {
             section["title"] = json!(match section["title"].as_str() {
+                Some("Popular tracks") => "Популярные треки",
+                Some("Albums") => "Альбомы",
                 Some("Radio") => "Радио",
                 Some("Liked albums") => "Любимые альбомы",
                 Some("My playlists") => "Мои плейлисты",
@@ -75,16 +89,9 @@ fn translate_item(item: &mut Value) {
             "Similar artists" => "Похожие исполнители",
             "Similar tracks" => "Похожие треки",
             "Artist details" => "Об исполнителе",
-            "Search albums" => "Поиск альбомов",
-            "Search artists" => "Поиск исполнителей",
-            "Search tracks" => "Поиск треков",
-            "Search playlists" => "Поиск плейлистов",
             "Saved copy" => "Сохранённая копия",
             "Right-click a catalog item to save it here." => {
                 "Чтобы добавить закладку, нажмите на запись правой кнопкой мыши."
-            }
-            "Save public IDs in Settings → Yandex Music" => {
-                "В настройках honeyamp откройте Яндекс Музыку и введите ID из ссылки на альбом, например album:123."
             }
             _ => return,
         };

@@ -12,30 +12,45 @@ mod wave;
 
 type Reply = Result<Value, String>;
 const SIZE: u64 = 24;
-const CHART: &str = "playlist:414787002:1076";
 const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 
 fn handle(request: Request) -> Reply {
-    let item_actions = match request.method.as_str() {
-        "interface.call" if request.params["interface"] == "honeyamp.music-source" => {
-            request.params["params"]["item_actions"] == true
+    let resume = request.method == "resume";
+    let source = request.method == "interface.call" && request.params["interface"] == "honeyamp.music-source";
+    let flags = if resume { &request.params["state"] } else { &request.params["params"] };
+    let display = if source {
+        match flags["locale"].as_str() {
+            None => Some("legacy"),
+            Some(code) if code.split(['-', '_']).next() == Some("ru") => Some("ru"),
+            _ => None,
         }
-        "resume" => request.params["state"]["item_actions"] == true,
-        _ => false,
-    };
-    let display = match request.method.as_str() {
-        "interface.call" if request.params["interface"] == "honeyamp.music-source" => {
-            match request.params["params"]["locale"].as_str() {
-                None => Some("legacy"),
-                Some(code) if code.split(['-', '_']).next() == Some("ru") => Some("ru"),
-                _ => None,
-            }
+    } else {
+        match flags["display"].as_str() {
+            Some("ru") => Some("ru"),
+            Some("legacy") => Some("legacy"),
+            _ => None,
         }
-        "resume" if request.params["state"]["display"] == "legacy" => Some("legacy"),
-        "resume" if request.params["state"]["display"] == "ru" => Some("ru"),
-        _ => None,
     };
+    let item_actions = flags["item_actions"] == true;
+    let details = flags["stream_details"] == true;
+    let categories = flags["categories"] == true;
+    let links = flags["links"] == true;
     let mut reply = dispatch(request)?;
+    if reply["$call"].is_object() {
+        let state = &mut reply["$call"]["state"];
+        if links {
+            state["links"] = json!(true);
+        }
+        if details {
+            state["stream_details"] = json!(true);
+        }
+        if categories && state["op"].as_str().is_some_and(|op| TYPES.contains(&op)) {
+            state["categories"] = json!(true);
+        }
+    }
+    if !details {
+        playback::strip_details(&mut reply);
+    }
     if item_actions && reply["$call"].is_object() {
         reply["$call"]["state"]["item_actions"] = json!(true);
     } else if let Some(items) = reply.get_mut("items").and_then(Value::as_array_mut) {
@@ -118,24 +133,18 @@ fn dispatch(request: Request) -> Reply {
         _ => return Err("Invalid cursor".into()),
     };
     let page = page_index(cursor, u32::MAX)?;
+    let tab = p["tab"].as_str().unwrap_or_default();
     match method {
         "describe" => Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"describe"}}})),
-        "browse" if p["tab"] == "home" || p["tab"].as_str().is_some_and(|tab| tab.starts_with("library-")) => {
-            library::browse(p["tab"].as_str().unwrap(), page)
-        }
-        "browse" if p["tab"] == "chart" => cache::first(detail(CHART, page)?, "chart", page),
-        "browse" if p["tab"] == "picks" => cache::first(playlists("414787002", page)?, "picks", page),
+        "browse" if tab == "home" || tab.starts_with("library-") => library::browse(tab, page),
+        "detail" if id == "tab:library-playlists" => library::browse("library-playlists", page),
+        "browse" if tab == "picks" => cache::first(playlists("414787002", page)?, "picks", page),
         "browse" if p["tab"] == "bookmarks" => bookmarks::read(page),
-        "browse" if p["tab"] == "albums" || p["tab"] == "artists" => {
-            let op = if p["tab"] == "albums" { "chart-albums" } else { "chart-artists" };
-            cache::first(
-                get(format!("/users/414787002/playlists/1076?page={page}&page-size=100"), op, page, CHART)?,
-                op,
-                page,
-            )
+        "browse" if matches!(tab, "albums" | "artists" | "chart" | "saved") && page == 0 => {
+            Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"start"}}}))
         }
-        "browse" if p["tab"] == "saved" && page == 0 => {
-            Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"pins"}}}))
+        "detail" if p["links"] == true && page == 0 && id.strip_prefix("artist:").is_some_and(digits) => {
+            get(format!("/artists/{}/brief-info", &id[7..]), "overview", page, id)
         }
         "detail" => detail(id, page),
         "search" => {
@@ -207,9 +216,6 @@ fn playlists(uid: &str, page: u32) -> Reply {
 }
 
 fn detail(id: &str, page: u32) -> Reply {
-    if let Some(q) = id.strip_prefix("find:").and_then(|s| s.split_once(':')) {
-        return search(q.0, q.1, page);
-    }
     let parts = id.split(':').collect::<Vec<_>>();
     let paging = format!("page={page}&page-size={SIZE}");
     match parts.as_slice() {
@@ -221,7 +227,7 @@ fn detail(id: &str, page: u32) -> Reply {
         }
         [kind, n] if digits(n) => match *kind {
             "album" => get(format!("/albums/{n}/with-tracks?{paging}"), "record", page, id),
-            "artist" => get(format!("/artists/{n}/tracks?{paging}"), "songs", page, id),
+            "artist" | "songs" => get(format!("/artists/{n}/tracks?{paging}"), "songs", page, id),
             "profile" => get(format!("/artists/{n}/similar"), "profile", page, id),
             "records" => get(format!("/artists/{n}/direct-albums?{paging}"), "records", page, id),
             "appearances" => get(format!("/artists/{n}/also-albums?{paging}"), "records", page, id),
@@ -281,6 +287,7 @@ fn row(kind: &str, v: &Value) -> Option<Value> {
         names.insert(0, "Unavailable".into());
     }
     let mut item = link(&id, kind, &title, &names.join(" · ").chars().take(512).collect::<String>());
+    add_relations(&mut item, v);
     if let Some(url) = artwork(v) {
         item["artwork"] = json!(url);
     }
@@ -290,16 +297,29 @@ fn row(kind: &str, v: &Value) -> Option<Value> {
     if kind == "track" && v["available"] != false {
         item["play"] = json!(true);
     }
+    Some(item)
+}
+
+fn add_relations(item: &mut Value, v: &Value) {
     for relation in ["artist", "album"] {
         if let Some(n) = number(&v[format!("{relation}s")][0]["id"]) {
             item[format!("{relation}_id")] = json!(format!("{relation}:{n}"));
         }
     }
-    Some(item)
 }
 
 fn artwork(v: &Value) -> Option<String> {
-    let uri = [&v["coverUri"], &v["ogImage"], &v["cover"]["uri"]].into_iter().find_map(Value::as_str)?;
+    artwork_sources(v).find_map(image_url)
+}
+
+fn artwork_sources(v: &Value) -> impl Iterator<Item = &str> {
+    [&v["coverUri"], &v["ogImage"], &v["cover"]["uri"], &v["albums"][0]["coverUri"], &v["albums"][0]["ogImage"]]
+        .into_iter()
+        .filter_map(Value::as_str)
+}
+
+fn image_url(uri: &str) -> Option<String> {
+    let uri = uri.strip_prefix("https://").unwrap_or(uri);
     let (bucket, tail) = uri.strip_prefix("avatars.yandex.net/")?.split_once('/')?;
     if !matches!(bucket, "get-music-content" | "get-music-user-playlist") {
         return None;
@@ -339,15 +359,19 @@ fn finish(items: Vec<Value>, more: bool, page: u64) -> Reply {
 
 fn resume(state: &Value, result: &Value) -> Reply {
     let op = state["op"].as_str().ok_or("Missing operation")?;
+    if op == "start" {
+        return library::browse(if result["start"] == "library-albums" { "library-albums" } else { "home" }, 0);
+    }
     if op == "describe" {
         let mut descriptor = json!({"name":"Yandex Music","icon":"cloud","search":true,"tabs":[
             {"id":"home","title":"Home"},{"id":"library-albums","title":"Albums"},
             {"id":"library-tracks","title":"Liked tracks"},{"id":"library-artists","title":"Artists"},
             {"id":"library-owned","title":"My playlists"},{"id":"library-playlists","title":"Liked playlists"},
-            {"id":"chart","title":"Chart"},{"id":"albums","title":"Chart albums"},
-            {"id":"artists","title":"Chart artists"},{"id":"picks","title":"Public playlists"},
-            {"id":"bookmarks","title":"Bookmarks"},
-            {"id":"saved","title":"Saved pages"}]});
+            {"id":"picks","title":"Public playlists"},
+            {"id":"bookmarks","title":"Bookmarks"}]});
+        if state["links"] == true {
+            descriptor["tabs"].as_array_mut().unwrap().retain(|t| t["id"] != "library-playlists");
+        }
         if result["start"] == "library-albums" {
             descriptor["tabs"].as_array_mut().unwrap().swap(0, 1);
         }
@@ -393,19 +417,6 @@ fn resume(state: &Value, result: &Value) -> Reply {
         Some(200..=299) | None => (),
         Some(_) => return Err("Yandex Music could not load this page.".into()),
     }
-    if op == "pins" {
-        let mut items = Vec::new();
-        for id in result["pins"].as_str().unwrap_or_default().split_whitespace() {
-            if !public_id(id) {
-                return Err("Check the IDs in Saved pages".into());
-            }
-            items.push(link(id, id.split(':').next().unwrap(), id, "Saved page"));
-        }
-        if items.is_empty() {
-            items.push(json!({"id":"help","kind":"collection","title":"Save public IDs in Settings → Yandex Music"}));
-        }
-        return finish(items, false, 0);
-    }
     let body = catalog::parse(op, result["text"].as_str().ok_or("Missing response")?)
         .map_err(|_| "Invalid catalog response")?;
     let v = body.get("result").ok_or("Catalog unavailable")?;
@@ -432,6 +443,9 @@ fn resume(state: &Value, result: &Value) -> Reply {
             .collect();
         return grid(items, rows.len() == 18, page);
     }
+    if op == "overview" {
+        return overview(v, arg);
+    }
     if op == "profile" {
         let artist = &v["artist"];
         let mut card = row("artist", artist).ok_or("Artist unavailable")?;
@@ -450,19 +464,6 @@ fn resume(state: &Value, result: &Value) -> Reply {
         }
         items.push(link(&arg.replace("profile:", "artists:"), "collection", "Similar artists", "Open grid"));
         return finish(items, false, 0);
-    }
-    if matches!(op, "chart-albums" | "chart-artists") {
-        let (key, kind) = if op == "chart-albums" { ("albums", "album") } else { ("artists", "artist") };
-        let mut seen = std::collections::BTreeSet::new();
-        let rows = array(&v["tracks"])
-            .iter()
-            .flat_map(|x| array(&x["track"][key]))
-            .filter_map(|x| row(kind, x))
-            .filter(|item| seen.insert(label(&item["id"])))
-            .take(100)
-            .collect();
-        let total = v["pager"]["total"].as_u64().ok_or("Missing chart size")?;
-        return grid(rows, (page + 1) * 100 < total, page);
     }
     if op == "info" {
         let t = &v[0];
@@ -483,7 +484,7 @@ fn resume(state: &Value, result: &Value) -> Reply {
         "list" => ("track", array(&v["tracks"]).iter().map(|x| &x["track"]).collect()),
         "record" => ("track", array(&v["volumes"]).iter().flat_map(array).collect()),
         "songs" => {
-            if page == 0 {
+            if page == 0 && arg.starts_with("artist:") {
                 items.push(link(&arg.replace("artist:", "profile:"), "collection", "Artist details", ""));
                 items.push(link(&arg.replace("artist:", "records:"), "collection", "Albums", ""));
                 items.push(link(&arg.replace("artist:", "appearances:"), "collection", "Also appears on", ""));
@@ -505,14 +506,9 @@ fn resume(state: &Value, result: &Value) -> Reply {
             return if kind == "artist" { grid(items, more, page) } else { finish(items, more, page) };
         }
         k if TYPES.contains(&k) => {
-            if page == 0 && arg.chars().count() <= 240 {
-                for other in TYPES.into_iter().filter(|other| *other != k) {
-                    items.push(link(&format!("find:{other}:{arg}"), "collection", &format!("Search {other}s"), arg));
-                }
-            }
             pager = &v[format!("{k}s")];
             if pager.is_null() && v["type"] == k {
-                return finish(items, false, page);
+                return search_page(state, k, items, false, page);
             }
             (k, array(&pager["results"]).iter().collect())
         }
@@ -537,7 +533,45 @@ fn resume(state: &Value, result: &Value) -> Reply {
         }
         items.push(item);
     }
-    if kind == "track" { finish(items, more, page) } else { grid(items, more, page) }
+    search_page(state, kind, items, more, page)
+}
+
+fn search_page(state: &Value, kind: &str, items: Vec<Value>, more: bool, page: u64) -> Reply {
+    let mut reply = if kind == "track" { finish(items, more, page)? } else { grid(items, more, page)? };
+    if state["categories"] == true {
+        reply["categories"] = json!([{"title":"Tracks","prefix":"track:"},{"title":"Artists","prefix":"artist:"},{"title":"Albums","prefix":"album:"},{"title":"Playlists","prefix":"playlist:"}]);
+        reply["selected_category"] = json!(format!("{kind}:"));
+    }
+    Ok(reply)
+}
+
+fn overview(v: &Value, arg: &str) -> Reply {
+    let artist = row("artist", &v["artist"]).filter(|a| a["id"] == arg).ok_or("Artist unavailable")?;
+    let mut heading = json!({"title":artist["title"]});
+    for key in ["subtitle", "artwork"] {
+        if artist[key].is_string() {
+            heading[key] = artist[key].clone();
+        }
+    }
+    let links = [
+        ("songs", "All tracks"),
+        ("records", "Albums"),
+        ("appearances", "Also appears on"),
+        ("artists", "Similar artists"),
+    ]
+    .map(|(kind, title)| json!({"id":arg.replace("artist:",&format!("{kind}:")),"title":title}));
+    let mut items = Vec::new();
+    let mut sections = Vec::new();
+    for (field, kind, title, layout) in
+        [("popularTracks", "track", "Popular tracks", "rows"), ("albums", "album", "Albums", "grid")]
+    {
+        let start = items.len();
+        items.extend(array(&v[field]).iter().filter_map(|v| row(kind, v)).take(10));
+        if items.len() > start {
+            sections.push(json!({"start":start,"title":title,"layout":layout}));
+        }
+    }
+    Ok(json!({"items":items,"heading":heading,"links":links,"sections":sections}))
 }
 
 export!(handle);

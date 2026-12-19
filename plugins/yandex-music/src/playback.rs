@@ -59,9 +59,28 @@ pub fn stream(t: &Value) -> Option<Value> {
         album.clone_from(&title);
     }
     let ms = t["durationMs"].as_u64().filter(|n| *n > 0)?;
-    Some(
-        json!({"title":title,"artist":artist.chars().take(512).collect::<String>(),"album":album,"duration_ms":ms,"extension":"mp3"}),
-    )
+    let mut metadata = json!({"title":title,"artist":artist.chars().take(512).collect::<String>(),"album":album,"duration_ms":ms,"extension":"mp3"});
+    if let Some(url) = artwork(t) {
+        metadata["artwork"] = json!(url);
+    }
+    add_relations(&mut metadata, t);
+    Some(metadata)
+}
+
+pub fn strip_details(reply: &mut Value) {
+    fn strip(item: &mut Value) {
+        if let Some(stream) = item.get_mut("stream").and_then(Value::as_object_mut) {
+            for key in ["artwork", "artist_id", "album_id", "bitrate_kbps"] {
+                stream.remove(key);
+            }
+        }
+    }
+    strip(reply);
+    let rows =
+        if reply.is_array() { reply.as_array_mut() } else { reply.get_mut("items").and_then(Value::as_array_mut) };
+    for item in rows.into_iter().flatten() {
+        strip(item);
+    }
 }
 
 pub fn find<'a>(rows: &'a Value, id: &Value) -> Option<&'a Value> {
@@ -94,7 +113,7 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
                 .collect(),
         )),
         "audio:variants" => {
-            let path = array(&rows)
+            let (bitrate, path) = array(&rows)
                 .iter()
                 .filter(|v| v["preview"] == false && v["codec"] == "mp3" && v["key"].is_null())
                 .filter_map(|v| {
@@ -106,10 +125,12 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
                     .then_some((v["bitrateInKbps"].as_u64().unwrap_or(0), path))
                 })
                 .max_by_key(|v| v.0)
-                .ok_or_else(|| message(Error::Unsupported))?
-                .1;
+                .ok_or_else(|| message(Error::Unsupported))?;
             let mut next = state.clone();
             next["op"] = json!("audio:location");
+            if (1..=u32::MAX as u64).contains(&bitrate) {
+                next["bitrate_kbps"] = json!(bitrate);
+            }
             Ok(
                 json!({"$call":{"method":"http.get","params":{"host":"storage.mds.yandex.net","path":path,"include_status":true},"state":next}}),
             )
@@ -153,6 +174,9 @@ fn location(state: &Value, reply: &Value) -> Reply {
     // Public protocol salt used by yandex-music's DownloadInfo for MP3 links.
     let digest = md5::compute(format!("XGRlBW9FXlekgbPrRHuSiA{path}{}", loc.s));
     let mut metadata = state["stream"].clone();
+    if state["bitrate_kbps"].is_number() {
+        metadata["bitrate_kbps"] = state["bitrate_kbps"].clone();
+    }
     metadata["url"] = json!(format!("https://{}/get-mp3/{digest:x}/{}{}", loc.host, loc.ts, loc.path));
     Ok(json!({"stream":metadata}))
 }

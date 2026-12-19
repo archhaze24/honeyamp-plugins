@@ -6,8 +6,8 @@ fn repeated_album_key_keeps_search_results_playable() {
     let text =
         r#"{"result":{"tracks":{"total":1,"results":[{"title":"Piano","id":"8","albums":[],"albums":[{"id":"7"}]}]}}}"#;
     let page = continuation(&req, json!({"status":200,"text":text}), Value::Null).unwrap();
-    assert_eq!(page["items"][3]["album_id"], "album:7");
-    assert_eq!(page["items"][3]["play"], true);
+    assert_eq!(page["items"][0]["album_id"], "album:7");
+    assert_eq!(page["items"][0]["play"], true);
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn describe_places_the_selected_start_screen_first() {
     for (settings, first) in [(json!({}), "home"), (json!({"start":"library-albums"}), "library-albums")] {
         let desc = continuation(&req, settings, Value::Null).unwrap();
         assert_eq!(desc["tabs"][0]["id"], first);
-        assert_eq!(array(&desc["tabs"]).len(), 12);
+        assert_eq!(array(&desc["tabs"]).len(), 8);
     }
 }
 
@@ -141,15 +141,15 @@ fn collection_binds_to_account_and_handles_missing_tracks() {
 
 #[test]
 fn menu_requires_explicit_host_support_even_on_cached_pages() {
-    let req = call("browse", json!({"tab":"chart","locale":"ru","item_actions":true})).unwrap();
-    let save = api(&req, json!({"tracks":[{"track":song(9)}],"pager":{"total":1}})).unwrap();
+    let req = call("browse", json!({"tab":"picks","locale":"ru","item_actions":true})).unwrap();
+    let save = api(&req, json!([{"uid":414787002,"kind":9,"visibility":"public","title":"Sky"}])).unwrap();
     assert!(save["$call"]["params"]["value"]["items"][0].get("actions").is_none());
     let live = continuation(&save, Value::Null, Value::Null).unwrap();
     assert_eq!(live["items"][0]["actions"], json!(["like", "unlike", "bookmark"]));
     for params in [
-        json!({"tab":"chart"}),
-        json!({"tab":"chart","locale":"ru"}),
-        json!({"tab":"chart","locale":"en","item_actions":false}),
+        json!({"tab":"picks"}),
+        json!({"tab":"picks","locale":"ru"}),
+        json!({"tab":"picks","locale":"en","item_actions":false}),
     ] {
         let old = call("browse", params).unwrap();
         let read = continuation(&old, Value::Null, json!({"code":"host_error"})).unwrap();
@@ -211,7 +211,8 @@ fn wave_refill_keeps_only_playback_fields_during_revision_retry() {
     assert_eq!(save["$call"]["params"]["if_revision"], 3);
     let page = continuation(&save, json!({"revision":4}), Value::Null).unwrap();
     assert_eq!(array(&page["items"]).len(), 5);
-    assert_eq!(page["items"][0]["stream"], playback::stream(&track).unwrap());
+    assert_eq!(page["items"][0]["stream"]["title"], "Sky");
+    assert!(page["items"][0]["stream"].get("artist_id").is_none());
 }
 
 #[test]
@@ -242,6 +243,9 @@ fn wave_buffers_first_batch_and_sends_only_real_playback_events() {
         Value::Null,
     )
     .unwrap();
+    let history = array(&update["$call"]["params"]["value"]["history"]);
+    assert_eq!(history.len(), 1);
+    assert_eq!(history[0][0], second["items"][0]["event_context"]);
     let skip = continuation(&update, json!({"revision":4}), Value::Null).unwrap();
     assert_eq!(skip["$call"]["params"]["body"]["event"]["totalPlayedSeconds"], 1.25);
 }
@@ -289,8 +293,8 @@ fn search_encodes_utf8_and_preserves_filters() {
     assert_eq!(req["$call"]["params"]["path"], "/search?type=artist&text=%D0%AF%20%26%3F&page=0&page-size=24");
     let page = response(req, json!({"artists":{"total":25,"results":[{"id":"9","name":"One"}]}}));
     assert_eq!(page["next_cursor"], "1");
-    assert_eq!(page["items"][3]["id"], "artist:9");
-    let other = detail(page["items"][0]["id"].as_str().unwrap(), 1).unwrap();
+    assert_eq!(page["items"][0]["id"], "artist:9");
+    let other = search("track", "Я &?", 1).unwrap();
     assert_eq!(other["$call"]["state"]["op"], "track");
     assert_eq!(other["$call"]["state"]["page"], 1);
     let empty = response(other, json!({"type":"track"}));
@@ -308,13 +312,13 @@ fn shared_links_never_forward_parameters() {
         assert!(call("search", json!({"query":query})).is_err());
     }
     for bad in [json!(-1), json!("4294967296"), json!("+2")] {
-        assert!(call("browse", json!({"tab":"chart","cursor":bad})).is_err());
+        assert!(call("browse", json!({"tab":"picks","cursor":bad})).is_err());
     }
 }
 
 #[test]
-fn chart_keeps_order_and_missing_entries() {
-    let r = call("browse", json!({"tab":"chart"})).unwrap();
+fn playlist_keeps_order_and_missing_entries() {
+    let r = detail("playlist:42:9", 0).unwrap();
     let t = json!({"track":{"title":"First","id":9,"available":false}});
     let p = response(r, json!({"tracks":[t,null,t],"pager":{"total":3}}));
     assert_eq!(p["items"][0], p["items"][2]);
@@ -341,10 +345,13 @@ fn catalog_never_looks_up_local_files() {
 }
 
 #[test]
-fn invalid_response_and_saved_ids() {
-    let state = json!({"op":"pins"});
-    assert_eq!(resume(&state, &json!({"pins":"album:1 playlist:2:3"})).unwrap()["items"][1]["kind"], "playlist");
-    assert!(resume(&state, &json!({"pins":"track:1/2"})).is_err());
+fn invalid_response_and_removed_settings() {
+    for tab in ["saved", "chart", "albums", "artists"] {
+        let req = call("browse", json!({"tab":tab})).unwrap();
+        for (settings, expected) in [(json!({}), "home"), (json!({"start":"library-albums"}), "library-albums")] {
+            assert_eq!(continuation(&req, settings, Value::Null).unwrap()["$call"]["state"]["tab"], expected);
+        }
+    }
     for text in ["", "{", "{}", "{\"error\":\"denied\"}"] {
         assert!(resume(&json!({"op":"list"}), &json!({"text":text})).is_err());
     }
@@ -359,8 +366,8 @@ fn continuation(request: &Value, result: Value, error: Value) -> Reply {
 
 #[test]
 fn cache_is_bounded_and_only_for_discovery() {
-    let req = call("browse", json!({"tab":"chart"})).unwrap();
-    let data = json!({"result":{"tracks":[{"track":{"id":7,"title":"Sky","coverUri":"avatars.yandex.net/get-music-content/42/song/%%"}}],"pager":{"total":28}}});
+    let req = call("browse", json!({"tab":"picks"})).unwrap();
+    let data = json!({"result":vec![json!({"uid":414787002,"kind":9,"visibility":"public","title":"Sky","coverUri":"avatars.yandex.net/get-music-content/42/song/%%"});18]});
     let save = continuation(&req, json!({"status":200,"text":data.to_string()}), Value::Null).unwrap();
     assert_eq!(save["$call"]["method"], "storage.set");
     let live = continuation(&save, Value::Null, json!({"code":"quota_exceeded"})).unwrap();
@@ -372,8 +379,27 @@ fn cache_is_bounded_and_only_for_discovery() {
     assert!(!copy.to_string().contains("https://"));
     assert!(copy["next_cursor"].is_null());
     assert!(continuation(&fallback, json!({"value":null}), Value::Null).is_err());
-    for r in [call("search", json!({"query":"private"})), call("browse", json!({"tab":"chart","cursor":"1"}))] {
+    for r in [call("search", json!({"query":"private"})), call("browse", json!({"tab":"picks","cursor":"1"}))] {
         assert!(continuation(&r.unwrap(), Value::Null, json!({"code":"host_error"})).is_err());
+    }
+}
+
+#[test]
+fn album_and_artist_actions_use_their_own_ids() {
+    for kind in ["artist", "album"] {
+        let item = json!({"id":format!("{kind}:7"),"open":true,"liked":true,"actions":["unlike"]});
+        assert_eq!(library::actions(&item), json!(["unlike", "bookmark"]));
+        for add in [true, false] {
+            let req = library::like(&item, add).unwrap();
+            let post = api(&req, json!({"account":{"uid":42}})).unwrap();
+            let action = if add { "add-multiple" } else { "remove" };
+            assert_eq!(
+                post["$call"]["params"],
+                json!({"method":"POST","path":format!("/users/42/likes/{kind}s/{action}"),"form":{format!("{kind}-ids"):"7"}})
+            );
+            assert!(api(&post, json!({"revision":1})).is_err());
+            assert_eq!(api(&post, json!("ok")).unwrap()["item_state"]["liked"], add);
+        }
     }
 }
 
@@ -390,11 +416,9 @@ fn artwork_uses_only_public_music_images() {
     for path in ["../secret", "a?b", "a#b", "//other", "%2f", "cover@evil"] {
         assert!(artwork(&json!({"ogImage":format!("avatars.yandex.net/get-music-content/{path}/%%")})).is_none());
     }
-    let request = call("browse", json!({"tab":"albums"})).unwrap();
-    let t = json!({"track":{"albums":[{"id":1,"title":"Day","coverUri":uri}]}});
-    let page = response(request, json!({"tracks":[t,t],"pager":{"total":20}}));
-    assert_eq!(page["layout"], "grid");
-    assert_eq!(page["items"].as_array().unwrap().len(), 1);
+    let request = detail("playlist:42:9", 0).unwrap();
+    let t = json!({"track":{"id":7,"title":"Sky","coverUri":"invalid","albums":[{"id":1,"coverUri":uri}]}});
+    let page = response(request, json!({"tracks":[t],"pager":{"total":1}}));
     assert!(page["items"][0]["artwork"].is_string());
 }
 
@@ -437,7 +461,7 @@ fn public_lists_filter_private_and_other_owners() {
 
 #[test]
 fn status_handling_never_displays_response_bodies() {
-    let req = call("browse", json!({"tab":"chart"})).unwrap();
+    let req = call("browse", json!({"tab":"picks"})).unwrap();
     for status in [401, 403, 404, 429] {
         let err =
             continuation(&req, json!({"status":status,"retry_after_seconds":31,"text":"internal detail"}), Value::Null)
@@ -479,11 +503,11 @@ fn audio_access_never_returns_urls_or_queues_a_preview() {
 
 #[test]
 fn catalog_cursors_stop_at_the_last_page() {
-    let last = call("browse", json!({"tab":"chart","cursor":"4294967295"})).unwrap();
+    let last = detail("playlist:42:9", u32::MAX).unwrap();
     let result = response(last, json!({"pager":{"total":99999999999_u64},"tracks":[{"track":{"id":1,"title":"Sky"}}]}));
     assert!(result["next_cursor"].is_null());
     for cursor in [json!("00000000001"), json!(""), json!(1), json!(false)] {
-        assert!(call("browse", json!({"tab":"chart","cursor":cursor})).is_err());
+        assert!(call("browse", json!({"tab":"picks","cursor":cursor})).is_err());
     }
     let req = detail("related:1", 1 << 31).unwrap();
     let page = response(req, json!({"similarTracks":[{"id":2,"title":"Other"}]}));
@@ -504,4 +528,103 @@ fn home_keeps_personal_playlists_authenticated_and_waits_for_play() {
     let request = detail("personal:42:9", 0).unwrap();
     assert_eq!(request["$call"]["method"], "account.request");
     assert!(detail("personal:42:9?x", 0).is_err());
+}
+
+#[test]
+fn modern_navigation_keeps_search_and_artist_links_out_of_results() {
+    let desc = call("describe", json!({"locale":"en","links":true})).unwrap();
+    let tabs = continuation(&desc, json!({}), Value::Null).unwrap();
+    assert_eq!(
+        array(&tabs["tabs"]).iter().map(|t| t["id"].as_str().unwrap()).collect::<Vec<_>>(),
+        ["home", "library-albums", "library-tracks", "library-artists", "library-owned", "picks", "bookmarks"]
+    );
+    let req = call("search", json!({"locale":"ru","categories":true,"query":"album:Sky"})).unwrap();
+    for body in [json!({"type":"album"}), json!({"albums":{"total":1,"results":[{"id":7,"title":"Sky"}]}})] {
+        let page = api(&req, body).unwrap();
+        assert_eq!(page["selected_category"], "album:");
+        assert_eq!(page["categories"][2]["title"], "Альбомы");
+        assert!(array(&page["items"]).iter().all(|i| i["kind"] == "album"));
+    }
+    let req = call("detail", json!({"locale":"ru","links":true,"id":"artist:4"})).unwrap();
+    let body = json!({"artist":{"id":4,"name":"Rain","cover":{"uri":"avatars.yandex.net/get-music-content/42/img/%%"}},"popularTracks":[song(9)],"albums":[{"title":"Sky","id":7}]});
+    let page = api(&req, body).unwrap();
+    assert_eq!(page["heading"]["title"], "Rain");
+    assert!(page["heading"]["artwork"].is_string());
+    assert_eq!(page["sections"][1]["start"], 1);
+    assert_eq!(page["links"][0]["id"], "songs:4");
+    assert_eq!(page["links"][0]["title"], "Все треки");
+    let list = detail("songs:4", 0).unwrap();
+    assert_eq!(response(list, json!({"tracks":[song(9)],"pager":{"total":1}}))["items"][0]["id"], "track:9");
+}
+
+#[test]
+fn private_playlists_stay_in_account_requests() {
+    let req = call("browse", json!({"locale":"en","links":true,"tab":"library-owned"})).unwrap();
+    let account = json!({"account":{"uid":42}});
+    let own = api(&req, account.clone()).unwrap();
+    let page = api(&own, json!([])).unwrap();
+    let follow = call("detail", json!({"id":page["links"][0]["id"],"locale":"en","item_actions":true})).unwrap();
+    let likes = api(&follow, account.clone()).unwrap();
+    let liked = api(&likes, json!([{"playlist":{"uid":99,"kind":7,"title":"Sun"}}])).unwrap();
+    let item = &liked["items"][0];
+    assert_eq!(item["actions"], json!(["unlike"]));
+    let post = api(&library::like(item, false).unwrap(), account).unwrap();
+    assert_eq!(post["$call"]["params"]["form"], json!({"playlist-ids":"99:7"}));
+    assert_eq!(api(&post, json!("ok")).unwrap()["item_state"]["actions"], json!(["like"]));
+    assert!(library::like(&json!({"id":"personal:42:1"}), true).is_err());
+    assert!(library::like(&json!({"id":"playlist:42:1/2"}), true).is_err());
+}
+
+#[test]
+fn stream_details_follow_the_selected_variant() {
+    let mut track = song(9);
+    track["albums"][0]["coverUri"] = json!("avatars.yandex.net/get-music-content/9/art/%%");
+    for details in [false, true] {
+        let req = call("resolve", json!({"id":"track:9","stream_details":details})).unwrap();
+        let info = api(&req, json!([track])).unwrap();
+        let choices = json!([{"preview":false,"codec":"mp3","bitrateInKbps":192,"downloadInfoUrl":"https://storage.mds.yandex.net/a"},
+            {"preview":false,"codec":"mp3","bitrateInKbps":320,"downloadInfoUrl":"https://storage.mds.yandex.net/b"},
+            {"preview":true,"codec":"mp3","bitrateInKbps":512,"downloadInfoUrl":"https://storage.mds.yandex.net/c"}]);
+        let loc = api(&info, choices).unwrap();
+        assert_eq!(loc["$call"]["params"]["path"], "/b");
+        let xml = "<download-info><host>mds.storage.yandex.net</host><path>/a/b.mp3</path><ts>123abcde123abcde</ts><s>test</s></download-info>";
+        let out = continuation(&loc, json!({"text":xml}), Value::Null).unwrap();
+        for key in ["artwork", "album_id", "artist_id", "bitrate_kbps"] {
+            assert_eq!(out["stream"].get(key).is_some(), details);
+        }
+        if details {
+            assert_eq!(out["stream"]["bitrate_kbps"], 320);
+        }
+    }
+}
+
+#[test]
+fn wave_bounds_history_when_the_player_prefetches_without_events() {
+    let mut track = song(9);
+    track["albums"][0]["coverUri"] = json!("avatars.yandex.net/get-music-content/9/art/%%");
+    let request = |cursor: &str| {
+        let params = json!({"cursor":cursor,"stream_details":true});
+        handle(Request {
+            method: "interface.call".into(),
+            params: json!({"interface":"honeyamp.radio","method":"next","params":params}),
+        })
+        .unwrap()
+    };
+    let start = request("start:wave");
+    let mut save =
+        api(&start, json!({"radioSessionId":"test","batchId":"first","sequence":[{"track":track}]})).unwrap();
+    for index in 1..=12 {
+        let reply = continuation(&save, json!({"revision":index}), Value::Null).unwrap();
+        let stream = &reply["items"][0]["stream"];
+        assert_eq!(stream["artist_id"], "artist:4");
+        assert_eq!(stream["album_id"], "album:7");
+        assert!(stream["artwork"].is_string());
+        let next = request(reply["next_cursor"].as_str().unwrap());
+        let cache = json!({"value":save["$call"]["params"]["value"],"revision":index});
+        let fetch = continuation(&next, cache.clone(), Value::Null).unwrap();
+        let batch = json!({"batchId":format!("batch{index}"),"sequence":vec![json!({"track":track});5]});
+        let reload = api(&fetch, batch).unwrap();
+        save = continuation(&reload, cache, Value::Null).unwrap();
+        assert!(array(&save["$call"]["params"]["value"]["history"]).len() <= 24);
+    }
 }

@@ -12,6 +12,7 @@ struct Envelope<T> {
 struct Item {
     albums: Option<Vec<Album>>,
     cover_uri: Option<String>,
+    cover: Option<Value>,
     og_image: Option<String>,
     id: Option<Value>,
     title: Option<String>,
@@ -29,6 +30,10 @@ struct Item {
 
 #[derive(Deserialize, Serialize)]
 struct Album {
+    #[serde(rename = "coverUri")]
+    cover_uri: Option<String>,
+    #[serde(rename = "ogImage")]
+    image: Option<String>,
     id: Option<Value>,
     #[serde(rename = "trackPosition")]
     position: Option<Value>,
