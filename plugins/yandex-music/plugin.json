@@ -59,7 +59,7 @@
   "provides": {
     "honeyamp.radio": "1.0.0",
     "honeyamp.playback-events": "1.0.0",
-    "honeyamp.music-source": "1.0.0",
+    "honeyamp.music-source": "1.1.0",
     "honeyamp.playback": "1.1.0"
   },
   "settings": {

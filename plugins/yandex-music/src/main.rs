@@ -6,6 +6,7 @@ mod bookmarks;
 mod cache;
 mod catalog;
 mod library;
+mod locale;
 mod playback;
 mod wave;
 
@@ -15,6 +16,32 @@ const CHART: &str = "playlist:414787002:1076";
 const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 
 fn handle(request: Request) -> Reply {
+    let display = match request.method.as_str() {
+        "interface.call" if request.params["interface"] == "honeyamp.music-source" => {
+            match request.params["params"]["locale"].as_str() {
+                None => Some("legacy"),
+                Some(code) if code.split(['-', '_']).next() == Some("ru") => Some("ru"),
+                _ => None,
+            }
+        }
+        "resume" if request.params["state"]["display"] == "legacy" => Some("legacy"),
+        "resume" if request.params["state"]["display"] == "ru" => Some("ru"),
+        _ => None,
+    };
+    let mut reply = dispatch(request)?;
+    if let Some(display) = display {
+        if reply["$call"].is_object() {
+            reply["$call"]["state"]["display"] = json!(display);
+        } else if display == "legacy" {
+            locale::legacy(&mut reply);
+        } else {
+            locale::russian(&mut reply);
+        }
+    }
+    Ok(reply)
+}
+
+fn dispatch(request: Request) -> Reply {
     let v = request.params;
     if request.method == "player.changed" {
         return Ok(Value::Null);
@@ -83,7 +110,7 @@ fn handle(request: Request) -> Reply {
         "browse" if p["tab"] == "albums" || p["tab"] == "artists" => {
             let op = if p["tab"] == "albums" { "chart-albums" } else { "chart-artists" };
             cache::first(
-                get(format!("/users/414787002/playlists/1076?page={page}&page-size=18"), op, page, CHART)?,
+                get(format!("/users/414787002/playlists/1076?page={page}&page-size=100"), op, page, CHART)?,
                 op,
                 page,
             )
@@ -229,7 +256,7 @@ fn row(kind: &str, v: &Value) -> Option<Value> {
         names.push(year.to_string());
     }
     if let Some(count) = v["trackCount"].as_u64() {
-        names.push(format!("{count} tracks"));
+        names.push(format!("{count} {}", if count == 1 { "track" } else { "tracks" }));
     }
     if v["available"] == false {
         names.insert(0, "Unavailable".into());
@@ -416,7 +443,7 @@ fn resume(state: &Value, result: &Value) -> Reply {
             .take(100)
             .collect();
         let total = v["pager"]["total"].as_u64().ok_or("Missing chart size")?;
-        return grid(rows, (page + 1) * 18 < total, page);
+        return grid(rows, (page + 1) * 100 < total, page);
     }
     if op == "info" {
         let t = &v[0];

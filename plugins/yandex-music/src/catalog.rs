@@ -56,21 +56,6 @@ struct Page<T> {
     volumes: Option<Vec<Vec<Item>>>,
 }
 
-#[derive(Deserialize, Serialize)]
-struct Search {
-    total: u64,
-    results: Vec<Item>,
-}
-
-#[derive(Deserialize, Serialize)]
-struct Results {
-    r#type: Option<String>,
-    albums: Option<Search>,
-    artists: Option<Search>,
-    tracks: Option<Search>,
-    playlists: Option<Search>,
-}
-
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Related {
@@ -104,7 +89,8 @@ pub fn parse(op: &str, text: &str) -> serde_json::Result<Value> {
                 json!({"result":{"similarArtists":body.result.similar_artists,"similarTracks":body.result.similar_tracks}}),
             )
         }
-        "access" | "info" | "chart-albums" | "chart-artists" | "public" | "profile" => serde_json::from_str(text),
-        _ => select::<Results>(text),
+        // Search responses can repeat the albums field on a track. A JSON map
+        // keeps the last value, whereas a derived struct rejects the whole page.
+        _ => serde_json::from_str(text),
     }
 }

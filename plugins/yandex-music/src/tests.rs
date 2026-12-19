@@ -1,6 +1,48 @@
 use super::*;
 
 #[test]
+fn repeated_album_key_keeps_search_results_playable() {
+    let req = call("search", json!({"query":"piano","locale":"en"})).unwrap();
+    let text =
+        r#"{"result":{"tracks":{"total":1,"results":[{"title":"Piano","id":"8","albums":[],"albums":[{"id":"7"}]}]}}}"#;
+    let page = continuation(&req, json!({"status":200,"text":text}), Value::Null).unwrap();
+    assert_eq!(page["items"][3]["album_id"], "album:7");
+    assert_eq!(page["items"][3]["play"], true);
+}
+
+#[test]
+fn older_players_receive_only_source_v1_fields() {
+    let req = call("browse", json!({"tab":"home"})).unwrap();
+    let likes = api(&req, json!({"account":{"uid":42}})).unwrap();
+    let own = api(&likes, json!([{"album":{"id":7,"title":"Radio","artists":[{"id":8,"name":"Sun"}]}}])).unwrap();
+    let page = api(&own, json!([])).unwrap();
+    assert!(page.get("sections").is_none());
+    assert_eq!(array(&page["items"]).len(), 1);
+    assert_eq!(page["items"][0]["id"], "album:7");
+    assert!(page["items"][0].get("artist_id").is_none() && page["items"][0].get("liked").is_none());
+}
+
+#[test]
+fn locale_survives_continuations_without_translating_catalog_titles() {
+    let ru = |method: &str, mut params: Value| {
+        params["locale"] = json!("ru-RU");
+        call(method, params).unwrap()
+    };
+    let desc = continuation(&ru("describe", json!({})), json!({}), Value::Null).unwrap();
+    assert_eq!(desc["tabs"][0]["title"], "Главная");
+    assert!(desc.get("items").is_none() && desc.get("sections").is_none());
+    let req = ru("browse", json!({"tab":"home"}));
+    let likes = api(&req, json!({"account":{"uid":42}})).unwrap();
+    let own = api(&likes, json!([{"album":{"id":7,"title":"Radio","trackCount":24}}])).unwrap();
+    let page = api(&own, json!([])).unwrap();
+    assert_eq!(page["items"][0]["title"], "Моя волна");
+    assert!(page.get("tabs").is_none());
+    assert_eq!(page["items"][1]["title"], "Radio");
+    assert_eq!(page["items"][1]["subtitle"], "24 трека");
+    assert_eq!(page["sections"][1]["title"], "Любимые альбомы");
+}
+
+#[test]
 fn describe_places_the_selected_start_screen_first() {
     let req = call("describe", json!({})).unwrap();
     assert_eq!(req["$call"]["method"], "settings.get");
@@ -174,7 +216,7 @@ fn search_encodes_utf8_and_preserves_filters() {
 #[test]
 fn shared_links_never_forward_parameters() {
     let req = call("search", json!({"query":"https://music.yandex.ru/album/1/track/2?extra=ignored"})).unwrap();
-    assert_eq!(req, detail("track:2", 0).unwrap());
+    assert_eq!(req, call("detail", json!({"id":"track:2"})).unwrap());
     for id in ["track:../", "artist:0?x", "playlist:4:-1", "matches:matches:album:1", "find:other:x"] {
         assert!(detail(id, 0).is_err());
     }
