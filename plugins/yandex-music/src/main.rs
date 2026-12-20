@@ -20,10 +20,14 @@ const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 fn handle(request: Request) -> Reply {
     let flags = if request.method == "resume" { &request.params["state"] } else { &request.params["params"] };
     let cache_reads = flags["cache_reads"] == true;
-    let queue_metadata = flags["queue_metadata"] == true;
+    let capabilities = ["queue_metadata", "release_metadata", "queue_ids"].map(|key| (key, flags[key] == true));
     let mut reply = respond(request)?;
-    if queue_metadata && reply["$call"].is_object() {
-        reply["$call"]["state"]["queue_metadata"] = json!(true);
+    if let Some(call) = reply.get_mut("$call") {
+        for (key, enabled) in capabilities {
+            if enabled {
+                call["state"][key] = json!(true);
+            }
+        }
     }
     if cache_reads && let Some(call) = reply.get_mut("$call") {
         call["state"]["cache_reads"] = json!(true);
@@ -31,6 +35,7 @@ fn handle(request: Request) -> Reply {
             && call["params"]["method"].is_null()
             && let Some(path) = call["params"]["path"].as_str()
             && (path == "/account/status"
+                || call["state"]["op"] == "library:tracks" && path.starts_with("/tracks?track-ids=")
                 || path.starts_with("/users/") && (path.contains("/likes/") || path.ends_with("/playlists/list")))
         {
             call["params"]["cache_read"] = json!(true);
@@ -188,6 +193,9 @@ fn dispatch(request: Request) -> Reply {
         if v["state"]["op"] == "related" && v["state"]["track_page"].is_object() {
             return discovery::similar(&v["state"], &v["result"]);
         }
+        if v["state"]["op"] == "record" && v["state"]["track_page"].is_object() {
+            return discovery::track_album(&v["state"], &v["result"]);
+        }
         if let Some(reply) = cache::resume(&v) {
             return reply;
         }
@@ -257,6 +265,9 @@ fn dispatch(request: Request) -> Reply {
                 let path = query.strip_prefix("https://music.yandex.ru/").ok_or("Expected a Yandex Music link")?;
                 let clean = path.split(['?', '#']).next().unwrap_or_default().trim_end_matches('/');
                 let id = match clean.split('/').collect::<Vec<_>>().as_slice() {
+                    ["album", a, "track", t] if digits(a) && digits(t) && p["release_metadata"] == true => {
+                        format!("track:{t}:album:{a}")
+                    }
                     ["album", a, "track", t] if digits(a) => format!("track:{t}"),
                     [kind @ ("album" | "artist" | "track"), n] => format!("{kind}:{n}"),
                     ["users", u, "playlists", k] => format!("playlist:{u}:{k}"),
@@ -289,6 +300,7 @@ fn public_id(id: &str) -> bool {
     match id.split(':').collect::<Vec<_>>().as_slice() {
         ["playlist", uid, k] => digits(uid) && digits(k),
         ["track" | "album" | "artist", n] => digits(n),
+        ["track", n, "album", a] => digits(n) && digits(a),
         _ => false,
     }
 }
@@ -331,6 +343,9 @@ fn detail(id: &str, page: u32) -> Reply {
     let parts = id.split(':').collect::<Vec<_>>();
     let paging = format!("page={page}&page-size={SIZE}");
     match parts.as_slice() {
+        ["track", n, "album", album] if page == 0 && digits(n) && digits(album) => {
+            get(format!("/tracks/{n}:{album}"), "info", page, id)
+        }
         ["personal", u, k] if digits(u) && digits(k) => {
             playback::account(format!("/users/{u}/playlists/{k}?{paging}"), json!({"op":"list","page":page,"arg":id}))
         }
@@ -433,6 +448,14 @@ fn add_relations(item: &mut Value, v: &Value) {
 
 fn artwork(v: &Value) -> Option<String> {
     artwork_sources(v).find_map(image_url)
+}
+
+fn add_position(item: &mut Value, position: &Value) {
+    for (field, key) in [("disc", "volume"), ("number", "index")] {
+        if let Some(n) = position[key].as_u64().filter(|n| (1..=u16::MAX as u64).contains(n)) {
+            item[field] = json!(n);
+        }
+    }
 }
 
 fn artwork_sources(v: &Value) -> impl Iterator<Item = &str> {
@@ -599,16 +622,21 @@ fn resume(state: &Value, result: &Value) -> Reply {
         return finish(items, false, 0);
     }
     if op == "info" {
-        let t = &v[0];
-        if number(&t["id"]).map(|n| format!("track:{n}")).as_deref() != Some(arg) {
+        let mut data = v[0].clone();
+        let (id, release) = playback::track_parts(&state["arg"])?;
+        if number(&data["id"]).as_deref() != Some(id)
+            || release.is_some_and(|album| !playback::select_release(&mut data, album))
+        {
             return Err("Track unavailable".into());
         }
+        let t = &data;
         let mut track = row("track", t).ok_or("Track unavailable")?;
+        track["id"] = json!(arg);
         track["open"] = json!(false);
         if state["subject"] == true {
             return discovery::track_page(track, t, state);
         }
-        let mut items = vec![track, link(&arg.replace("track:", "related:"), "collection", "Similar tracks", "")];
+        let mut items = vec![track, link(&format!("related:{id}"), "collection", "Similar tracks", "")];
         for kind in ["artist", "album"] {
             items.extend(array(&t[format!("{kind}s")]).iter().filter_map(|a| row(kind, a)).take(15));
         }
@@ -651,27 +679,19 @@ fn resume(state: &Value, result: &Value) -> Reply {
         _ => return Err("Unknown operation".into()),
     };
     let total = pager["total"].as_u64().ok_or("Missing page information")?;
-    let more = !rows.is_empty() && (page + 1) * SIZE < total;
-    for (i, r) in rows.into_iter().take(SIZE as usize).enumerate() {
+    let size = if op == "record" && state["track_page"].is_object() { discovery::INLINE_SIZE } else { SIZE };
+    let more = !rows.is_empty() && (page + 1) * size < total;
+    for (i, r) in rows.into_iter().take(size as usize).enumerate() {
         let mut item = row(kind, r)
             .unwrap_or_else(|| json!({"id":format!("missing:{page}:{i}"),"kind":"track","title":"Unavailable"}));
         if op == "record" && item["play"] == true {
-            item["album_id"] = json!(arg);
-            let position = array(&r["albums"])
-                .iter()
-                .find(|a| number(&a["id"]).is_some_and(|id| format!("album:{id}") == arg))
-                .map(|a| &a["trackPosition"]);
-            for (field, key) in [("disc", "volume"), ("number", "index")] {
-                if let Some(n) = position.and_then(|p| p[key].as_u64()).filter(|n| (1..=u32::MAX as u64).contains(n)) {
-                    item[field] = json!(n);
-                }
-            }
+            album_track(&mut item, r, v, state);
         }
         items.push(item);
     }
     let mut reply = search_page(state, kind, items, more, page)?;
     if op == "record" && page == 0 && state["subject"] == true && !label(&v["title"]).is_empty() {
-        let mut heading = json!({"title":label(&v["title"])});
+        let mut heading = json!({"title":item_title("album",v)});
         let mut parts = array(&v["artists"]).iter().map(|a| label(&a["name"])).collect::<Vec<_>>();
         if let Some(year) = v["year"].as_u64() {
             parts.push(year.to_string());
@@ -684,6 +704,37 @@ fn resume(state: &Value, result: &Value) -> Reply {
         reply["heading"] = heading;
     }
     Ok(reply)
+}
+
+fn album_track(item: &mut Value, track: &Value, album: &Value, state: &Value) {
+    let arg = state["arg"].as_str().unwrap_or_default();
+    item["album_id"] = json!(arg);
+    let release = array(&track["albums"])
+        .iter()
+        .find(|a| number(&a["id"]).is_some_and(|id| format!("album:{id}") == arg))
+        .unwrap_or(&Value::Null);
+    add_position(item, &release["trackPosition"]);
+    if let Some(url) = artwork(album).or_else(|| artwork(release)) {
+        item["artwork"] = json!(url);
+    }
+    if state["release_metadata"] == true {
+        item["id"] = json!(format!("{}:{arg}", item["id"].as_str().unwrap_or_default()));
+    }
+    if state["queue_metadata"] == true
+        && let Some(title) = item_title("album", album)
+        && let Some(mut meta) = playback::stream(track)
+    {
+        meta["album_id"] = json!(arg);
+        meta["album"] = json!(title);
+        if let Some(url) = item.get("artwork") {
+            meta["artwork"] = url.clone();
+        }
+        if state["release_metadata"] == true {
+            playback::release_details(&mut meta, release);
+            playback::release_details(&mut meta, album);
+        }
+        item["queue_metadata"] = meta;
+    }
 }
 
 fn search_page(state: &Value, kind: &str, items: Vec<Value>, more: bool, page: u64) -> Reply {

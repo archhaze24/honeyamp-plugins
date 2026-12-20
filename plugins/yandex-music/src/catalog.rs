@@ -32,6 +32,7 @@ struct Item {
 
 #[derive(Deserialize, Serialize)]
 struct Album {
+    year: Option<u64>,
     #[serde(rename = "coverUri")]
     cover_uri: Option<String>,
     #[serde(rename = "ogImage")]
@@ -45,6 +46,9 @@ struct Album {
 struct Artist {
     id: Option<Value>,
     name: Option<String>,
+    cover: Option<Value>,
+    #[serde(rename = "coverUri")]
+    cover_uri: Option<String>,
     #[serde(rename = "ogImage")]
     image: Option<String>,
 }
@@ -61,6 +65,7 @@ struct Page<T> {
     cover_uri: Option<String>,
     year: Option<u64>,
     title: Option<String>,
+    version: Option<String>,
     pager: Option<Value>,
     tracks: Option<Vec<Option<T>>>,
     albums: Option<Vec<Item>>,

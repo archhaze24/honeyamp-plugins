@@ -19,10 +19,27 @@ pub fn account(path: String, state: Value) -> Reply {
 }
 
 pub fn track_id(id: &Value) -> Result<&str, String> {
-    id.as_str()
-        .and_then(|s| s.strip_prefix("track:"))
-        .filter(|n| digits(n) && !n.starts_with('0'))
-        .ok_or_else(|| "Invalid Yandex Music track".into())
+    track_parts(id).map(|(track, _)| track)
+}
+
+pub fn track_parts(id: &Value) -> Result<(&str, Option<&str>), String> {
+    let raw = id.as_str().and_then(|s| s.strip_prefix("track:")).ok_or("Invalid Yandex Music track")?;
+    let (n, album) = raw.split_once(":album:").map_or((raw, None), |(n, a)| (n, Some(a)));
+    if std::iter::once(n).chain(album).any(|s| !digits(s) || s.starts_with('0')) {
+        return Err("Invalid Yandex Music track".into());
+    }
+    Ok((n, album))
+}
+
+pub fn select_release(track: &mut Value, album: &str) -> bool {
+    let Some(albums) = track["albums"].as_array_mut() else { return false };
+    let Some(index) = albums.iter().position(|a| number(&a["id"]).as_deref() == Some(album)) else { return false };
+    albums.swap(0, index);
+    let cover = artwork_sources(&albums[0]).find(|uri| image_url(uri).is_some()).map(str::to_owned);
+    if let Some(uri) = cover {
+        track["coverUri"] = json!(uri);
+    }
+    true
 }
 
 pub fn request(method: &str, params: &Value) -> Reply {
@@ -34,7 +51,13 @@ pub fn request(method: &str, params: &Value) -> Reply {
     if !(1..=100).contains(&ids.len()) {
         return Err("Expected 1 to 100 tracks".into());
     }
-    let numbers = ids.iter().map(track_id).collect::<Result<Vec<_>, _>>()?;
+    let numbers = ids
+        .iter()
+        .map(|id| {
+            let (track, album) = track_parts(id)?;
+            Ok(album.map_or_else(|| track.to_string(), |a| format!("{track}:{a}")))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
     account(
         format!("/tracks?track-ids={}", numbers.join(",")),
         json!({"op":"audio:tracks","ids":ids,"resolve":method=="resolve"}),
@@ -48,7 +71,7 @@ pub fn stream(t: &Value) -> Option<Value> {
     let title = item_title("track", t)?;
     let mut artist =
         array(&t["artists"]).iter().map(|a| label(&a["name"])).filter(|n| !n.is_empty()).collect::<Vec<_>>().join(", ");
-    let mut album = label(&t["albums"][0]["title"]);
+    let mut album = item_title("album", &t["albums"][0]).unwrap_or_default();
     if artist.is_empty() {
         artist = "Unknown artist".into();
     }
@@ -61,6 +84,27 @@ pub fn stream(t: &Value) -> Option<Value> {
         metadata["artwork"] = json!(url);
     }
     add_relations(&mut metadata, t);
+    Some(metadata)
+}
+
+pub fn release_details(metadata: &mut Value, album: &Value) {
+    if let Some(year) = album["year"].as_u64().filter(|n| (1..=9999).contains(n)) {
+        metadata["year"] = json!(year);
+    }
+    add_position(metadata, &album["trackPosition"]);
+}
+
+fn metadata(rows: &Value, id: &Value, state: &Value) -> Option<Value> {
+    let mut track = find(rows, id)?.clone();
+    if let (_, Some(album)) = track_parts(id).ok()?
+        && !select_release(&mut track, album)
+    {
+        return None;
+    }
+    let mut metadata = stream(&track)?;
+    if state["release_metadata"] == true {
+        release_details(&mut metadata, &track["albums"][0]);
+    }
     Some(metadata)
 }
 
@@ -81,8 +125,11 @@ pub fn strip_details(reply: &mut Value) {
 }
 
 pub fn find<'a>(rows: &'a Value, id: &Value) -> Option<&'a Value> {
-    let n = track_id(id).ok()?;
-    array(rows).iter().find(|t| number(&t["id"]).as_deref() == Some(n))
+    let (n, album) = track_parts(id).ok()?;
+    array(rows).iter().find(|t| {
+        number(&t["id"]).as_deref() == Some(n)
+            && album.is_none_or(|a| array(&t["albums"]).iter().any(|r| number(&r["id"]).as_deref() == Some(a)))
+    })
 }
 
 fn variants(id: &Value, stream: &Value, retried: bool) -> Reply {
@@ -100,13 +147,13 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
     match op {
         "audio:tracks" if state["resolve"] == true => {
             let id = &state["ids"][0];
-            let metadata = find(&rows, id).and_then(stream).ok_or("Track unavailable")?;
+            let metadata = metadata(&rows, id, state).ok_or("Track unavailable")?;
             variants(id, &metadata, false)
         }
         "audio:tracks" => Ok(Value::Array(
             array(&state["ids"])
                 .iter()
-                .map(|id| find(&rows, id).and_then(stream).map_or(Value::Null, |metadata| json!({"stream":metadata})))
+                .map(|id| metadata(&rows, id, state).map_or(Value::Null, |metadata| json!({"stream":metadata})))
                 .collect(),
         )),
         "audio:variants" => {

@@ -113,7 +113,11 @@ fn profile_page(profile: &Value, extra: Option<(&str, Value)>) -> Reply {
 
 pub fn track_page(mut track: Value, data: &Value, state: &Value) -> Reply {
     let mut groups = Sections::default();
+    let inline = state["release_metadata"] == true;
     for (field, kind, title) in [("artists", "artist", "Artists"), ("albums", "album", "Albums")] {
+        if inline && (kind == "album" || array(&data[field]).len() <= 1) {
+            continue;
+        }
         groups.push(title, "grid", "", array(&data[field]).iter().filter_map(|v| row(kind, v)).take(15));
     }
     let mut page = groups.page();
@@ -126,10 +130,72 @@ pub fn track_page(mut track: Value, data: &Value, state: &Value) -> Reply {
     if state["item_actions"] == true {
         track["actions"] = library::actions(&track);
     }
-    let id = state["arg"].as_str().ok_or("Missing track")?.replace("track:", "related:");
     page["heading"] = heading;
     page["subject"] = track;
-    let mut request = detail(&id, 0)?;
+    if inline && let Some(n) = number(&data["albums"][0]["id"]) {
+        let id = format!("album:{n}");
+        let mut req = inline_album(&id, 0)?;
+        let pending = &mut req["$call"]["state"];
+        pending["track_page"] = page;
+        pending["album_title"] = json!(item_title("album", &data["albums"][0]));
+        return Ok(req);
+    }
+    request_similar(page)
+}
+
+// The host accepts 100 rows. Reserve 15 artists and 10 similar tracks.
+pub const INLINE_SIZE: u64 = 75;
+
+fn inline_album(id: &str, page: u32) -> Reply {
+    let n = id.strip_prefix("album:").filter(|n| digits(n)).ok_or("Invalid album")?;
+    get(format!("/albums/{n}/with-tracks?page={page}&page-size={INLINE_SIZE}"), "record", page, id)
+}
+
+pub fn track_album(state: &Value, result: &Value) -> Reply {
+    let mut page = state["track_page"].clone();
+    let title = state["album_title"].as_str().unwrap_or("Tracks").chars().take(64).collect::<String>();
+    page["links"] = json!([{"id":state["arg"],"title":title}]);
+    if let Ok(mut album) = resume(state, result)
+        && !array(&album["items"]).is_empty()
+    {
+        let more = album["next_cursor"].is_string();
+        let rows = album["items"].as_array_mut().ok_or("Missing album tracks")?;
+        let id = &page["subject"]["id"];
+        let n = playback::track_id(id)?;
+        if let Some(selected) = rows.iter_mut().find(|row| playback::track_id(&row["id"]) == Ok(n)) {
+            selected["id"] = id.clone();
+            for key in ["artwork", "queue_metadata", "disc", "number"] {
+                if let Some(value) = selected.get(key) {
+                    page["subject"][key] = value.clone();
+                }
+            }
+            if selected["artwork"].is_string() {
+                page["heading"]["artwork"] = selected["artwork"].clone();
+            }
+        } else if let Some(next) = state["page"].as_u64().filter(|n| *n < 7)
+            && rows.len() == INLINE_SIZE as usize
+            && more
+        {
+            // Leave room for similar tracks and membership checks in the 16-call budget.
+            let mut req = inline_album(state["arg"].as_str().ok_or("Invalid album")?, next as u32 + 1)?;
+            let pending = &mut req["$call"]["state"];
+            pending["track_page"] = state["track_page"].clone();
+            pending["album_title"] = state["album_title"].clone();
+            return Ok(req);
+        }
+        let start = array(&page["items"]).len();
+        page["sections"]
+            .as_array_mut()
+            .ok_or("Missing sections")?
+            .push(json!({"title":title,"layout":"rows","start":start}));
+        page["items"].as_array_mut().ok_or("Missing rows")?.append(rows);
+    }
+    request_similar(page)
+}
+
+fn request_similar(page: Value) -> Reply {
+    let n = playback::track_id(&page["subject"]["id"])?;
+    let mut request = detail(&format!("related:{n}"), 0)?;
     request["$call"]["state"]["track_page"] = page;
     Ok(request)
 }
@@ -147,7 +213,10 @@ pub fn similar(state: &Value, result: &Value) -> Reply {
                 .push(json!({"title":"Similar tracks","start":start,"layout":"rows"}));
             page["items"].as_array_mut().ok_or("Missing items")?.extend(rows.iter().take(10).cloned());
             if rows.len() > 10 {
-                page["links"] = json!([{"id":state["arg"],"title":"Similar tracks"}]);
+                page["links"]
+                    .as_array_mut()
+                    .ok_or("Missing links")?
+                    .push(json!({"id":state["arg"],"title":"Similar tracks"}));
             }
         }
     }

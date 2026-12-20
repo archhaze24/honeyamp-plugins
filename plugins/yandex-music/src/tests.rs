@@ -902,7 +902,9 @@ fn cache_only_collection_reads_when_supported() {
     let likes = api(&request, json!({"account":{"uid":42}})).unwrap();
     assert_eq!(likes["$call"]["params"]["cache_read"], true);
     let tracks = api(&likes, json!({"library":{"uid":42,"tracks":[{"id":9}]}})).unwrap();
-    assert!(tracks["$call"]["params"]["cache_read"].is_null());
+    assert_eq!(tracks["$call"]["params"]["cache_read"], true);
+    let resolve = call("resolve", json!({"id":"track:9","cache_reads":true})).unwrap();
+    assert!(resolve["$call"]["params"]["cache_read"].is_null());
     let legacy = call("browse", json!({"tab":"library-tracks"})).unwrap();
     assert!(legacy["$call"]["params"]["cache_read"].is_null());
 }
@@ -973,6 +975,122 @@ fn album_details_keep_release_year_and_track_count() {
     )
     .unwrap();
     assert_eq!(page["heading"]["subtitle"], "Rain · 2024 · 24 трека");
+}
+
+#[test]
+fn selected_release_survives_queue_and_playback() {
+    let id = "track:53408:album:19235265";
+    let mut nirvana = song(53408);
+    nirvana["title"] = json!("Something In The Way");
+    nirvana["coverUri"] = json!("avatars.yandex.net/get-music-content/42/old/%%");
+    nirvana["albums"] = json!([{"id":19235265,"title":"Nevermind","version":"30th Anniversary Super Deluxe",
+        "coverUri":"avatars.yandex.net/get-music-content/42/selected/%%","year":1991,"trackPosition":{"volume":1,"index":12}}]);
+    let mut other = song(53408);
+    other["albums"][0]["id"] = json!(294912);
+    let mut metallica = song(21944);
+    metallica["title"] = json!("Blackened");
+    metallica["albums"] =
+        json!([{"id":3935391,"title":"...And Justice For All","year":1988,"trackPosition":{"volume":1,"index":1}}]);
+    let request = call(
+        "metadata",
+        json!({"stream_details":true,"release_metadata":true,
+        "ids":[id,"track:21944:album:3935391","track:53408:album:294912"]}),
+    )
+    .unwrap();
+    assert_eq!(request["$call"]["params"]["path"], "/tracks?track-ids=53408:19235265,21944:3935391,53408:294912");
+    let rows = api(&request, json!([other, metallica, nirvana])).unwrap();
+    let stream = &rows[0]["stream"];
+    assert_eq!(stream["album"], "Nevermind (30th Anniversary Super Deluxe)");
+    assert_eq!(stream["album_id"], "album:19235265");
+    assert_eq!(stream["year"], 1991);
+    assert_eq!(stream["disc"], 1);
+    assert_eq!(stream["number"], 12);
+    assert_eq!(stream["artwork"], "https://avatars.yandex.net/get-music-content/42/selected/300x300");
+    assert_eq!(rows[1]["stream"]["number"], 1);
+    assert_eq!(rows[1]["stream"]["year"], 1988);
+    assert_eq!(rows[2]["stream"]["album_id"], "album:294912");
+    let resolve = call("resolve", json!({"id":id,"release_metadata":true,"stream_details":true})).unwrap();
+    assert!(api(&resolve, json!([other])).is_err());
+    let info = api(&resolve, json!([nirvana])).unwrap();
+    assert_eq!(info["$call"]["state"]["stream"], *stream);
+    let selection = json!({"id":id,"play":true});
+    assert_eq!(library::actions(&selection), json!(["like"]));
+    assert_eq!(library::like(&selection, true).unwrap()["$call"]["state"]["id"], "53408");
+    assert!(call("resolve", json!({"id":"track:53408:album:1,2"})).is_err());
+}
+
+#[test]
+fn track_profile_opens_the_album_and_keeps_artist_navigation() {
+    for id in ["track:9", "track:9:album:7"] {
+        let req = call(
+            "detail",
+            json!({"id":id,"release_metadata":true,"queue_metadata":true,
+            "locale":"en","subject":true,"links":true,"explicit":true}),
+        )
+        .unwrap();
+        let record = api(&req, json!([song(9)])).unwrap();
+        assert_eq!(record["$call"]["state"]["arg"], "album:7");
+        let related =
+            api(&record, json!({"title":"Sea","year":2001,"volumes":[[song(8),song(9)]],"pager":{"total":2}})).unwrap();
+        let page = api(&related, json!({"similarTracks":[song(10)]})).unwrap();
+        assert_eq!(page["subject"]["id"], id);
+        assert_eq!(page["subject"]["artist_id"], "artist:4");
+        assert_eq!(page["sections"][0]["title"], "Sea");
+        assert_eq!(page["links"][0]["id"], "album:7");
+        assert_eq!(page["items"][0]["id"], "track:8:album:7");
+        assert_eq!(page["items"][1]["id"], id);
+        assert_eq!(page["items"][1]["queue_metadata"]["year"], 2001);
+        assert_eq!(page["items"][1]["queue_metadata"]["number"], 3);
+        assert_eq!(page["sections"][1]["title"], "Similar tracks");
+        let partial = continuation(&record, json!({"status":404}), Value::Null).unwrap();
+        let fallback = api(&partial, json!({"similarTracks":[]})).unwrap();
+        assert_eq!(fallback["subject"]["id"], id);
+        assert_eq!(fallback["links"][0]["id"], "album:7");
+    }
+}
+
+#[test]
+fn inline_album_finds_the_selected_track_on_a_later_page() {
+    let req = call(
+        "detail",
+        json!({"id":"track:90","release_metadata":true,
+        "locale":"en","subject":true,"links":true,"explicit":true}),
+    )
+    .unwrap();
+    let record = api(&req, json!([song(90)])).unwrap();
+    let tracks = (1..=75).map(song).collect::<Vec<_>>();
+    let next = api(&record, json!({"volumes":[tracks],"pager":{"total":90}})).unwrap();
+    assert_eq!(next["$call"]["params"]["path"], "/albums/7/with-tracks?page=1&page-size=75");
+    let related = api(&next, json!({"volumes":[[song(90)]],"pager":{"total":90}})).unwrap();
+    let page = api(&related, json!({"similarTracks":[]})).unwrap();
+    assert_eq!(page["items"][0]["id"], "track:90");
+}
+
+#[test]
+fn similar_artist_pages_keep_portraits_from_nested_covers() {
+    let req = detail("artists:9262", 0).unwrap();
+    let page = response(
+        req,
+        json!({"similarArtists":[{"id":17956,"name":"Kurt Cobain",
+        "cover":{"uri":"avatars.yandex.net/get-music-content/34131/2b43ce21.p.17956/%%"}}]}),
+    );
+    assert_eq!(
+        page["items"][0]["artwork"],
+        "https://avatars.yandex.net/get-music-content/34131/2b43ce21.p.17956/300x300"
+    );
+}
+
+#[test]
+fn liked_queue_index_reuses_the_first_page_lookup() {
+    let query =
+        call("browse", json!({"tab":"library-tracks","queue_ids":true,"liked_collection":true,"locale":"en"})).unwrap();
+    let likes = api(&query, json!({"account":{"uid":42}})).unwrap();
+    let rows = (1..=125).map(|id| json!({"id":id})).collect::<Vec<_>>();
+    let tracks = api(&likes, json!({"library":{"uid":42,"tracks":rows}})).unwrap();
+    let first = api(&tracks, json!([song(1)])).unwrap();
+    assert_eq!(array(&first["items"]).len(), 20);
+    assert_eq!(first["queue_ids"][124], "track:125");
+    assert_eq!(first["liked_collection"], true);
 }
 
 #[test]

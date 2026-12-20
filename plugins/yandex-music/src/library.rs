@@ -75,11 +75,14 @@ pub fn like_actions(liked: bool) -> Value {
 
 fn target(id: &Value) -> Option<(&str, &str)> {
     let (kind, n) = id.as_str()?.split_once(':')?;
+    if kind == "track" {
+        return Some((kind, playback::track_id(id).ok()?));
+    }
     if kind == "playlist" || kind == "personal" {
         let (owner, list) = n.split_once(':')?;
         return [owner, list].iter().all(|v| digits(v) && !v.starts_with('0')).then_some(("playlist", n));
     }
-    (matches!(kind, "track" | "artist" | "album") && digits(n) && !n.starts_with('0')).then_some((kind, n))
+    (matches!(kind, "artist" | "album") && digits(n) && !n.starts_with('0')).then_some((kind, n))
 }
 
 pub fn actions(item: &Value) -> Value {
@@ -161,8 +164,11 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
                             let mut item = row("track", t)?;
                             if state["queue_metadata"] == true
                                 && state["collection"].is_null()
-                                && let Some(meta) = playback::stream(t)
+                                && let Some(mut meta) = playback::stream(t)
                             {
+                                if state["release_metadata"] == true {
+                                    playback::release_details(&mut meta, &t["albums"][0]);
+                                }
                                 item["queue_metadata"] = meta;
                             }
                             Some(item)
@@ -174,7 +180,10 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
                         .unwrap_or_else(|| missing(i))
                 })
                 .collect();
-            let reply = finish(items, state["more"] == true, state["page"].as_u64().unwrap_or_default())?;
+            let mut reply = finish(items, state["more"] == true, state["page"].as_u64().unwrap_or_default())?;
+            if state["index"].is_array() {
+                reply["queue_ids"] = state["index"].clone();
+            }
             if state["home"].is_object() { home(state, reply) } else { Ok(reply) }
         }
         _ => Err("Unknown library request".into()),
@@ -210,13 +219,37 @@ fn page(state: &Value, data: &Value) -> Reply {
     let more = page.next.is_some() || (shelf == Shelf::Albums && page.items.len() == size);
     if shelf == Shelf::Tracks {
         let ids = page.items.iter().flatten().filter_map(|s| s.strip_prefix("track:")).collect::<Vec<_>>();
-        if ids.is_empty() {
-            return finish((0..page.items.len()).map(missing).collect(), more, index);
+        let mut reply = if ids.is_empty() {
+            finish((0..page.items.len()).map(missing).collect(), more, index)?
+        } else {
+            playback::account(
+                format!("/tracks?track-ids={}", ids.join(",")),
+                json!({"op":"library:tracks","ids":page.items,"page":index,"more":more}),
+            )?
+        };
+        if index == 0
+            && state["queue_ids"] == true
+            && state["liked_collection"] == true
+            && state["home"].is_null()
+            && state["collection"].is_null()
+        {
+            let mut queue = Vec::new();
+            let mut offset = 0;
+            loop {
+                let chunk = account.page_with_size(shelf, data, offset, 100).map_err(message)?;
+                queue.extend(chunk.items.into_iter().flatten());
+                let Some(next) = chunk.next else { break };
+                offset = next;
+            }
+            if serde_json::to_vec(&queue).is_ok_and(|bytes| bytes.len() <= 96 * 1024) {
+                if ids.is_empty() {
+                    reply["queue_ids"] = json!(queue);
+                } else {
+                    reply["$call"]["state"]["index"] = json!(queue);
+                }
+            }
         }
-        return playback::account(
-            format!("/tracks?track-ids={}", ids.join(",")),
-            json!({"op":"library:tracks","ids":page.items,"page":index,"more":more}),
-        );
+        return Ok(reply);
     }
     let kind = match shelf {
         Shelf::Albums => "album",

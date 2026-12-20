@@ -334,7 +334,7 @@ source = "git+https://github.com/archhaze24/honeyamp-plugins?rev=41babd5755d1b5e
 
 [[package]]
 name = "honeyamp-yandex-music"
-version = "0.6.0-beta.16"
+version = "0.6.0-beta.17"
 dependencies = [
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=18f6a53878f4125d6914e3293f1565c694628fd6)",
  "honeyamp-streaming-common",
