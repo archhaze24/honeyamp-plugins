@@ -85,14 +85,22 @@ fn apply(row: &mut Value, kind: &str, ids: &HashSet<String>, metadata_id: &Value
 
 pub fn resume(mut input: Value) -> Reply {
     let mut state = input["state"].take();
-    let Ok(data) = response(&input["result"]) else { return Ok(state["page"].take()) };
     let account = if state["uid"].is_number() {
         let Ok(account) = Account::parse(&json!({"account":{"uid":state["uid"]}})) else {
             return Ok(state["page"].take());
         };
         let key = state["kind"].take();
         let kind = key.as_str().unwrap_or_default();
-        let Some(ids) = shelf(kind).and_then(|s| membership(&account, s, &data)) else {
+        let result = &input["result"];
+        let ids = if kind == "track" && result["status"] == 200 {
+            result["text"]
+                .as_str()
+                .and_then(|text| account.track_ids(text).ok())
+                .and_then(|rows| rows.into_iter().map(|id| id.map(|n| format!("track:{n}"))).collect())
+        } else {
+            response(result).ok().and_then(|data| membership(&account, shelf(kind)?, &data))
+        };
+        let Some(ids) = ids else {
             return Ok(state["page"].take());
         };
         let metadata = state["ids"].take();
@@ -106,6 +114,7 @@ pub fn resume(mut input: Value) -> Reply {
         }
         account
     } else {
+        let Ok(data) = response(&input["result"]) else { return Ok(state["page"].take()) };
         let Ok(account) = Account::parse(&data) else { return Ok(state["page"].take()) };
         state["uid"] = json!(account.uid());
         account

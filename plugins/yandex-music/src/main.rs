@@ -20,7 +20,8 @@ const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 fn handle(request: Request) -> Reply {
     let flags = if request.method == "resume" { &request.params["state"] } else { &request.params["params"] };
     let cache_reads = flags["cache_reads"] == true;
-    let capabilities = ["queue_metadata", "release_metadata", "queue_ids"].map(|key| (key, flags[key] == true));
+    let capabilities =
+        ["queue_metadata", "release_metadata", "queue_ids", "known_liked"].map(|key| (key, flags[key] == true));
     let mut reply = respond(request)?;
     if let Some(call) = reply.get_mut("$call") {
         for (key, enabled) in capabilities {
@@ -67,6 +68,7 @@ fn respond(request: Request) -> Reply {
     let explicit = flags["explicit"] == true;
     let subject = flags["subject"] == true;
     let item_actions = flags["item_actions"] == true;
+    let known_liked = flags["known_liked"] == true;
     let action_labels = flags["action_labels"] == true && display == Some("ru");
     let likes = flags["likes"] == true && item_actions;
     let liked_collection = flags["liked_collection"] == true;
@@ -165,7 +167,14 @@ fn respond(request: Request) -> Reply {
         if details && reply["stream"].is_object() {
             reply["stream"]["actions"] = json!(["like"]);
         } else if details && (reply.is_array() || reply["items"][0]["stream"].is_object()) {
-            return likes::streams(reply, metadata_ids.unwrap_or_default());
+            if known_liked && let Some(rows) = reply.as_array_mut() {
+                for row in rows.iter_mut().filter(|row| row["stream"].is_object()) {
+                    row["stream"]["liked"] = json!(true);
+                    row["stream"]["actions"] = library::like_actions(true);
+                }
+            } else {
+                return likes::streams(reply, metadata_ids.unwrap_or_default());
+            }
         } else if likes && reply["items"].is_array() {
             return likes::catalog(reply);
         }

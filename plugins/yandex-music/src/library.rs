@@ -112,6 +112,10 @@ pub fn like(selection: &Value, add: bool) -> Reply {
 }
 
 pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
+    if op == "library:page" && state["tab"] == "library-tracks" && result["status"] == 200 {
+        let reply = page(state, result)?;
+        return if state["home"].is_object() { home(state, reply) } else { Ok(reply) };
+    }
     let data = response(result).map_err(message)?;
     match op {
         "library:like" => {
@@ -155,11 +159,14 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
             if state["tab"] == "home" || state["home"].is_object() { home(state, reply) } else { Ok(reply) }
         }
         "library:tracks" => {
+            let by_id: std::collections::BTreeMap<_, _> =
+                array(&data).iter().filter_map(|t| Some((format!("track:{}", number(&t["id"])?), t))).collect();
             let items = array(&state["ids"])
                 .iter()
                 .enumerate()
                 .map(|(i, id)| {
-                    playback::find(&data, id)
+                    id.as_str()
+                        .and_then(|id| by_id.get(id).copied())
                         .and_then(|t| {
                             let mut item = row("track", t)?;
                             if state["queue_metadata"] == true
@@ -195,10 +202,10 @@ fn missing(i: usize) -> Value {
 }
 
 fn page_size(state: &Value) -> usize {
-    if state["collection"].is_number()
-        || (state["queue_metadata"] == true && state["tab"] == "library-tracks" && state["home"].is_null())
-    {
+    if state["collection"].is_number() {
         60
+    } else if state["queue_metadata"] == true && state["tab"] == "library-tracks" && state["home"].is_null() {
+        24
     } else {
         20
     }
@@ -215,9 +222,16 @@ fn page(state: &Value, data: &Value) -> Reply {
     } else {
         usize::try_from(index).ok().and_then(|n| n.checked_mul(size)).ok_or("Invalid cursor")?
     };
-    let page = account.page_with_size(shelf, data, offset, size).map_err(message)?;
-    let more = page.next.is_some() || (shelf == Shelf::Albums && page.items.len() == size);
     if shelf == Shelf::Tracks {
+        let include_index = index == 0
+            && state["queue_ids"] == true
+            && state["liked_collection"] == true
+            && state["home"].is_null()
+            && state["collection"].is_null();
+        let (page, queue) = account
+            .liked_tracks(data["text"].as_str().ok_or("Missing tracks")?, offset, size, include_index)
+            .map_err(message)?;
+        let more = page.next.is_some();
         let ids = page.items.iter().flatten().filter_map(|s| s.strip_prefix("track:")).collect::<Vec<_>>();
         let mut reply = if ids.is_empty() {
             finish((0..page.items.len()).map(missing).collect(), more, index)?
@@ -227,30 +241,17 @@ fn page(state: &Value, data: &Value) -> Reply {
                 json!({"op":"library:tracks","ids":page.items,"page":index,"more":more}),
             )?
         };
-        if index == 0
-            && state["queue_ids"] == true
-            && state["liked_collection"] == true
-            && state["home"].is_null()
-            && state["collection"].is_null()
-        {
-            let mut queue = Vec::new();
-            let mut offset = 0;
-            loop {
-                let chunk = account.page_with_size(shelf, data, offset, 100).map_err(message)?;
-                queue.extend(chunk.items.into_iter().flatten());
-                let Some(next) = chunk.next else { break };
-                offset = next;
-            }
-            if serde_json::to_vec(&queue).is_ok_and(|bytes| bytes.len() <= 96 * 1024) {
-                if ids.is_empty() {
-                    reply["queue_ids"] = json!(queue);
-                } else {
-                    reply["$call"]["state"]["index"] = json!(queue);
-                }
+        if !queue.is_null() {
+            if ids.is_empty() {
+                reply["queue_ids"] = queue;
+            } else {
+                reply["$call"]["state"]["index"] = queue;
             }
         }
         return Ok(reply);
     }
+    let page = account.page_with_size(shelf, data, offset, size).map_err(message)?;
+    let more = page.next.is_some() || (shelf == Shelf::Albums && page.items.len() == size);
     let kind = match shelf {
         Shelf::Albums => "album",
         Shelf::Artists => "artist",

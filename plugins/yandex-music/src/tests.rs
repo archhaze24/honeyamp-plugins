@@ -888,9 +888,9 @@ fn liked_tracks_carry_queue_metadata_for_capable_players() {
     let likes = api(&request, json!({"account":{"uid":42}})).unwrap();
     let ids = (1..=61).map(|id| json!({"id":id})).collect::<Vec<_>>();
     let tracks = api(&likes, json!({"library":{"uid":42,"tracks":ids}})).unwrap();
-    let page = api(&tracks, json!((1..=60).map(song).collect::<Vec<_>>())).unwrap();
-    assert_eq!(array(&page["items"]).len(), 60);
-    assert_eq!(page["items"][59]["queue_metadata"]["album"], "Sea");
+    let page = api(&tracks, json!((1..=24).map(song).collect::<Vec<_>>())).unwrap();
+    assert_eq!(array(&page["items"]).len(), 24);
+    assert_eq!(page["items"][23]["queue_metadata"]["album"], "Sea");
     assert!(page["items"][0]["queue_metadata"].get("url").is_none());
     assert!(page["next_cursor"].is_string());
 }
@@ -1078,6 +1078,20 @@ fn similar_artist_pages_keep_portraits_from_nested_covers() {
         page["items"][0]["artwork"],
         "https://avatars.yandex.net/get-music-content/34131/2b43ce21.p.17956/300x300"
     );
+}
+
+#[test]
+fn liked_queue_batches_do_not_request_membership_again() {
+    let req = call(
+        "metadata",
+        json!({"ids":["track:9","track:10"],"stream_details":true,
+        "known_liked":true,"item_actions":true}),
+    )
+    .unwrap();
+    let rows = api(&req, json!([song(9)])).unwrap();
+    assert_eq!(rows[0]["stream"]["liked"], true);
+    assert_eq!(rows[0]["stream"]["actions"], json!(["unlike"]));
+    assert!(rows[1].is_null());
 }
 
 #[test]

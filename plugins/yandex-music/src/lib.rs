@@ -106,6 +106,57 @@ impl Account {
         Ok(Page { items, next: (rows.len() > size).then(|| offset + size) })
     }
 
+    /// Read only IDs from the full likes response. Decoding every timestamp and
+    /// album field into a JSON tree can exhaust the Wasm budget on large lists.
+    pub fn track_ids(&self, text: &str) -> Result<Vec<Option<u64>>> {
+        #[derive(serde::Deserialize)]
+        struct Body {
+            result: List,
+            error: Option<serde::de::IgnoredAny>,
+        }
+        #[derive(serde::Deserialize)]
+        struct List {
+            library: Library,
+        }
+        #[derive(serde::Deserialize)]
+        struct Library {
+            uid: Value,
+            tracks: Vec<Option<Row>>,
+        }
+        #[derive(serde::Deserialize)]
+        struct Row {
+            #[serde(default)]
+            id: Value,
+        }
+        let body: Body = serde_json::from_str(text).map_err(|_| Error::Invalid)?;
+        let Library { uid, tracks } = body.result.library;
+        if body.error.is_some() || id(&uid)? != self.uid {
+            return Err(Error::Denied);
+        }
+        Ok(tracks.into_iter().map(|r| id(&r?.id).ok()).collect())
+    }
+
+    pub fn liked_tracks(&self, text: &str, offset: usize, size: usize, index: bool) -> Result<(Page, Value)> {
+        let tracks = self.track_ids(text)?;
+        let rows = tracks.get(offset..).ok_or(Error::Invalid)?;
+        let key = |r: &Option<u64>| r.map(|n| format!("track:{n}"));
+        let page =
+            Page { items: rows.iter().take(size).map(key).collect(), next: (rows.len() > size).then(|| offset + size) };
+        if !index || tracks.len() > 10000 {
+            return Ok((page, Value::Null));
+        }
+        let mut bytes = 2;
+        let mut ids = Vec::with_capacity(tracks.len());
+        for key in tracks.iter().filter_map(key) {
+            bytes += key.len() + 3;
+            if bytes > 96 * 1024 {
+                return Ok((page, Value::Null));
+            }
+            ids.push(Value::String(key));
+        }
+        Ok((page, Value::Array(ids)))
+    }
+
     fn item(&self, shelf: Shelf, row: &Value) -> Result<String> {
         Ok(match shelf {
             Shelf::Tracks => format!("track:{}", id(&row["id"])?),
