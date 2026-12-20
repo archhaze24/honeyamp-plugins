@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "source": "honeyamp.official",
-  "revision": 1,
-  "expires": 1799747109,
+  "revision": 2,
+  "expires": 1800380382,
   "releases": [
     {
       "id": "honeyamp.lrclib",
@@ -82,6 +82,46 @@
         81,
         3,
         191
+      ]
+    },
+    {
+      "id": "honeyamp.yandex-music",
+      "version": "0.6.0-beta.19",
+      "url": "https://raw.githubusercontent.com/archhaze24/honeyamp-plugins/main/catalog/packages/honeyamp.yandex-music-0.6.0-beta.19.hamp",
+      "size": 954999,
+      "sha256": [
+        62,
+        89,
+        201,
+        1,
+        206,
+        47,
+        7,
+        73,
+        223,
+        8,
+        23,
+        20,
+        214,
+        6,
+        44,
+        229,
+        113,
+        55,
+        61,
+        213,
+        37,
+        97,
+        43,
+        120,
+        159,
+        201,
+        229,
+        220,
+        108,
+        32,
+        206,
+        42
       ]
     }
   ],

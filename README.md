@@ -10,6 +10,9 @@ Each plugin has its own Cargo package, version and `plugin.json` manifest listin
 its interfaces and permissions. The [SDK and protocol](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md)
 live in the player repository.
 
+The [official catalog](catalog/README.md) also offers [Yandex Music](plugins/yandex-music) in beta.
+It requires a development build of honeyamp with music source support.
+
 ## Build and test
 
 From this repository’s root with Rust installed through rustup, run:
@@ -17,10 +20,10 @@ From this repository’s root with Rust installed through rustup, run:
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo test --workspace --locked
-cargo build --locked --release --bins -p honeyamp-lrclib -p honeyamp-artist-pictures --target wasm32-unknown-unknown
+cargo build --locked --release --bins -p honeyamp-lrclib -p honeyamp-artist-pictures -p honeyamp-yandex-music --target wasm32-unknown-unknown
 ```
 
-The tests use sample responses. The build writes `lrclib.wasm` and `artist-pictures.wasm`
+The tests use sample responses. The build writes `lrclib.wasm`, `artist-pictures.wasm` and `yandex-music.wasm`
 to `target/wasm32-unknown-unknown/release/`. See [the catalog guide](catalog/README.md)
 to package the modules.
 
@@ -32,7 +35,7 @@ cargo run --locked -p honeyamp-lrclib < examples/lyrics.json
 cargo run --locked -p honeyamp-artist-pictures < examples/picture.json
 ```
 
-The player includes a pinned copy of each plugin. To try local edits, check out
+The player includes pinned copies of LRCLIB and Artist Pictures. To try local edits, check out
 `honeyamp` and `honeyamp-plugins` side by side under those names. From the player’s root, run:
 
 ```sh

@@ -142,7 +142,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         Err(error) => return Err(error.into()),
     };
     let target = PathBuf::from(env::var_os("CARGO_TARGET_DIR").unwrap_or_else(|| "target".into()));
-    let packages = [build("lrclib", &target)?, build("artist-pictures", &target)?];
+    let packages = [build("lrclib", &target)?, build("artist-pictures", &target)?, build("yandex-music", &target)?];
     let mut metadata = serde_json::to_vec_pretty(&catalog(revision, now, &packages, previous)?)?;
     metadata.push(b'\n');
     if metadata.len() > MAX_MESSAGE {

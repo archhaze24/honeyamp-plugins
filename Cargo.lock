@@ -3,6 +3,12 @@
 version = 4
 
 [[package]]
+name = "base64"
+version = "0.23.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
+
+[[package]]
 name = "base64ct"
 version = "1.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -314,9 +320,12 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugins"
 version = "0.4.0"
-source = "git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d#c97b87dd34a16e81d6a5a64dd93b6899d356ba6d"
+source = "git+https://github.com/archhaze24/honeyamp?rev=a3ec9ad00b4241364136db729138a4ebf0668c7c#a3ec9ad00b4241364136db729138a4ebf0668c7c"
 dependencies = [
+ "base64",
  "ed25519-dalek",
+ "getrandom 0.4.3",
+ "percent-encoding",
  "rusqlite",
  "semver",
  "serde",
