@@ -94,10 +94,10 @@ pub fn release_details(metadata: &mut Value, album: &Value) {
     add_position(metadata, &album["trackPosition"]);
 }
 
-fn metadata(rows: &Value, id: &Value, state: &Value) -> Option<Value> {
-    let mut track = find(rows, id)?.clone();
+fn metadata(row: &Value, id: &Value, state: &Value) -> Option<Value> {
+    let mut track = std::borrow::Cow::Borrowed(row);
     if let (_, Some(album)) = track_parts(id).ok()?
-        && !select_release(&mut track, album)
+        && !select_release(track.to_mut(), album)
     {
         return None;
     }
@@ -126,10 +126,38 @@ pub fn strip_details(reply: &mut Value) {
 
 pub fn find<'a>(rows: &'a Value, id: &Value) -> Option<&'a Value> {
     let (n, album) = track_parts(id).ok()?;
-    array(rows).iter().find(|t| {
-        number(&t["id"]).as_deref() == Some(n)
-            && album.is_none_or(|a| array(&t["albums"]).iter().any(|r| number(&r["id"]).as_deref() == Some(a)))
-    })
+    array(rows).iter().find(|t| number(&t["id"]).as_deref() == Some(n) && has_album(t, album))
+}
+
+fn has_album(track: &Value, album: Option<&str>) -> bool {
+    album.is_none_or(|a| array(&track["albums"]).iter().any(|r| number(&r["id"]).as_deref() == Some(a)))
+}
+
+fn batch(rows: &Value, state: &Value) -> Value {
+    // The service can return several editions of one recording, in any order.
+    let mut index = std::collections::BTreeMap::<_, Vec<_>>::new();
+    for row in array(rows) {
+        if let Some(id) = number(&row["id"]) {
+            index.entry(id).or_default().push(row);
+        }
+    }
+    let lookup = |id: &Value| {
+        let (track, album) = track_parts(id).ok()?;
+        let row = index.get(track)?.iter().find(|t| has_album(t, album))?;
+        metadata(row, id, state)
+    };
+    Value::Array(
+        array(&state["ids"])
+            .iter()
+            .map(|id| {
+                let mut row = Value::Null;
+                if let Some(stream) = lookup(id) {
+                    row["stream"] = stream;
+                }
+                row
+            })
+            .collect(),
+    )
 }
 
 fn variants(id: &Value, stream: &Value, retried: bool) -> Reply {
@@ -147,15 +175,10 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
     match op {
         "audio:tracks" if state["resolve"] == true => {
             let id = &state["ids"][0];
-            let metadata = metadata(&rows, id, state).ok_or("Track unavailable")?;
+            let metadata = find(&rows, id).and_then(|row| metadata(row, id, state)).ok_or("Track unavailable")?;
             variants(id, &metadata, false)
         }
-        "audio:tracks" => Ok(Value::Array(
-            array(&state["ids"])
-                .iter()
-                .map(|id| metadata(&rows, id, state).map_or(Value::Null, |metadata| json!({"stream":metadata})))
-                .collect(),
-        )),
+        "audio:tracks" => Ok(batch(&rows, state)),
         "audio:variants" => {
             let (bitrate, path) = array(&rows)
                 .iter()

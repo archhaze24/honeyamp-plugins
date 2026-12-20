@@ -63,6 +63,31 @@ fn song(id: u64) -> Value {
 }
 
 #[test]
+fn metadata_matches_large_reversed_batches_with_missing_rows() {
+    let ids = (1..=100).map(|id| format!("track:{id}")).collect::<Vec<_>>();
+    let request = call("metadata", json!({"ids":ids})).unwrap();
+    let tracks = (1..=100)
+        .rev()
+        .filter(|id| id % 7 != 0)
+        .map(|id| {
+            let mut row = song(id);
+            row["title"] = json!(format!("Song {id}"));
+            row
+        })
+        .collect();
+    let reply = api(&request, Value::Array(tracks)).unwrap();
+    assert_eq!(array(&reply).len(), 100);
+    for (i, row) in array(&reply).iter().enumerate() {
+        let id = i + 1;
+        if id % 7 == 0 {
+            assert!(row.is_null());
+        } else {
+            assert_eq!(row["stream"]["title"], format!("Song {id}"));
+        }
+    }
+}
+
+#[test]
 fn queue_metadata_matches_ids_and_never_resolves_urls() {
     let req = call("metadata", json!({"ids":["track:9","track:8","track:9","track:7"]})).unwrap();
     assert_eq!(req["$call"]["params"]["path"], "/tracks?track-ids=9,8,9,7");

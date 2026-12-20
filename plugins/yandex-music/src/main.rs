@@ -509,7 +509,9 @@ fn array(v: &Value) -> &[Value] {
 fn finish(items: Vec<Value>, more: bool, page: u64) -> Reply {
     let index = u32::try_from(page).map_err(|_| "Invalid cursor")?;
     let next = next_cursor(index, u32::MAX, !items.is_empty() && more);
-    Ok(json!({"items":items,"next_cursor":next}))
+    let mut reply = json!({"next_cursor":next});
+    reply["items"] = Value::Array(items);
+    Ok(reply)
 }
 
 fn resume(state: &Value, result: &Value) -> Reply {

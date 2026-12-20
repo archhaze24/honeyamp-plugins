@@ -7,14 +7,19 @@ use std::collections::HashSet;
 fn request(mut call: Value, state: Value) -> Reply {
     call["on_error"] = json!(true);
     call["state"] = state;
-    Ok(json!({"$call":call}))
+    let mut reply = json!({});
+    reply["$call"] = call;
+    Ok(reply)
 }
 
 fn start(page: Value, ids: Value, kinds: Vec<&str>) -> Reply {
     if kinds.is_empty() || serde_json::to_vec(&page).map_or(true, |v| v.len() > 96 * 1024) {
         return Ok(page);
     }
-    request(account_status(), json!({"op":"likes","page":page,"ids":ids,"kinds":kinds}))
+    let mut state = json!({"op":"likes","kinds":kinds});
+    state["page"] = page;
+    state["ids"] = ids;
+    request(account_status(), state)
 }
 
 pub fn catalog(page: Value) -> Reply {
