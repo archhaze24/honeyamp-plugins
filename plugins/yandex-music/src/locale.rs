@@ -33,9 +33,14 @@ pub fn russian(reply: &mut Value) {
         }
         reply["name"] = json!("Яндекс Музыка");
     }
-    for field in ["categories", "links"] {
+    for field in ["categories", "links", "sections"] {
         for link in reply.get_mut(field).and_then(Value::as_array_mut).into_iter().flatten() {
             link["title"] = json!(match link["title"].as_str() {
+                Some("Artist") => "Исполнитель",
+                Some("Popular tracks") => "Популярные треки",
+                Some("Radio") => "Радио",
+                Some("Liked albums") => "Любимые альбомы",
+                Some("My playlists") => "Мои плейлисты",
                 Some("Public playlists") => "Публичные плейлисты",
                 Some("Liked playlists") => "Любимые плейлисты",
                 Some("Tracks") => "Треки",
@@ -45,18 +50,6 @@ pub fn russian(reply: &mut Value) {
                 Some("All tracks") => "Все треки",
                 Some("Also appears on") => "Также участвует",
                 Some("Similar artists") => "Похожие исполнители",
-                _ => continue,
-            });
-        }
-    }
-    if let Some(sections) = reply.get_mut("sections").and_then(Value::as_array_mut) {
-        for section in sections {
-            section["title"] = json!(match section["title"].as_str() {
-                Some("Popular tracks") => "Популярные треки",
-                Some("Albums") => "Альбомы",
-                Some("Radio") => "Радио",
-                Some("Liked albums") => "Любимые альбомы",
-                Some("My playlists") => "Мои плейлисты",
                 _ => continue,
             });
         }

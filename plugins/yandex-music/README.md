@@ -38,7 +38,7 @@ In Settings → Plugins → Installed, choose **Install from file…** and open 
   To stay signed in, select the checkbox that lets the update use your saved account before you click **Update**.
   If you leave it unchecked, enable the plugin and sign in again.
 
-Select **Yandex Music** under **Settings → Plugins → Music source**.
+Select **Yandex Music** under **Settings → Plugins → Installed → Music source**.
 
 ## Check a Yandex Music account
 
@@ -47,7 +47,7 @@ If you kept your sign-in during the update, skip to step 4.
 1. [Register your own Yandex app](https://yandex.ru/dev/id/doc/ru/register-client) for user sign-in
    or use an existing one that supports [device codes](https://yandex.ru/dev/id/doc/ru/codes/screen-code-oauth).
    Open the app in [Yandex OAuth](https://oauth.yandex.ru/) and copy its Client ID.
-   The plugin uses the permissions registered for your app. Registration alone does not grant Music access.
+   The plugin uses the permissions registered for your app. A new app may lack Music access. There is no verified registration procedure for obtaining it. You can still browse the public catalog.
 2. Open Settings → Yandex Music → **OAuth client**. Enter your app’s `client_id`.
    Check that the OAuth client dialog shows `https://oauth.yandex.ru/token`.
    Leave `client_secret` blank unless Yandex instructs you to use it for this app. Choose **Apply**.
@@ -55,7 +55,7 @@ If you kept your sign-in during the update, skip to step 4.
 3. In the player, press `:` and enter `plugin honeyamp.yandex-music login`.
    Read the short code in the player next to **Sign in**. The browser opens
    [Yandex device authorization](https://oauth.yandex.ru/device). Enter the code there.
-   Check the app name and permissions before confirming. To cancel, click the code in honeyamp.
+   Check the app name and permissions before confirming. Click the code in honeyamp to copy it. Press Esc to cancel.
    If it expires, start sign-in again.
 4. Wait for **Signed in** in honeyamp. Run `:plugin honeyamp.yandex-music check` in the player to see the result.
    A guest response means this sign-in cannot open your collection or play tracks.
@@ -82,10 +82,12 @@ Run `:plugin honeyamp.yandex-music logout` to remove local tokens and app creden
 
 - Open **Public playlists** to browse the grid. If the network goes down, you can still see
   a saved copy of the first page without images or navigation.
-- Press `/`, type a track name and press Enter. Choose a search category
-  to see artists, albums or playlists. You can also search directly with `artist:piano`,
-  `album:piano` or `playlist:piano`.
-- Open an artist to see popular tracks and albums. Choose **All tracks** for the full list.
+- Press Option+Space on macOS or Ctrl+Alt+Space on Windows and Linux to search your collection first.
+- Press `/`, type a name and press Enter. Search groups tracks, artists, albums and playlists.
+  Choose **Show All** beside a section to see more results. To search only one type, try
+  `track:piano`, `artist:piano`, `album:piano` or `playlist:piano`.
+- Open an artist to browse popular tracks, albums, guest appearances and similar artists.
+  Choose **Show All** beside **Popular tracks** for the full track list.
 - Use `j` and `k` to move and Esc to go back. Right-click a track and choose **Open** to see
   similar tracks, artists and albums.
 - To open a single page, search for an ID such as `track:60847681` or paste a `https://music.yandex.ru/` link

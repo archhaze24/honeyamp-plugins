@@ -26,6 +26,49 @@ pub fn browse(tab: &str, page: u32) -> Reply {
     call(account_status(), json!({"op":"library:account","tab":tab,"page":page}))
 }
 
+const COLLECTION: [(&str, &str); 5] = [
+    ("library-artists", "Artists"),
+    ("library-albums", "Albums"),
+    ("library-owned", "My playlists"),
+    ("library-playlists", "Liked playlists"),
+    ("library-tracks", "Tracks"),
+];
+
+pub fn collection(cursor: u32) -> Reply {
+    let (tab, _) = COLLECTION[cursor as usize % COLLECTION.len()];
+    let mut request = browse(tab, cursor / COLLECTION.len() as u32)?;
+    request["$call"]["state"]["collection"] = json!(cursor);
+    Ok(request)
+}
+
+// The low digit in base five selects the shelf. The remaining digits
+// identify a page within that shelf. Empty shelves have no visible page.
+pub fn collection_page(mut reply: Value, cursor: u64) -> Reply {
+    if reply["$call"].is_object() {
+        reply["$call"]["state"]["collection"] = json!(cursor);
+        return Ok(reply);
+    }
+    let count = COLLECTION.len() as u64;
+    let index = cursor % count;
+    let next = if reply["next_cursor"].is_string() {
+        Some(cursor + count)
+    } else if index + 1 < count {
+        Some(index + 1)
+    } else {
+        None
+    };
+    if array(&reply["items"]).is_empty() {
+        return match next {
+            Some(n) => collection(n as u32),
+            None => Ok(reply),
+        };
+    }
+    let layout = if reply["layout"] == "grid" { "grid" } else { "rows" };
+    reply["sections"] = json!([{"start":0,"layout":layout,"title":COLLECTION[index as usize].1}]);
+    reply["next_cursor"] = json!(next.map(|n| n.to_string()));
+    Ok(reply)
+}
+
 pub fn like_actions(liked: bool) -> Value {
     if liked { json!(["unlike"]) } else { json!(["like"]) }
 }
@@ -146,8 +189,9 @@ fn page(state: &Value, data: &Value) -> Reply {
     let tab = state["tab"].as_str().ok_or("Missing tab")?;
     let shelf = shelf(tab)?;
     let index = state["page"].as_u64().ok_or("Missing page")?;
-    let offset = usize::try_from(index).ok().and_then(|n| n.checked_mul(20)).ok_or("Invalid cursor")?;
-    let page = account.page(shelf, data, offset).map_err(message)?;
+    let size = if state["collection"].is_number() { 60 } else { 20 };
+    let offset = usize::try_from(index).ok().and_then(|n| n.checked_mul(size)).ok_or("Invalid cursor")?;
+    let page = account.page_with_size(shelf, data, offset, size).map_err(message)?;
     let more = page.next.is_some();
     if shelf == Shelf::Tracks {
         let ids = page.items.iter().flatten().filter_map(|s| s.strip_prefix("track:")).collect::<Vec<_>>();
@@ -192,7 +236,7 @@ fn page(state: &Value, data: &Value) -> Reply {
         );
     }
     let mut page = grid(items, more, index)?;
-    if shelf == Shelf::Owned && state["links"] == true {
+    if shelf == Shelf::Owned && state["links"] == true && state["collection"].is_null() {
         page["links"] = json!([{"id":"tab:library-playlists","title":"Liked playlists"}]);
     }
     Ok(page)

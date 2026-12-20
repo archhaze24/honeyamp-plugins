@@ -45,13 +45,10 @@ pub fn stream(t: &Value) -> Option<Value> {
     if t["available"] == false {
         return None;
     }
-    let title = label(&t["title"]);
+    let title = item_title("track", t)?;
     let mut artist =
         array(&t["artists"]).iter().map(|a| label(&a["name"])).filter(|n| !n.is_empty()).collect::<Vec<_>>().join(", ");
     let mut album = label(&t["albums"][0]["title"]);
-    if title.is_empty() {
-        return None;
-    }
     if artist.is_empty() {
         artist = "Unknown artist".into();
     }

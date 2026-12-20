@@ -70,6 +70,7 @@ fn membership(account: &Account, shelf: Shelf, data: &Value) -> Option<HashSet<S
 fn apply(row: &mut Value, kind: &str, ids: &HashSet<String>, metadata_id: &Value) {
     let id = metadata_id.as_str().or_else(|| row["id"].as_str());
     let Some(id) = id else { return };
+    let id = id.split_once(":album:").map_or(id, |(artist, _)| artist);
     let liked = ids.contains(id);
     let item = if row["stream"].is_object() {
         &mut row["stream"]

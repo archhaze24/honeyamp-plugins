@@ -82,6 +82,13 @@ impl Account {
 
     /// Keep unavailable positions and duplicates. Resolve only the requested page of IDs.
     pub fn page(&self, shelf: Shelf, result: &Value, offset: usize) -> Result<Page> {
+        self.page_with_size(shelf, result, offset, 20)
+    }
+
+    pub fn page_with_size(&self, shelf: Shelf, result: &Value, offset: usize, size: usize) -> Result<Page> {
+        if !(1..=100).contains(&size) {
+            return Err(Error::Invalid);
+        }
         let rows = match shelf {
             Shelf::Tracks => {
                 let library = &result["library"];
@@ -95,8 +102,8 @@ impl Account {
         .as_array()
         .ok_or(Error::Invalid)?;
         let rows = rows.get(offset..).ok_or(Error::Invalid)?;
-        let items = rows.iter().take(20).map(|row| self.item(shelf, row).ok()).collect();
-        Ok(Page { items, next: (rows.len() > 20).then(|| offset + 20) })
+        let items = rows.iter().take(size).map(|row| self.item(shelf, row).ok()).collect();
+        Ok(Page { items, next: (rows.len() > size).then(|| offset + size) })
     }
 
     fn item(&self, shelf: Shelf, row: &Value) -> Result<String> {

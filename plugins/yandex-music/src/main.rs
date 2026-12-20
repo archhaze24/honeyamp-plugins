@@ -4,6 +4,7 @@ use serde_json::json;
 use std::fmt::Write;
 mod cache;
 mod catalog;
+mod discovery;
 mod library;
 mod likes;
 mod locale;
@@ -41,10 +42,16 @@ fn handle(request: Request) -> Reply {
     let liked_collection = flags["liked_collection"] == true;
     let liked_sections = flags["liked_sections"] == true;
     let details = flags["stream_details"] == true;
-    let categories = flags["categories"] == true;
+    let categories = flags["categories"] == true && flags["links"] != true;
     let links = flags["links"] == true;
+    let collection_search = flags["collection_search"] == true;
+    let artist_release = flags["artist_release"] == true;
+    let collection = flags["collection"].clone();
     let metadata_ids = (details && item_actions && flags["op"] == "audio:tracks").then(|| flags["ids"].clone());
     let mut reply = dispatch(request)?;
+    if let Some(cursor) = collection.as_u64() {
+        reply = library::collection_page(reply, cursor)?;
+    }
     if liked_collection {
         if reply["$call"].is_object() {
             let state = &mut reply["$call"]["state"];
@@ -64,6 +71,10 @@ fn handle(request: Request) -> Reply {
         let state = &mut reply["$call"]["state"];
         if liked_sections && (state["tab"] == "home" || state["op"] == "library:home") {
             state["liked_sections"] = json!(true);
+        }
+        if state["op"] == "describe" {
+            state["collection_search"] = json!(collection_search);
+            state["artist_release"] = json!(artist_release);
         }
         if likes {
             state["likes"] = json!(true);
@@ -181,8 +192,19 @@ fn dispatch(request: Request) -> Reply {
         "browse" if matches!(tab, "albums" | "artists" | "chart" | "saved") && page == 0 => {
             Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"start"}}}))
         }
-        "detail" if p["links"] == true && page == 0 && id.strip_prefix("artist:").is_some_and(digits) => {
-            let mut request = get(format!("/artists/{}/brief-info", &id[7..]), "overview", page, id)?;
+        "detail" if id.starts_with("find:") => {
+            let (kind, term) = id[5..].split_once(':').ok_or("Invalid search")?;
+            if !TYPES.contains(&kind) {
+                return Err("Invalid search".into());
+            }
+            search(kind, term, page)
+        }
+        "detail" if p["links"] == true && page == 0 && id.starts_with("artist:") => {
+            let (artist, album) = id.split_once(":album:").map_or((id, None), |(a, b)| (a, Some(b)));
+            if !digits(&artist[7..]) || album.is_some_and(|n| !digits(n)) {
+                return Err("Invalid artist".into());
+            }
+            let mut request = get(format!("/artists/{}/brief-info", &artist[7..]), "overview", page, id)?;
             if p["subject"] == true {
                 request["$call"]["state"]["subject"] = json!(true);
             }
@@ -191,6 +213,9 @@ fn dispatch(request: Request) -> Reply {
         "detail" => detail(id, page),
         "search" => {
             let query = p["query"].as_str().unwrap_or_default().trim();
+            if query == "collection:" && p["links"] == true {
+                return library::collection(page);
+            }
             if query.contains("://") {
                 let path = query.strip_prefix("https://music.yandex.ru/").ok_or("Expected a Yandex Music link")?;
                 let clean = path.split(['?', '#']).next().unwrap_or_default().trim_end_matches('/');
@@ -209,7 +234,10 @@ fn dispatch(request: Request) -> Reply {
             if let Some(uid) = query.strip_prefix("playlists:") {
                 return playlists(uid.trim(), page);
             }
-            let (kind, term) = query.split_once(':').filter(|(k, _)| TYPES.contains(k)).unwrap_or(("track", query));
+            let (kind, term) = query
+                .split_once(':')
+                .filter(|(k, _)| TYPES.contains(k))
+                .unwrap_or((if p["links"] == true { "all" } else { "track" }, query));
             search(kind, term.trim(), page)
         }
         _ => Err("Unknown catalog request".into()),
@@ -236,7 +264,12 @@ fn get(path: String, op: &str, page: u32, arg: &str) -> Reply {
 }
 
 fn search(kind: &str, term: &str, page: u32) -> Reply {
-    if !TYPES.contains(&kind) || term.is_empty() || term.contains(char::is_control) || term.chars().count() > 512 {
+    if (!TYPES.contains(&kind) && kind != "all")
+        || term.is_empty()
+        || term.contains(char::is_control)
+        || term.contains(['\u{2028}', '\u{2029}'])
+        || term.chars().count() > 512
+    {
         return Err("Invalid search".into());
     }
     let mut encoded = String::new();
@@ -303,20 +336,22 @@ fn link(id: &str, kind: &str, title: &str, sub: &str) -> Value {
     json!({"id":id,"kind":kind,"title":title,"subtitle":(!sub.is_empty()).then_some(sub),"open":true})
 }
 
+fn item_title(kind: &str, v: &Value) -> Option<String> {
+    let title = label(&v[if kind == "artist" { "name" } else { "title" }]);
+    if title.is_empty() {
+        return None;
+    }
+    let version = label(&v["version"]);
+    if version.is_empty() { Some(title) } else { Some(format!("{title} ({version})").chars().take(512).collect()) }
+}
+
 fn row(kind: &str, v: &Value) -> Option<Value> {
     let id = if kind == "playlist" {
         format!("playlist:{}:{}", number(&v["uid"])?, number(&v["kind"])?)
     } else {
         format!("{kind}:{}", number(&v["id"])?)
     };
-    let mut title = label(&v[if kind == "artist" { "name" } else { "title" }]);
-    if title.is_empty() {
-        return None;
-    }
-    let version = label(&v["version"]);
-    if !version.is_empty() {
-        title = format!("{title} ({version})").chars().take(512).collect();
-    }
+    let title = item_title(kind, v)?;
     let mut names: Vec<_> = array(&v["artists"]).iter().map(|a| label(&a["name"])).collect();
     names.extend(array(&v["genres"]).iter().take(3).map(label));
     if let Some(year) = v["year"].as_u64() {
@@ -416,6 +451,11 @@ fn resume(state: &Value, result: &Value) -> Reply {
         if result["start"] == "library-albums" {
             descriptor["tabs"].as_array_mut().unwrap().swap(0, 1);
         }
+        for capability in ["collection_search", "artist_release"] {
+            if state[capability] == true {
+                descriptor[capability] = json!(true);
+            }
+        }
         return Ok(descriptor);
     }
     if op.starts_with("audio:") {
@@ -438,6 +478,9 @@ fn resume(state: &Value, result: &Value) -> Reply {
             Err(_) => return Err("Unexpected Yandex Music account response.".into()),
         };
         return Ok(json!({"message":message}));
+    }
+    if op == "release" && result["status"] == 404 {
+        return discovery::release(state, &Value::Null);
     }
     let page = state["page"].as_u64().unwrap_or_default().min(u32::MAX as u64);
     let arg = state["arg"].as_str().unwrap_or_default();
@@ -481,8 +524,14 @@ fn resume(state: &Value, result: &Value) -> Reply {
             .collect();
         return grid(items, rows.len() == 18, page);
     }
+    if op == "all" {
+        return discovery::mixed(v, arg);
+    }
+    if op == "release" {
+        return discovery::release(state, v);
+    }
     if op == "overview" {
-        return overview(v, arg, state);
+        return discovery::overview(v, arg, state);
     }
     if op == "profile" {
         let artist = &v["artist"];
@@ -581,44 +630,6 @@ fn search_page(state: &Value, kind: &str, items: Vec<Value>, more: bool, page: u
         reply["selected_category"] = json!(format!("{kind}:"));
     }
     Ok(reply)
-}
-
-fn overview(v: &Value, arg: &str, state: &Value) -> Reply {
-    let artist = row("artist", &v["artist"]).filter(|a| a["id"] == arg).ok_or("Artist unavailable")?;
-    let mut heading = json!({"title":artist["title"]});
-    for key in ["subtitle", "artwork"] {
-        if artist[key].is_string() {
-            heading[key] = artist[key].clone();
-        }
-    }
-    let links = [
-        ("songs", "All tracks"),
-        ("records", "Albums"),
-        ("appearances", "Also appears on"),
-        ("artists", "Similar artists"),
-    ]
-    .map(|(kind, title)| json!({"id":arg.replace("artist:",&format!("{kind}:")),"title":title}));
-    let mut items = Vec::new();
-    let mut sections = Vec::new();
-    for (field, kind, title, layout) in
-        [("popularTracks", "track", "Popular tracks", "rows"), ("albums", "album", "Albums", "grid")]
-    {
-        let start = items.len();
-        items.extend(array(&v[field]).iter().filter_map(|v| row(kind, v)).take(10));
-        if items.len() > start {
-            sections.push(json!({"start":start,"title":title,"layout":layout}));
-        }
-    }
-    let mut page = json!({"items":items,"heading":heading,"links":links,"sections":sections});
-    if state["subject"] == true {
-        let mut subject = artist;
-        subject["open"] = json!(false);
-        if state["item_actions"] == true {
-            subject["actions"] = library::actions(&subject);
-        }
-        page["subject"] = subject;
-    }
-    Ok(page)
 }
 
 export!(handle);

@@ -649,7 +649,7 @@ fn modern_navigation_keeps_search_and_artist_links_out_of_results() {
     assert!(page["heading"]["artwork"].is_string());
     assert_eq!(page["sections"][1]["start"], 1);
     assert_eq!(page["links"][0]["id"], "songs:4");
-    assert_eq!(page["links"][0]["title"], "Все треки");
+    assert_eq!(page["links"][0]["title"], "Популярные треки");
     let list = detail("songs:4", 0).unwrap();
     assert_eq!(response(list, json!({"tracks":[song(9)],"pager":{"total":1}}))["items"][0]["id"], "track:9");
 }
@@ -735,4 +735,149 @@ fn guest_and_expired_collection_requests_use_the_host_sign_in_prompt() {
         assert_eq!(continuation(&req, json!({"status":401}), Value::Null).unwrap_err(), SIGN_IN);
         assert_ne!(continuation(&req, json!({"status":403}), Value::Null).unwrap_err(), SIGN_IN);
     }
+}
+
+#[test]
+fn discovery_capabilities_are_negotiated() {
+    for supported in [false, true] {
+        let req = call("describe", json!({"collection_search":supported,"artist_release":supported})).unwrap();
+        let desc = continuation(&req, json!({}), Value::Null).unwrap();
+        for key in ["collection_search", "artist_release"] {
+            assert_eq!(desc.get(key), supported.then_some(&Value::Bool(true)));
+        }
+    }
+}
+
+#[test]
+fn mixed_search_features_exact_artist_once_and_opens_typed_pages() {
+    let req = call("search", json!({"locale":"ru","links":true,"categories":true,"query":"rain: &"})).unwrap();
+    assert_eq!(req["$call"]["params"]["path"], "/search?type=all&text=rain%3A%20%26&page=0&page-size=24");
+    let page = api(
+        &req,
+        json!({
+            "best":{"type":"artist"},
+            "artists":{"results":[{"name":"Rain: &","id":4},{"name":"More","id":5}]},
+            "tracks":{"results":[song(9)]},
+            "albums":{"results":[{"id":7,"title":"Sky"}]},
+            "playlists":{"results":[{"uid":42,"kind":6,"title":"Cloud"}]}
+        }),
+    )
+    .unwrap();
+    assert!(page.get("categories").is_none());
+    assert_eq!(page["items"][0]["id"], "artist:4");
+    assert_eq!(page["items"][3]["id"], "artist:5");
+    assert_eq!(page["sections"][0]["layout"], "rows");
+    assert_eq!(page["sections"][3]["layout"], "grid");
+    assert_eq!(page["sections"][4]["start"], 4);
+    assert_eq!(page["links"][0]["title"], "Треки");
+    let all = call("detail", json!({"id":page["links"][0]["id"],"cursor":"1"})).unwrap();
+    assert_eq!(all["$call"]["params"]["path"], "/search?type=track&text=rain%3A%20%26&page=1&page-size=24");
+    let empty = api(&req, json!({})).unwrap();
+    assert_eq!(empty["items"], json!([]));
+    assert_eq!(empty["sections"], json!([]));
+}
+
+#[test]
+fn collection_skips_empty_shelves_and_pages_tracks_in_order() {
+    let req = call("search", json!({"query":"collection:","links":true,"locale":"en","cursor":"3"})).unwrap();
+    let account = json!({"account":{"uid":42}});
+    let likes = api(&req, account.clone()).unwrap();
+    let next = api(&likes, json!([])).unwrap();
+    let ids = api(&next, account.clone()).unwrap();
+    let tracks = (1..=61).map(|id| json!({"id":id})).collect::<Vec<_>>();
+    let data = json!({"library":{"uid":42,"tracks":tracks}});
+    let meta = api(&ids, data.clone()).unwrap();
+    let first = api(&meta, json!((1..=60).rev().map(song).collect::<Vec<_>>())).unwrap();
+    assert_eq!(first["items"][0]["id"], "track:1");
+    assert_eq!(first["items"][59]["id"], "track:60");
+    assert_eq!(first["sections"][0]["title"], "Tracks");
+    let req = call("search", json!({"query":"collection:","links":true,"locale":"en","cursor":first["next_cursor"]}))
+        .unwrap();
+    let meta = api(&api(&req, account).unwrap(), data).unwrap();
+    let last = api(&meta, json!([song(61)])).unwrap();
+    assert_eq!(last["items"][0]["id"], "track:61");
+    assert!(last["next_cursor"].is_null());
+}
+
+#[test]
+fn profile_includes_requested_release_and_keeps_section_offsets() {
+    let req = call("detail", json!({"id":"artist:4:album:8","subject":true,"links":true,"locale":"ru"})).unwrap();
+    let release = api(
+        &req,
+        json!({"artist":{"id":4,"name":"Rain"},"albums":[{"id":7,"title":"Sea"}],
+        "alsoAlbums":[{"id":9,"title":"Sky"}],"similarArtists":[{"id":5,"name":"Wind"}]}),
+    )
+    .unwrap();
+    assert_eq!(release["$call"]["params"]["path"], "/albums/8");
+    let page = api(&release, json!({"id":8,"title":"Ice","artists":[{"id":4}]})).unwrap();
+    assert_eq!(page["subject"]["id"], "artist:4:album:8");
+    assert_eq!(page["items"][0]["id"], "album:8");
+    assert_eq!(page["sections"][1]["start"], 2);
+    assert_eq!(page["sections"][2]["start"], 3);
+    for i in 0..3 {
+        assert_eq!(page["sections"][i]["title"], page["links"][i]["title"]);
+    }
+}
+
+#[test]
+fn live_version_follows_playlist_id_through_resolution() {
+    let mut live = song(9);
+    live["version"] = json!("acoustic live");
+    let list = detail("playlist:42:1", 0).unwrap();
+    let page = api(&list, json!({"tracks":[{"id":9,"track":live}],"pager":{"total":1}})).unwrap();
+    let resolve = call("resolve", json!({"id":page["items"][0]["id"]})).unwrap();
+    let download = api(&resolve, json!([song(8), live])).unwrap();
+    assert_eq!(download["$call"]["params"]["path"], "/tracks/9/download-info");
+    assert_eq!(download["$call"]["state"]["stream"]["title"], "Sky (acoustic live)");
+    assert_eq!(page["items"][0]["title"], download["$call"]["state"]["stream"]["title"]);
+}
+
+#[test]
+fn search_uses_best_type_without_promoting_a_partial_artist() {
+    let req = call("search", json!({"locale":"en","links":true,"query":"rai"})).unwrap();
+    let data = json!({"best":{"type":"album"},"tracks":{"results":[song(9)]},
+        "artists":{"results":[{"name":"Rain","id":4}]},"albums":{"results":[{"title":"Sky","id":7}]}});
+    let page = api(&req, data.clone()).unwrap();
+    assert_eq!(page["items"][0]["id"], "album:7");
+    assert_eq!(page["sections"][2]["title"], "Artists");
+    assert_eq!(page["sections"][2]["layout"], "grid");
+    let typed = call("search", json!({"locale":"en","links":true,"categories":true,"query":"album:rai"})).unwrap();
+    let page = api(&typed, json!({"albums":{"total":1,"results":[{"title":"Sky","id":7}]}})).unwrap();
+    assert!(page.get("categories").is_none());
+    let long = call("search", json!({"locale":"en","links":true,"query":"я".repeat(256)})).unwrap();
+    assert_eq!(api(&long, data).unwrap()["links"], json!([]));
+}
+
+#[test]
+fn collection_returns_private_items_without_browse_navigation() {
+    let req =
+        call("search", json!({"query":"collection:","links":true,"locale":"ru","cursor":"2","item_actions":true}))
+            .unwrap();
+    let lists = api(&req, json!({"account":{"uid":42}})).unwrap();
+    let page = api(&lists, json!([{"uid":42,"kind":8,"title":"Sky","visibility":"private"}])).unwrap();
+    assert_eq!(page["items"][0]["id"], "personal:42:8");
+    assert_eq!(page["items"][0]["actions"], json!([]));
+    assert_eq!(page["sections"][0]["title"], "Мои плейлисты");
+    assert!(page.get("links").is_none());
+    assert_eq!(page["next_cursor"], "3");
+}
+
+#[test]
+fn artist_keeps_likes_and_falls_back_when_release_is_unavailable() {
+    let req = call(
+        "detail",
+        json!({"id":"artist:4:album:8","subject":true,"links":true,"locale":"en",
+        "likes":true,"item_actions":true}),
+    )
+    .unwrap();
+    let release = api(&req, json!({"artist":{"id":4,"name":"Rain"}})).unwrap();
+    let absent = continuation(&release, json!({"status":404}), Value::Null).unwrap();
+    let membership = api(&absent, json!({"account":{"uid":42}})).unwrap();
+    let page = api(&membership, json!([{"artist":{"id":4}}])).unwrap();
+    assert_eq!(page["subject"]["liked"], true);
+    assert_eq!(page["items"], json!([]));
+    assert_eq!(page["links"], json!([]));
+    let present = api(&req, json!({"artist":{"id":4,"name":"Rain"},"alsoAlbums":[{"id":8,"title":"Snow"}]})).unwrap();
+    assert_eq!(present["$call"]["state"]["op"], "likes");
+    assert_eq!(present["$call"]["state"]["page"]["links"][0]["id"], "appearances:4");
 }
