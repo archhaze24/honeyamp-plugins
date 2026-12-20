@@ -38,7 +38,7 @@ fn locale_survives_continuations_without_translating_catalog_titles() {
     assert_eq!(page["items"][0]["title"], "Моя волна");
     assert!(page.get("tabs").is_none());
     assert_eq!(page["items"][1]["title"], "Radio");
-    assert_eq!(page["items"][1]["subtitle"], "24 трека");
+    assert!(page["items"][1]["subtitle"].is_null());
     assert_eq!(page["sections"][1]["title"], "Любимые альбомы");
 }
 
@@ -880,4 +880,113 @@ fn artist_keeps_likes_and_falls_back_when_release_is_unavailable() {
     let present = api(&req, json!({"artist":{"id":4,"name":"Rain"},"alsoAlbums":[{"id":8,"title":"Snow"}]})).unwrap();
     assert_eq!(present["$call"]["state"]["op"], "likes");
     assert_eq!(present["$call"]["state"]["page"]["links"][0]["id"], "appearances:4");
+}
+
+#[test]
+fn liked_tracks_carry_queue_metadata_for_capable_players() {
+    let request = call("browse", json!({"tab":"library-tracks","queue_metadata":true})).unwrap();
+    let likes = api(&request, json!({"account":{"uid":42}})).unwrap();
+    let ids = (1..=61).map(|id| json!({"id":id})).collect::<Vec<_>>();
+    let tracks = api(&likes, json!({"library":{"uid":42,"tracks":ids}})).unwrap();
+    let page = api(&tracks, json!((1..=60).map(song).collect::<Vec<_>>())).unwrap();
+    assert_eq!(array(&page["items"]).len(), 60);
+    assert_eq!(page["items"][59]["queue_metadata"]["album"], "Sea");
+    assert!(page["items"][0]["queue_metadata"].get("url").is_none());
+    assert!(page["next_cursor"].is_string());
+}
+
+#[test]
+fn cache_only_collection_reads_when_supported() {
+    let request = call("browse", json!({"tab":"library-tracks","cache_reads":true})).unwrap();
+    assert_eq!(request["$call"]["params"]["cache_read"], true);
+    let likes = api(&request, json!({"account":{"uid":42}})).unwrap();
+    assert_eq!(likes["$call"]["params"]["cache_read"], true);
+    let tracks = api(&likes, json!({"library":{"uid":42,"tracks":[{"id":9}]}})).unwrap();
+    assert!(tracks["$call"]["params"]["cache_read"].is_null());
+    let legacy = call("browse", json!({"tab":"library-tracks"})).unwrap();
+    assert!(legacy["$call"]["params"]["cache_read"].is_null());
+}
+
+#[test]
+fn modern_home_uses_full_shelves_and_localized_history_slot() {
+    let request =
+        call("browse", json!({"tab":"home","locale":"ru","explicit":true,"links":true,"liked_sections":true})).unwrap();
+    let albums = api(&request, json!({"account":{"uid":42}})).unwrap();
+    let releases = (1..=21)
+        .map(|id| json!({"album":{"id":id,"title":"Sky","year":2024,"trackCount":10,"artists":[{"name":"Sun"}]}}))
+        .collect::<Vec<_>>();
+    let artists = api(&albums, json!(releases)).unwrap();
+    let own =
+        api(&artists, json!([{"artist":{"id":1,"name":"Sun","genres":["numetal","rusrap","new_sound"]}}])).unwrap();
+    let tracks = api(&own, json!([{"uid":42,"kind":9,"title":"Mix"}])).unwrap();
+    let meta = api(&tracks, json!({"library":{"uid":42,"tracks":[{"id":9}]}})).unwrap();
+    let page = api(&meta, json!([song(9)])).unwrap();
+    assert_eq!(page["recent_title"], "Недавно прослушано");
+    assert_eq!(page["prefetch_albums"], true);
+    assert_eq!(page["sections"][0]["start"], 0);
+    assert_eq!(page["sections"][1]["start"], 1);
+    assert_eq!(page["items"][0]["kind"], "station");
+    assert_eq!(page["sections"][2]["start"], 21);
+    assert_eq!(page["sections"][2]["liked_collection"], true);
+    assert_eq!(page["sections"][3]["title"], "Мои плейлисты");
+    assert_eq!(page["sections"][4]["title"], "Недавно понравившиеся треки");
+    assert_eq!(page["items"][1]["subtitle"], "Sun");
+    assert_eq!(page["items"][21]["subtitle"], "Ню-метал · Русский рэп · New sound");
+    assert_eq!(page["items"][23]["id"], "track:9");
+    assert_eq!(page["links"][3]["id"], "tab:library-tracks");
+    assert_eq!(genres::title("numetal", false), "Nu Metal");
+}
+
+#[test]
+fn track_profile_keeps_the_subject_when_similar_tracks_fail() {
+    let req = call(
+        "detail",
+        json!({"id":"track:9","locale":"ru","links":true,"subject":true,"item_actions":true,"explicit":true}),
+    )
+    .unwrap();
+    let mut t = song(9);
+    t["contentWarning"] = json!("explicit");
+    t["coverUri"] = json!("avatars.yandex.net/get-music-content/42/song/%%");
+    let similar = api(&req, json!([t])).unwrap();
+    let partial = continuation(&similar, json!({"status":404}), Value::Null).unwrap();
+    assert_eq!(partial["heading"]["title"], "Sky");
+    assert!(partial["heading"]["artwork"].is_string());
+    assert_eq!(partial["subject"]["explicit"], true);
+    assert_eq!(partial["subject"]["actions"], json!(["like"]));
+    assert_eq!(partial["items"][0]["id"], "artist:4");
+    assert_eq!(partial["items"][1]["id"], "album:7");
+    let page = api(&similar, json!({"similarTracks":[{"id":8,"title":"Sky","explicit":true}]})).unwrap();
+    assert_eq!(page["sections"][2]["title"], "Похожие треки");
+    assert_eq!(page["items"][2]["explicit"], true);
+    let old = call("detail", json!({"id":"track:9","locale":"en","links":true,"subject":true})).unwrap();
+    let legacy = api(&old, json!([t])).unwrap();
+    assert!(legacy["items"][0].get("explicit").is_none());
+}
+
+#[test]
+fn album_details_keep_release_year_and_track_count() {
+    let req =
+        call("detail", json!({"id":"album:7","locale":"ru","explicit":true,"subject":true,"links":true})).unwrap();
+    let page = api(
+        &req,
+        json!({"title":"Sun","year":2024,"artists":[{"name":"Rain"}],"pager":{"total":24},"volumes":[[song(9)]]}),
+    )
+    .unwrap();
+    assert_eq!(page["heading"]["subtitle"], "Rain · 2024 · 24 трека");
+}
+
+#[test]
+fn liked_albums_use_server_pages_and_compact_membership() {
+    let request = call("browse", json!({"tab":"library-albums","locale":"en","explicit":true,"cursor":"1"})).unwrap();
+    let data = json!({"account":{"uid":42}});
+    let albums = api(&request, data.clone()).unwrap();
+    assert_eq!(albums["$call"]["params"]["path"], "/users/42/likes/albums?rich=true&page=1&page-size=20");
+    let page = api(&albums, json!([{"album":{"id":21,"title":"Sky"}}])).unwrap();
+    assert_eq!(page["items"][0]["id"], "album:21");
+    assert!(page["next_cursor"].is_null());
+    assert_eq!(page["prefetch_albums"], true);
+    let account = honeyamp_yandex_music::Account::parse(&data).unwrap();
+    let albums = honeyamp_yandex_music::Shelf::Albums;
+    assert_eq!(account.request(albums)["params"]["path"], "/users/42/likes/albums");
+    assert_eq!(account.page(albums, &json!([{"id":21}]), 0).unwrap().items, vec![Some("album:21".into())]);
 }

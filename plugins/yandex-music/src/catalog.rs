@@ -22,6 +22,8 @@ struct Item {
     duration_ms: Option<u64>,
     year: Option<u64>,
     available: Option<bool>,
+    content_warning: Option<String>,
+    explicit: Option<bool>,
     uid: Option<Value>,
     kind: Option<Value>,
     track_count: Option<u64>,
@@ -54,6 +56,10 @@ struct Entry {
 
 #[derive(Deserialize, Serialize)]
 struct Page<T> {
+    artists: Option<Vec<Artist>>,
+    #[serde(rename = "coverUri")]
+    cover_uri: Option<String>,
+    year: Option<u64>,
     title: Option<String>,
     pager: Option<Value>,
     tracks: Option<Vec<Option<T>>>,
@@ -77,6 +83,8 @@ struct Song {
     duration_ms: Option<u64>,
     cover_uri: Option<String>,
     available: Option<bool>,
+    content_warning: Option<String>,
+    explicit: Option<bool>,
 }
 
 fn select<T: serde::de::DeserializeOwned + Serialize>(text: &str) -> serde_json::Result<Value> {

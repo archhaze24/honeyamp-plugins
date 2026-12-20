@@ -135,38 +135,38 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
         "library:account" => {
             let account = Account::parse(&data).map_err(message)?;
             let tab = state["tab"].as_str().ok_or("Missing tab")?;
-            call(
-                account.request(shelf(tab)?),
-                json!({"op":"library:page","uid":account.uid(),"tab":tab,"page":state["page"]}),
-            )
+            let shelf = shelf(tab)?;
+            // Rich likes for an entire collection can exceed the broker response limit.
+            let request = if shelf == Shelf::Albums {
+                let index = state["page"].as_u64().ok_or("Missing page")?;
+                let size = page_size(state);
+                let path = format!("/users/{}/likes/albums?rich=true&page={index}&page-size={size}", account.uid());
+                json!({"method":"account.request","params":{"path":path}})
+            } else {
+                account.request(shelf)
+            };
+            call(request, json!({"op":"library:page","uid":account.uid(),"tab":tab,"page":state["page"]}))
         }
-        "library:home" => {
-            let mut rows = vec![json!({"id":"wave","title":"My Wave","kind":"station","play":true,
-                "open":false,"radio_cursor":"start:wave"})];
-            let mut sections = vec![json!({"title":"Radio","layout":"rows","start":0})];
-            let playlists = page(&json!({"tab":"library-owned","page":0,"uid":state["uid"]}), &data)?;
-            for (title, items, liked) in
-                [("Liked albums", &state["albums"], true), ("My playlists", &playlists["items"], false)]
-            {
-                if !array(items).is_empty() {
-                    let mut section = json!({"title":title,"layout":"grid","start":rows.len()});
-                    if liked && state["liked_sections"] == true {
-                        section["liked_collection"] = json!(true);
-                    }
-                    sections.push(section);
-                    rows.extend(array(items).iter().take(8).cloned());
-                }
-            }
-            Ok(json!({"items":rows,"sections":sections}))
+        "library:page" => {
+            let reply = page(state, &data)?;
+            if state["tab"] == "home" || state["home"].is_object() { home(state, reply) } else { Ok(reply) }
         }
-        "library:page" => page(state, &data),
         "library:tracks" => {
             let items = array(&state["ids"])
                 .iter()
                 .enumerate()
                 .map(|(i, id)| {
                     playback::find(&data, id)
-                        .and_then(|t| row("track", t))
+                        .and_then(|t| {
+                            let mut item = row("track", t)?;
+                            if state["queue_metadata"] == true
+                                && state["collection"].is_null()
+                                && let Some(meta) = playback::stream(t)
+                            {
+                                item["queue_metadata"] = meta;
+                            }
+                            Some(item)
+                        })
                         .map(|mut item| {
                             item["liked"] = json!(true);
                             item
@@ -174,7 +174,8 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
                         .unwrap_or_else(|| missing(i))
                 })
                 .collect();
-            finish(items, state["more"] == true, state["page"].as_u64().unwrap_or_default())
+            let reply = finish(items, state["more"] == true, state["page"].as_u64().unwrap_or_default())?;
+            if state["home"].is_object() { home(state, reply) } else { Ok(reply) }
         }
         _ => Err("Unknown library request".into()),
     }
@@ -184,15 +185,29 @@ fn missing(i: usize) -> Value {
     json!({"id":format!("missing:{i}"),"kind":"track","title":"Unavailable"})
 }
 
+fn page_size(state: &Value) -> usize {
+    if state["collection"].is_number()
+        || (state["queue_metadata"] == true && state["tab"] == "library-tracks" && state["home"].is_null())
+    {
+        60
+    } else {
+        20
+    }
+}
+
 fn page(state: &Value, data: &Value) -> Reply {
     let account = Account::parse(&json!({"account":{"uid":state["uid"]}})).map_err(message)?;
     let tab = state["tab"].as_str().ok_or("Missing tab")?;
     let shelf = shelf(tab)?;
     let index = state["page"].as_u64().ok_or("Missing page")?;
-    let size = if state["collection"].is_number() { 60 } else { 20 };
-    let offset = usize::try_from(index).ok().and_then(|n| n.checked_mul(size)).ok_or("Invalid cursor")?;
+    let size = page_size(state);
+    let offset = if shelf == Shelf::Albums {
+        0
+    } else {
+        usize::try_from(index).ok().and_then(|n| n.checked_mul(size)).ok_or("Invalid cursor")?
+    };
     let page = account.page_with_size(shelf, data, offset, size).map_err(message)?;
-    let more = page.next.is_some();
+    let more = page.next.is_some() || (shelf == Shelf::Albums && page.items.len() == size);
     if shelf == Shelf::Tracks {
         let ids = page.items.iter().flatten().filter_map(|s| s.strip_prefix("track:")).collect::<Vec<_>>();
         if ids.is_empty() {
@@ -228,16 +243,67 @@ fn page(state: &Value, data: &Value) -> Reply {
             Some(item)
         })
         .collect::<Vec<_>>();
-    if tab == "home" {
-        return call(
-            account.request(Shelf::Owned),
-            json!({"op":"library:home","uid":account.uid(),
-            "albums":items.into_iter().take(8).collect::<Vec<_>>()}),
-        );
-    }
     let mut page = grid(items, more, index)?;
+    if tab == "library-albums" && state["explicit"] == true && state["collection"].is_null() {
+        page["prefetch_albums"] = json!(true);
+    }
     if shelf == Shelf::Owned && state["links"] == true && state["collection"].is_null() {
         page["links"] = json!([{"id":"tab:library-playlists","title":"Liked playlists"}]);
     }
     Ok(page)
+}
+
+// Use one account lookup for the whole page. The host can insert local history after Radio.
+fn home(state: &Value, mut reply: Value) -> Reply {
+    let modern = state["explicit"] == true;
+    let tab = state["tab"].as_str().ok_or("Missing tab")?;
+    let (title, next) = match tab {
+        "home" => ("Liked albums", if modern { "library-artists" } else { "library-owned" }),
+        "library-artists" => ("Liked artists", "library-owned"),
+        "library-owned" => ("My playlists", if modern { "library-tracks" } else { "" }),
+        "library-tracks" => ("Recently liked tracks", ""),
+        _ => return Err("Unknown home section".into()),
+    };
+    if reply["$call"].is_object() {
+        let pending = &mut reply["$call"]["state"];
+        for key in ["tab", "uid", "home"] {
+            pending[key] = state[key].clone();
+        }
+        return Ok(reply);
+    }
+    let mut page = if tab == "home" {
+        json!({"items":[{"id":"wave","title":"My Wave","kind":"station","play":true,
+            "artwork":"https://avatars.yandex.net/get-music-misc/70850/img.5ec4fb88d7b1560bc894e184/400x400",
+            "open":false,"radio_cursor":"start:wave"}],
+            "sections":[{"title":"Radio","layout":"rows","start":0}]})
+    } else {
+        state["home"].clone()
+    };
+    let rows = array(&reply["items"]);
+    if !rows.is_empty() {
+        let layout = if tab == "library-tracks" { "rows" } else { "grid" };
+        let mut section = json!({"title":title,"layout":layout,"start":array(&page["items"]).len()});
+        if tab != "library-owned" && state["liked_sections"] == true {
+            section["liked_collection"] = json!(true);
+        }
+        page["sections"].as_array_mut().ok_or("Missing sections")?.push(section);
+        page["items"].as_array_mut().ok_or("Missing items")?.extend_from_slice(rows);
+        if modern && state["links"] == true {
+            let target = if tab == "home" { "library-albums" } else { tab };
+            let links = page.as_object_mut().unwrap().entry("links").or_insert_with(|| json!([]));
+            links.as_array_mut().unwrap().push(json!({"title":title,"id":format!("tab:{target}")}));
+        }
+    }
+    if next.is_empty() {
+        if modern {
+            page["recent_title"] = json!("Recently played");
+            page["prefetch_albums"] = json!(true);
+        }
+        return Ok(page);
+    }
+    let account = Account::parse(&json!({"account":{"uid":state["uid"]}})).map_err(message)?;
+    call(
+        account.request(shelf(next)?),
+        json!({"op":"library:page","uid":account.uid(),"tab":next,"page":0,"home":page}),
+    )
 }

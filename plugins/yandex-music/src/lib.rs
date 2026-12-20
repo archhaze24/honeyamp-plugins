@@ -72,7 +72,7 @@ impl Account {
     pub fn request(&self, shelf: Shelf) -> Value {
         let suffix = match shelf {
             Shelf::Tracks => "likes/tracks",
-            Shelf::Albums => "likes/albums?rich=true",
+            Shelf::Albums => "likes/albums",
             Shelf::Artists => "likes/artists?with-timestamps=true",
             Shelf::Playlists => "likes/playlists",
             Shelf::Owned => "playlists/list",
@@ -109,7 +109,7 @@ impl Account {
     fn item(&self, shelf: Shelf, row: &Value) -> Result<String> {
         Ok(match shelf {
             Shelf::Tracks => format!("track:{}", id(&row["id"])?),
-            Shelf::Albums => format!("album:{}", id(&row["album"]["id"])?),
+            Shelf::Albums => format!("album:{}", id(&row.get("album").unwrap_or(row)["id"])?),
             Shelf::Artists => format!("artist:{}", id(&row.get("artist").unwrap_or(row)["id"])?),
             Shelf::Owned | Shelf::Playlists => {
                 let list = if shelf == Shelf::Owned { row } else { row.get("playlist").unwrap_or(row) };

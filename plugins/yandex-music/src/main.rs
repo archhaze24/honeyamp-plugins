@@ -5,6 +5,7 @@ use std::fmt::Write;
 mod cache;
 mod catalog;
 mod discovery;
+mod genres;
 mod library;
 mod likes;
 mod locale;
@@ -17,6 +18,28 @@ const SIZE: u64 = 24;
 const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 
 fn handle(request: Request) -> Reply {
+    let flags = if request.method == "resume" { &request.params["state"] } else { &request.params["params"] };
+    let cache_reads = flags["cache_reads"] == true;
+    let queue_metadata = flags["queue_metadata"] == true;
+    let mut reply = respond(request)?;
+    if queue_metadata && reply["$call"].is_object() {
+        reply["$call"]["state"]["queue_metadata"] = json!(true);
+    }
+    if cache_reads && let Some(call) = reply.get_mut("$call") {
+        call["state"]["cache_reads"] = json!(true);
+        if call["method"] == "account.request"
+            && call["params"]["method"].is_null()
+            && let Some(path) = call["params"]["path"].as_str()
+            && (path == "/account/status"
+                || path.starts_with("/users/") && (path.contains("/likes/") || path.ends_with("/playlists/list")))
+        {
+            call["params"]["cache_read"] = json!(true);
+        }
+    }
+    Ok(reply)
+}
+
+fn respond(request: Request) -> Reply {
     let resume = request.method == "resume";
     if resume && request.params["state"]["op"] == "likes" {
         return likes::resume(request.params);
@@ -36,6 +59,8 @@ fn handle(request: Request) -> Reply {
             _ => None,
         }
     };
+    let explicit = flags["explicit"] == true;
+    let subject = flags["subject"] == true;
     let item_actions = flags["item_actions"] == true;
     let action_labels = flags["action_labels"] == true && display == Some("ru");
     let likes = flags["likes"] == true && item_actions;
@@ -69,7 +94,13 @@ fn handle(request: Request) -> Reply {
     }
     if reply["$call"].is_object() {
         let state = &mut reply["$call"]["state"];
-        if liked_sections && (state["tab"] == "home" || state["op"] == "library:home") {
+        if explicit {
+            state["explicit"] = json!(true);
+            if subject && links && matches!(state["op"].as_str(), Some("info" | "record")) {
+                state["subject"] = json!(true);
+            }
+        }
+        if liked_sections && (state["tab"] == "home" || state["home"].is_object()) {
             state["liked_sections"] = json!(true);
         }
         if state["op"] == "describe" {
@@ -91,6 +122,9 @@ fn handle(request: Request) -> Reply {
         if categories && state["op"].as_str().is_some_and(|op| TYPES.contains(&op)) {
             state["categories"] = json!(true);
         }
+    }
+    if !reply["$call"].is_object() && reply["items"].is_array() {
+        locale::catalog(&mut reply, display == Some("ru"), explicit);
     }
     if !details {
         playback::strip_details(&mut reply);
@@ -151,6 +185,9 @@ fn dispatch(request: Request) -> Reply {
         if v["state"]["op"].as_str().is_some_and(|op| op.starts_with("wave:")) {
             return wave::resume(&v);
         }
+        if v["state"]["op"] == "related" && v["state"]["track_page"].is_object() {
+            return discovery::similar(&v["state"], &v["result"]);
+        }
         if let Some(reply) = cache::resume(&v) {
             return reply;
         }
@@ -187,7 +224,7 @@ fn dispatch(request: Request) -> Reply {
     match method {
         "describe" => Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"describe"}}})),
         "browse" if tab == "home" || tab.starts_with("library-") => library::browse(tab, page),
-        "detail" if id == "tab:library-playlists" => library::browse("library-playlists", page),
+        "detail" if id.starts_with("tab:library-") => library::browse(&id[4..], page),
         "browse" if tab == "picks" => cache::first(playlists("414787002", page)?, "picks", page),
         "browse" if matches!(tab, "albums" | "artists" | "chart" | "saved") && page == 0 => {
             Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"start"}}}))
@@ -353,14 +390,20 @@ fn row(kind: &str, v: &Value) -> Option<Value> {
     };
     let title = item_title(kind, v)?;
     let mut names: Vec<_> = array(&v["artists"]).iter().map(|a| label(&a["name"])).collect();
-    names.extend(array(&v["genres"]).iter().take(3).map(label));
-    if let Some(year) = v["year"].as_u64() {
+    if kind == "artist" {
+        names.extend(array(&v["genres"]).iter().take(3).map(label));
+    }
+    if kind != "album"
+        && let Some(year) = v["year"].as_u64()
+    {
         names.push(year.to_string());
     }
-    if let Some(count) = v["trackCount"].as_u64() {
+    if kind != "album"
+        && let Some(count) = v["trackCount"].as_u64()
+    {
         names.push(format!("{count} {}", if count == 1 { "track" } else { "tracks" }));
     }
-    if v["available"] == false {
+    if kind != "album" && v["available"] == false {
         names.insert(0, "Unavailable".into());
     }
     let mut item = link(&id, kind, &title, &names.join(" · ").chars().take(512).collect::<String>());
@@ -370,6 +413,9 @@ fn row(kind: &str, v: &Value) -> Option<Value> {
     }
     if let Some(ms) = v["durationMs"].as_u64() {
         item["duration_ms"] = json!(ms);
+    }
+    if kind == "track" && (v["contentWarning"] == "explicit" || v["explicit"] == true) {
+        item["explicit"] = json!(true);
     }
     if kind == "track" && v["available"] != false {
         item["play"] = json!(true);
@@ -559,6 +605,9 @@ fn resume(state: &Value, result: &Value) -> Reply {
         }
         let mut track = row("track", t).ok_or("Track unavailable")?;
         track["open"] = json!(false);
+        if state["subject"] == true {
+            return discovery::track_page(track, t, state);
+        }
         let mut items = vec![track, link(&arg.replace("track:", "related:"), "collection", "Similar tracks", "")];
         for kind in ["artist", "album"] {
             items.extend(array(&t[format!("{kind}s")]).iter().filter_map(|a| row(kind, a)).take(15));
@@ -620,7 +669,21 @@ fn resume(state: &Value, result: &Value) -> Reply {
         }
         items.push(item);
     }
-    search_page(state, kind, items, more, page)
+    let mut reply = search_page(state, kind, items, more, page)?;
+    if op == "record" && page == 0 && state["subject"] == true && !label(&v["title"]).is_empty() {
+        let mut heading = json!({"title":label(&v["title"])});
+        let mut parts = array(&v["artists"]).iter().map(|a| label(&a["name"])).collect::<Vec<_>>();
+        if let Some(year) = v["year"].as_u64() {
+            parts.push(year.to_string());
+        }
+        parts.push(locale::tracks(total, state["display"] == "ru"));
+        heading["subtitle"] = json!(parts.join(" · ").chars().take(512).collect::<String>());
+        if let Some(url) = artwork(v) {
+            heading["artwork"] = json!(url);
+        }
+        reply["heading"] = heading;
+    }
+    Ok(reply)
 }
 
 fn search_page(state: &Value, kind: &str, items: Vec<Value>, more: bool, page: u64) -> Reply {

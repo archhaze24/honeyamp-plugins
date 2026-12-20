@@ -110,3 +110,46 @@ fn profile_page(profile: &Value, extra: Option<(&str, Value)>) -> Reply {
     }
     Ok(page)
 }
+
+pub fn track_page(mut track: Value, data: &Value, state: &Value) -> Reply {
+    let mut groups = Sections::default();
+    for (field, kind, title) in [("artists", "artist", "Artists"), ("albums", "album", "Albums")] {
+        groups.push(title, "grid", "", array(&data[field]).iter().filter_map(|v| row(kind, v)).take(15));
+    }
+    let mut page = groups.page();
+    let mut heading = json!({"title":track["title"]});
+    for key in ["subtitle", "artwork"] {
+        if track[key].is_string() {
+            heading[key] = track[key].clone();
+        }
+    }
+    if state["item_actions"] == true {
+        track["actions"] = library::actions(&track);
+    }
+    let id = state["arg"].as_str().ok_or("Missing track")?.replace("track:", "related:");
+    page["heading"] = heading;
+    page["subject"] = track;
+    let mut request = detail(&id, 0)?;
+    request["$call"]["state"]["track_page"] = page;
+    Ok(request)
+}
+
+// Similar tracks are optional. A failed lookup must leave the track playable.
+pub fn similar(state: &Value, result: &Value) -> Reply {
+    let mut page = state["track_page"].clone();
+    if let Ok(related) = resume(state, result) {
+        let rows = array(&related["items"]);
+        if !rows.is_empty() {
+            let start = array(&page["items"]).len();
+            page["sections"]
+                .as_array_mut()
+                .ok_or("Missing sections")?
+                .push(json!({"title":"Similar tracks","start":start,"layout":"rows"}));
+            page["items"].as_array_mut().ok_or("Missing items")?.extend(rows.iter().take(10).cloned());
+            if rows.len() > 10 {
+                page["links"] = json!([{"id":state["arg"],"title":"Similar tracks"}]);
+            }
+        }
+    }
+    Ok(page)
+}

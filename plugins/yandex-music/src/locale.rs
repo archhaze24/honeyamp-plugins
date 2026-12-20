@@ -17,6 +17,9 @@ pub fn legacy(reply: &mut Value) {
 // Translate the display copy after the last continuation. Cache entries remain
 // language independent and catalog titles are never used as translation keys.
 pub fn russian(reply: &mut Value) {
+    if reply["recent_title"].is_string() {
+        reply["recent_title"] = json!("Недавно прослушано");
+    }
     if let Some(tabs) = reply.get_mut("tabs").and_then(Value::as_array_mut) {
         for tab in tabs {
             let name = match tab["id"].as_str().unwrap_or_default() {
@@ -39,6 +42,9 @@ pub fn russian(reply: &mut Value) {
                 Some("Artist") => "Исполнитель",
                 Some("Popular tracks") => "Популярные треки",
                 Some("Radio") => "Радио",
+                Some("Liked artists") => "Любимые исполнители",
+                Some("Recently liked tracks") => "Недавно понравившиеся треки",
+                Some("Similar tracks") => "Похожие треки",
                 Some("Liked albums") => "Любимые альбомы",
                 Some("My playlists") => "Мои плейлисты",
                 Some("Public playlists") => "Публичные плейлисты",
@@ -100,19 +106,52 @@ fn translate_item(item: &mut Value) {
         {
             *first = "Недоступно".into();
         }
-        if matches!(item["kind"].as_str(), Some("album" | "playlist"))
+        if item["kind"] == "playlist"
             && let Some(last) = parts.last_mut()
             && let Some((n, "track" | "tracks")) = last.split_once(' ')
             && let Ok(count) = n.parse::<u64>()
         {
-            let noun = match (count % 100, count % 10) {
-                (11..=14, _) => "треков",
-                (_, 1) => "трек",
-                (_, 2..=4) => "трека",
-                _ => "треков",
-            };
-            *last = format!("{count} {noun}");
+            *last = tracks(count, true);
         }
         item["subtitle"] = json!(parts.join(" · ").chars().take(512).collect::<String>());
+    }
+}
+
+pub fn tracks(count: u64, russian: bool) -> String {
+    let noun = if russian {
+        match (count % 100, count % 10) {
+            (11..=14, _) => "треков",
+            (_, 1) => "трек",
+            (_, 2..=4) => "трека",
+            _ => "треков",
+        }
+    } else if count == 1 {
+        "track"
+    } else {
+        "tracks"
+    };
+    format!("{count} {noun}")
+}
+
+pub fn catalog(page: &mut Value, russian: bool, explicit: bool) {
+    fn artist(row: &mut Value, russian: bool) {
+        if let Some(sub) = row["subtitle"].as_str() {
+            let names = sub.split(" · ").map(|s| genres::title(s, russian)).collect::<Vec<_>>();
+            row["subtitle"] = json!(names.join(" · ").chars().take(512).collect::<String>());
+        }
+    }
+    for item in page["items"].as_array_mut().into_iter().flatten() {
+        if item["kind"] == "artist" {
+            artist(item, russian);
+        }
+        if !explicit && let Some(fields) = item.as_object_mut() {
+            fields.remove("explicit");
+        }
+    }
+    if page["subject"]["kind"] == "artist" {
+        artist(&mut page["subject"], russian);
+    }
+    if page["heading"].is_object() && page["subject"]["kind"] != "track" && page["sections"].is_array() {
+        artist(&mut page["heading"], russian);
     }
 }

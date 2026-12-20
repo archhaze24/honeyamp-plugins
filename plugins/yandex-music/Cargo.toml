@@ -1,6 +1,6 @@
 [package]
 name = "honeyamp-yandex-music"
-version = "0.6.0-beta.15"
+version = "0.6.0-beta.16"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
