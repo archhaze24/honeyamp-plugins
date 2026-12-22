@@ -6,7 +6,7 @@
 //! again with the first credited artist alone for "A feat. B" (LRCLIB often lists only
 //! "A"). A record of a search matches when its title and artist agree, ignoring case,
 //! punctuation and Unicode variants (for the artist the first credited name is enough),
-//! and its duration is within two seconds. Of the matches, synced lyrics come first, then
+//! and its duration is within two seconds. Matches prefer Lyricsfile, then synced LRC, then
 //! the closest duration; the album only breaks ties, so a single released on a
 //! compilation still finds its lyrics.
 
@@ -75,6 +75,8 @@ struct Record {
     plain_lyrics: Option<String>,
     #[serde(default)]
     synced_lyrics: Option<String>,
+    #[serde(default)]
+    lyricsfile: Value,
 }
 
 impl Record {
@@ -126,24 +128,59 @@ fn same_artist(record: &str, track: &str) -> bool {
     normalize(record) == normalize(track) || normalize(primary_artist(record)) == normalize(primary_artist(track))
 }
 
-/// The best match for `query` of a search answer: synced lyrics first, then the closest
-/// duration, then the track's own album; of equals, the first in LRCLIB's order.
-fn best_of(records: Vec<Record>, query: &Query) -> Option<Found> {
-    let album = normalize(&query.album);
-    let mut best: Option<((bool, f64, bool), Found)> = None;
-    for record in records {
-        let Some(distance) = record.distance(query) else { continue };
-        let different_album = normalize(&record.album_name) != album;
-        let found = record.found();
-        let key = (!matches!(found, Found::Synced(_)), distance, different_album);
-        let better = best
-            .as_ref()
-            .is_none_or(|(kept, _)| key.0.cmp(&kept.0).then(key.1.total_cmp(&kept.1)).then(key.2.cmp(&kept.2)).is_lt());
-        if better {
-            best = Some((key, found));
+/// Keep the old response for hosts that only understand LRC. YAML decoding
+/// runs in the host, outside the Wasm instruction budget.
+struct Answer {
+    legacy: Found,
+    files: Vec<String>,
+}
+
+impl Answer {
+    fn reply(self) -> Value {
+        let mut reply = json!(self.legacy);
+        let mut files = self.files.into_iter();
+        if let Some(file) = files.next() {
+            reply["lyricsfile"] = Value::String(file);
+            if files.len() > 0 {
+                reply["alternatives"] = json!(files.collect::<Vec<_>>());
+            }
+        }
+        reply
+    }
+}
+
+impl Record {
+    fn take_file(&mut self) -> Option<String> {
+        match self.lyricsfile.take() {
+            Value::String(file) if !file.trim().is_empty() => Some(file),
+            _ => None,
         }
     }
-    best.map(|(_, found)| found)
+
+    fn exact(mut self) -> Answer {
+        let files = self.take_file().into_iter().collect();
+        Answer { legacy: self.found(), files }
+    }
+}
+
+/// Keep every matching document in duration and album order. The host can
+/// then choose a valid word-timed file even when the first one is broken.
+fn best_of(records: Vec<Record>, query: &Query) -> Option<Answer> {
+    let album = normalize(&query.album);
+    let mut matches: Vec<_> = records
+        .into_iter()
+        .filter_map(|record| {
+            let distance = record.distance(query)?;
+            Some((distance, normalize(&record.album_name) != album, record))
+        })
+        .collect();
+    matches.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    let files = matches.iter_mut().filter_map(|(_, _, record)| record.take_file()).collect();
+    let legacy = matches
+        .into_iter()
+        .map(|(_, _, record)| record.found())
+        .min_by_key(|found| !matches!(found, Found::Synced(_)))?;
+    Some(Answer { legacy, files })
 }
 
 #[derive(Deserialize, Serialize)]
@@ -196,17 +233,25 @@ impl State {
         }
         let found = match reply.status {
             200 => match self.step {
-                Step::Exact => serde_json::from_str::<Record>(&reply.text).ok().map(Record::found),
+                Step::Exact => serde_json::from_str::<Record>(&reply.text).ok().map(Record::exact),
                 _ => serde_json::from_str(&reply.text).ok().and_then(|records| best_of(records, &self.query)),
             },
             404 => None,
             status => return Err(format!("LRCLIB answered {status}")),
         };
-        match found {
-            Some(Found::Synced(text)) => return Ok(json!(Found::Synced(text))),
-            Some(Found::Instrumental) if matches!(self.step, Step::Exact) => return Ok(json!(Found::Instrumental)),
-            Some(found) if self.fallback == Found::Nothing => self.fallback = found,
-            _ => {}
+        if let Some(mut answer) = found {
+            if !answer.files.is_empty()
+                || matches!(answer.legacy, Found::Synced(_))
+                || (matches!(answer.legacy, Found::Instrumental) && matches!(self.step, Step::Exact))
+            {
+                if answer.legacy == Found::Nothing {
+                    answer.legacy = self.fallback;
+                }
+                return Ok(answer.reply());
+            }
+            if self.fallback == Found::Nothing {
+                self.fallback = answer.legacy;
+            }
         }
         self.step = match self.step {
             Step::Exact => Step::Search,
@@ -287,6 +332,47 @@ mod tests {
         })
     }
 
+    const FILE: &str = "version: '1.0'
+metadata: {title: Lanterns, artist: The Tin Foxes, language: en}
+lines:
+  - text: 'Glow on'
+    start_ms: 101
+    end_ms: 2600
+    words:
+      - {text: 'Glow ', start_ms: 101, end_ms: 1600}
+      - {text: 'on', start_ms: 1500}
+plain: |
+  [Verse]
+
+  Glow on
+";
+
+    #[test]
+    fn file_beats_legacy_and_survives_search_and_exact_lookup() {
+        let exact = lookup(json!(query())).unwrap();
+        let mut record: Value = serde_json::from_str(SYNCED).unwrap();
+        record["lyricsfile"] = json!(FILE);
+        let result = resume(&exact, 200, &record.to_string()).unwrap();
+        assert_eq!(result["lyricsfile"], FILE);
+        assert_eq!(result["kind"], "synced");
+        assert_eq!(result["text"], record["syncedLyrics"]);
+        let search = resume(&exact, 404, "").unwrap();
+        record["duration"] = json!(202);
+        let records = format!("[{SYNCED},{record}]");
+        assert_eq!(resume(&search, 200, &records).unwrap(), result);
+    }
+
+    #[test]
+    fn malformed_or_missing_files_keep_the_legacy_reply() {
+        let exact = lookup(json!(query())).unwrap();
+        for bad in [json!("invalid: ["), json!(null), json!(false), json!("")] {
+            let input = json!({"syncedLyrics":"[00:02] Old", "lyricsfile":bad});
+            let result = resume(&exact, 200, &input.to_string()).unwrap();
+            assert_eq!(result["text"], "[00:02] Old");
+            assert_eq!(result["kind"], "synced");
+        }
+    }
+
     #[test]
     fn exact_matches_and_server_errors_stop_the_lookup() {
         let exact = lookup(json!(query())).unwrap();
@@ -358,9 +444,10 @@ mod tests {
             duration: Some(duration),
             instrumental: false,
             plain_lyrics: None,
+            lyricsfile: Value::Null,
             synced_lyrics: Some(format!("[00:01.00] {lyrics}")),
         };
-        let pick = |records| best_of(records, &query());
+        let pick = |records| best_of(records, &query()).map(|answer| answer.legacy);
         assert_eq!(pick(vec![record("Quiet Water", 203.1, "Too long")]), None);
         let farther = record("Quiet Water", 202.5, "Farther");
         let closer = record("Singles", 201.4, "Closer");
