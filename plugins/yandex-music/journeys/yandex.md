@@ -914,4 +914,32 @@ Motion without a recording · Heart fills
 
 **Check** Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/yandex.rs#L116)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/yandex.rs#L126)
+
+### Y56
+
+**Copy an album or playlist**
+
+**Start** Online with playable tracks.
+
+**Event** Right-click a cover and choose Copy album as ZIP or Copy playlist as ZIP.
+
+**Response** The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.
+
+**Check** Check the count, order and tags. Escape discards the ZIP. The library stays unchanged.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L217)
+
+### Y57
+
+**Save an album or playlist**
+
+**Start** Online with a local music folder.
+
+**Event** Choose Save to local library on an album or playlist cover.
+
+**Response** The player saves MP3s and rescans. Playlists also appear in Local library.
+
+**Check** Check repeats and unavailable tracks. Cancel and save again. Existing files stay intact.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L369)

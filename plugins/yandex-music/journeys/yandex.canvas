@@ -60,7 +60,7 @@
       "x": 2525,
       "y": 4832,
       "width": 3082,
-      "height": 954,
+      "height": 1494,
       "label": "7   Playback"
     },
     {
@@ -618,7 +618,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Save to local library\n\nChoose Save to local library in the track menu.\n\n**Response** The player saves the tagged MP3 under Yandex Music in the selected folder and rescans.\n\n[[yandex#Y55|Y55]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/yandex.rs#L116)"
+      "text": "### Save to local library\n\nChoose Save to local library in the track menu.\n\n**Response** The player saves the tagged MP3 under Yandex Music in the selected folder and rescans.\n\n[[yandex#Y55|Y55]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/yandex.rs#L126)"
     },
     {
       "id": "Y48",
@@ -831,9 +831,45 @@
       "width": 1056,
       "height": 335,
       "text": "![A click removes a like and L restores it|542](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-like.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-like.gif)"
+    },
+    {
+      "id": "Y56",
+      "type": "text",
+      "x": 3840,
+      "y": 5940,
+      "width": 452,
+      "height": 358,
+      "color": "4",
+      "text": "### Copy an album or playlist\n\nRight-click a cover and choose Copy album as ZIP or Copy playlist as ZIP.\n\n**Response** The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.\n\n[[yandex#Y56|Y56]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L217)"
+    },
+    {
+      "id": "Y57",
+      "type": "text",
+      "x": 4480,
+      "y": 5940,
+      "width": 452,
+      "height": 358,
+      "color": "4",
+      "text": "### Save an album or playlist\n\nChoose Save to local library on an album or playlist cover.\n\n**Response** The player saves MP3s and rescans. Playlists also appear in Local library.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L369)"
     }
   ],
   "edges": [
+    {
+      "id": "e-Y54-Y56",
+      "fromNode": "Y54",
+      "fromSide": "bottom",
+      "toNode": "Y56",
+      "toSide": "top",
+      "label": "Whole collection"
+    },
+    {
+      "id": "e-Y55-Y57",
+      "fromNode": "Y55",
+      "fromSide": "bottom",
+      "toNode": "Y57",
+      "toSide": "top",
+      "label": "Whole collection"
+    },
     {
       "id": "yandex-enter",
       "fromNode": "yandex",

@@ -39,7 +39,7 @@
     },
     {
       "id": "yandex-area-7",
-      "box": [2525, 4832, 3082, 954],
+      "box": [2525, 4832, 3082, 1494],
       "group": "7   Playback"
     },
     {
@@ -923,7 +923,7 @@
       "response": "The player saves the tagged MP3 under Yandex Music in the selected folder and rescans.",
       "check": "Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/yandex.rs#L116"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/yandex.rs#L126"
     },
     {
       "id": "Y48",
@@ -1100,9 +1100,49 @@
       "id": "yandex-clip-svc-like",
       "box": [4480, 4347, 1056, 335],
       "clip": "svc-like.gif"
+    },
+    {
+      "id": "Y56",
+      "box": [3840, 5940, 452, 358],
+      "color": "4",
+      "title": "Copy an album or playlist",
+      "state": "Online with playable tracks.",
+      "trigger": "Right-click a cover and choose Copy album as ZIP or Copy playlist as ZIP.",
+      "response": "The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.",
+      "check": "Check the count, order and tags. Escape discards the ZIP. The library stays unchanged.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L217"
+    },
+    {
+      "id": "Y57",
+      "box": [4480, 5940, 452, 358],
+      "color": "4",
+      "title": "Save an album or playlist",
+      "state": "Online with a local music folder.",
+      "trigger": "Choose Save to local library on an album or playlist cover.",
+      "response": "The player saves MP3s and rescans. Playlists also appear in Local library.",
+      "check": "Check repeats and unavailable tracks. Cancel and save again. Existing files stay intact.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L369"
     }
   ],
   "edges": [
+    {
+      "id": "e-Y54-Y56",
+      "fromNode": "Y54",
+      "fromSide": "bottom",
+      "toNode": "Y56",
+      "toSide": "top",
+      "label": "Whole collection"
+    },
+    {
+      "id": "e-Y55-Y57",
+      "fromNode": "Y55",
+      "fromSide": "bottom",
+      "toNode": "Y57",
+      "toSide": "top",
+      "label": "Whole collection"
+    },
     {
       "id": "yandex-enter",
       "fromNode": "yandex",
