@@ -40,7 +40,7 @@ cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp-plugins --
 ```
 
 If you already run the latest honeyamp from `main`, open it. Otherwise follow the [player build instructions](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md)
-in the extracted player folder and launch honeyamp. You can skip music folder setup. Enable network access in Settings → Network.
+in the extracted player folder and launch honeyamp. You can skip music folder setup for streaming. Enable network access in Settings → Network.
 In Settings → Plugins → Installed, choose **Install from file…** and open the `.hamp` file you just built.
 
 - **First install:** Review network access and playback events. Enable the plugin if needed.
@@ -106,3 +106,13 @@ Run `:plugin honeyamp.yandex-music logout` to sign out. The player keeps your ap
   to an artist, album, track or playlist with numeric user and playlist IDs.
   Search for `playlists:414787002` to see public playlists by numeric user ID.
   For private playlists, use **My playlists**. Short links are unsupported.
+
+## Track files
+
+Right-click a track in the catalog or queue to [copy it or save it to your local library](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music).
+To add a destination, switch to **Local library**, choose **⋯ → Add music folder…**, then switch back to Yandex Music.
+See the [user journeys](journeys/yandex.md) and [Canvas map](journeys/yandex.canvas) for the full set of actions.
+
+## For Yandex
+
+If you have any concerns about this plugin, please email me and we'll work it out together. Please don't sue me 🙃
