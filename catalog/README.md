@@ -10,9 +10,14 @@ See [the player guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plu
 
 A release consists of `plugins.json`, its detached
 Ed25519 signature `plugins.json.sig` and the `.hamp` files under `packages/`.
-LRCLIB, Artist Pictures and Yandex Music use Wasm. Spotify runs native code as your user.
-Before building, bump the version in the changed plugin's `Cargo.toml` and `plugin.json`.
-Run `cargo check` from the repository root to refresh `Cargo.lock`. Commit the lockfile with the version change before starting a Spotify build.
+LRCLIB, Artist Pictures and Yandex Music use Wasm. Spotify, Last.fm, Gamepad and korg run native code as your user.
+Each native package needs four builds covering Linux x64, Windows x64, Intel Macs and Apple Silicon.
+Before building, bump the version in the changed plugin's `Cargo.toml` and `plugin.json` (`korg.json` for korg).
+Run `cargo check` from the repository root to refresh `Cargo.lock`. Commit the lockfile with the version change. Pushing that commit to `main` starts the builds. The catalog tool reuses published packages with unchanged versions and manifests.
+
+For Last.fm, Gamepad or korg, download all four artifacts from [Native plugin builds](https://github.com/archhaze24/honeyamp-plugins/actions/workflows/native.yml) for that commit.
+Extract each into a folder named after the artifact under `target/`, for example `target/native-x86_64-pc-windows-msvc/honeyamp-gamepad.exe`.
+The catalog tool bundles the executables and checks their platforms.
 
 For a Spotify update, open [Spotify builds](https://github.com/archhaze24/honeyamp-plugins/actions/workflows/spotify.yml)
 and select the successful run for the commit with your new version. Download its four artifacts
@@ -29,11 +34,10 @@ cargo run --locked -p honeyamp-spotify --example spotify-pack -- personal \
   target/honeyamp.spotify-0.5.0.hamp
 ```
 
-For other updates, omit this step. If the package is absent from the build directory,
-the catalog tool reuses the published Spotify package with the same version and manifest.
-If the tool reports a manifest or client ID error, compare the package in `target/` (or `catalog/packages/` if absent) with `plugins/spotify/plugin.json`. Rebuild with `personal` if they differ or the package includes a client ID.
+Skip this step when the Spotify version is unchanged.
+If `honeyamp-catalog` reports a manifest or client ID error, compare the package in `target/` (or `catalog/packages/` if absent) with `plugins/spotify/plugin.json`. Rebuild with `personal` if they differ or the package includes a client ID.
 
-After [building the modules](../README.md#build-and-test), run this command from
+After [building any changed Wasm modules](../README.md#build-and-test), run this command from
 the repository root to stage a new revision in an unused directory. Replace `3` with a number higher than the published revision.
 
 ```sh
@@ -56,6 +60,6 @@ cargo run --locked -p honeyamp-catalog -- verify target/staging/catalog "$PUBLIC
 ```
 
 This checks the signature, expiration time, download URLs, package IDs, versions, sizes and
-SHA-256 hashes. It reads local files only. Compare the revision with `catalog/plugins.json` on `origin/main` after fetching.
+SHA-256 hashes. It reads local files only. Compare the revision with `catalog/plugins.json` on `origin/main` after fetching. If it changed, rebuild from the latest catalog and sign the new revision.
 
 Refresh and sign the index before it expires, even when the plugins are unchanged. Each index is valid for 30 days.

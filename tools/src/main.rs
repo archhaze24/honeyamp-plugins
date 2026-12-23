@@ -14,11 +14,19 @@ const PACKAGES: &str = "https://raw.githubusercontent.com/archhaze24/honeyamp-pl
 const LIFETIME: u64 = 30 * 24 * 60 * 60;
 const SPOTIFY: &str = "honeyamp.spotify";
 const LASTFM: &str = "archhaze.lastfm";
+const GAMEPAD: &str = "honeyamp.gamepad";
+const KORG: &str = "korg";
 type Platform = (BinaryFormat, Architecture);
 const LINUX: Platform = (BinaryFormat::Elf, Architecture::X86_64);
 const MAC_INTEL: Platform = (BinaryFormat::MachO, Architecture::X86_64);
 const MAC_ARM: Platform = (BinaryFormat::MachO, Architecture::Aarch64);
 const WINDOWS: Platform = (BinaryFormat::Pe, Architecture::X86_64);
+const TARGETS: [(&str, Platform); 4] = [
+    ("x86_64-unknown-linux-gnu", LINUX),
+    ("x86_64-apple-darwin", MAC_INTEL),
+    ("aarch64-apple-darwin", MAC_ARM),
+    ("x86_64-pc-windows-msvc", WINDOWS),
+];
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -78,23 +86,58 @@ fn build(name: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
     if manifest.id != format!("honeyamp.{name}") || manifest.runtime != Runtime::Wasm {
         return Err(format!("unexpected plugin ID or runtime for {name}").into());
     }
+    if let Some(package) = published(&manifest)? {
+        return Ok(package);
+    }
     let path = target.join("wasm32-unknown-unknown/release").join(format!("{name}.wasm"));
     let wasm = fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
     Ok(Package::build(&manifest, &wasm)?)
 }
 
-fn native_bundle(name: &str, id: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
-    let manifest = Manifest::parse(&fs::read(format!("plugins/{name}/plugin.json"))?)?;
-    let file = format!("{}-{}.hamp", manifest.id, manifest.version);
-    let path = target.join(&file);
+fn published(manifest: &Manifest) -> Result<Option<Package>, Box<dyn Error>> {
+    let path = format!("catalog/packages/{}-{}.hamp", manifest.id, manifest.version);
     let bytes = match fs::read(&path) {
-        Err(e) if e.kind() == ErrorKind::NotFound => fs::read(Path::new("catalog/packages").join(&file))?,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(None),
         result => result?,
     };
     let package = Package::parse(bytes)?;
-    if manifest.id != id || serde_json::to_value(&manifest)? != serde_json::to_value(package.manifest())? {
-        return Err(format!("unexpected manifest for {file}").into());
+    if serde_json::to_value(manifest)? != serde_json::to_value(package.manifest())? {
+        return Err(format!("unexpected manifest for {path}").into());
     }
+    check_runtime(&package)?;
+    Ok(Some(package))
+}
+
+fn native_bundle(name: &str, id: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
+    let file = if id == KORG { "korg.json" } else { "plugin.json" };
+    let manifest = Manifest::parse(&fs::read(format!("plugins/{name}/{file}"))?)?;
+    if manifest.id != id || manifest.runtime != Runtime::Native {
+        return Err(format!("unexpected native plugin: {name}").into());
+    }
+    if let Some(package) = published(&manifest)? {
+        return Ok(package);
+    }
+    let package = if id == SPOTIFY {
+        let path = target.join(format!("{id}-{}.hamp", manifest.version));
+        let package = Package::parse(fs::read(path)?)?;
+        if serde_json::to_value(&manifest)? != serde_json::to_value(package.manifest())? {
+            return Err("unexpected Spotify manifest".into());
+        }
+        package
+    } else {
+        let mut binaries = Vec::new();
+        for (triple, expected) in TARGETS {
+            let suffix = if expected == WINDOWS { ".exe" } else { "" };
+            let path = target.join(format!("native-{triple}/honeyamp-{name}{suffix}"));
+            let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            let file = object::File::parse(bytes.as_slice())?;
+            if (file.format(), file.architecture()) != expected {
+                return Err(format!("wrong platform for {}", path.display()).into());
+            }
+            binaries.push(bytes);
+        }
+        Package::build_native_bundle(&manifest, &binaries.iter().map(Vec::as_slice).collect::<Vec<_>>())?
+    };
     check_runtime(&package)?;
     Ok(package)
 }
@@ -116,20 +159,20 @@ fn builds(package: &Package) -> Result<Vec<&[u8]>, Box<dyn Error>> {
 
 fn check_runtime(package: &Package) -> Result<(), Box<dyn Error>> {
     let manifest = package.manifest();
-    let required: &[Platform] = match manifest.id.as_str() {
+    match manifest.id.as_str() {
         SPOTIFY => {
             if !manifest.account.as_ref().is_some_and(|a| a.client_id.is_none()) {
                 return Err("expected Spotify without a shared client ID".into());
             }
-            &[LINUX, MAC_INTEL, MAC_ARM, WINDOWS]
         }
         LASTFM => {
-            // Last.fm stores personal credentials outside the manifest on Linux and macOS.
+            // Last.fm stores personal credentials outside the manifest.
             if manifest.account.is_some() || manifest.settings.values().any(|s| !s.default.is_boolean()) {
                 return Err("expected Last.fm without an account or non-boolean settings".into());
             }
-            &[LINUX, MAC_INTEL, MAC_ARM]
         }
+        GAMEPAD | KORG if manifest.account.is_none() => {}
+        GAMEPAD | KORG => return Err("unexpected account registration".into()),
         _ if manifest.runtime == Runtime::Wasm => return Ok(()),
         _ => return Err(format!("expected a Wasm package for {}", manifest.id).into()),
     };
@@ -141,8 +184,8 @@ fn check_runtime(package: &Package) -> Result<(), Box<dyn Error>> {
         let file = object::File::parse(build).map_err(|e| e.to_string())?;
         platforms.push((file.format(), file.architecture()));
     }
-    if platforms.len() != required.len() || !required.iter().all(|target| platforms.contains(target)) {
-        return Err(format!("{} requires {required:?}, got {platforms:?}", manifest.id).into());
+    if platforms.len() != TARGETS.len() || !TARGETS.iter().all(|(_, target)| platforms.contains(target)) {
+        return Err(format!("{} requires {TARGETS:?}, got {platforms:?}", manifest.id).into());
     }
     Ok(())
 }
@@ -202,12 +245,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         println!("Verified catalog signature and {count} packages.");
         return Ok(());
     }
-    let (Some(revision), Some(output), option, None) = (first, args.next(), args.next(), args.next()) else {
-        return Err("usage: honeyamp-catalog REVISION OUTPUT_DIR [--lastfm] | verify CATALOG_DIR PUBLIC_KEY_HEX".into());
+    let (Some(revision), Some(output), None) = (first, args.next(), args.next()) else {
+        return Err("usage: honeyamp-catalog REVISION OUTPUT_DIR | verify CATALOG_DIR PUBLIC_KEY_HEX".into());
     };
-    if option.as_ref().is_some_and(|flag| flag != "--lastfm") {
-        return Err("expected --lastfm".into());
-    }
     let revision = revision.to_str().ok_or("invalid revision")?.parse()?;
     let previous: Option<Catalog> = match fs::read("catalog/plugins.json") {
         Ok(bytes) => Some(serde_json::from_slice(&bytes)?),
@@ -215,16 +255,15 @@ fn main() -> Result<(), Box<dyn Error>> {
         Err(error) => return Err(error.into()),
     };
     let target = PathBuf::from(env::var_os("CARGO_TARGET_DIR").unwrap_or_else(|| "target".into()));
-    let mut packages = vec![
+    let packages = vec![
         build("lrclib", &target)?,
         build("artist-pictures", &target)?,
         build("yandex-music", &target)?,
         native_bundle("spotify", SPOTIFY, &target)?,
+        native_bundle("lastfm", LASTFM, &target)?,
+        native_bundle("gamepad", GAMEPAD, &target)?,
+        native_bundle("korg", KORG, &target)?,
     ];
-    // Require explicit opt-in only for the first publication.
-    if option.is_some() || previous.as_ref().is_some_and(|old| old.releases.iter().any(|r| r.id == LASTFM)) {
-        packages.push(native_bundle("lastfm", LASTFM, &target)?);
-    }
     let mut metadata = serde_json::to_vec_pretty(&catalog(revision, now, &packages, previous)?)?;
     metadata.push(b'\n');
     if metadata.len() > MAX_MESSAGE {
@@ -269,15 +308,21 @@ mod tests {
         shared.account.as_mut().unwrap().client_id = Some("1".repeat(32));
         assert!(!accepts(&shared, &all));
         let mut lastfm = Manifest::parse(include_bytes!("../../plugins/lastfm/plugin.json")).unwrap();
-        assert!(accepts(&lastfm, &unix));
-        assert!(!accepts(&lastfm, &all));
+        for manifest in [
+            &lastfm,
+            &Manifest::parse(include_bytes!("../../plugins/gamepad/plugin.json")).unwrap(),
+            &Manifest::parse(include_bytes!("../../plugins/korg/korg.json")).unwrap(),
+        ] {
+            assert!(accepts(manifest, &all));
+            assert!(!accepts(manifest, &unix));
+        }
         assert!(!accepts(&lastfm, &unix[..2]));
         lastfm.id = "example".into();
-        assert!(!accepts(&lastfm, &unix));
+        assert!(!accepts(&lastfm, &all));
         lastfm.id = LASTFM.into();
         let text = shared.settings.values().find(|s| s.default.is_string()).unwrap();
         lastfm.settings.insert("example".into(), text.clone());
-        assert!(!accepts(&lastfm, &unix));
+        assert!(!accepts(&lastfm, &all));
     }
 
     #[test]
