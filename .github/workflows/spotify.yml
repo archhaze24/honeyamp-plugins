@@ -1,0 +1,46 @@
+name: Spotify builds
+on:
+  push:
+    branches: [main, feat/spotify]
+    paths:
+      - 'plugins/spotify/**'
+      - '.github/workflows/spotify.yml'
+      - 'Cargo.lock'
+      - 'Cargo.toml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - os: macos-15-intel
+            target: aarch64-apple-darwin
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            suffix: .exe
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: s
+      CARGO_PROFILE_RELEASE_LTO: thin
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build --locked --release --target ${{ matrix.target }} -p honeyamp-spotify --bin honeyamp-spotify
+      - uses: actions/upload-artifact@v7
+        with:
+          name: spotify-${{ matrix.target }}
+          path: target/${{ matrix.target }}/release/honeyamp-spotify${{ matrix.suffix }}
+          if-no-files-found: error
+          retention-days: 7

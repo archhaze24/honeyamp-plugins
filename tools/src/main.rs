@@ -75,6 +75,39 @@ fn build(name: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
     Ok(Package::build(&manifest, &wasm)?)
 }
 
+fn native_bundle(name: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
+    let manifest = Manifest::parse(&fs::read(format!("plugins/{name}/plugin.json"))?)?;
+    let file = format!("{}-{}.hamp", manifest.id, manifest.version);
+    let path = target.join(&file);
+    let bytes = match fs::read(&path) {
+        Err(e) if e.kind() == ErrorKind::NotFound => fs::read(Path::new("catalog/packages").join(&file))?,
+        result => result?,
+    };
+    let package = Package::parse(bytes)?;
+    if manifest.id != format!("honeyamp.{name}")
+        || serde_json::to_value(&manifest)? != serde_json::to_value(package.manifest())?
+    {
+        return Err(format!("unexpected manifest for {file}").into());
+    }
+    check_runtime(&package)?;
+    Ok(package)
+}
+
+fn check_runtime(package: &Package) -> Result<(), Box<dyn Error>> {
+    let manifest = package.manifest();
+    if manifest.id == "honeyamp.spotify" {
+        if manifest.runtime != Runtime::Native
+            || !package.payload().starts_with(b"HNAT\x01")
+            || !manifest.account.as_ref().is_some_and(|a| a.client_id.is_none())
+        {
+            return Err("expected a native Spotify bundle without a shared client ID".into());
+        }
+    } else if manifest.runtime != Runtime::Wasm {
+        return Err(format!("expected a Wasm package for {}", manifest.id).into());
+    }
+    Ok(())
+}
+
 fn public_key(hex: &str) -> Result<[u8; 32], String> {
     if hex.len() != 64 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err("expected 64 hex digits for the public key".into());
@@ -106,9 +139,7 @@ fn verify(
         }
         let pkg = Package::parse(load(&file)?)?;
         trust.check_package(&signed, release, &pkg, now)?;
-        if pkg.manifest().runtime != Runtime::Wasm {
-            return Err(format!("expected a Wasm package for {file}").into());
-        }
+        check_runtime(&pkg)?;
     }
     Ok(signed.releases().len())
 }
@@ -142,7 +173,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         Err(error) => return Err(error.into()),
     };
     let target = PathBuf::from(env::var_os("CARGO_TARGET_DIR").unwrap_or_else(|| "target".into()));
-    let packages = [build("lrclib", &target)?, build("artist-pictures", &target)?, build("yandex-music", &target)?];
+    let packages = [
+        build("lrclib", &target)?,
+        build("artist-pictures", &target)?,
+        build("yandex-music", &target)?,
+        native_bundle("spotify", &target)?,
+    ];
     let mut metadata = serde_json::to_vec_pretty(&catalog(revision, now, &packages, previous)?)?;
     metadata.push(b'\n');
     if metadata.len() > MAX_MESSAGE {
@@ -167,6 +203,17 @@ mod tests {
     fn packages() -> [Package; 1] {
         let json = br#"{"api":1,"id":"example","name":"Example","version":"1.0.0","runtime":"wasm"}"#;
         [Package::build(&Manifest::parse(json).unwrap(), b"\0asm\x01\0\0\0").unwrap()]
+    }
+
+    #[test]
+    fn catalog_rejects_an_unbundled_executable_even_for_spotify() {
+        let manifest = Manifest::parse(include_bytes!("../../plugins/spotify/plugin.json")).unwrap();
+        let package = Package::build(&manifest, b"#!/bin/sh\nexit 0\n").unwrap();
+        assert!(check_runtime(&package).is_err());
+        let mut other = manifest;
+        other.id = "example".into();
+        let package = Package::build(&other, b"#!/bin/sh\nexit 0\n").unwrap();
+        assert!(check_runtime(&package).is_err());
     }
 
     #[test]

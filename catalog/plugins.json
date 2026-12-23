@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "source": "honeyamp.official",
-  "revision": 6,
-  "expires": 1800610803,
+  "revision": 7,
+  "expires": 1800617420,
   "releases": [
     {
       "id": "honeyamp.lrclib",
@@ -122,6 +122,46 @@
         172,
         219,
         161
+      ]
+    },
+    {
+      "id": "honeyamp.spotify",
+      "version": "0.5.0",
+      "url": "https://raw.githubusercontent.com/archhaze24/honeyamp-plugins/main/catalog/packages/honeyamp.spotify-0.5.0.hamp",
+      "size": 6341537,
+      "sha256": [
+        109,
+        176,
+        134,
+        195,
+        139,
+        78,
+        165,
+        84,
+        166,
+        95,
+        25,
+        222,
+        191,
+        252,
+        10,
+        147,
+        78,
+        133,
+        20,
+        186,
+        23,
+        211,
+        173,
+        223,
+        95,
+        0,
+        191,
+        10,
+        125,
+        165,
+        177,
+        33
       ]
     }
   ],

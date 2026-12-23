@@ -9,7 +9,29 @@ See [the player guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plu
 ## Publish an update
 
 A release consists of `plugins.json`, its detached
-Ed25519 signature `plugins.json.sig` and the `.hamp` files under `packages/`. Each package contains a manifest and one Wasm module.
+Ed25519 signature `plugins.json.sig` and the `.hamp` files under `packages/`.
+LRCLIB, Artist Pictures and Yandex Music use Wasm. Spotify runs native code as your user.
+Before building, bump the version in the changed plugin's `Cargo.toml` and `plugin.json`.
+Run `cargo check` from the repository root to refresh `Cargo.lock`. Commit the lockfile with the version change before starting a Spotify build.
+
+For a Spotify update, open [Spotify builds](https://github.com/archhaze24/honeyamp-plugins/actions/workflows/spotify.yml)
+and select the successful run for the commit with your new version. Download its four artifacts
+and extract each into a folder named after its artifact under `target/`.
+Use `personal` so each listener supplies their own Client ID. Replace `0.5.0` with the version in
+`plugins/spotify/plugin.json`.
+
+```sh
+cargo run --locked -p honeyamp-spotify --example spotify-pack -- personal \
+  target/spotify-aarch64-apple-darwin/honeyamp-spotify \
+  target/spotify-x86_64-apple-darwin/honeyamp-spotify \
+  target/spotify-x86_64-unknown-linux-gnu/honeyamp-spotify \
+  target/spotify-x86_64-pc-windows-msvc/honeyamp-spotify.exe \
+  target/honeyamp.spotify-0.5.0.hamp
+```
+
+For other updates, omit this step. If the package is absent from the build directory,
+the catalog tool reuses the published Spotify package with the same version and manifest.
+If the tool reports a manifest or client ID error, compare the package in `target/` (or `catalog/packages/` if absent) with `plugins/spotify/plugin.json`. Rebuild with `personal` if they differ or the package includes a client ID.
 
 After [building the modules](../README.md#build-and-test), run this command from
 the repository root to stage a new revision in an unused directory. Replace `3` with a number higher than the published revision.
@@ -19,8 +41,7 @@ cargo run --locked -p honeyamp-catalog -- 3 target/staging
 ```
 
 Inspect `target/staging/catalog/plugins.json` and the packages beside it. The tool
-does not sign or publish anything. Increase the version in the affected plugin’s Cargo.toml and
-plugin.json whenever its package changes.
+does not sign or publish anything.
 
 The publisher [signs the exact JSON bytes](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#publish-a-catalog)
 with the catalog key before publishing the index, signature and packages together

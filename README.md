@@ -10,8 +10,9 @@ Each plugin has its own Cargo package, version and `plugin.json` manifest listin
 its interfaces and permissions. The [SDK and protocol](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md)
 live in the player repository.
 
-The [official catalog](catalog/README.md) also offers [Yandex Music](plugins/yandex-music) in beta.
-It requires a development build of honeyamp with music source support.
+The [official catalog](catalog/README.md) also offers [Yandex Music](plugins/yandex-music) and
+[Spotify](plugins/spotify). Both require a current development build of honeyamp.
+Spotify requires Premium and a playback device. See [Connect your account](plugins/spotify#connect-your-account).
 
 ## Build and test
 

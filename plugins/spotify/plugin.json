@@ -1,0 +1,225 @@
+{
+  "api": 1,
+  "id": "honeyamp.spotify",
+  "name": "Spotify",
+  "version": "0.5.0",
+  "runtime": "native",
+  "license": "GPL-3.0-or-later",
+  "repository": "https://github.com/archhaze24/honeyamp-plugins",
+  "permissions": [
+    "native_code",
+    "playback_control",
+    {
+      "network": "accounts.spotify.com"
+    },
+    {
+      "network": "api.spotify.com"
+    },
+    {
+      "network": "i.scdn.co"
+    },
+    {
+      "network": "mosaic.scdn.co"
+    },
+    {
+      "network": "image-cdn-ak.spotifycdn.com"
+    }
+  ],
+  "provides": {
+    "honeyamp.music-source": "1.3.0"
+  },
+  "actions": {
+    "connect-session": {
+      "label": "Spotify Connect · Use player controls",
+      "description": "Control the active Spotify device, including a running librespot player. Start a track on the device first.",
+      "mode": "service"
+    },
+    "soloist-session": {
+      "label": "Soloist · Use player controls",
+      "description": "Control the active Soloist device with the player bar. Requires a honeyamp build with external playback support.",
+      "mode": "service"
+    },
+    "soloist-play": {
+      "label": "Soloist · Resume",
+      "description": "Resume on your active local Soloist device."
+    },
+    "soloist-pause": {
+      "label": "Soloist · Pause",
+      "description": "Pause on your active local Soloist device."
+    },
+    "soloist-next": {
+      "label": "Soloist · Next track",
+      "description": "Next track on your active local Soloist device."
+    },
+    "soloist-previous": {
+      "label": "Soloist · Previous track",
+      "description": "Previous track on your active local Soloist device."
+    },
+    "soloist-restart": {
+      "label": "Soloist · Seek to start",
+      "description": "Seek to start on your active local Soloist device."
+    },
+    "soloist-play-item": {
+      "label": "Soloist · Play selection",
+      "description": "Play selection on your active local Soloist device.",
+      "targets": [
+        "item"
+      ]
+    },
+    "soloist-queue-item": {
+      "label": "Soloist · Append track to queue",
+      "description": "Append track to queue on your active local Soloist device.",
+      "targets": [
+        "item"
+      ]
+    },
+    "soloist-status": {
+      "label": "Soloist · Check playback status",
+      "description": "Check playback status on your active local Soloist device."
+    },
+    "play": {
+      "label": "Spotify Connect · Resume",
+      "description": "Resume on the active Spotify device."
+    },
+    "pause": {
+      "label": "Spotify Connect · Pause",
+      "description": "Pause on the active Spotify device."
+    },
+    "next": {
+      "label": "Spotify Connect · Next track",
+      "description": "Next track on the active Spotify device."
+    },
+    "previous": {
+      "label": "Spotify Connect · Previous track",
+      "description": "Previous track on the active Spotify device."
+    },
+    "restart": {
+      "label": "Spotify Connect · Seek to start",
+      "description": "Seek to start on the active Spotify device."
+    },
+    "shuffle": {
+      "label": "Spotify Connect · Enable shuffle",
+      "description": "Enable shuffle on the active Spotify device."
+    },
+    "ordered": {
+      "label": "Spotify Connect · Disable shuffle",
+      "description": "Disable shuffle on the active Spotify device."
+    },
+    "repeat-track": {
+      "label": "Spotify Connect · Repeat track",
+      "description": "Repeat track on the active Spotify device."
+    },
+    "repeat-all": {
+      "label": "Spotify Connect · Repeat album or playlist",
+      "description": "Repeat the current album or playlist on the active Spotify device."
+    },
+    "repeat-off": {
+      "label": "Spotify Connect · Disable repeat",
+      "description": "Disable repeat on the active Spotify device."
+    },
+    "library": {
+      "label": "Spotify · Your Library",
+      "description": "Open Your Library in the Spotify web player."
+    },
+    "liked": {
+      "label": "Spotify · Liked Songs",
+      "description": "Open Liked Songs in the Spotify web player."
+    },
+    "discover": {
+      "label": "Spotify · Discover",
+      "description": "Open Home in the Spotify web player."
+    },
+    "search": {
+      "label": "Spotify · Search",
+      "description": "Open Search in the Spotify web player."
+    },
+    "playlists": {
+      "label": "Spotify · Playlists",
+      "description": "Open Playlists in the Spotify web player."
+    },
+    "albums": {
+      "label": "Spotify · Albums",
+      "description": "Open Albums in the Spotify web player."
+    },
+    "artists": {
+      "label": "Spotify · Artists",
+      "description": "Open Artists in the Spotify web player."
+    },
+    "logout": {
+      "label": "Spotify · Sign out",
+      "description": "Remove the Spotify session from this honeyamp profile.",
+      "mode": "logout"
+    },
+    "login": {
+      "mode": "login",
+      "label": "Spotify · Sign in",
+      "description": "Authorize Spotify in your browser."
+    },
+    "play-item": {
+      "targets": [
+        "item"
+      ],
+      "label": "Play on Spotify Connect",
+      "description": "Start this selection on your active Spotify device."
+    },
+    "queue-item": {
+      "targets": [
+        "item"
+      ],
+      "label": "Add to Spotify queue",
+      "description": "Append this track to the active Spotify device."
+    },
+    "open-item": {
+      "targets": [
+        "item"
+      ],
+      "label": "Open in Spotify",
+      "description": "Open this item on open.spotify.com."
+    },
+    "forward": {
+      "label": "Spotify Connect · Seek forward 15 seconds",
+      "description": "Move within the current Spotify track."
+    },
+    "backward": {
+      "label": "Spotify Connect · Seek backward 15 seconds",
+      "description": "Move within the current Spotify track."
+    }
+  },
+  "settings": {
+    "player": {
+      "label": "Playback device",
+      "description": "Use your active Spotify Connect device, including librespot, or control Soloist directly on this computer.",
+      "default": "Spotify Connect",
+      "kind": { "type": "choice", "options": ["Spotify Connect", "Soloist"] }
+    },
+    "soloist-consent": {
+      "label": "I agree to local Soloist control",
+      "description": "Soloist runs separately with your user privileges. Other apps or websites could control its local port without a password. Install and update it manually.",
+      "default": false,
+      "kind": { "type": "bool" }
+    },
+    "soloist-port": {
+      "label": "Soloist port on 127.0.0.1",
+      "description": "Enter the number from ws.port after starting Soloist. Clear it to disable access. Never enter your API key.",
+      "default": "",
+      "kind": { "type": "string", "max_length": 5 }
+    },
+    "page-size": {
+      "label": "Page size",
+      "description": "Items per collection page. Reduce this if Spotify reports that a page is too large.",
+      "default": 10,
+      "kind": {
+        "type": "integer",
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "account": {
+    "authorization": "https://accounts.spotify.com/authorize",
+    "token_url": "https://accounts.spotify.com/api/token",
+    "api_host": "api.spotify.com",
+    "scope": "user-library-read playlist-read-private playlist-read-collaborative user-follow-read user-top-read user-read-playback-state user-modify-playback-state",
+    "port": 43687
+  }
+}
