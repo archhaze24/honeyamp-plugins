@@ -1,4 +1,4 @@
-# Korg
+# korg
 
 [Journeys](https://github.com/archhaze24/honeyamp/blob/main/journeys/README.md) · [Routes](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md) · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md) · [Guide](https://github.com/archhaze24/honeyamp/blob/main/journeys/guide.md)
 
@@ -8,15 +8,15 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 ### K01
 
-**Install Korg**
+**Install korg**
 
-**Start** You have a trusted Korg executable and package.
+**Start** You have a trusted korg executable and package.
 
-**Event** Choose Install from file in Settings → Plugins → Installed. Open `korg.hamp`.
+**Event** Select korg in Settings → Plugins → Catalog and choose Download and review.
 
 **Response** The player lists the requested permissions.
 
-**Check** Review native access before installing and enabling Korg.
+**Check** Review native access before installing and enabling korg.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
@@ -24,7 +24,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Choose paths**
 
-**Start** Open Settings → Korg.
+**Start** Open Settings → korg.
 
 **Event** Press p or click the folder icon to select the executable, Source and Destination.
 
@@ -42,7 +42,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Event** Run `:plugin korg doctor`.
 
-**Response** Korg checks its tools.
+**Response** korg checks its tools.
 
 **Check** Install opusenc for encoding. Leave cover and ReplayGain updates off without rsgain.
 
@@ -56,7 +56,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Event** Run `:plugin korg preview`.
 
-**Response** Korg reports the pending work.
+**Response** korg reports the pending work.
 
 **Check** Check the counts and confirm that Destination has no new files.
 
@@ -70,7 +70,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Event** Run `:plugin korg run`.
 
-**Response** The player shows progress as Korg imports the albums.
+**Response** The player shows progress as korg imports the albums.
 
 **Check** Update covers and ReplayGain also changes artwork and volume tags in Source.
 
@@ -84,7 +84,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Event** Click the progress indicator or repeat `:plugin korg run`.
 
-**Response** Korg requests a stop at the next checkpoint.
+**Response** korg requests a stop at the next checkpoint.
 
 **Check** Wait for the current tool to finish. Completed tracks stay on disk.
 
@@ -98,7 +98,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Event** Run `:plugin korg status`.
 
-**Response** Korg reports the active job or the latest known result.
+**Response** korg reports the active job or the latest known result.
 
 **Check** Use `:plugin korg cancel` if still busy. Check both folders if the result is unknown.
 
@@ -108,11 +108,11 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Resume and refresh**
 
-**Start** Korg has stopped.
+**Start** korg has stopped.
 
 **Event** Run `:plugin korg run` again.
 
-**Response** Korg completes unfinished albums and requests a library scan.
+**Response** korg completes unfinished albums and requests a library scan.
 
 **Check** Check for duplicates. Use `:rescan-library` if the previous session missed completion.
 
@@ -124,7 +124,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Start** You want synced lyrics from LRCLIB.
 
-**Event** Enable network access and Allow Korg lyrics requests.
+**Event** Enable network access and Allow korg lyrics requests.
 
 **Response** Lyrics actions can send tags and duration.
 
@@ -138,9 +138,9 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Start** Local playback can be stopped.
 
-**Event** Right-click a local track or album and choose Fetch synced lyrics with Korg.
+**Event** Right-click a local track or album and choose Fetch synced lyrics with korg.
 
-**Response** Korg checks the selected paths and saves matching lyrics beside the files.
+**Response** korg checks the selected paths and saves matching lyrics beside the files.
 
 **Check** A track with identical tags elsewhere stays untouched.
 
@@ -154,7 +154,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Event** Run `:plugin korg track` or `:plugin korg album`.
 
-**Response** Korg matches the track in the Lyrics folder or Destination. Album includes matching tracks in the same folder.
+**Response** korg matches the track in the Lyrics folder or Destination. Album includes matching tracks in the same folder.
 
 **Check** For ambiguous matches, select the file directly.
 
@@ -168,7 +168,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Event** Run the lyrics action again.
 
-**Response** Korg keeps existing `.lrc` files and reports missing matches.
+**Response** korg keeps existing `.lrc` files and reports missing matches.
 
 **Check** Check the lyrics after a save. Retry unavailable tracks later.
 

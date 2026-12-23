@@ -16,7 +16,7 @@
       "y": 0,
       "width": 560,
       "height": 465,
-      "text": "### Install Last.fm\n\nOpen the package and review its permissions.\n\n**Response** Select Allow and enable, then Install.\n\n[[lastfm#Z01|Z01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Install Last.fm\n\nSelect Last.fm in Settings → Plugins → Catalog and review its permissions.\n\n**Response** Select Allow and enable, then Install.\n\n[[lastfm#Z01|Z01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "Z02",

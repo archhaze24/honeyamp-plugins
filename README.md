@@ -14,13 +14,13 @@ The [official catalog](catalog/README.md) also offers [Yandex Music](plugins/yan
 [Spotify](plugins/spotify). Both require a current development build of honeyamp.
 Spotify requires Premium and a playback device. See [Connect your account](plugins/spotify#connect-your-account).
 
-## Build from source
+## Native plugins in the official catalog
 
-These native plugins run with your user account's permissions. Review the code before installing them.
+In Settings → Plugins → Catalog, select the plugin and review its permissions. These native plugins run with your user account's permissions. Review the code before installing them.
 
 - [Last.fm](plugins/lastfm) counts plays offline. Sharing requires personal API credentials and a Last.fm Pro subscription. Live sharing is experimental.
 - [Gamepad](plugins/gamepad) lets you control the player with a game controller.
-- [Korg](plugins/korg) imports albums and fetches lyrics. It requires a separate private Korg executable.
+- [korg](plugins/korg) imports albums and fetches lyrics. It requires a separate private korg executable.
 
 ## Build and test
 

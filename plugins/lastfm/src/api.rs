@@ -45,7 +45,7 @@ fn client() -> ureq::Agent {
     ureq::Agent::config_builder()
         .max_redirects(0)
         .http_status_as_error(false)
-        .user_agent("honeyamp-lastfm/0.1.1")
+        .user_agent("honeyamp-lastfm/0.1.2")
         .timeout_global(Some(Duration::from_secs(12)))
         .build()
         .into()

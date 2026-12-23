@@ -1,0 +1,52 @@
+name: Native plugin builds
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/gamepad/**'
+      - 'plugins/korg/**'
+      - 'plugins/lastfm/**'
+      - '.github/workflows/native.yml'
+      - 'Cargo.lock'
+      - 'Cargo.toml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - os: macos-15
+            target: aarch64-apple-darwin
+          - os: macos-15
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            suffix: .exe
+    runs-on: ${{ matrix.os }}
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: s
+      CARGO_PROFILE_RELEASE_LTO: thin
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build --locked --release --target ${{ matrix.target }} --bins -p honeyamp-gamepad -p honeyamp-korg -p honeyamp-lastfm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.target }}
+          path: |
+            target/${{ matrix.target }}/release/honeyamp-gamepad${{ matrix.suffix }}
+            target/${{ matrix.target }}/release/honeyamp-korg${{ matrix.suffix }}
+            target/${{ matrix.target }}/release/honeyamp-lastfm${{ matrix.suffix }}
+          if-no-files-found: error
+          retention-days: 7

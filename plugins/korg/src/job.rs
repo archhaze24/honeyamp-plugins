@@ -1,5 +1,5 @@
 //! The player may kill a busy session without sending action.cancel. A small
-//! supervisor watches the session pipe, asks Korg to stop on EOF and reaps it.
+//! supervisor watches the session pipe, asks korg to stop on EOF and reaps it.
 use super::Settings;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -40,7 +40,7 @@ impl Client {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .map_err(|e| format!("Cannot start Korg worker: {e}"))?;
+            .map_err(|e| format!("Cannot start korg worker: {e}"))?;
         child.stdin.as_mut().unwrap().write_all(&line).map_err(|e| e.to_string())?;
         Ok(Self { child, dir: task.dir })
     }
@@ -48,7 +48,7 @@ impl Client {
     pub fn tick(&mut self) -> Result<Value, String> {
         if self.child.try_wait().map_err(|e| e.to_string())?.is_some() {
             let result: Value = serde_json::from_reader(self.child.stdout.take().ok_or("Worker already finished.")?)
-                .map_err(|_| "Korg worker stopped unexpectedly. Check the folders before restarting.")?;
+                .map_err(|_| "korg worker stopped unexpectedly. Check the folders before restarting.")?;
             if let Some(error) = result["error"].as_str() {
                 return Err(error.to_owned());
             }
@@ -58,7 +58,7 @@ impl Client {
         if view["worker"] == self.child.id() && view["progress"].is_object() {
             Ok(pending(view["progress"].clone()))
         } else {
-            Ok(pending(json!({"message":"Starting Korg"})))
+            Ok(pending(json!({"message":"Starting korg"})))
         }
     }
 }
@@ -95,7 +95,7 @@ fn try_lock(path: &Path) -> Result<Option<File>, String> {
     }
 }
 
-// The worker can die while Korg still owns the machine directory. Do not
+// The worker can die while korg still owns the machine directory. Do not
 // overwrite its job record or send a cancellation to a stale snapshot.
 fn machine_busy(dir: &Path) -> Result<bool, String> {
     let path = dir.join("machine/job.lock");
@@ -106,7 +106,7 @@ pub fn inspect(dir: &Path, cancel: bool) -> Result<Value, String> {
     let idle = lock(dir)?;
     if idle.is_some() && machine_busy(dir)? {
         let machine = dir.join("machine");
-        let retry = "Korg is busy. Run :plugin korg status in the player again before retrying.";
+        let retry = "korg is busy. Run :plugin korg status in the player again before retrying.";
         let snapshot = read_status(&machine).ok_or(retry)?;
         if snapshot["version"] != 1 || snapshot["status"] != "running" {
             return Err(retry.into());
@@ -116,10 +116,10 @@ pub fn inspect(dir: &Path, cancel: bool) -> Result<Value, String> {
             atomic(&machine.join("cancel"), id.as_bytes()).map_err(|e| e.to_string())?;
             return Ok(json!({"message":"Cancellation requested."}));
         }
-        return Ok(json!({"message":"Korg is still running. Wait or use :plugin korg cancel."}));
+        return Ok(json!({"message":"korg is still running. Wait or use :plugin korg cancel."}));
     }
     let Some(view) = latest(dir) else {
-        return Ok(json!({"message":"No Korg jobs yet."}));
+        return Ok(json!({"message":"No korg jobs yet."}));
     };
     if view["progress"].is_object() {
         if idle.is_some() {
@@ -143,12 +143,12 @@ pub fn inspect(dir: &Path, cancel: bool) -> Result<Value, String> {
                     _ => {}
                 }
             }
-            return Err("Korg stopped without a result. Check the folders before restarting.".into());
+            return Err("korg stopped without a result. Check the folders before restarting.".into());
         }
         if cancel {
             let id = view["id"].as_str().ok_or("Invalid job ID.")?;
             atomic(&dir.join("stop"), id.as_bytes()).map_err(|e| e.to_string())?;
-            return Ok(json!({"message":"Cancellation requested. Korg will finish the current operation."}));
+            return Ok(json!({"message":"Cancellation requested. korg will finish the current operation."}));
         }
         return Ok(json!({"message":view["progress"]["message"]}));
     }
@@ -156,7 +156,7 @@ pub fn inspect(dir: &Path, cancel: bool) -> Result<Value, String> {
         return Err(error.into());
     }
     // A status request must never repeat an earlier rescan.
-    Ok(json!({"message":view["result"]["message"].as_str().ok_or("Missing Korg result.")?}))
+    Ok(json!({"message":view["result"]["message"].as_str().ok_or("Missing korg result.")?}))
 }
 
 static CLOSED: AtomicBool = AtomicBool::new(false);
@@ -179,9 +179,9 @@ fn clean(s: &str, len: usize) -> String {
 }
 
 fn supervise(task: Task) -> Result<Value, String> {
-    let _guard = lock(&task.dir)?.ok_or("Korg is busy. Check progress or cancel the current job.")?;
+    let _guard = lock(&task.dir)?.ok_or("korg is busy. Check progress or cancel the current job.")?;
     if machine_busy(&task.dir)? {
-        return Err("Korg is still running. Wait or use :plugin korg cancel.".into());
+        return Err("korg is still running. Wait or use :plugin korg cancel.".into());
     }
     let run = Run {
         task: &task,
@@ -191,7 +191,7 @@ fn supervise(task: Task) -> Result<Value, String> {
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos()
         ),
     };
-    run.progress("Starting Korg", 0, None, None)?;
+    run.progress("Starting korg", 0, None, None)?;
     let result = run.execute().unwrap_or_else(|e| json!({"error":clean(&e,180)}));
     run.publish(json!({"result":result}))?;
     Ok(result)
@@ -228,7 +228,7 @@ impl Run<'_> {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         if t.action == "lyrics" {
             if !t.config.online {
-                return Err("Turn on 'Allow Korg lyrics requests' in Settings → Korg.".into());
+                return Err("Turn on 'Allow korg lyrics requests' in Settings → korg.".into());
             }
             let paths = selected(&t.selection)?;
             let mut saved = 0;
@@ -240,7 +240,7 @@ impl Run<'_> {
                     return Err("Cancelled.".into());
                 }
                 self.progress(&format!("Lyrics {}/{total}", i + 1), i as u64, Some(total), None)?;
-                // Avoid starting Korg for each track that already has lyrics.
+                // Avoid starting korg for each track that already has lyrics.
                 if path.with_extension("lrc").symlink_metadata().is_ok() {
                     kept += 1;
                     continue;
@@ -249,13 +249,13 @@ impl Run<'_> {
                 let cmd = t.config.command(&home, &dir, "lyrics", &tags)?;
                 let s = self.invoke(&dir, cmd)?;
                 if s["fetch"]["track"].as_str().map(Path::new) != Some(path.as_path()) {
-                    return Err("Korg reported a different file. Check the Korg version.".into());
+                    return Err("korg reported a different file. Check the korg version.".into());
                 }
                 match s["fetch"]["outcome"].as_str() {
                     Some("saved") => saved += 1,
                     Some("kept") => kept += 1,
                     Some("unavailable") => missing += 1,
-                    _ => return Err("Unexpected Korg lyrics result.".into()),
+                    _ => return Err("Unexpected korg lyrics result.".into()),
                 }
             }
             return Ok(
@@ -283,7 +283,7 @@ impl Run<'_> {
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn()
-            .map_err(|e| format!("Cannot start Korg: {e}"))?;
+            .map_err(|e| format!("Cannot start korg: {e}"))?;
         let mut last = Value::Null;
         let started = Instant::now();
         let mut initialized = false;
@@ -307,7 +307,7 @@ impl Run<'_> {
                         _ => Err(s["error"]
                             .as_str()
                             .filter(|e| !e.is_empty())
-                            .unwrap_or("Korg stopped without a result.")
+                            .unwrap_or("korg stopped without a result.")
                             .into()),
                     };
                 }
@@ -315,7 +315,7 @@ impl Run<'_> {
                 if !cancelled && self.stopping() {
                     cancelled = atomic(&dir.join("cancel"), id.as_bytes()).is_ok();
                     if cancelled {
-                        let _ = self.progress("Waiting for Korg to stop", 0, None, import);
+                        let _ = self.progress("Waiting for korg to stop", 0, None, import);
                     }
                 }
                 if !cancelled && s != last && self.task.action != "lyrics" {
@@ -325,12 +325,12 @@ impl Run<'_> {
                     last = s;
                 }
             } else if exit.is_some() {
-                return Err("No new Korg result. Check --machine-v1, fetch --file and running jobs.".into());
+                return Err("No new korg result. Check --machine-v1, fetch --file and running jobs.".into());
             } else if !initialized && started.elapsed() > Duration::from_secs(10) {
                 // Machine v1 writes its first snapshot before touching music.
                 let _ = child.kill();
                 let _ = child.wait();
-                return Err("Korg did not start machine mode within 10 seconds.".into());
+                return Err("korg did not start machine mode within 10 seconds.".into());
             }
             std::thread::sleep(Duration::from_millis(40));
         }
@@ -341,7 +341,7 @@ impl Run<'_> {
 // optional presentation data only. It never decides success or cancellation.
 fn progress(snapshot: &Value, full: bool) -> (&str, u64, Option<u64>) {
     let msg = snapshot["message"].as_str().unwrap_or("Working");
-    // Count each of the two library scans as one more operation. Korg
+    // Count each of the two library scans as one more operation. korg
     // reports their start but has no per-file ReplayGain counters.
     if full && snapshot["event"] == "info" && msg.starts_with("rsgain easy ") {
         let tracks = snapshot["plan"]
@@ -386,7 +386,7 @@ fn selected(selection: &Value) -> Result<Vec<PathBuf>, String> {
         }
         let ext = path.extension().unwrap_or_default().to_string_lossy().to_ascii_lowercase();
         if !matches!(ext.as_str(), "mp3" | "flac" | "opus") {
-            return Err("Korg supports FLAC, MP3 and Opus lyrics.".into());
+            return Err("korg supports FLAC, MP3 and Opus lyrics.".into());
         }
         files.insert(path.canonicalize().map_err(|e| e.to_string())?);
     }

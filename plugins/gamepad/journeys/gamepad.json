@@ -52,7 +52,7 @@
         430
       ],
       "title": "Approve Gamepad",
-      "trigger": "Install the package in Settings under Plugins. Choose Allow and enable.",
+      "trigger": "Select Gamepad in Settings → Plugins → Catalog. Choose Allow and enable.",
       "state": "You trust the native package and have a keyboard or mouse available.",
       "response": "Gamepad starts by default and waits quietly for a controller.",
       "check": "The command palette offers Stop Gamepad. Declining approval leaves the service off.",

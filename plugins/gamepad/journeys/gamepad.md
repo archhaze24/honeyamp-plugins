@@ -12,7 +12,7 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Start** You trust the native package and have a keyboard or mouse available.
 
-**Event** Install the package in Settings under Plugins. Choose Allow and enable.
+**Event** Select Gamepad in Settings → Plugins → Catalog. Choose Allow and enable.
 
 **Response** Gamepad starts by default and waits quietly for a controller.
 

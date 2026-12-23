@@ -4,7 +4,11 @@ Share the current track on your Last.fm profile and add plays to your listening 
 
 Live sharing is experimental. You can [try the offline test](journeys/lastfm.md#z02) without a subscription.
 
-## Install on macOS or Linux
+## Install from the catalog
+
+In Settings → Network, allow network access. In Settings → Plugins → Catalog, connect the official catalog or refresh it under Sources. Select Last.fm, review the permissions, then choose **Allow and enable** and **Install**. The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
+
+## Build from source
 
 [Install Rust](https://rustup.rs/). [Download the source](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/main.zip) on the computer that runs honeyamp and extract it. Open Terminal, type `cd `, drag the extracted folder into Terminal and press Enter. Run these commands.
 
@@ -23,7 +27,7 @@ In honeyamp, press `:`, type `plugin archhaze.lastfm preview` and press Enter. P
 
 Last.fm requires an active Pro subscription to create and use API keys. [Register a Last.fm API application](https://www.last.fm/api/account/create). On macOS, unlock Keychain. On Linux, unlock Secret Service and install `/usr/bin/secret-tool` from `libsecret-tools`. Linux requires the standard user session bus.
 
-From the same repository root and user account, run `target/release/honeyamp-lastfm login`. Enter the API key and shared secret at the hidden prompts. Approve access in the browser, then press Enter in the terminal. The plugin stores the credentials and session in the system credential store. Sign in again if Last.fm revokes access.
+Catalog users also need the login utility. Follow the source instructions above through `cargo build`. From the repository root, run `target/release/honeyamp-lastfm login` or `target\release\honeyamp-lastfm.exe login` on Windows. Enter the API key and shared secret at the hidden prompts. Approve access in the browser, then press Enter in the terminal. The plugin stores the credentials and session in the system credential store. Sign in again if Last.fm revokes access.
 
 Enable network access in honeyamp. Run `:plugin archhaze.lastfm share` to start sharing or repeat it to stop. For future sessions, enable **Start sharing when honeyamp opens** in the plugin settings. Uploads stay off if the player cannot report network access. Terminal login uses its own connection.
 

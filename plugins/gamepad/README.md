@@ -14,7 +14,11 @@ The [Gamepad map](journeys/gamepad.md) covers setup, controls and recovery.
 Gamepad pauses input when honeyamp loses focus or asks for plugin permissions.
 Playback continues. Use a keyboard or mouse to approve permissions.
 
-## Install on macOS or Linux
+## Install from the catalog
+
+In Settings → Network, allow network access. In Settings → Plugins → Catalog, connect the official catalog or refresh it under Sources. Select Gamepad, review the permissions, then choose **Allow and enable** and **Install**. The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
+
+## Build from source
 
 Build on the computer that runs honeyamp. Install [Rust and Cargo](https://rustup.rs/),
 [CMake](https://cmake.org/download/) and a C/C++ toolchain. On macOS, run

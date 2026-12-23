@@ -24,7 +24,7 @@ struct Settings {
 fn path(home: &Path, raw: &str, name: &str) -> Result<PathBuf, String> {
     let p = raw.strip_prefix("~/").map_or_else(|| PathBuf::from(raw), |s| home.join(s));
     if !p.is_absolute() || p.components().any(|c| c == std::path::Component::ParentDir) {
-        return Err(format!("Set {name} in Settings → Korg. Use an absolute path or ~/."));
+        return Err(format!("Set {name} in Settings → korg. Use an absolute path or ~/."));
     }
     Ok(p)
 }
@@ -34,7 +34,7 @@ impl Settings {
         if self.home.is_empty() {
             return std::env::home_dir()
                 .filter(|p| p.is_absolute())
-                .ok_or("Set Home folder in Settings → Korg.".into());
+                .ok_or("Set Home folder in Settings → korg.".into());
         }
         let home = PathBuf::from(&self.home);
         if !home.is_absolute() || !home.is_dir() {
@@ -44,17 +44,23 @@ impl Settings {
     }
 
     fn command(&self, home: &Path, dir: &Path, action: &str, track: &Value) -> Result<Command, String> {
-        let binary = path(home, &self.binary, "Korg executable")?;
+        let binary = path(home, &self.binary, "korg executable")?;
         if !binary.is_file() {
-            return Err("Korg executable missing. Check Settings → Korg.".into());
+            return Err("korg executable missing. Check Settings → korg.".into());
         }
-        let mut cmd = Command::new(binary);
-        cmd.env_clear()
-            .env("HOME", home)
-            .env("PATH", "/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:/usr/bin:/bin")
-            .env("TMPDIR", dir)
-            .arg("--machine-v1")
-            .arg(dir);
+        let mut cmd = Command::new(&binary);
+        cmd.env_clear().env("HOME", home).env("TMPDIR", dir);
+        #[cfg(windows)]
+        {
+            let root = std::env::var_os("SystemRoot").ok_or("Missing SystemRoot.")?;
+            let tools = binary.parent().ok_or("Missing korg folder.")?;
+            let paths = std::env::join_paths([tools, &Path::new(&root).join("System32")])
+                .map_err(|_| "Invalid korg folder.")?;
+            cmd.env("SystemRoot", root).env("PATH", paths).env("TEMP", dir).env("TMP", dir).env("USERPROFILE", home);
+        }
+        #[cfg(not(windows))]
+        cmd.env("PATH", "/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:/usr/bin:/bin");
+        cmd.arg("--machine-v1").arg(dir);
         match action {
             "doctor" => {
                 cmd.arg("doctor");
@@ -84,7 +90,7 @@ impl Settings {
             }
             "track" | "album" | "lyrics" => {
                 if !self.online {
-                    return Err("Turn on 'Allow Korg lyrics requests' in Settings → Korg.".into());
+                    return Err("Turn on 'Allow korg lyrics requests' in Settings → korg.".into());
                 }
                 if track["source"] != "local" {
                     return Err("Play a local track first.".into());
@@ -114,7 +120,7 @@ impl Settings {
                     cmd.arg("--whole-album");
                 }
             }
-            _ => return Err("Unknown Korg action.".into()),
+            _ => return Err("Unknown korg action.".into()),
         }
         Ok(cmd)
     }
@@ -142,7 +148,7 @@ impl Session {
                     .as_str()
                     .map(PathBuf::from)
                     .filter(|p| p.is_absolute())
-                    .ok_or("Korg needs a player profile folder.")?;
+                    .ok_or("korg needs a player profile folder.")?;
                 if matches!(action, "status" | "cancel") {
                     return job::inspect(&dir, action == "cancel");
                 }
@@ -153,7 +159,7 @@ impl Session {
                     }
                     "lyrics" => state["selection"] = p["context"]["selection"].clone(),
                     "run" | "preview" | "doctor" => {}
-                    _ => return Err("Unknown Korg action.".into()),
+                    _ => return Err("Unknown korg action.".into()),
                 }
                 Ok(settings(state))
             }
@@ -175,12 +181,12 @@ impl Session {
                 self.job.take();
                 Ok(json!({}))
             }
-            _ => Err("Use a Korg action.".into()),
+            _ => Err("Use a korg action.".into()),
         }
     }
 
     fn tick(&mut self) -> Result<Value, String> {
-        self.job.as_mut().ok_or("No active Korg job.")?.tick()
+        self.job.as_mut().ok_or("No active korg job.")?.tick()
     }
 }
 

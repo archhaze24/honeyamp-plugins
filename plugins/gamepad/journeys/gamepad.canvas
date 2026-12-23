@@ -44,7 +44,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Approve Gamepad\n\nInstall the package in Settings under Plugins. Choose Allow and enable.\n\n**Response** Gamepad starts by default and waits quietly for a controller.\n\n[[gamepad#G01|G01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Approve Gamepad\n\nSelect Gamepad in Settings → Plugins → Catalog. Choose Allow and enable.\n\n**Response** Gamepad starts by default and waits quietly for a controller.\n\n[[gamepad#G01|G01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "G02",

@@ -21,8 +21,8 @@
         465
       ],
       "title": "Install Last.fm",
-      "state": "You built lastfm.hamp.",
-      "trigger": "Open the package and review its permissions.",
+      "state": "The official catalog is connected.",
+      "trigger": "Select Last.fm in Settings → Plugins → Catalog and review its permissions.",
       "response": "Select Allow and enable, then Install.",
       "check": "Cancel leaves the plugin list unchanged.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval",

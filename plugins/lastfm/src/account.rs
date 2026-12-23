@@ -56,9 +56,20 @@ fn store(id: &str, op: Operation<'_>) -> Result<Vec<u8>, String> {
     Ok(output.stdout)
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(windows)]
+fn store(id: &str, op: Operation<'_>) -> Result<Vec<u8>, String> {
+    let entry = keyring::Entry::new(STORE, id).map_err(|_| ERROR)?;
+    match op {
+        Operation::Read => entry.get_secret(),
+        Operation::Write(data) => entry.set_secret(data).map(|_| vec![]),
+        Operation::Remove => entry.delete_credential().map(|_| vec![]),
+    }
+    .map_err(|_| ERROR.into())
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 fn store(_: &str, _: Operation<'_>) -> Result<Vec<u8>, String> {
-    Err("Last.fm sign-in requires macOS or Linux.".into())
+    Err("Last.fm sign-in requires macOS, Windows or Linux.".into())
 }
 
 pub fn fingerprint(data: &[u8]) -> String {

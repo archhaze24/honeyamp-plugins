@@ -10,9 +10,9 @@
 
 **Install Last.fm**
 
-**Start** You built lastfm.hamp.
+**Start** The official catalog is connected.
 
-**Event** Open the package and review its permissions.
+**Event** Select Last.fm in Settings → Plugins → Catalog and review its permissions.
 
 **Response** Select Allow and enable, then Install.
 
