@@ -765,11 +765,16 @@ fn guest_and_expired_collection_requests_use_the_host_sign_in_prompt() {
 #[test]
 fn discovery_capabilities_are_negotiated() {
     for supported in [false, true] {
-        let req = call("describe", json!({"collection_search":supported,"artist_release":supported})).unwrap();
+        let req = call(
+            "describe",
+            json!({"links":true,"roles":supported,"collection_query":supported,"release_separator":supported}),
+        )
+        .unwrap();
         let desc = continuation(&req, json!({}), Value::Null).unwrap();
-        for key in ["collection_search", "artist_release"] {
-            assert_eq!(desc.get(key), supported.then_some(&Value::Bool(true)));
-        }
+        assert_eq!(desc["release_separator"].as_str(), supported.then_some(":"));
+        assert_eq!(desc["collection_query"].as_str(), supported.then_some("collection:"));
+        assert_eq!(desc["roles"]["favorites"].as_str(), supported.then_some("library-tracks"));
+        assert_eq!(desc["saved_playlists_link"].as_str(), supported.then_some("tab:library-playlists"));
     }
 }
 
@@ -924,12 +929,16 @@ fn liked_tracks_carry_queue_metadata_for_capable_players() {
 fn cache_only_collection_reads_when_supported() {
     let request = call("browse", json!({"tab":"library-tracks","cache_reads":true})).unwrap();
     assert_eq!(request["$call"]["params"]["cache_read"], true);
+    assert!(request["$call"]["params"]["cache_disk"].is_null());
     let likes = api(&request, json!({"account":{"uid":42}})).unwrap();
     assert_eq!(likes["$call"]["params"]["cache_read"], true);
+    assert_eq!(likes["$call"]["params"]["cache_disk"], true);
     let tracks = api(&likes, json!({"library":{"uid":42,"tracks":[{"id":9}]}})).unwrap();
     assert_eq!(tracks["$call"]["params"]["cache_read"], true);
+    assert_eq!(tracks["$call"]["params"]["cache_disk"], true);
     let resolve = call("resolve", json!({"id":"track:9","cache_reads":true})).unwrap();
     assert!(resolve["$call"]["params"]["cache_read"].is_null());
+    assert!(resolve["$call"]["params"]["cache_disk"].is_null());
     let legacy = call("browse", json!({"tab":"library-tracks"})).unwrap();
     assert!(legacy["$call"]["params"]["cache_read"].is_null());
 }

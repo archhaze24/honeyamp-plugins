@@ -86,7 +86,7 @@
       "response": "The card slides up and shows the author, network access and player event permissions.",
       "check": "Cancel stops installation. A current package installed from a file needs no reinstall.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view.rs#L1021",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view.rs#L1022",
       "clips": [
         "settings-package.gif"
       ],
@@ -131,10 +131,10 @@
       "box": [1920, 540, 452, 358],
       "color": "2",
       "title": "Keep the account signed in",
-      "trigger": "The user grants the new version account access.",
+      "trigger": "The user grants a compatible local update account access.",
       "state": "Update review.",
       "response": "After Update, the plugin keeps the account signed in if the user consented.",
-      "check": "Without the check mark, the user enables the plugin again and signs in.",
+      "check": "When the sign-in flow changes, the checkbox is absent. Enable the plugin and sign in again.",
       "keys": "Space · Enter",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account"
     },
@@ -148,7 +148,7 @@
       "response": "The tabs change while the current queue keeps playing.",
       "check": "Public browsing and search work when signed out. Personal pages prompt the user to sign in.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L517",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L523",
       "clips": [
         "svc-source-select.gif"
       ],
@@ -164,7 +164,7 @@
       "response": "The plugin changes the tab order in the source description.",
       "check": "Switching back to Home puts the home page first.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L517"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L523"
     },
     {
       "id": "yandex-main",
@@ -275,7 +275,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L517"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L523"
     },
     {
       "id": "Y16",
@@ -374,7 +374,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L185"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191"
     },
     {
       "id": "Y26",
@@ -421,7 +421,7 @@
       "check": "Esc restores mixed results.",
       "keys": "Shift+A",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L185",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191",
       "clips": [
         "svc-categories.gif"
       ],
@@ -440,7 +440,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L324"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L330"
     },
     {
       "id": "Y31",
@@ -455,7 +455,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L185"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191"
     },
     {
       "id": "Y32",
@@ -470,7 +470,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L185"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191"
     },
     {
       "id": "Y36",
@@ -729,7 +729,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1274"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1278"
     },
     {
       "id": "Y24",
@@ -911,7 +911,7 @@
       "response": "The player prepares a tagged MP3. If prompted, click Copy when ready.",
       "check": "Paste the file into a folder. Escape cancels preparation without interrupting playback.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/yandex.rs#L7"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L7"
     },
     {
       "id": "Y55",
@@ -923,7 +923,7 @@
       "response": "The player saves the tagged MP3 under Yandex Music in the selected folder and rescans.",
       "check": "Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/yandex.rs#L126"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L129"
     },
     {
       "id": "Y48",
@@ -1111,7 +1111,7 @@
       "response": "The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.",
       "check": "Check the count, order and tags. Escape discards the ZIP. The library stays unchanged.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L217"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L225"
     },
     {
       "id": "Y57",
@@ -1123,7 +1123,7 @@
       "response": "The player saves MP3s and rescans. Playlists also appear in Local library.",
       "check": "Check repeats and unavailable tracks. Cancel and save again. Existing files stay intact.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L369"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L374"
     }
   ],
   "edges": [

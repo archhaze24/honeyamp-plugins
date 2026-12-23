@@ -39,7 +39,11 @@ fn handle(request: Request) -> Reply {
                 || call["state"]["op"] == "library:tracks" && path.starts_with("/tracks?track-ids=")
                 || path.starts_with("/users/") && (path.contains("/likes/") || path.ends_with("/playlists/list")))
         {
+            let disk = path != "/account/status" && !path.contains(['%', '\\']) && !path.split('/').any(|p| p == "..");
             call["params"]["cache_read"] = json!(true);
+            if disk {
+                call["params"]["cache_disk"] = json!(true);
+            }
         }
     }
     Ok(reply)
@@ -76,8 +80,9 @@ fn respond(request: Request) -> Reply {
     let details = flags["stream_details"] == true;
     let categories = flags["categories"] == true && flags["links"] != true;
     let links = flags["links"] == true;
-    let collection_search = flags["collection_search"] == true;
-    let artist_release = flags["artist_release"] == true;
+    let collection_query = flags["collection_query"] == true;
+    let roles = flags["roles"] == true;
+    let release_separator = flags["release_separator"] == true;
     let collection = flags["collection"].clone();
     let metadata_ids = (details && item_actions && flags["op"] == "audio:tracks").then(|| flags["ids"].clone());
     let mut reply = dispatch(request)?;
@@ -111,8 +116,9 @@ fn respond(request: Request) -> Reply {
             state["liked_sections"] = json!(true);
         }
         if state["op"] == "describe" {
-            state["collection_search"] = json!(collection_search);
-            state["artist_release"] = json!(artist_release);
+            state["collection_query"] = json!(collection_query);
+            state["roles"] = json!(roles);
+            state["release_separator"] = json!(release_separator);
         }
         if likes {
             state["likes"] = json!(true);
@@ -531,11 +537,19 @@ fn resume(state: &Value, result: &Value) -> Reply {
         if result["start"] == "library-albums" {
             descriptor["tabs"].as_array_mut().unwrap().swap(0, 1);
         }
-        for capability in ["collection_search", "artist_release"] {
-            if state[capability] == true {
-                descriptor[capability] = json!(true);
-            }
+        honeyamp_plugin_sdk::source::Navigation {
+            home: Some("home"),
+            favorites: Some("library-tracks"),
+            discover: Some("picks"),
+            albums: Some("library-albums"),
+            artists: Some("library-artists"),
+            playlists: Some("library-owned"),
+            playlists_detail: Some("tab:library-owned"),
+            saved_playlists_link: Some("tab:library-playlists"),
+            collection_query: (state["links"] == true).then_some("collection:"),
+            release_separator: Some(":"),
         }
+        .apply(state, &mut descriptor);
         return Ok(descriptor);
     }
     if op.starts_with("audio:") {

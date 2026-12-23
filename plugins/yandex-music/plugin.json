@@ -4,7 +4,8 @@
   "name": "Yandex Music",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
-  "version": "0.6.0-beta.19",
+  "version": "0.6.0-beta.20",
+  "mp3_export_folder": "Yandex Music",
   "runtime": "wasm",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
@@ -19,6 +20,20 @@
   "account": {
     "authorization": "https://oauth.yandex.ru/device",
     "device_code_url": "https://oauth.yandex.ru/device/code",
+    "device_flow": {
+      "request": {
+        "client_id": "client_id",
+        "device_id": "device_id",
+        "device_name": "device_name"
+      },
+      "poll": {
+        "client_id": "client_id",
+        "client_secret": "client_secret",
+        "grant_type": "grant_type",
+        "device_code": "code"
+      },
+      "grant": "device_code"
+    },
     "token_url": "https://oauth.yandex.ru/token",
     "api_host": "api.music.yandex.net",
     "api_auth": "oauth",
@@ -43,7 +58,7 @@
     },
     "logout": {
       "label": "Sign out",
-      "description": "Remove your Yandex tokens and app credentials from this player.",
+      "description": "Sign out of Yandex Music on this player and keep your app registration for next time.",
       "mode": "logout"
     },
     "check": {
@@ -63,6 +78,256 @@
       "description": "Open Home with My Wave and your collection, or go straight to liked albums.",
       "default": "home",
       "kind": { "type": "choice", "options": ["home", "library-albums"] }
+    }
+  },
+  "translations": {
+    "de": {
+      "actions": {
+        "login": "Anmelden",
+        "logout": "Abmelden",
+        "check": "Musikkonto prüfen",
+        "like": "Gefällt mir",
+        "unlike": "Gefällt mir entfernen"
+      },
+      "settings": {
+        "start": {
+          "label": "Startseite",
+          "description": "Wähle den Tab, der zuerst geöffnet wird.",
+          "options": {
+            "home": "Start",
+            "library-albums": "Alben"
+          }
+        }
+      }
+    },
+    "en": {
+      "actions": {
+        "login": "Sign in",
+        "logout": "Sign out",
+        "check": "Check Music account",
+        "like": "Like",
+        "unlike": "Remove like"
+      },
+      "settings": {
+        "start": {
+          "label": "Start screen",
+          "description": "Choose which tab opens first.",
+          "options": {
+            "home": "Home",
+            "library-albums": "Albums"
+          }
+        }
+      }
+    },
+    "es": {
+      "actions": {
+        "login": "Iniciar sesión",
+        "logout": "Cerrar sesión",
+        "check": "Comprobar cuenta de música",
+        "like": "Me gusta",
+        "unlike": "Quitar Me gusta"
+      },
+      "settings": {
+        "start": {
+          "label": "Pantalla inicial",
+          "description": "Elige qué pestaña se abre primero.",
+          "options": {
+            "home": "Inicio",
+            "library-albums": "Álbumes"
+          }
+        }
+      }
+    },
+    "fr": {
+      "actions": {
+        "login": "Se connecter",
+        "logout": "Se déconnecter",
+        "check": "Vérifier le compte musical",
+        "like": "J’aime",
+        "unlike": "Retirer la mention J’aime"
+      },
+      "settings": {
+        "start": {
+          "label": "Écran de démarrage",
+          "description": "Choisissez le premier onglet à ouvrir.",
+          "options": {
+            "home": "Accueil",
+            "library-albums": "Albums"
+          }
+        }
+      }
+    },
+    "id": {
+      "actions": {
+        "login": "Masuk",
+        "logout": "Keluar",
+        "check": "Periksa akun musik",
+        "like": "Sukai",
+        "unlike": "Batal suka"
+      },
+      "settings": {
+        "start": {
+          "label": "Layar awal",
+          "description": "Pilih tab yang pertama dibuka.",
+          "options": {
+            "home": "Beranda",
+            "library-albums": "Album"
+          }
+        }
+      }
+    },
+    "it": {
+      "actions": {
+        "login": "Accedi",
+        "logout": "Esci",
+        "check": "Verifica account musicale",
+        "like": "Mi piace",
+        "unlike": "Rimuovi Mi piace"
+      },
+      "settings": {
+        "start": {
+          "label": "Schermata iniziale",
+          "description": "Scegli quale scheda aprire per prima.",
+          "options": {
+            "home": "Home",
+            "library-albums": "Album"
+          }
+        }
+      }
+    },
+    "ja": {
+      "actions": {
+        "login": "ログイン",
+        "logout": "ログアウト",
+        "check": "音楽アカウントを確認",
+        "like": "いいね",
+        "unlike": "いいねを取り消す"
+      },
+      "settings": {
+        "start": {
+          "label": "起動画面",
+          "description": "最初に開くタブを選びます。",
+          "options": {
+            "home": "ホーム",
+            "library-albums": "アルバム"
+          }
+        }
+      }
+    },
+    "ko": {
+      "actions": {
+        "login": "로그인",
+        "logout": "로그아웃",
+        "check": "음악 계정 확인",
+        "like": "좋아요",
+        "unlike": "좋아요 취소"
+      },
+      "settings": {
+        "start": {
+          "label": "시작 화면",
+          "description": "처음 열 탭을 선택하세요.",
+          "options": {
+            "home": "홈",
+            "library-albums": "앨범"
+          }
+        }
+      }
+    },
+    "pirate": {
+      "actions": {
+        "login": "Come aboard",
+        "logout": "Go ashore",
+        "check": "Check yer papers",
+        "like": "Give a heart",
+        "unlike": "Take back a heart"
+      },
+      "settings": {
+        "start": {
+          "label": "First port",
+          "description": "Pick where ye drop anchor first.",
+          "options": {
+            "home": "Home port",
+            "library-albums": "Kegs"
+          }
+        }
+      }
+    },
+    "pt": {
+      "actions": {
+        "login": "Entrar",
+        "logout": "Sair",
+        "check": "Verificar conta de música",
+        "like": "Curtir",
+        "unlike": "Descurtir"
+      },
+      "settings": {
+        "start": {
+          "label": "Tela inicial",
+          "description": "Escolha qual aba abrir primeiro.",
+          "options": {
+            "home": "Início",
+            "library-albums": "Álbuns"
+          }
+        }
+      }
+    },
+    "ru": {
+      "name": "Яндекс Музыка",
+      "actions": {
+        "login": "Войти",
+        "logout": "Выйти",
+        "check": "Проверить аккаунт Яндекс Музыки",
+        "like": "Поставить лайк",
+        "unlike": "Снять лайк"
+      },
+      "settings": {
+        "start": {
+          "label": "Начальный экран",
+          "description": "Выберите вкладку, которая откроется первой.",
+          "options": {
+            "home": "Главная",
+            "library-albums": "Альбомы"
+          }
+        }
+      }
+    },
+    "tr": {
+      "actions": {
+        "login": "Giriş yap",
+        "logout": "Çıkış yap",
+        "check": "Müzik hesabını kontrol et",
+        "like": "Beğen",
+        "unlike": "Beğeniyi kaldır"
+      },
+      "settings": {
+        "start": {
+          "label": "Başlangıç ekranı",
+          "description": "İlk açılacak sekmeyi seçin.",
+          "options": {
+            "home": "Ana sayfa",
+            "library-albums": "Albümler"
+          }
+        }
+      }
+    },
+    "zh": {
+      "actions": {
+        "login": "登录",
+        "logout": "退出登录",
+        "check": "检查音乐账号",
+        "like": "喜欢",
+        "unlike": "取消喜欢"
+      },
+      "settings": {
+        "start": {
+          "label": "启动页面",
+          "description": "选择首先打开的标签页。",
+          "options": {
+            "home": "首页",
+            "library-albums": "专辑"
+          }
+        }
+      }
     }
   }
 }
