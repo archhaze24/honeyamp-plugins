@@ -346,9 +346,9 @@ Motion without a recording · Sections appear
 
 **Event** The user types gf.
 
-**Response** The list opens. The first queue batch contains up to 24 items.
+**Response** The list opens. The first page shows up to 24 tracks.
 
-**Check** Continue with up to 60 tracks per page. Check for gaps or duplicates at tracks 25 and 85.
+**Check** Up to 60 more tracks load per page without scrolling unless Data Saver is on. Check for gaps or duplicates at tracks 25 and 85.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
@@ -386,7 +386,7 @@ Motion without a recording · Sections appear
 
 **Check** A personal playlist requires its owner's account.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1284) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1340) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y24
 
@@ -402,7 +402,7 @@ Motion without a recording · Sections appear
 
 **Check** Back restores the previous page. Check that recent tracks update without flashing the Home grid.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1216) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1233) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y25
 
@@ -414,7 +414,7 @@ Motion without a recording · Sections appear
 
 **Event** The user types gu.
 
-**Response** A playlist grid opens. The player saves the first nonempty page.
+**Response** A playlist grid opens. The player saves the first nonempty page. Open a playlist with more than 24 tracks.
 
 **Check** No sign-in is required. A network failure may bring up a saved copy.
 
@@ -532,7 +532,7 @@ Motion without a recording · Sections appear
 
 **Response** The service returns the selected user's public playlists.
 
-**Check** The profile ID must be numeric. The user opens their own private playlists with gs.
+**Check** Without Data Saver, all pages load automatically. Press End once in the track list. The last track should be selected. With Data Saver, scrolling loads more rows. Use gs for private playlists.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 

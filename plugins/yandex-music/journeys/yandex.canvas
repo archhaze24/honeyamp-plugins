@@ -307,7 +307,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse public playlists\n\n`gu`\n\nThe user types gu.\n\n**Response** A playlist grid opens. The player saves the first nonempty page.\n\n[[yandex#Y25|Y25]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194)"
+      "text": "### Browse public playlists\n\n`gu`\n\nThe user types gu.\n\n**Response** A playlist grid opens. The player saves the first nonempty page. Open a playlist with more than 24 tracks.\n\n[[yandex#Y25|Y25]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194)"
     },
     {
       "id": "Y26",
@@ -491,7 +491,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse liked tracks\n\n`gf`\n\nThe user types gf.\n\n**Response** The list opens. The first queue batch contains up to 24 items.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-rows.gif) · [[yandex#Y21|Y21]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Browse liked tracks\n\n`gf`\n\nThe user types gf.\n\n**Response** The list opens. The first page shows up to 24 tracks.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-rows.gif) · [[yandex#Y21|Y21]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
     },
     {
       "id": "Y22",
@@ -510,7 +510,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse personal playlists\n\n`gs`\n\nThe user types gs.\n\n**Response** The player loads the user's own playlists and liked playlists in two independent groups.\n\n[[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1284)"
+      "text": "### Browse personal playlists\n\n`gs`\n\nThe user types gs.\n\n**Response** The player loads the user's own playlists and liked playlists in two independent groups.\n\n[[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1340)"
     },
     {
       "id": "Y24",
@@ -520,7 +520,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### View listening history\n\n`gh`\n\nThe user types gh.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1216)"
+      "text": "### View listening history\n\n`gh`\n\nThe user types gh.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1233)"
     },
     {
       "id": "Y33",

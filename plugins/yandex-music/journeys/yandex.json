@@ -367,7 +367,7 @@
       "title": "Browse public playlists",
       "trigger": "The user types gu.",
       "state": "Service page.",
-      "response": "A playlist grid opens. The player saves the first nonempty page.",
+      "response": "A playlist grid opens. The player saves the first nonempty page. Open a playlist with more than 24 tracks.",
       "check": "No sign-in is required. A network failure may bring up a saved copy.",
       "keys": "gu",
       "commands": [
@@ -464,7 +464,7 @@
       "trigger": "The user types `playlists:` followed by a numeric profile ID.",
       "state": "Catalog search.",
       "response": "The service returns the selected user's public playlists.",
-      "check": "The profile ID must be numeric. The user opens their own private playlists with gs.",
+      "check": "Without Data Saver, all pages load automatically. Press End once in the track list. The last track should be selected. With Data Saver, scrolling loads more rows. Use gs for private playlists.",
       "keys": "playlists:ID → Enter",
       "commands": [
         "search"
@@ -683,8 +683,8 @@
       "title": "Browse liked tracks",
       "trigger": "The user types gf.",
       "state": "Service page.",
-      "response": "The list opens. The first queue batch contains up to 24 items.",
-      "check": "Continue with up to 60 tracks per page. Check for gaps or duplicates at tracks 25 and 85.",
+      "response": "The list opens. The first page shows up to 24 tracks.",
+      "check": "Up to 60 more tracks load per page without scrolling unless Data Saver is on. Check for gaps or duplicates at tracks 25 and 85.",
       "keys": "gf",
       "commands": [
         "view"
@@ -729,7 +729,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1284"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1340"
     },
     {
       "id": "Y24",
@@ -745,7 +745,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1216"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1233"
     },
     {
       "id": "Y33",
