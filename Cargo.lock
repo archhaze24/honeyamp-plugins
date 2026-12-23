@@ -479,7 +479,7 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-korg"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
  "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",

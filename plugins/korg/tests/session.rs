@@ -34,11 +34,16 @@ impl Guest {
     }
 
     fn start(&mut self, action: &str, root: &Path, selection: Value, binary: &Path) -> Value {
+        self.start_with_cd(action, root, selection, binary, false)
+    }
+
+    fn start_with_cd(&mut self, action: &str, root: &Path, selection: Value, binary: &Path, cd: bool) -> Value {
         let context = json!({"data_dir":root,"selection":selection,"network_allowed":true});
         let v = self.send("action.run", json!({"action":action,"context":context}));
         assert_eq!(v["$call"]["method"], "settings.get");
         let settings = json!({"binary":binary,"home":root,"source":root.join("source"),
-            "destination":root.join("dest"),"lyrics":"","online":action=="lyrics","full":false,"jobs":1,"bitrate":160});
+            "destination":root.join("dest"),"lyrics":"","online":action=="lyrics","full":false,"jobs":1,"bitrate":160,
+            "cd-quality":cd});
         self.send("resume", json!({"state":v["$call"]["state"],"result":settings}))
     }
 
@@ -77,6 +82,44 @@ fn existing_lyrics_skip_external_requests_across_discs() {
     let last = guest.finish("lyrics", first);
     assert_eq!(last["message"], "Lyrics: 0 saved, 2 kept, 0 unavailable");
     assert_eq!(last["rescan"], false);
+}
+
+#[test]
+#[ignore = "set KORG_TEST_BIN to a machine-v1 executable with run --cd-quality and install ffmpeg and opusenc"]
+fn cd_quality_previews_and_converts_an_already_imported_album() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let binary = fs::canonicalize(std::env::var_os("KORG_TEST_BIN").unwrap()).unwrap();
+    fs::create_dir_all(root.join("source/Album")).unwrap();
+    fs::create_dir(root.join("dest")).unwrap();
+    let track = root.join("source/Album/1.flac");
+    let output = root.join("dest/Album/1.opus");
+    assert!(
+        Command::new("ffmpeg")
+            .args(["-nostdin", "-loglevel", "error", "-f", "lavfi", "-i", "sine=duration=2:sample_rate=48000"])
+            .arg(&track)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let original = fs::read(&track).unwrap();
+    let job = |action: &str, cd| {
+        let mut guest = Guest::new();
+        let start = guest.start_with_cd(action, root, Value::Null, &binary, cd);
+        guest.finish(action, start)
+    };
+    assert_eq!(job("run", false)["rescan"], true);
+    let opus = fs::read(&output).unwrap();
+    let preview = job("preview", true);
+    let message = preview["message"].as_str().unwrap();
+    assert!(message.contains("Source FLACs to convert: 1"), "{preview}");
+    assert!(message.contains("Albums: 0"), "{preview}");
+    assert_eq!(fs::read(&track).unwrap(), original);
+    assert_eq!(job("run", true)["rescan"], true);
+    assert_ne!(fs::read(&track).unwrap(), original);
+    assert_eq!(fs::read(&output).unwrap(), opus);
+    let again = job("preview", true);
+    assert!(again["message"].as_str().unwrap().contains("Source FLACs to convert: 0"), "{again}");
 }
 
 #[test]

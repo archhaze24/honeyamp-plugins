@@ -12,7 +12,7 @@ In Settings → Network, allow network access. In Settings → Plugins → Catal
 
 Install [`opusenc` (opus-tools)](https://opus-codec.org/downloads/) for encoding. On a Mac with Homebrew, `brew install rust opus-tools` provides Rust, Cargo and the encoder. For optional cover cleanup and playback volume tags, install rsgain 3.1 or later and its `opus` preset as described in the korg README under `opus.ini`. On Windows, put `opusenc.exe` and any optional tools beside `korg.exe` and select that executable in Settings → korg (experimental). On macOS and Linux, tools must be in a standard Homebrew bin directory, /usr/local/bin, /usr/bin or /bin.
 
-You need a separate **korg build with `--machine-v1` and `fetch --file`**. The integration source is private. Ask the [maintainer](https://github.com/archhaze24) for access to the `feat/honeyamp-integration` branch of korg even if you installed the plugin from the catalog. [Install Rust and Cargo](https://rustup.rs/). In the private checkout, run `cargo install --locked --path .` and check `~/.cargo/bin/korg --help` and `~/.cargo/bin/korg fetch --help`. On Windows the default path is `%USERPROFILE%\.cargo\bin\korg.exe`.
+Install the korg executable separately, even if you installed the plugin from the catalog. [Install Rust and Cargo](https://rustup.rs/), then run `cargo install --locked --git https://github.com/archhaze24/korg.git --force`. Check `~/.cargo/bin/korg --help` for `--machine-v1` and `~/.cargo/bin/korg fetch --help` for `--file`. On Windows the default path is `%USERPROFILE%\.cargo\bin\korg.exe`.
 
 ## Build the plugin from source
 
@@ -28,6 +28,16 @@ Choose **Settings → Plugins → Installed → Install from file…**, select t
 ## Configure korg
 
 In **Settings → korg (experimental)**, leave **korg executable** at `~/.cargo/bin/korg` if installed with Cargo. Otherwise select the executable. Click the folder icon or press `p` on a path setting to browse. Press Enter to type a path. Choose separate existing folders for Source and Destination. Use the parent of your FLAC or MP3 album folders as Source. For a first import, put just one album folder under that parent. Include title, artist and album tags for lyrics. Destination receives Opus, copied MP3s and assets. Add it via **⋯ → Add music folder…**. Absolute paths and `~/` work. Leave Home folder empty for normal use.
+
+### Convert source FLACs to CD quality
+
+**Overwrite source FLACs at 16-bit/44.1 kHz** is off by default. Back up Source before enabling it. Every import then permanently replaces eligible FLACs throughout Source, even in albums you already imported. Cancellation leaves completed conversions in place.
+
+Install FFmpeg (`brew install ffmpeg` on macOS). Check that `~/.cargo/bin/korg run --help` lists `--cd-quality`, substituting the executable selected in Settings. Enable the setting and run `:plugin honeyamp.korg preview`. Check the FLAC count even if no albums are pending. Run `:plugin honeyamp.korg run` to apply the changes. Turn the setting off to prevent future conversions.
+
+korg skips FLACs already at CD quality and any file below 16 bits or 44.1 kHz. Conversion leaves existing Opus files in place.
+
+To see each candidate, run `~/.cargo/bin/korg run --cd-quality --skip covers,lyrics,gain --dry-run -v -s ~/Music/flac -d ~/Music/opus` with your Source and Destination paths. Look for `Would replace`. If you enabled cover and ReplayGain updates, use `--skip lyrics` instead.
 
 ## Commands
 

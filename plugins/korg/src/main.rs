@@ -17,6 +17,8 @@ struct Settings {
     lyrics: String,
     online: bool,
     full: bool,
+    #[serde(default, rename = "cd-quality")]
+    cd_quality: bool,
     bitrate: u16,
     jobs: u8,
 }
@@ -71,7 +73,10 @@ impl Settings {
                 if !source.is_dir() || !dest.is_dir() {
                     return Err("Choose existing source and destination folders.".into());
                 }
-                if self.full {
+                if self.cd_quality {
+                    let skip = if self.full { "lyrics" } else { "covers,lyrics,gain" };
+                    cmd.args(["run", "--cd-quality", "--skip", skip]);
+                } else if self.full {
                     cmd.args(["run", "--skip", "lyrics"]);
                 } else {
                     cmd.arg("encode");

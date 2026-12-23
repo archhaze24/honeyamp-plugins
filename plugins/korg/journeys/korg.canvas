@@ -71,7 +71,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Preview the import\n\nRun `:plugin honeyamp.korg preview`.\n\n**Response** korg reports the pending work.\n\n[[korg#K04|K04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs) · [Files and history](https://github.com/archhaze24/honeyamp/blob/main/journeys/files.canvas)"
+      "text": "### Preview the import\n\nRun `:plugin honeyamp.korg preview`.\n\n**Response** korg counts pending imports. With source FLAC conversion enabled, it also counts files to overwrite, even in albums already imported.\n\n[[korg#K04|K04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs) · [Files and history](https://github.com/archhaze24/honeyamp/blob/main/journeys/files.canvas)"
     },
     {
       "id": "K05",

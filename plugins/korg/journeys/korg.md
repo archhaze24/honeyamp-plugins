@@ -44,7 +44,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Response** korg checks its tools.
 
-**Check** Install opusenc for encoding. Leave cover and ReplayGain updates off without rsgain.
+**Check** Install opusenc for encoding and ffmpeg if you plan to overwrite source FLACs. Leave cover and ReplayGain updates off without rsgain.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)
 
@@ -52,13 +52,13 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Preview the import**
 
-**Start** Source contains album folders.
+**Start** Source contains album folders. For conversion, back up Source and enable Overwrite source FLACs at 16-bit/44.1 kHz before preview.
 
 **Event** Run `:plugin honeyamp.korg preview`.
 
-**Response** korg reports the pending work.
+**Response** korg counts pending imports. With source FLAC conversion enabled, it also counts files to overwrite, even in albums already imported.
 
-**Check** Check the counts and confirm that Destination has no new files.
+**Check** Check both counts even if no albums are pending. Neither folder should change.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs) · [Files and history](https://github.com/archhaze24/honeyamp/blob/main/journeys/files.md)
 
@@ -66,13 +66,13 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Start an import**
 
-**Start** The preview matches your folders.
+**Start** The preview matches your folders and settings. Preview again after any change.
 
 **Event** Run `:plugin honeyamp.korg run`.
 
 **Response** The player shows progress as korg imports the albums.
 
-**Check** Update covers and ReplayGain also changes artwork and volume tags in Source.
+**Check** Optional FLAC conversion permanently replaces eligible originals and keeps existing Opus files. Update covers and ReplayGain also changes artwork and volume tags in Source.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)
 
@@ -86,7 +86,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Response** korg requests a stop at the next checkpoint.
 
-**Check** Wait for the current tool to finish. Completed tracks stay on disk.
+**Check** Wait for the current tool to finish. Completed tracks stay on disk. Cancellation cannot restore overwritten FLACs.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)
 

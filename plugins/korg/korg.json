@@ -2,7 +2,7 @@
   "api": 1,
   "id": "honeyamp.korg",
   "name": "korg (experimental)",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "author": "archhaze24",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
@@ -20,12 +20,12 @@
     },
     "preview": {
       "label": "Preview korg import",
-      "description": "Count pending albums and tracks without changing music.",
+      "description": "Count pending albums, tracks and optional source FLAC conversions without changing music.",
       "mode": "job"
     },
     "run": {
       "label": "Import with korg",
-      "description": "Import or resume unfinished albums. Repeat or click the progress indicator to cancel.",
+      "description": "Import or resume. If enabled, FLAC conversion permanently replaces originals even in imported albums. Repeat to cancel.",
       "mode": "job"
     },
     "status": {
@@ -115,6 +115,14 @@
         "type": "string",
         "picker": "directory",
         "max_length": 256
+      }
+    },
+    "cd-quality": {
+      "label": "Overwrite source FLACs at 16-bit/44.1 kHz",
+      "description": "Irreversible. Each import converts higher resolution FLACs across Source, even in albums already imported. Back up first. Requires ffmpeg.",
+      "default": false,
+      "kind": {
+        "type": "bool"
       }
     },
     "full": {

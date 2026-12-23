@@ -266,13 +266,9 @@ impl Run<'_> {
         }
         let cmd = t.config.command(&home, &dir, &t.action, &t.track)?;
         let s = self.invoke(&dir, cmd)?;
-        let parts = ["plan", "message", "warning"]
-            .into_iter()
-            .filter_map(|k| s[k].as_str())
-            .filter(|s| !s.is_empty())
-            .collect::<Vec<_>>();
+        let message = result_message(&s, t.action == "preview" && t.config.cd_quality)?;
         let rescan = t.action == "run" || s["fetch"]["saved"].as_u64().unwrap_or(0) > 0;
-        Ok(json!({"message":clean(&parts.join(" · "),180),"rescan":rescan}))
+        Ok(json!({"message":message,"rescan":rescan}))
     }
 
     fn invoke(&self, dir: &Path, mut cmd: Command) -> Result<Value, String> {
@@ -327,6 +323,9 @@ impl Run<'_> {
                     last = s;
                 }
             } else if exit.is_some() {
+                if self.task.config.cd_quality && matches!(self.task.action.as_str(), "preview" | "run") {
+                    return Err("No result. Check running jobs and look for --cd-quality in korg run --help.".into());
+                }
                 return Err("No new korg result. Check --machine-v1, fetch --file and running jobs.".into());
             } else if !initialized && started.elapsed() > Duration::from_secs(10) {
                 // Machine v1 writes its first snapshot before touching music.
@@ -337,6 +336,25 @@ impl Run<'_> {
             std::thread::sleep(Duration::from_millis(40));
         }
     }
+}
+
+fn result_message(s: &Value, cd_preview: bool) -> Result<String, String> {
+    let mut parts = Vec::new();
+    let count;
+    if cd_preview {
+        let n = s["cd_flacs"].as_u64().ok_or("Missing source FLAC count. Check korg run --cd-quality support.")?;
+        count = format!("Source FLACs to convert: {n}");
+        parts.push(count.as_str());
+    }
+    for key in ["plan", "message", "warning"] {
+        if let Some(text) = s[key].as_str()
+            && !text.is_empty()
+            && !parts.contains(&text)
+        {
+            parts.push(text);
+        }
+    }
+    Ok(clean(&parts.join(" · "), 180))
 }
 
 // Machine v1 has no numeric counters for encode progress. The text is
@@ -407,6 +425,20 @@ fn tags(path: &Path) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preview_counts_source_flacs_even_without_pending_albums() {
+        let mut s = json!({"plan":"Albums: 0 · Tracks: 0", "message":"Done"});
+        assert!(result_message(&s, true).is_err());
+        assert_eq!(result_message(&s, false).unwrap(), "Albums: 0 · Tracks: 0 · Done");
+        for n in [0, 3] {
+            s["cd_flacs"] = json!(n);
+            assert_eq!(
+                result_message(&s, true).unwrap(),
+                format!("Source FLACs to convert: {n} · Albums: 0 · Tracks: 0 · Done")
+            );
+        }
+    }
 
     #[test]
     fn progress_accepts_only_valid_counters() {

@@ -73,6 +73,7 @@ fn preview_and_import_never_enable_bulk_lyrics() {
     let dir = tempdir().unwrap();
     let mut config = configured(dir.path());
     config.online = true;
+    assert!(!config.cd_quality);
     for full in [false, true] {
         config.full = full;
         for action in ["preview", "run"] {
@@ -81,10 +82,34 @@ fn preview_and_import_never_enable_bulk_lyrics() {
             assert_eq!(args.iter().any(|a| *a == "--dry-run"), action == "preview");
             assert!(args.contains(&dir.path().join("In Box").as_os_str()));
             assert!(if full { args.windows(2).any(|p| p == ["--skip", "lyrics"]) } else { args[2] == "encode" });
+            assert!(!args.iter().any(|a| *a == "--cd-quality"));
         }
     }
     config.source = "../in".into();
     assert!(config.command(dir.path(), dir.path(), "run", &Value::Null).is_err());
+}
+
+#[test]
+fn cd_quality_only_applies_to_import_and_preview() {
+    let dir = tempdir().unwrap();
+    let mut config = configured(dir.path());
+    config.cd_quality = true;
+    config.online = true;
+    let track = json!({"source":"local","title":"T","artist":"A","album":"B","duration_ms":48000,
+        "path":dir.path().join("song.flac")});
+    for action in ["doctor", "track", "album", "lyrics"] {
+        let cmd = config.command(dir.path(), dir.path(), action, &track).unwrap();
+        assert!(!cmd.get_args().any(|a| a == "--cd-quality"));
+    }
+    for (full, skip) in [(true, "lyrics"), (false, "covers,lyrics,gain")] {
+        config.full = full;
+        for action in ["preview", "run"] {
+            let cmd = config.command(dir.path(), dir.path(), action, &Value::Null).unwrap();
+            let args = cmd.get_args().collect::<Vec<_>>();
+            assert_eq!(args[2..6], ["run", "--cd-quality", "--skip", skip]);
+            assert_eq!(args.iter().any(|a| *a == "--dry-run"), action == "preview");
+        }
+    }
 }
 
 #[test]

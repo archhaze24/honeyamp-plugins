@@ -20,7 +20,7 @@ In Settings → Plugins → Catalog, select the plugin and review its permission
 
 - [Last.fm (experimental)](plugins/lastfm) counts plays offline. Sharing requires personal API credentials and a Last.fm Pro subscription.
 - [Gamepad](plugins/gamepad) lets you control the player with a game controller.
-- [korg (experimental)](plugins/korg) imports albums and fetches lyrics. It requires a separate private korg executable.
+- [korg (experimental)](plugins/korg) imports albums and fetches lyrics. Install the korg executable separately.
 
 ## Build and test
 
