@@ -3,7 +3,7 @@ use honeyamp_plugin_sdk::source::{Layout, Page};
 use serde_json::{Value, json};
 use std::collections::HashSet;
 
-const FAILED: &str = "Could not load Spotify Home. Check your connection and try again.";
+const FAILED: &str = "Spotify Home received an invalid page. Refresh Home.";
 
 // Return each populated shelf immediately. A slow optional shelf must not hold up the first paint.
 pub fn start(mut state: Value, limit: u32, cursor: &str) -> Result<Value, String> {
@@ -22,6 +22,7 @@ pub fn start(mut state: Value, limit: u32, cursor: &str) -> Result<Value, String
         state["artist"] = artist.into();
         state["name"] = catalog::clean(&name).chars().take(48).collect::<String>().into();
         state["seen"] = seen.into();
+        state["continuation"] = true.into();
         shelf = match next.as_str() {
             "playlists" => "playlists",
             "albums" => "albums",
@@ -53,11 +54,19 @@ pub fn resume(mut state: Value, result: &Value, error: &Value) -> Result<Value, 
     if result["status"] == 429 {
         return Err(connect::problem(429).into());
     }
-    if !error.is_null() && error["message"] == "Account access cancelled." {
-        return Err("Check network access in Settings and try again.".into());
+    if !error.is_null() {
+        return Err(match error["message"].as_str() {
+            Some("Account access cancelled.") => "Check network access in Settings and try again.",
+            Some("System credential storage unavailable.") => "Allow honeyamp to access your system credentials.",
+            Some("Set up the OAuth client in plugin settings first.") => {
+                "Set Client ID in Spotify settings, then run :plugin honeyamp.spotify login."
+            }
+            _ => "Spotify did not respond. Check your connection and refresh Home.",
+        }
+        .into());
     }
     let shelf = state["view"].as_str().ok_or(FAILED)?.to_owned();
-    let data: Value = if result["status"] == 200 && error.is_null() {
+    let data: Value = if result["status"] == 200 {
         serde_json::from_str(result["text"].as_str().unwrap_or_default()).unwrap_or_default()
     } else {
         Value::Null
@@ -97,7 +106,11 @@ pub fn resume(mut state: Value, result: &Value, error: &Value) -> Result<Value, 
             rows.push(row);
         }
     } else {
-        state["failed"] = true.into();
+        if result["status"] == 403 {
+            state["denied"] = true.into();
+        } else {
+            state["failed"] = true.into();
+        }
     }
     let artist = state["artist"].as_str().unwrap_or_default();
     let name = state["name"].as_str().unwrap_or_default();
@@ -114,6 +127,12 @@ pub fn resume(mut state: Value, result: &Value, error: &Value) -> Result<Value, 
     let mut page = Page::default();
     if rows.is_empty() {
         if next.is_empty() {
+            if state["continuation"] == true {
+                return Ok(page.finish(None));
+            }
+            if state["denied"] == true {
+                return Err("Spotify denied access to Home. Run :plugin honeyamp.spotify login to grant access.".into());
+            }
             if state["failed"] == true {
                 return Err(FAILED.into());
             }

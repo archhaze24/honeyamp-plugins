@@ -39,6 +39,8 @@ pub fn request(call: &Value, settings: &Value) -> Reply {
         None
     } else if local {
         soloist.then_some("soloist-session")
+    } else if settings["player"] == "librespot" {
+        Some("librespot-session")
     } else {
         Some("connect-session")
     };

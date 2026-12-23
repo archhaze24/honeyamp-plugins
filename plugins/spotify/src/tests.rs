@@ -148,6 +148,22 @@ fn home_uses_real_shelves_and_links() {
 }
 
 #[test]
+fn home_keeps_loaded_sections_when_last_shelf_is_forbidden() {
+    let start = catalog::request(
+        &json!({"method":"browse","params":{"tab":"home",
+        "cursor":json!(["liked","","",[]]).to_string()}}),
+        &json!({}),
+    )
+    .unwrap();
+    let state = &start["$call"]["state"];
+    let end = resume(&json!({"state":state,"result":{"status":403}})).unwrap();
+    assert!(end["next_cursor"].is_null());
+    let error =
+        resume(&json!({"state":state,"error":{"message":"System credential storage unavailable."}})).unwrap_err();
+    assert!(error.contains("credentials"));
+}
+
+#[test]
 fn home_skips_empty_shelves_and_stops_on_rate_limits() {
     let start = catalog::request(&json!({"method":"browse","params":{"tab":"home"}}), &json!({})).unwrap();
     let advance = |effect: &Value, result: Value| resume(&json!({"state":effect["$call"]["state"],"result":result}));

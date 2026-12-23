@@ -7,11 +7,12 @@ use tungstenite::{Message, WebSocket, client::client_with_config, protocol::WebS
 
 const LOST: &str =
     "Soloist disconnected. Check playback before retrying. Check ws.port and update expired builds manually.";
-const INACTIVE: &str = "Select your Soloist device in Spotify first. The setup example calls it My Mac.";
+const INACTIVE: &str = "Select your Soloist device in Spotify first. The setup example calls it honeyamp-Soloist.";
 const INVALID: &str = "Unexpected Soloist response.";
 const WAIT: Duration = Duration::from_secs(2);
 
 struct Session {
+    queue_changed: bool,
     socket: WebSocket<TcpStream>,
     deadline: Instant,
     port: u16,
@@ -22,9 +23,37 @@ impl Session {
         if settings["soloist-consent"] != true || settings["sample"] == true {
             return Err("Read the Spotify plugin README and allow local Soloist control in plugin settings.".into());
         }
-        settings["soloist-port"]
-            .as_str()
-            .and_then(|s| s.parse::<u16>().ok())
+        let value = settings["soloist-port"].as_str().unwrap_or_default();
+        let detected;
+        let value = if value == "auto" {
+            let home = std::env::home_dir();
+            let dir = if cfg!(target_os = "macos") {
+                home.map(|h| h.join("Library/Application Support/soloist"))
+            } else if cfg!(target_os = "linux") {
+                std::env::var_os("XDG_DATA_HOME")
+                    .map(std::path::PathBuf::from)
+                    .or_else(|| home.map(|h| h.join(".local/share")))
+                    .map(|p| p.join("soloist"))
+            } else {
+                None
+            };
+            detected = dir
+                .and_then(|dir| {
+                    let path = dir.join("ws.port");
+                    let meta = path.symlink_metadata().ok()?;
+                    if !meta.is_file() || meta.len() > 16 {
+                        return None;
+                    }
+                    std::fs::read_to_string(path).ok()
+                })
+                .ok_or("Start Soloist or enter the port from ws.port.")?;
+            detected.trim()
+        } else {
+            value
+        };
+        value
+            .parse::<u16>()
+            .ok()
             .filter(|n| *n >= 1024)
             .ok_or_else(|| "Set the Soloist port from ws.port in plugin settings. Use a port above 1023.".into())
     }
@@ -38,7 +67,7 @@ impl Session {
         stream.set_write_timeout(Some(WAIT)).map_err(|_| LOST)?;
         let config = WebSocketConfig::default().max_message_size(Some(2 << 20)).max_frame_size(Some(2 << 20));
         let (socket, _) = client_with_config(format!("ws://{addr}/"), stream, Some(config)).map_err(|_| LOST)?;
-        let mut session = Self { socket, deadline, port };
+        let mut session = Self { socket, deadline, port, queue_changed: false };
         session.receive("auth_state")?;
         let state = session.receive("playback_state")?;
         Ok((session, state))
@@ -72,6 +101,9 @@ impl Session {
             };
             let event: Value = serde_json::from_str(&text).map_err(|_| INVALID)?;
             let kind = event["type"].as_str().ok_or(INVALID)?;
+            if kind == "queue_changed" && expected != kind {
+                self.queue_changed = true;
+            }
             match kind {
                 "error" => return Err("Soloist rejected the request. Check the device in Spotify.".into()),
                 "auth_state" if event["logged_in"] != true => return Err(INACTIVE.into()),
@@ -129,6 +161,10 @@ pub fn action(params: &Value, settings: &Value) -> Result<Value, String> {
 
 #[derive(Default)]
 pub struct Service {
+    pub rich: bool,
+    queue_track: Option<String>,
+    settle_queue: Option<Instant>,
+    upcoming: Vec<Value>,
     session: Option<Session>,
     acquired: bool,
     waiting_since: Option<Instant>,
@@ -172,12 +208,34 @@ impl Service {
             }
         };
         let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64;
-        let external = snapshot(&state, now)?;
+        let mut external = snapshot(&state, now)?;
         if command == Some("acquired") {
             self.acquired = true;
         }
         if !self.acquired && self.waiting_since.is_some_and(|start| start.elapsed() > Duration::from_secs(5)) {
             return Err("Honeyamp did not grant control. Use a build with external playback support.".into());
+        }
+        if self.rich && command != Some("stop") {
+            enrich(&mut external, &state["item"]);
+            let track = external["id"].as_str().map(str::to_owned);
+            let session = self.session.as_mut().ok_or(LOST)?;
+            let changed = track != self.queue_track;
+            if changed || session.queue_changed || self.settle_queue.is_some_and(|at| Instant::now() >= at) {
+                // Soloist can publish a partial queue while the new context loads.
+                self.settle_queue = changed.then(|| Instant::now() + Duration::from_secs(2));
+                session.queue_changed = false;
+                session.send(&json!({"type":"command","command":"get_queue","limit":20}))?;
+                let queue = session.receive("queue_changed")?;
+                self.upcoming = queue["upcoming"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .take(20)
+                    .filter_map(|row| upcoming(&row["item"]))
+                    .collect();
+                self.queue_track = track;
+            }
+            external["upcoming"] = json!(self.upcoming);
         }
         if self.acquired
             && let Some(cmd) = command
@@ -205,6 +263,9 @@ impl Service {
                     request["uri"] = selection_uri(control, cmd == "queue_item")?.into();
                 }
                 self.session.as_mut().ok_or(LOST)?.command(&state, &request)?;
+                if matches!(cmd, "queue_item" | "play_item" | "next" | "previous") {
+                    self.queue_track = None;
+                }
             }
             if cmd == "stop" {
                 return Ok(json!({}));
@@ -213,6 +274,50 @@ impl Service {
         // A command_result only confirms dispatch. Publish the last observed snapshot.
         Ok(json!({"next_ms":100,"external":external}))
     }
+}
+
+fn enrich(row: &mut Value, item: &Value) {
+    let d = &item["decorations"];
+    if let Some(covers) = d["visual_identity"]["cover"].as_array() {
+        let images: Vec<_> = covers
+            .iter()
+            .map(|cover| {
+                let width = match cover["size"].as_str() {
+                    Some("large" | "xlarge") => 640,
+                    Some("default") => 300,
+                    _ => 64,
+                };
+                json!({"url":cover["url"],"width":width})
+            })
+            .collect();
+        if let Some(url) = catalog::large_artwork(&json!({"images":images})) {
+            row["artwork_url"] = url.into();
+        }
+    }
+    for (field, kind, entity) in
+        [("album_id", "album", &d["parent"]["entity"]), ("artist_id", "artist", &d["creators"][0]["entity"])]
+    {
+        if let Some(id) = entity["uri"].as_str().and_then(|v| v.strip_prefix("spotify:"))
+            && catalog::split(id).is_ok_and(|(k, _)| k == kind)
+        {
+            row[field] = id.into();
+        }
+    }
+}
+
+fn upcoming(item: &Value) -> Option<Value> {
+    let mut row = snapshot(&json!({"item":item,"status":"paused"}), 0).ok()?;
+    row["id"].as_str()?;
+    row["duration_ms"].as_u64()?;
+    enrich(&mut row, item);
+    let mut out = json!({"id":row["id"],"duration_ms":row["duration_ms"],"title":row["title"],
+        "artist":row["artist"].as_str().unwrap_or_default(),"album":row["album"].as_str().unwrap_or_default()});
+    for name in ["album_id", "artwork_url"] {
+        if row[name].is_string() {
+            out[name] = row[name].take();
+        }
+    }
+    Some(out)
 }
 
 fn field(text: &str) -> String {
@@ -264,6 +369,20 @@ fn snapshot(state: &Value, now: u64) -> Result<Value, String> {
         external["position_ms"] = ms.saturating_add(elapsed).min(duration.unwrap_or(MAX_MS)).into();
     }
     Ok(external)
+}
+
+#[test]
+fn soloist_queue_uses_native_ids_and_large_album_art() {
+    let item = json!({"uri":"spotify:track:2vAts2sr7wl8NJwd8qmUEo","decorations":{
+        "identity":{"name":"Myth"},"playback":{"duration_ms":258653},
+        "visual_identity":{"cover":[{"url":"https://i.scdn.co/image/thumb","size":"small"},
+            {"url":"https://i.scdn.co/image/full","size":"large"}]},
+        "parent":{"entity":{"entity_type":"album","uri":"spotify:album:0AL7olZ75pi55q9p1eHaD8","decorations":{"identity":{"name":"Bloom"}}}}
+    }});
+    let row = upcoming(&item).unwrap();
+    assert_eq!(row["album_id"], "album:0AL7olZ75pi55q9p1eHaD8");
+    assert_eq!(row["artwork_url"], "https://i.scdn.co/image/full");
+    assert_eq!(row["album"], "Bloom");
 }
 
 #[test]

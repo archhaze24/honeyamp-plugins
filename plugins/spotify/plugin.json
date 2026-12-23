@@ -2,7 +2,7 @@
   "api": 1,
   "id": "honeyamp.spotify",
   "name": "Spotify",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
@@ -32,6 +32,11 @@
     "connect-session": {
       "label": "Spotify Connect · Use player controls",
       "description": "Control the active Spotify device, including a running librespot player. Start a track on the device first.",
+      "mode": "service"
+    },
+    "librespot-session": {
+      "label": "librespot · Use player controls",
+      "description": "Use the named Spotify Connect receiver. Start librespot first.",
       "mode": "service"
     },
     "soloist-session": {
@@ -188,9 +193,15 @@
   "settings": {
     "player": {
       "label": "Playback device",
-      "description": "Use your active Spotify Connect device, including librespot, or control Soloist directly on this computer.",
+      "description": "Use the active Spotify device, a named librespot receiver or local Soloist. Stop playback before switching.",
       "default": "Spotify Connect",
-      "kind": { "type": "choice", "options": ["Spotify Connect", "Soloist"] }
+      "kind": { "type": "choice", "options": ["Spotify Connect", "librespot", "Soloist"] }
+    },
+    "librespot-name": {
+      "label": "librespot device name",
+      "description": "Experimental. Some accounts skip tracks without sound. Enter a unique device name as shown in Spotify.",
+      "default": "librespot",
+      "kind": { "type": "string", "max_length": 100 }
     },
     "soloist-consent": {
       "label": "I agree to local Soloist control",
@@ -200,7 +211,7 @@
     },
     "soloist-port": {
       "label": "Soloist port on 127.0.0.1",
-      "description": "Enter the number from ws.port after starting Soloist. Clear it to disable access. Never enter your API key.",
+      "description": "Enter the number in ws.port or type auto on macOS and Linux for the default folder. Clear to disable access.",
       "default": "",
       "kind": { "type": "string", "max_length": 5 }
     },

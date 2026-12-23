@@ -158,14 +158,17 @@ fn main() -> Result<(), String> {
                 let p = &request.params;
                 match request.method.as_str() {
                     "action.run" | "action.tick" if p["action"] == "connect-session" => device::step(&p["context"]),
+                    "action.run" if p["action"] == "librespot-session" => device::discover(&p["context"]),
+                    "action.tick" if p["action"] == "librespot-session" => device::named_step(&p["context"]),
                     "action.run" | "action.tick" if p["action"] == "soloist-session" => {
                         if p["context"]["network_allowed"] == false {
                             return service.disconnect();
                         }
                         Ok(json!({"$call":{"method":"settings.get","params":{},
-                            "state":{"control":p["context"]["external_control"]}}}))
+                            "state":{"control":p["context"]["external_control"],"rich":p["context"]["external_artwork"]}}}))
                     }
                     "resume" if p["state"].get("control").is_some() => {
+                        service.rich = p["state"]["rich"] == true;
                         service.step(&p["result"], &p["state"]["control"])
                     }
                     "action.cancel" => Ok(json!({})),

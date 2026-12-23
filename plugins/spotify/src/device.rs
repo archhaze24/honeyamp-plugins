@@ -5,6 +5,8 @@ use std::cell::RefCell;
 use std::time::{Duration, Instant};
 
 struct Device {
+    target: Option<String>,
+    launched: bool,
     pending: Option<(String, Instant)>,
     snapshot: Value,
     observed: Instant,
@@ -27,6 +29,35 @@ fn read(external_artwork: bool) -> Value {
     let mut effect = request(json!({"path":"/v1/me/player"}), "read");
     effect["$call"]["state"]["external_artwork"] = external_artwork.into();
     effect
+}
+
+const MISSING: &str = "Start librespot and check its device name in Spotify settings.";
+
+pub fn discover(context: &Value) -> Result<Value, String> {
+    if context["network_allowed"] == false {
+        return Err("Enable network access to find librespot.".into());
+    }
+    Ok(json!({"$call":{"method":"settings.get","params":{},"state":{
+        "device":true,"command":"settings","external_artwork":context["external_artwork"]==true}}}))
+}
+
+fn receiver(data: &Value, name: &str) -> Result<String, String> {
+    let mut found = data["devices"].as_array().ok_or(MISSING)?.iter().filter(|d| d["name"] == name);
+    let device = found.next().ok_or(MISSING)?;
+    if found.next().is_some() {
+        return Err("Several Spotify devices have that name. Give librespot a unique name.".into());
+    }
+    if device["is_restricted"] != false {
+        return Err("Spotify does not allow control of this receiver.".into());
+    }
+    device["id"].as_str().filter(|s| !s.is_empty() && s.len() <= 256).map(str::to_owned).ok_or_else(|| MISSING.into())
+}
+
+pub fn named_step(context: &Value) -> Result<Value, String> {
+    if !SESSION.with_borrow(|s| s.as_ref().is_some_and(|d| d.target.is_some())) {
+        return Err(MISSING.into());
+    }
+    step(context)
 }
 
 fn command(control: &Value, name: &str, duration: u64) -> Result<Value, String> {
@@ -102,7 +133,7 @@ impl Device {
     }
 
     fn duration(&self) -> u64 {
-        self.snapshot["duration_ms"].as_u64().unwrap()
+        self.snapshot["duration_ms"].as_u64().unwrap_or(1)
     }
 }
 
@@ -119,7 +150,25 @@ pub fn step(context: &Value) -> Result<Value, String> {
         let Some(device) = session else { return Ok(read(context["external_artwork"] == true)) };
         match name {
             Some("acquired") => device.acquired = true,
-            Some(cmd) if device.acquired => return command(control, cmd, device.duration()),
+            Some(cmd) if device.acquired => {
+                if !device.launched && cmd != "play_item" {
+                    if cmd == "stop" {
+                        *session = None;
+                        return Ok(json!({}));
+                    }
+                    return Err("Select a Spotify track to start librespot.".into());
+                }
+                let mut effect = command(control, cmd, device.duration())?;
+                if let Some(target) = &device.target {
+                    let path = &mut effect["$call"]["params"]["path"];
+                    let base = path.as_str().ok_or(MISSING)?;
+                    let sep = if base.contains('?') { "&" } else { "?" };
+                    let query =
+                        form_urlencoded::Serializer::new(String::new()).append_pair("device_id", target).finish();
+                    *path = format!("{base}{sep}{query}").into();
+                }
+                return Ok(effect);
+            }
             None if Instant::now() >= device.refresh => return Ok(read(device.external_artwork)),
             _ => {}
         }
@@ -217,6 +266,16 @@ fn snapshot(result: &Value, external_artwork: bool) -> Result<Value, String> {
 }
 
 pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, String> {
+    if state["command"] == "settings" {
+        let name = result["librespot-name"].as_str().unwrap_or("librespot").trim();
+        if name.is_empty() || result["sample"] == true {
+            return Err(MISSING.into());
+        }
+        let mut effect = request(json!({"path":"/v1/me/player/devices"}), "devices");
+        effect["$call"]["state"]["name"] = name.into();
+        effect["$call"]["state"]["external_artwork"] = state["external_artwork"].clone();
+        return Ok(effect);
+    }
     if state["command"] == "read_queue" {
         return SESSION.with_borrow_mut(|session| {
             let device = session.as_mut().ok_or("Missing Spotify playback state.")?;
@@ -236,17 +295,42 @@ pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, Str
     }
     let code = result["status"].as_u64().and_then(|v| u16::try_from(v).ok()).ok_or("Missing Spotify status.")?;
     // Terminate on rate limits. An automatic retry could repeat a queue or skip command.
+    if matches!(code, 403 | 404) && SESSION.with_borrow(|slot| slot.as_ref().is_some_and(|d| d.target.is_some())) {
+        return Err(
+            "Spotify declined this command on librespot. Check playback on the receiver or select another device."
+                .into(),
+        );
+    }
     if !(200..300).contains(&code) {
         return Err(connect::problem(code).into());
     }
     SESSION.with_borrow_mut(|session| {
         let now = Instant::now();
         let cmd = state["command"].as_str().ok_or("Missing Spotify command.")?;
+        if cmd == "devices" {
+            let data = serde_json::from_str(result["text"].as_str().ok_or(MISSING)?).map_err(|_| MISSING)?;
+            let name = state["name"].as_str().ok_or(MISSING)?;
+            let target = receiver(&data, name)?;
+            let device = session.insert(Device {
+                target: Some(target), launched:false, pending: None,
+                snapshot: json!({"title":name, "playing":false, "position_ms":0}),
+                observed:now, refresh:now+Duration::from_secs(10),
+                acquired:false, external_artwork:state["external_artwork"] == true, queue_dirty:true,
+            });
+            return Ok(device.report());
+        }
         if cmd == "stop" {
             *session = None;
             return Ok(json!({}));
         }
         if cmd == "read" {
+            let target = session.as_ref().and_then(|d| d.target.clone());
+            if let Some(id) = &target {
+                let data: Value = serde_json::from_str(result["text"].as_str().unwrap_or_default()).unwrap_or_default();
+                if data["device"]["id"] != *id {
+                    return Err("Spotify is not playing on the selected librespot receiver. Check the device or choose Soloist.".into());
+                }
+            }
             let acquired = session.as_ref().is_some_and(|d| d.acquired);
             let external_artwork = state["external_artwork"] == true;
             let mut snapshot = snapshot(result, external_artwork)?;
@@ -267,6 +351,7 @@ pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, Str
             }
             let device = session.insert(Device {
                 pending,
+                target, launched:true,
                 snapshot,
                 observed: now,
                 refresh: now + Duration::from_secs(delay),
@@ -281,6 +366,7 @@ pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, Str
         }
         let device = session.as_mut().ok_or("Missing Spotify playback state.")?;
         device.snapshot = device.report()["external"].take();
+        device.launched = true;
         device.observed = now;
         if cmd == "queue_item" {
             device.queue_dirty = true;
@@ -303,6 +389,29 @@ mod tests {
     use super::*;
 
     const KEY: &str = "0123456789012345678901";
+
+    #[test]
+    fn named_receiver_never_redirects_controls_to_the_active_device() {
+        let mut data = json!({"devices":[{"name":"Other","id":"active","is_restricted":false},
+            {"name":"Desk","id":"one&two","is_restricted":false}]});
+        assert!(receiver(&data, "missing").is_err());
+        let state = json!({"command":"devices","name":"Desk"});
+        resume(&state, &json!({"status":200,"text":data.to_string()}), &Value::Null).unwrap();
+        named_step(&json!({"external_control":{"command":"acquired"}})).unwrap();
+        let effect =
+            named_step(&json!({"external_control":{"command":"play_item","kind":"album","id":format!("album:{KEY}")}}))
+                .unwrap();
+        assert_eq!(effect["$call"]["params"]["path"], "/v1/me/player/play?device_id=one%26two");
+        resume(&effect["$call"]["state"], &json!({"status":204}), &Value::Null).unwrap();
+        let effect = named_step(&json!({"external_control":{"command":"stop"}})).unwrap();
+        assert_eq!(effect["$call"]["params"]["path"], "/v1/me/player/pause?device_id=one%26two");
+        resume(&effect["$call"]["state"], &json!({"status":204}), &Value::Null).unwrap();
+        data["devices"][0]["name"] = "Desk".into();
+        assert!(receiver(&data, "Desk").is_err());
+        data["devices"][0]["name"] = "Elsewhere".into();
+        data["devices"][1]["is_restricted"] = true.into();
+        assert!(receiver(&data, "Desk").is_err());
+    }
 
     fn control(cmd: &str) -> Value {
         json!({"external_control":{"command":cmd}})
