@@ -81,13 +81,15 @@ fn respond(request: Request) -> Reply {
     let categories = flags["categories"] == true && flags["links"] != true;
     let links = flags["links"] == true;
     let collection_query = flags["collection_query"] == true;
+    let collection_tracks = flags["collection_tracks"] == true;
+    let shelves = flags["shelves"] == true;
     let roles = flags["roles"] == true;
     let release_separator = flags["release_separator"] == true;
     let collection = flags["collection"].clone();
     let metadata_ids = (details && item_actions && flags["op"] == "audio:tracks").then(|| flags["ids"].clone());
     let mut reply = dispatch(request)?;
     if let Some(cursor) = collection.as_u64() {
-        reply = library::collection_page(reply, cursor)?;
+        reply = library::collection_page(reply, cursor, shelves)?;
     }
     if liked_collection {
         if reply["$call"].is_object() {
@@ -117,6 +119,7 @@ fn respond(request: Request) -> Reply {
         }
         if state["op"] == "describe" {
             state["collection_query"] = json!(collection_query);
+            state["collection_tracks"] = json!(collection_tracks);
             state["roles"] = json!(roles);
             state["release_separator"] = json!(release_separator);
         }
@@ -273,8 +276,8 @@ fn dispatch(request: Request) -> Reply {
         "detail" => detail(id, page),
         "search" => {
             let query = p["query"].as_str().unwrap_or_default().trim();
-            if query == "collection:" && p["links"] == true {
-                return library::collection(page);
+            if matches!(query, "collection:" | "collection:shelves") && p["links"] == true {
+                return library::collection(page, query == "collection:shelves");
             }
             if query.contains("://") {
                 let path = query.strip_prefix("https://music.yandex.ru/").ok_or("Expected a Yandex Music link")?;
@@ -550,6 +553,10 @@ fn resume(state: &Value, result: &Value) -> Reply {
             release_separator: Some(":"),
         }
         .apply(state, &mut descriptor);
+        if state["collection_tracks"] == true && descriptor["collection_query"].is_string() && state["roles"] == true {
+            descriptor["roles"]["collection_tracks"] = json!("library-tracks");
+            descriptor["collection_query"] = json!("collection:shelves");
+        }
         return Ok(descriptor);
     }
     if op.starts_with("audio:") {

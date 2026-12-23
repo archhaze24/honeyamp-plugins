@@ -34,21 +34,29 @@ const COLLECTION: [(&str, &str); 5] = [
     ("library-tracks", "Tracks"),
 ];
 
-pub fn collection(cursor: u32) -> Reply {
-    let (tab, _) = COLLECTION[cursor as usize % COLLECTION.len()];
-    let mut request = browse(tab, cursor / COLLECTION.len() as u32)?;
+// New players browse the tracks tab separately so they can reuse the liked index.
+fn shelf_count(shelves: bool) -> usize {
+    COLLECTION.len() - usize::from(shelves)
+}
+
+pub fn collection(cursor: u32, shelves: bool) -> Reply {
+    let count = shelf_count(shelves);
+    let (tab, _) = COLLECTION[cursor as usize % count];
+    let mut request = browse(tab, cursor / count as u32)?;
     request["$call"]["state"]["collection"] = json!(cursor);
+    request["$call"]["state"]["shelves"] = json!(shelves);
     Ok(request)
 }
 
-// The low digit in base five selects the shelf. The remaining digits
+// The remainder selects the shelf. The remaining digits
 // identify a page within that shelf. Empty shelves have no visible page.
-pub fn collection_page(mut reply: Value, cursor: u64) -> Reply {
+pub fn collection_page(mut reply: Value, cursor: u64, shelves: bool) -> Reply {
     if reply["$call"].is_object() {
         reply["$call"]["state"]["collection"] = json!(cursor);
+        reply["$call"]["state"]["shelves"] = json!(shelves);
         return Ok(reply);
     }
-    let count = COLLECTION.len() as u64;
+    let count = shelf_count(shelves) as u64;
     let index = cursor % count;
     let next = if reply["next_cursor"].is_string() {
         Some(cursor + count)
@@ -59,7 +67,7 @@ pub fn collection_page(mut reply: Value, cursor: u64) -> Reply {
     };
     if array(&reply["items"]).is_empty() {
         return match next {
-            Some(n) => collection(n as u32),
+            Some(n) => collection(n as u32, shelves),
             None => Ok(reply),
         };
     }
@@ -201,11 +209,22 @@ fn missing(i: usize) -> Value {
     json!({"id":format!("missing:{i}"),"kind":"track","title":"Unavailable"})
 }
 
+const FIRST_TRACKS: usize = 24;
+const MORE_TRACKS: usize = 60;
+
+fn detailed_tracks(state: &Value) -> bool {
+    state["queue_metadata"] == true
+        && state["tab"] == "library-tracks"
+        && state["home"].is_null()
+        && state["collection"].is_null()
+}
+
 fn page_size(state: &Value) -> usize {
     if state["collection"].is_number() {
         60
-    } else if state["queue_metadata"] == true && state["tab"] == "library-tracks" && state["home"].is_null() {
-        24
+    } else if detailed_tracks(state) {
+        // Only the first page also carries the full queue index.
+        if state["page"] == 0 { FIRST_TRACKS } else { MORE_TRACKS }
     } else {
         20
     }
@@ -219,6 +238,12 @@ fn page(state: &Value, data: &Value) -> Reply {
     let size = page_size(state);
     let offset = if shelf == Shelf::Albums {
         0
+    } else if detailed_tracks(state) && index > 0 {
+        usize::try_from(index - 1)
+            .ok()
+            .and_then(|n| n.checked_mul(MORE_TRACKS))
+            .and_then(|n| n.checked_add(FIRST_TRACKS))
+            .ok_or("Invalid cursor")?
     } else {
         usize::try_from(index).ok().and_then(|n| n.checked_mul(size)).ok_or("Invalid cursor")?
     };

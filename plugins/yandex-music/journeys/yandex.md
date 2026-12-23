@@ -96,11 +96,11 @@ Motion without a recording · Label changes
 
 **Start** Update review.
 
-**Event** The user grants a compatible local update account access.
+**Event** The user reviews a compatible update.
 
-**Response** After Update, the plugin keeps the account signed in if the user consented.
+**Response** The saved account checkbox starts checked in the signed catalog and unchecked for a local file.
 
-**Check** When the sign-in flow changes, the checkbox is absent. Enable the plugin and sign in again.
+**Check** After Update and a restart, check the selected source and account. A changed sign-in flow requires a new sign-in.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account)
 
@@ -116,7 +116,7 @@ Motion without a recording · Label changes
 
 **Check** Public browsing and search work when signed out. Personal pages prompt the user to sign in.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L523)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)
 
 - Demo · [The sample service becomes the selected music source in Settings](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-source-select.gif)
 
@@ -132,7 +132,7 @@ Motion without a recording · Label changes
 
 **Check** Switching back to Home puts the home page first.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L523)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)
 
 ### Y09
 
@@ -248,7 +248,7 @@ Motion without a recording · Sign-in opens the form automatically. It fades in 
 
 **Check** A recognized account does not guarantee playback access.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L523) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
 ### Y16
 
@@ -280,7 +280,7 @@ Motion without a recording · Sign-in opens the form automatically. It fades in 
 
 **Check** Empty sections stay hidden. Account access requires sign-in.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L291) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 Motion without a recording · Sections appear
 
@@ -298,7 +298,7 @@ Motion without a recording · Sections appear
 
 **Check** Sections without a link have no button.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L291)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316)
 
 - Demo · [Shift+A shows every track in a section and Esc restores the results](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-show-all.gif)
 
@@ -348,9 +348,9 @@ Motion without a recording · Sections appear
 
 **Response** The list opens. The first queue batch contains up to 24 items.
 
-**Check** Long collections load additional pages on demand.
+**Check** Continue with up to 60 tracks per page. Check for gaps or duplicates at tracks 25 and 85.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L204) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
 - Demo · [The outline moves along the rows and reverses direction](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-rows.gif)
 
@@ -418,7 +418,7 @@ Motion without a recording · Sections appear
 
 **Check** No sign-in is required. A network failure may bring up a saved copy.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y26
 
@@ -446,9 +446,9 @@ Motion without a recording · Sections appear
 
 **Response** Saved names match without accents and in either Russian or US keyboard layout. Catalog results arrive in batches.
 
-**Check** Data saver prioritizes only the first collection page. Esc closes the window.
+**Check** Reopen search after indexing likes. Check a track near the end. Data saver prioritizes only the first collection page.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L37) · [search-popup](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search-popup)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L42) · [search-popup](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search-popup)
 
 - Demo · [Esc closes search in a separate window](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-external-popup.gif)
 
@@ -484,7 +484,7 @@ Motion without a recording · Sections appear
 
 **Check** Esc restores mixed results.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194)
 
 - Demo · [The same query switches between track and album results](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif)
 
@@ -502,7 +502,7 @@ Motion without a recording · Sections appear
 
 **Check** The service rejects empty queries and queries longer than 512 characters.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L330) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L333) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y31
 
@@ -518,7 +518,7 @@ Motion without a recording · Sections appear
 
 **Check** Short links are unsupported. Playlists require numeric owner and playlist IDs.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y32
 
@@ -534,7 +534,7 @@ Motion without a recording · Sections appear
 
 **Check** The profile ID must be numeric. The user opens their own private playlists with gs.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y33
 
@@ -548,7 +548,7 @@ Motion without a recording · Sections appear
 
 **Response** Popular songs, albums, guest appearances and similar artists fade in.
 
-**Check** An unavailable release leaves the profile open. Esc returns to the grid.
+**Check** Check the large picture after loading a thumbnail. An unavailable release leaves the profile open. Esc returns to the grid.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/discovery.rs#L57) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate) · [open](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#open)
 
@@ -578,7 +578,7 @@ Motion without a recording · Sections appear
 
 **Event** The user presses l on an item.
 
-**Response** The header and sections appear together with up to 75 release rows and 10 similar tracks.
+**Response** The header and sections appear together with up to 75 release rows and 10 similar tracks. The header uses a larger cover than the rows.
 
 **Check** The player searches the first eight release pages for the track and loads similar music separately.
 
@@ -600,7 +600,7 @@ Motion without a recording · Sections appear
 
 **Check** Failed confirmation must leave the like unchanged.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L114) · [like](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#like)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L122) · [like](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#like)
 
 - Demo · [A click removes a like and L restores it](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-like.gif)
 
@@ -618,7 +618,7 @@ Motion without a recording · Sections appear
 
 **Check** If search offers only Like, the user removes the like in the corresponding collection section.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L102) · [like](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#like)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L110) · [like](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#like)
 
 - Demo · [A click removes a like and L restores it](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-like.gif)
 
@@ -636,7 +636,7 @@ Motion without a recording · Sections appear
 
 **Check** An owned playlist without like information has no such action.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L88) · [like](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#like)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L96) · [like](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#like)
 
 ### Y39
 

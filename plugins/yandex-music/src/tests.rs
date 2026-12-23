@@ -808,6 +808,21 @@ fn mixed_search_features_exact_artist_once_and_opens_typed_pages() {
 }
 
 #[test]
+fn split_collection_stops_before_tracks_even_when_the_last_shelf_is_empty() {
+    let req =
+        call("describe", json!({"links":true,"roles":true,"collection_query":true,"collection_tracks":true})).unwrap();
+    let desc = continuation(&req, json!({}), Value::Null).unwrap();
+    assert_eq!(desc["roles"]["collection_tracks"], "library-tracks");
+    assert_eq!(desc["collection_query"], "collection:shelves");
+    let req = call("search", json!({"links":true,"query":desc["collection_query"],"cursor":"3"})).unwrap();
+    let likes = api(&req, json!({"account":{"uid":42}})).unwrap();
+    let page = api(&likes, json!([])).unwrap();
+    assert_eq!(page["items"], json!([]));
+    assert!(page["next_cursor"].is_null());
+    assert!(page["$call"].is_null());
+}
+
+#[test]
 fn collection_skips_empty_shelves_and_pages_tracks_in_order() {
     let req = call("search", json!({"query":"collection:","links":true,"locale":"en","cursor":"3"})).unwrap();
     let account = json!({"account":{"uid":42}});
@@ -910,6 +925,25 @@ fn artist_keeps_likes_and_falls_back_when_release_is_unavailable() {
     let present = api(&req, json!({"artist":{"id":4,"name":"Rain"},"alsoAlbums":[{"id":8,"title":"Snow"}]})).unwrap();
     assert_eq!(present["$call"]["state"]["op"], "likes");
     assert_eq!(present["$call"]["state"]["page"]["links"][0]["id"], "appearances:4");
+}
+
+#[test]
+fn detailed_likes_resume_after_the_small_first_page() {
+    let ids = (1..=85).map(|id| json!({"id":id})).collect::<Vec<_>>();
+    let mut cursor = Value::Null;
+    for (first, last) in [(1, 24), (25, 84), (85, 85)] {
+        let req = call("browse", json!({"tab":"library-tracks","queue_metadata":true,"cursor":cursor})).unwrap();
+        let likes = api(&req, json!({"account":{"uid":42}})).unwrap();
+        let tracks = api(&likes, json!({"library":{"uid":42,"tracks":ids}})).unwrap();
+        let page = api(&tracks, json!((first..=last).map(song).collect::<Vec<_>>())).unwrap();
+        let rows = array(&page["items"]);
+        assert_eq!(rows.len(), (last - first + 1) as usize);
+        for (row, id) in rows.iter().zip(first..=last) {
+            assert_eq!(row["id"], format!("track:{id}"));
+        }
+        cursor = page["next_cursor"].clone();
+    }
+    assert!(cursor.is_null());
 }
 
 #[test]

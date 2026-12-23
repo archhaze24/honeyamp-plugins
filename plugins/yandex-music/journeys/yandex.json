@@ -131,10 +131,10 @@
       "box": [1920, 540, 452, 358],
       "color": "2",
       "title": "Keep the account signed in",
-      "trigger": "The user grants a compatible local update account access.",
+      "trigger": "The user reviews a compatible update.",
       "state": "Update review.",
-      "response": "After Update, the plugin keeps the account signed in if the user consented.",
-      "check": "When the sign-in flow changes, the checkbox is absent. Enable the plugin and sign in again.",
+      "response": "The saved account checkbox starts checked in the signed catalog and unchecked for a local file.",
+      "check": "After Update and a restart, check the selected source and account. A changed sign-in flow requires a new sign-in.",
       "keys": "Space · Enter",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account"
     },
@@ -148,7 +148,7 @@
       "response": "The tabs change while the current queue keeps playing.",
       "check": "Public browsing and search work when signed out. Personal pages prompt the user to sign in.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L523",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526",
       "clips": [
         "svc-source-select.gif"
       ],
@@ -164,7 +164,7 @@
       "response": "The plugin changes the tab order in the source description.",
       "check": "Switching back to Home puts the home page first.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L523"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526"
     },
     {
       "id": "yandex-main",
@@ -275,7 +275,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L523"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526"
     },
     {
       "id": "Y16",
@@ -348,13 +348,13 @@
       "trigger": "The user opens desktop search and types a query.",
       "state": "Service page.",
       "response": "Saved names match without accents and in either Russian or US keyboard layout. Catalog results arrive in batches.",
-      "check": "Data saver prioritizes only the first collection page. Esc closes the window.",
+      "check": "Reopen search after indexing likes. Check a track near the end. Data saver prioritizes only the first collection page.",
       "keys": "⌥+Space / Ctrl+Alt+Space",
       "commands": [
         "search-popup"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L37",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L42",
       "clips": [
         "svc-external-popup.gif"
       ],
@@ -374,7 +374,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194"
     },
     {
       "id": "Y26",
@@ -421,7 +421,7 @@
       "check": "Esc restores mixed results.",
       "keys": "Shift+A",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194",
       "clips": [
         "svc-categories.gif"
       ],
@@ -440,7 +440,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L330"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L333"
     },
     {
       "id": "Y31",
@@ -455,7 +455,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194"
     },
     {
       "id": "Y32",
@@ -470,7 +470,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L191"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194"
     },
     {
       "id": "Y36",
@@ -486,7 +486,7 @@
         "like"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L114",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L122",
       "clips": [
         "svc-like.gif"
       ],
@@ -506,7 +506,7 @@
         "like"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L102",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L110",
       "clips": [
         "svc-like.gif"
       ],
@@ -526,7 +526,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L291",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316",
       "motion": "Sections appear"
     },
     {
@@ -539,7 +539,7 @@
       "check": "Sections without a link have no button.",
       "keys": "Shift+A · Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L291",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316",
       "clips": [
         "svc-show-all.gif"
       ],
@@ -684,13 +684,13 @@
       "trigger": "The user types gf.",
       "state": "Service page.",
       "response": "The list opens. The first queue batch contains up to 24 items.",
-      "check": "Long collections load additional pages on demand.",
+      "check": "Continue with up to 60 tracks per page. Check for gaps or duplicates at tracks 25 and 85.",
       "keys": "gf",
       "commands": [
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L204",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222",
       "clips": [
         "svc-rows.gif"
       ],
@@ -754,7 +754,7 @@
       "trigger": "The user opens an artist tile.",
       "state": "Liked artists.",
       "response": "Popular songs, albums, guest appearances and similar artists fade in.",
-      "check": "An unavailable release leaves the profile open. Esc returns to the grid.",
+      "check": "Check the large picture after loading a thumbnail. An unavailable release leaves the profile open. Esc returns to the grid.",
       "keys": "Enter",
       "commands": [
         "activate",
@@ -785,7 +785,7 @@
       "title": "View a track",
       "trigger": "The user presses l on an item.",
       "state": "Full list.",
-      "response": "The header and sections appear together with up to 75 release rows and 10 similar tracks.",
+      "response": "The header and sections appear together with up to 75 release rows and 10 similar tracks. The header uses a larger cover than the rows.",
       "check": "The player searches the first eight release pages for the track and loads similar music separately.",
       "keys": "l · Right click",
       "commands": [
@@ -816,7 +816,7 @@
         "like"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L88"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L96"
     },
     {
       "id": "Y39",

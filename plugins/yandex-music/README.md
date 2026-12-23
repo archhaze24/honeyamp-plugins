@@ -6,7 +6,7 @@ account and the track. The plugin skips previews.
 
 To sign in, you need an app ID that tells Yandex which app is requesting access to your account.
 Use an existing app with Music access if you have one. Registering a new app does not guarantee
-Music access. Without it, you can still browse the public catalog.
+Music access. The plugin cannot grant it or detect which permissions your app lacks.
 Full tracks and My Wave have been tested with Yandex Plus.
 
 Searches, catalog IDs and account requests go to `api.music.yandex.net`.
@@ -18,14 +18,16 @@ for examples of how Yandex Music handles device sign-in, collections, audio form
 
 ## Install from the catalog
 
-When upgrading from beta.19, enable the new package and sign in again. Have your app ID ready.
+When upgrading from Yandex Music beta.19, enable the new package and sign in again. Have your app ID ready.
 
 Use the latest [honeyamp development build](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md). Enable network access in Settings → Network.
 In Settings → Plugins → Catalog, connect the official catalog. If already connected, check for updates under **Sources**.
 In **Catalog**, select **Yandex Music** and review its permissions. After five seconds, choose **Install**
 or press `l` from **Cancel** and then Enter.
 If necessary, enable it under **Installed**. Choose **Installed → Music source → Yandex Music**.
-If you installed the same version from a file, keep it. Install future updates from a file too.
+For catalog updates, leave the saved account checkbox selected to stay signed in.
+If the checkbox is missing, review the new permissions. After updating, enable the plugin and sign in again.
+A catalog update cannot replace a file installation. Keep using files for those updates.
 
 ## Build and install from a file
 
@@ -48,7 +50,7 @@ In Settings → Plugins → Installed, choose **Install from file…** and open 
 - **First install:** Review network access and playback events. Enable the plugin if needed.
 - **Updating:** Review the new permissions.
   To stay signed in, select the checkbox that lets the update use your saved account before you click **Update**.
-  If you leave it unchecked, enable the plugin and sign in again.
+  For beta.21 through beta.23 the sign-in settings match. If the box is missing or unchecked, enable the plugin and sign in again.
 
 Select **Yandex Music** under **Settings → Plugins → Installed → Music source**.
 
@@ -70,7 +72,8 @@ If you kept your sign-in during the update, skip straight to the command in step
    If it expires, start sign-in again. Wait for **Signed in** in honeyamp.
 4. Run `:plugin honeyamp.yandex-music check` in the player to see the result.
    A guest response means this sign-in cannot open your collection or play tracks.
-   Check that you signed in with the right account. If the check succeeds, try playing a full track.
+   Check the account and your app's permissions in Yandex OAuth. If the response is still guest, try an existing app with confirmed Music access.
+   If the check succeeds, try playing a full track.
    A successful account check alone does not confirm streaming access.
    You can still search the catalog and browse **Public playlists**.
 
