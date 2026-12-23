@@ -7,11 +7,15 @@ const INVALID: &str = "Invalid Spotify item or cursor.";
 
 pub fn describe(sample: bool) -> Value {
     let name = if sample { "Spotify · Sample data" } else { "Spotify" };
-    json!({"name":name,"icon":"cloud","search":true,"tabs":[
+    let mut source = json!({"name":name,"icon":"cloud","search":true,"tabs":[
         {"id":"albums","title":"Albums"},{"id":"artists","title":"Artists"},
         {"id":"liked","title":"Liked songs"},{"id":"playlists","title":"Spotify playlists"},
         {"id":"top","title":"Top tracks"},{"id":"queue","title":"Connect queue"}
-    ]})
+    ]});
+    if !sample {
+        source["tabs"].as_array_mut().unwrap().insert(0, json!({"id":"home","title":"Home"}));
+    }
+    source
 }
 
 pub fn split(id: &str) -> Result<(&str, &str), String> {
@@ -22,7 +26,7 @@ pub fn split(id: &str) -> Result<(&str, &str), String> {
     Ok((kind, key))
 }
 
-fn valid_key(s: &str) -> bool {
+pub(crate) fn valid_key(s: &str) -> bool {
     s.len() == 22 && s.bytes().all(|c| c.is_ascii_alphanumeric())
 }
 
@@ -41,8 +45,12 @@ pub fn request(call: &Value, settings: &Value) -> Reply {
     if call["method"] == "describe" {
         let mut source = describe(sample);
         if p["roles"] == true {
-            source["roles"] = json!({"home":"albums","albums":"albums","artists":"artists",
+            let home = if sample { "albums" } else { "home" };
+            source["roles"] = json!({"home":home,"albums":"albums","artists":"artists",
                 "playlists":"playlists","favorites":"liked","discover":"top"});
+            if !sample && p["links"] == true {
+                source["playlists_detail"] = "tab:playlists".into();
+            }
         }
         if let Some(action) = service {
             honeyamp_plugin_sdk::source::external_service(p, &mut source, action);
@@ -61,7 +69,7 @@ pub fn request(call: &Value, settings: &Value) -> Reply {
         _ => return Err(INVALID.into()),
     };
     let followed = call["method"] == "browse" && p["tab"] == "artists";
-    let offset = if cursor.is_empty() || followed {
+    let offset = if cursor.is_empty() || followed || (call["method"] == "browse" && p["tab"] == "home") {
         0
     } else {
         cursor.parse::<u32>().ok().filter(|n| *n <= 1_000_000).ok_or(INVALID)?
@@ -74,9 +82,20 @@ pub fn request(call: &Value, settings: &Value) -> Reply {
         }
     }
     let id = p["id"].as_str().unwrap_or_default();
+    let tab = match call["method"].as_str() {
+        Some("browse") => p["tab"].as_str(),
+        Some("detail") if !sample => {
+            id.strip_prefix("tab:").filter(|tab| matches!(*tab, "albums" | "liked" | "playlists"))
+        }
+        _ => None,
+    };
     let more = id.strip_prefix("results:").filter(|_| call["method"] == "detail");
     let (view, path) = match call["method"].as_str() {
-        Some("browse") => match p["tab"].as_str() {
+        _ if tab.is_some() => match tab {
+            Some("home") if !sample => {
+                state["liked_sections"] = (p["liked_sections"] == true).into();
+                return crate::home::start(state, limit, cursor);
+            }
             Some("liked") => ("liked", "me/tracks".into()),
             Some("albums") => ("albums", "me/albums".into()),
             Some("playlists") => ("playlists", "me/playlists".into()),
@@ -159,7 +178,15 @@ pub fn clean(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ").chars().filter(|c| !c.is_control()).take(500).collect()
 }
 
-fn artwork(item: &Value) -> Option<&str> {
+pub(crate) fn artwork(item: &Value) -> Option<&str> {
+    sized_artwork(item, 300)
+}
+
+pub(crate) fn large_artwork(item: &Value) -> Option<&str> {
+    sized_artwork(item, 640)
+}
+
+fn sized_artwork(item: &Value, target: u64) -> Option<&str> {
     let images = item["images"].as_array().or_else(|| item["album"]["images"].as_array())?;
     images
         .iter()
@@ -173,13 +200,13 @@ fn artwork(item: &Value) -> Option<&str> {
             {
                 return None;
             }
-            Some((im["width"].as_u64().unwrap_or(640).abs_diff(300), url))
+            Some((im["width"].as_u64().unwrap_or(640).abs_diff(target), url))
         })
         .min_by_key(|pair| pair.0)
         .map(|pair| pair.1)
 }
 
-fn row(item: &Value, state: &Value) -> Option<Value> {
+pub(crate) fn row(item: &Value, state: &Value) -> Option<Value> {
     let sample = state["sample"] == true;
     let prefix = if sample { "sample:" } else { "" };
     let kind = item["type"].as_str()?;
@@ -274,6 +301,13 @@ pub fn page(state: &Value, data: &Value) -> Reply {
         let i = rows.len();
         let fallback = || json!({"kind":"track","id":format!("missing-{offset}-{i}"),"title":"Unavailable item","subtitle":"Removed, local or unsupported"});
         let mut result = row(item, state).unwrap_or_else(fallback);
+        if result["play"] == true
+            && matches!(view, "album" | "playlist")
+            && let Some((kind, key)) = state["id"].as_str().and_then(|id| split(id).ok())
+            && kind == view
+        {
+            result["event_context"] = format!("{kind}_{key}_{}", offset + i as u64).into();
+        }
         if view == "top" && state["rank"] == true {
             result["rank"] = (offset + i as u64 + 1).into();
         }

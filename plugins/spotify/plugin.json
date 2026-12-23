@@ -2,7 +2,7 @@
   "api": 1,
   "id": "honeyamp.spotify",
   "name": "Spotify",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
@@ -219,7 +219,7 @@
     "authorization": "https://accounts.spotify.com/authorize",
     "token_url": "https://accounts.spotify.com/api/token",
     "api_host": "api.spotify.com",
-    "scope": "user-library-read playlist-read-private playlist-read-collaborative user-follow-read user-top-read user-read-playback-state user-modify-playback-state",
+    "scope": "user-library-read playlist-read-private playlist-read-collaborative user-follow-read user-top-read user-read-playback-state user-modify-playback-state user-read-recently-played",
     "port": 43687
   }
 }

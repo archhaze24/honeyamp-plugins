@@ -10,6 +10,8 @@ struct Device {
     observed: Instant,
     refresh: Instant,
     acquired: bool,
+    external_artwork: bool,
+    queue_dirty: bool,
 }
 
 thread_local! {
@@ -21,8 +23,10 @@ fn request(params: Value, command: &str) -> Value {
         "state":{"device":true,"command":command},"on_error":true}})
 }
 
-fn read() -> Value {
-    request(json!({"path":"/v1/me/player"}), "read")
+fn read(external_artwork: bool) -> Value {
+    let mut effect = request(json!({"path":"/v1/me/player"}), "read");
+    effect["$call"]["state"]["external_artwork"] = external_artwork.into();
+    effect
 }
 
 fn command(control: &Value, name: &str, duration: u64) -> Result<Value, String> {
@@ -40,7 +44,31 @@ fn command(control: &Value, name: &str, duration: u64) -> Result<Value, String> 
                 json!({"method":"POST","path":format!("queue?uri=spotify%3Atrack%3A{key}")})
             } else {
                 let uri = format!("spotify:{id}");
-                let body = if kind == "track" { json!({"uris":[uri]}) } else { json!({"context_uri":uri}) };
+                let body = if kind != "track" {
+                    json!({"context_uri":uri})
+                } else if let Some(context) = control["event_context"].as_str() {
+                    let invalid = "Select a Spotify track, album or playlist.";
+                    let mut parts = context.split('_');
+                    let group = parts.next().filter(|v| matches!(*v, "playlist" | "album")).ok_or(invalid)?;
+                    let key = parts.next().filter(|key| catalog::valid_key(key)).ok_or(invalid)?;
+                    let position = parts.next().and_then(|s| s.parse::<u32>().ok()).ok_or(invalid)?;
+                    if parts.next().is_some() {
+                        return Err(invalid.into());
+                    }
+                    json!({"context_uri":format!("spotify:{group}:{key}"),"offset":{"position":position}})
+                } else {
+                    let mut uris = vec![uri];
+                    if let Some(rows) = control["following"].as_array() {
+                        for row in rows.iter().take(99) {
+                            let id = row.as_str().ok_or("Invalid Spotify track.")?;
+                            if catalog::split(id)?.0 != "track" {
+                                return Err("Invalid Spotify track.".into());
+                            }
+                            uris.push(format!("spotify:{id}"));
+                        }
+                    }
+                    json!({"uris":uris})
+                };
                 json!({"method":"PUT","path":"play","body":body})
             }
         }
@@ -88,31 +116,23 @@ pub fn step(context: &Value) -> Result<Value, String> {
             *session = None;
             return Ok(json!({}));
         }
-        let Some(device) = session else { return Ok(read()) };
+        let Some(device) = session else { return Ok(read(context["external_artwork"] == true)) };
         match name {
             Some("acquired") => device.acquired = true,
             Some(cmd) if device.acquired => return command(control, cmd, device.duration()),
-            None if Instant::now() >= device.refresh => return Ok(read()),
+            None if Instant::now() >= device.refresh => return Ok(read(device.external_artwork)),
             _ => {}
         }
         Ok(device.report())
     })
 }
 
-fn snapshot(result: &Value) -> Result<Value, String> {
-    let missing = "Start a track on a Spotify Connect device first.";
-    let data: Value = serde_json::from_str(result["text"].as_str().ok_or(missing)?)
-        .map_err(|_| "Invalid Spotify playback response.")?;
-    if data["device"]["is_restricted"] == true {
-        return Err(connect::problem(403).into());
+fn track(item: &Value) -> Option<Value> {
+    if item["type"] != "track" || item["is_local"] == true {
+        return None;
     }
-    let item = &data["item"];
-    if item["type"] != "track" {
-        return Err(missing.into());
-    }
-    let id = format!("track:{}", item["id"].as_str().ok_or(missing)?);
-    catalog::split(&id)?;
-    let title = item["name"].as_str().ok_or(missing)?;
+    let id = format!("track:{}", item["id"].as_str().filter(|s| catalog::valid_key(s))?);
+    let title = item["name"].as_str().filter(|s| !s.trim().is_empty())?;
     let artist = item["artists"]
         .as_array()
         .into_iter()
@@ -121,14 +141,93 @@ fn snapshot(result: &Value) -> Result<Value, String> {
         .collect::<Vec<_>>()
         .join(", ");
     let album = item["album"]["name"].as_str().unwrap_or_default();
-    let duration = item["duration_ms"].as_u64().filter(|n| *n > 0).ok_or(missing)?;
-    let position = data["progress_ms"].as_u64().unwrap_or_default().min(duration);
-    let playing = data["is_playing"].as_bool().ok_or(missing)?;
-    Ok(json!({"id":id,"title":title,"artist":artist,"album":album,
-        "position_ms":position,"duration_ms":duration,"playing":playing}))
+    let duration = item["duration_ms"].as_u64().filter(|n| *n > 0)?;
+    Some(json!({"id":id,"title":title,"artist":artist,"album":album,"duration_ms":duration}))
+}
+
+fn release(item: &Value, row: &mut Value) {
+    if let Some(album) = item["album"]["id"].as_str().filter(|s| catalog::valid_key(s)) {
+        row["album_id"] = format!("album:{album}").into();
+    }
+    if let Some(year) =
+        item["album"]["release_date"].as_str().and_then(|d| d.get(..4)).and_then(|v| v.parse::<u16>().ok())
+    {
+        row["year"] = year.into();
+    }
+    for (field, key) in [("disc_number", "disc"), ("track_number", "number")] {
+        if let Some(n) = item[field].as_u64().filter(|n| (1..=65535).contains(n)) {
+            row[key] = n.into();
+        }
+    }
+}
+
+fn upcoming(result: &Value, current: &Value) -> Option<Value> {
+    if result["status"] != 200 {
+        return None;
+    }
+    let data: Value = serde_json::from_str(result["text"].as_str()?).ok()?;
+    // Spotify reports the current item separately. The queue can contain intentional repeats.
+    if let Some(id) = data["currently_playing"]["id"].as_str()
+        && current["id"] != format!("track:{id}")
+    {
+        return None;
+    }
+    Some(Value::Array(
+        data["queue"]
+            .as_array()?
+            .iter()
+            .filter_map(|item| {
+                let mut row = track(item)?;
+                release(item, &mut row);
+                if let Some(url) = catalog::artwork(&item["album"]) {
+                    row["artwork_url"] = url.into();
+                }
+                Some(row)
+            })
+            .take(20)
+            .collect(),
+    ))
+}
+
+fn snapshot(result: &Value, external_artwork: bool) -> Result<Value, String> {
+    let missing = "Play and pause a track in Spotify, then try again in honeyamp.";
+    if result["status"] == 204 {
+        return Err(missing.into());
+    }
+    let data: Value = serde_json::from_str(result["text"].as_str().ok_or(missing)?)
+        .map_err(|_| "Invalid Spotify playback response.")?;
+    if data["device"]["is_restricted"] == true {
+        return Err(connect::problem(403).into());
+    }
+    let item = &data["item"];
+    let mut snapshot = track(item).ok_or(missing)?;
+    let duration = snapshot["duration_ms"].as_u64().unwrap();
+    snapshot["position_ms"] = data["progress_ms"].as_u64().unwrap_or_default().min(duration).into();
+    snapshot["playing"] = data["is_playing"].as_bool().ok_or(missing)?.into();
+    if external_artwork {
+        if let Some(url) = catalog::large_artwork(&item["album"]) {
+            snapshot["artwork_url"] = url.into();
+        }
+        release(item, &mut snapshot);
+        if let Some(artist) = item["artists"][0]["id"].as_str().filter(|s| catalog::valid_key(s)) {
+            snapshot["artist_id"] = format!("artist:{artist}").into();
+        }
+    }
+    Ok(snapshot)
 }
 
 pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, String> {
+    if state["command"] == "read_queue" {
+        return SESSION.with_borrow_mut(|session| {
+            let device = session.as_mut().ok_or("Missing Spotify playback state.")?;
+            if error.is_null()
+                && let Some(queue) = upcoming(result, &device.snapshot)
+            {
+                device.snapshot["upcoming"] = queue;
+            }
+            Ok(device.report())
+        });
+    }
     if error["code"] == "sign_in_required" || result["status"] == 401 {
         return Err("Run :plugin honeyamp.spotify login, then start Spotify Connect again.".into());
     }
@@ -149,7 +248,8 @@ pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, Str
         }
         if cmd == "read" {
             let acquired = session.as_ref().is_some_and(|d| d.acquired);
-            let snapshot = snapshot(result)?;
+            let external_artwork = state["external_artwork"] == true;
+            let mut snapshot = snapshot(result, external_artwork)?;
             let pending = session
                 .as_mut()
                 .and_then(|d| d.pending.take())
@@ -160,19 +260,31 @@ pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, Str
                 );
             }
             let delay = if pending.is_some() { 2 } else { 5 };
+            let refresh_queue = external_artwork
+                && session.as_ref().is_none_or(|d| d.queue_dirty || d.snapshot["id"] != snapshot["id"]);
+            if !refresh_queue && let Some(queue) = session.as_mut().and_then(|d| d.snapshot.get_mut("upcoming")) {
+                snapshot["upcoming"] = queue.take();
+            }
             let device = session.insert(Device {
                 pending,
                 snapshot,
                 observed: now,
                 refresh: now + Duration::from_secs(delay),
                 acquired,
+                external_artwork,
+                queue_dirty: false,
             });
+            if refresh_queue {
+                return Ok(request(json!({"path":"/v1/me/player/queue"}), "read_queue"));
+            }
             return Ok(device.report());
         }
         let device = session.as_mut().ok_or("Missing Spotify playback state.")?;
         device.snapshot = device.report()["external"].take();
         device.observed = now;
-        if cmd != "queue_item" {
+        if cmd == "queue_item" {
+            device.queue_dirty = true;
+        } else {
             device.pending = state["expected"].as_str().map(|id| (id.to_owned(), now + Duration::from_secs(6)));
         }
         match cmd {
@@ -222,6 +334,77 @@ mod tests {
     }
 
     #[test]
+    fn idle_read_explains_how_to_activate_spotify() {
+        let state = json!({"device":true,"command":"read"});
+        let idle = json!({"status":204,"text":""});
+        assert_eq!(
+            resume(&state, &idle, &Value::Null).unwrap_err(),
+            "Play and pause a track in Spotify, then try again in honeyamp."
+        );
+    }
+
+    #[test]
+    fn artwork_requires_host_support_and_a_valid_album_image() {
+        let url = "https://i.scdn.co/image/sample";
+        for (context, image, expected) in [
+            (json!({}), url, None),
+            (json!({"external_artwork":true}), "https://example.org/image", None),
+            (json!({"external_artwork":true}), url, Some(url)),
+        ] {
+            let read = step(&context).unwrap();
+            let data = json!({"is_playing":false,"item":{"id":KEY,"type":"track",
+                "name":"Song","duration_ms":5000,"album":{"images":[{"url":image}]}}});
+            let result = json!({"status":200,"text":data.to_string()});
+            let mut report = resume(&read["$call"]["state"], &result, &Value::Null).unwrap();
+            if context["external_artwork"] == true {
+                assert_eq!(report["$call"]["params"]["path"], "/v1/me/player/queue");
+                report = resume(&report["$call"]["state"], &Value::Null, &json!({"code":"offline"})).unwrap();
+                assert!(report["external"].get("upcoming").is_none());
+            }
+            assert_eq!(report["external"].get("artwork_url"), expected.map(Value::from).as_ref());
+            step(&control("stop")).unwrap();
+        }
+    }
+
+    #[test]
+    fn queue_refreshes_on_track_change_and_after_enqueue() {
+        let first = step(&json!({"external_artwork":true})).unwrap();
+        let state = &first["$call"]["state"];
+        let item = json!({"id":KEY,"type":"track","name":"Song","duration_ms":5000,
+            "album":{"name":"Album","id":KEY},"artists":[{"name":"Artist","id":KEY}]});
+        let mut data = json!({"is_playing":false,"item":item});
+        let result = json!({"status":200,"text":data.to_string()});
+        let queue = resume(state, &result, &Value::Null).unwrap();
+        let list = json!({"currently_playing":item,"queue":vec![item.clone(); 21]});
+        let reply = json!({"status":200,"text":list.to_string()});
+        let report = resume(&queue["$call"]["state"], &reply, &Value::Null).unwrap();
+        let external = &report["external"];
+        assert_eq!(external["album_id"], format!("album:{KEY}"));
+        assert_eq!(external["artist_id"], format!("artist:{KEY}"));
+        assert_eq!(external["upcoming"].as_array().unwrap().len(), 20);
+        assert_eq!(
+            external["upcoming"][0],
+            json!({"id":format!("track:{KEY}"),"album_id":format!("album:{KEY}"),"title":"Song",
+            "artist":"Artist","album":"Album","duration_ms":5000})
+        );
+        assert_eq!(resume(state, &result, &Value::Null).unwrap()["external"], *external);
+        step(&control("acquired")).unwrap();
+        let enqueue = step(&json!({"external_control":{"command":"queue_item",
+            "kind":"track","id":format!("track:{KEY}")}}))
+        .unwrap();
+        resume(&enqueue["$call"]["state"], &json!({"status":204}), &Value::Null).unwrap();
+        assert_eq!(resume(state, &result, &Value::Null).unwrap(), queue);
+        let failed = resume(&queue["$call"]["state"], &json!({"status":429}), &Value::Null).unwrap();
+        assert!(failed["external"].get("upcoming").is_none());
+        assert_eq!(resume(state, &result, &Value::Null).unwrap()["external"], failed["external"]);
+        data["item"]["id"] = "1123456789012345678901".into();
+        let next = json!({"status":200,"text":data.to_string()});
+        assert_eq!(resume(state, &next, &Value::Null).unwrap(), queue);
+        let stale = resume(&queue["$call"]["state"], &reply, &Value::Null).unwrap();
+        assert!(stale["external"].get("upcoming").is_none());
+    }
+
+    #[test]
     fn validates_item_and_seek_before_sending() {
         for kind in ["track", "album", "playlist"] {
             let item = json!({"id":format!("{kind}:{KEY}"),"kind":kind});
@@ -234,6 +417,35 @@ mod tests {
         let seek = command(&json!({"position_ms":5000}), "seek", 5000).unwrap();
         assert_eq!(seek["$call"]["params"]["path"], "/v1/me/player/seek?position_ms=4999");
         assert!(command(&json!({"id":"track:x&extra","kind":"track"}), "queue_item", 5000).is_err());
+    }
+
+    #[test]
+    fn a_list_starts_with_the_selection_and_preserves_repeats() {
+        let track = format!("track:{KEY}");
+        let next = "track:1123456789012345678901";
+        let mut item = json!({"kind":"track","id":track,"following":[next,track]});
+        let play = command(&item, "play_item", 5000).unwrap();
+        assert_eq!(
+            play["$call"]["params"]["body"]["uris"],
+            json!([format!("spotify:{track}"), format!("spotify:{next}"), format!("spotify:{track}")])
+        );
+        item["following"][0] = format!("album:{KEY}").into();
+        assert!(command(&item, "play_item", 5000).is_err());
+    }
+
+    #[test]
+    fn starts_at_the_selected_occurrence_without_losing_the_rest_of_the_album_or_playlist() {
+        for group in ["album", "playlist"] {
+            let mut item =
+                json!({"kind":"track","id":format!("track:{KEY}"),"event_context":format!("{group}_{KEY}_12")});
+            let effect = command(&item, "play_item", 5000).unwrap();
+            assert_eq!(
+                effect["$call"]["params"]["body"],
+                json!({"context_uri":format!("spotify:{group}:{KEY}"),"offset":{"position":12}})
+            );
+            item["event_context"] = "invalid".into();
+            assert!(command(&item, "play_item", 5000).is_err());
+        }
     }
 
     #[test]

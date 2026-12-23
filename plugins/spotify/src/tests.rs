@@ -41,8 +41,8 @@ fn soloist_requires_consent_and_an_active_device_on_every_connection() {
     assert!(soloist::action(&action, &disabled).is_err());
     assert!(soloist::queue(&disabled, &Value::Null).is_err());
     let tabs = |prefs| source("describe", json!({}), prefs)["result"]["tabs"].clone();
-    assert_eq!(tabs(disabled).as_array().unwrap().len(), 6);
-    assert_eq!(tabs(settings.clone())[6]["id"], "soloist");
+    assert_eq!(tabs(disabled).as_array().unwrap().len(), 7);
+    assert_eq!(tabs(settings.clone())[7]["id"], "soloist");
     for bad in ["0", "80", "65536", "-1", "localhost:9000"] {
         assert!(soloist::action(&action, &json!({"soloist-consent":true,"soloist-port":bad})).is_err());
     }
@@ -96,6 +96,72 @@ fn source(method: &str, params: Value, settings: Value) -> Value {
     let effect = &start["result"]["$call"];
     assert_eq!(effect["method"], "settings.get");
     call("resume", json!({"state":effect["state"],"result":settings}))
+}
+
+#[test]
+fn home_uses_real_shelves_and_links() {
+    let desc = source("describe", json!({"roles":true,"links":true}), json!({}));
+    Source::Describe.reply(desc["result"].clone()).unwrap();
+    assert_eq!(desc["result"]["tabs"][0]["id"], "home");
+    assert_eq!(desc["result"]["roles"]["home"], "home");
+    assert_eq!(desc["result"]["roles"]["albums"], "albums");
+    let params = json!({"tab":"home","links":true,"liked_sections":true,"external_service":true});
+    let mut cursor = None;
+    let mut pages = Vec::new();
+    let album = json!({"type":"album","name":"First","id":KEY,"artists":[{"id":KEY,"name":"Artist"}],
+        "images":[{"url":"https://i.scdn.co/image/sample"}]});
+    let track = json!({"type":"track","id":KEY,"name":"Song","album":album,"artists":album["artists"]});
+    let playlist = json!({"type":"playlist","name":"Daily Mix 1","id":KEY});
+    let other = json!({"type":"album","name":"Second","id":"1123456789012345678901"});
+    let more = json!({"type":"album","name":"Third","id":"2123456789012345678901"});
+    for (endpoint, items) in [
+        ("me/player/recently-played", json!([{"track":track},{"track":track}])),
+        ("me/playlists", json!([playlist])),
+        ("me/albums", json!([{"album":album},{"album":other}])),
+        ("artists/0123456789012345678901/albums", json!([album, other, more])),
+        ("me/tracks", json!([{"track":track}])),
+    ] {
+        let mut input = params.clone();
+        input["cursor"] = json!(cursor);
+        let mut reply = source("browse", input, json!({}));
+        let effect = &reply["result"]["$call"];
+        assert_eq!(effect["params"]["path"], format!("/v1/{endpoint}?limit=10"));
+        let result = json!({"status":200,"text":json!({"items":items}).to_string()});
+        reply = call("resume", json!({"state":effect["state"],"result":result}));
+        let page = &reply["result"];
+        Source::Browse { tab: "home".into(), cursor }.reply(page.clone()).unwrap();
+        cursor = page["next_cursor"].as_str().map(str::to_owned);
+        assert_eq!(page["items"].as_array().unwrap().len(), 1);
+        pages.push(page.clone());
+    }
+    assert!(cursor.is_none());
+    assert_eq!(pages[0]["items"][0]["artwork"], "https://i.scdn.co/image/sample");
+    assert_eq!(pages[1]["items"][0]["title"], "Daily Mix 1");
+    assert_eq!(pages[2]["sections"][0]["liked_collection"], true);
+    assert_eq!(pages[3]["sections"][0]["title"], "More from Artist");
+    assert_eq!(pages[3]["items"][0]["title"], "Third");
+    assert_eq!(pages[4]["items"][0]["play"], true);
+    for link in pages.iter().skip(1).map(|p| &p["links"][0]) {
+        let detail = source("detail", json!({"id":link["id"],"cursor":"10"}), json!({}));
+        assert!(detail["result"]["$call"]["params"]["path"].as_str().unwrap().ends_with("&offset=10"));
+    }
+}
+
+#[test]
+fn home_skips_empty_shelves_and_stops_on_rate_limits() {
+    let start = catalog::request(&json!({"method":"browse","params":{"tab":"home"}}), &json!({})).unwrap();
+    let advance = |effect: &Value, result: Value| resume(&json!({"state":effect["$call"]["state"],"result":result}));
+    assert_eq!(advance(&start, json!({"status":429})).unwrap_err(), connect::problem(429));
+    let playlists = advance(&start, json!({"status":403})).unwrap();
+    let albums = advance(&playlists, json!({"status":200,"text":"{\"items\":[]}"})).unwrap();
+    let track = json!({"type":"track","id":KEY,"name":"Song","artists":[{"name":"Artist","id":KEY}]});
+    let data = json!({"items":[{"track":track}]});
+    let liked = advance(&albums, json!({"status":403})).unwrap();
+    let page = advance(&liked, json!({"status":200,"text":data.to_string()})).unwrap();
+    assert_eq!(page["items"][0]["title"], "Song");
+    assert_eq!(page["sections"].as_array().unwrap().len(), 1);
+    assert!(page.get("links").is_none());
+    Source::Browse { tab: "home".into(), cursor: None }.reply(page).unwrap();
 }
 
 #[test]

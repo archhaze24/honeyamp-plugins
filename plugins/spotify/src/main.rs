@@ -2,6 +2,7 @@ mod catalog;
 mod connect;
 mod demo;
 mod device;
+mod home;
 mod login;
 mod soloist;
 #[cfg(test)]
@@ -80,6 +81,9 @@ fn resume(p: &Value) -> Result<Value, String> {
     }
     if p["error"]["code"] == "sign_in_required" || result["status"] == 401 {
         return Err("Run :plugin honeyamp.spotify login, then reopen this tab.".into());
+    }
+    if state["home"] == true {
+        return home::resume(state.clone(), result, &p["error"]);
     }
     if !p["error"].is_null() {
         let message = match p["error"]["message"].as_str() {
