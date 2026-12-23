@@ -745,7 +745,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1187"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1191"
     },
     {
       "id": "Y33",
@@ -939,7 +939,7 @@
         "activate"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L217"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L221"
     },
     {
       "id": "Y50",
@@ -1109,9 +1109,9 @@
       "state": "Online with playable tracks.",
       "trigger": "Right-click a cover and choose Copy album as ZIP or Copy playlist as ZIP.",
       "response": "The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.",
-      "check": "Check the count, order and tags. Escape discards the ZIP. The library stays unchanged.",
+      "check": "Unavailable tracks are skipped. A network error stops the copy. Esc discards the ZIP.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L225"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L228"
     },
     {
       "id": "Y57",
@@ -1121,9 +1121,9 @@
       "state": "Online with a local music folder.",
       "trigger": "Choose Save to local library on an album or playlist cover.",
       "response": "The player saves MP3s and rescans. Playlists also appear in Local library.",
-      "check": "Check repeats and unavailable tracks. Cancel and save again. Existing files stay intact.",
+      "check": "Save again. Identical files are reused. Different contents under the same name stop the save without overwriting.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L374"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L410"
     }
   ],
   "edges": [

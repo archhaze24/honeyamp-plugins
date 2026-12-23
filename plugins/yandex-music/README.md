@@ -18,7 +18,6 @@ for examples of how Yandex Music handles device sign-in, collections, audio form
 
 ## Install from the catalog
 
-For 0.6.0-beta.20, update honeyamp to the latest build from `main` before installing the plugin.
 When upgrading from beta.19, enable the new package and sign in again. Have your app ID ready.
 
 Use the latest [honeyamp development build](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md). Enable network access in Settings → Network.

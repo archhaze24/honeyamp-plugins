@@ -108,11 +108,11 @@ fn queue_metadata_matches_ids_and_never_resolves_urls() {
 #[test]
 fn playback_rejects_previews_and_refreshes_once() {
     let req = call("resolve", json!({"id":"track:9"})).unwrap();
-    assert!(api(&req, json!([song(8)])).is_err());
+    assert_eq!(api(&req, json!([song(8)])).unwrap(), json!({"unavailable":true}));
     let info = api(&req, json!([song(9)])).unwrap();
     assert_eq!(info["$call"]["method"], "account.request");
     let mut entry = json!({"preview":true,"codec":"mp3","downloadInfoUrl":"https://storage.mds.yandex.net/info/9"});
-    assert!(api(&info, json!([entry])).is_err());
+    assert_eq!(api(&info, json!([entry])).unwrap(), json!({"unavailable":true}));
     entry["preview"] = json!(false);
     let location = api(&info, json!([entry])).unwrap();
     assert_eq!(location["$call"]["params"]["path"], "/info/9");
@@ -139,7 +139,7 @@ fn playback_rejects_previews_and_refreshes_once() {
     assert!(url.starts_with("https://mds.storage.yandex.net/get-mp3/") && url.ends_with("/123abcde123abcde/a/b.mp3"));
     assert_eq!(audio["stream"]["duration_ms"], 123000);
     entry["downloadInfoUrl"] = json!("https://storage.mds.yandex.net.example.org/info");
-    assert!(api(&info, json!([entry])).is_err());
+    assert_eq!(api(&info, json!([entry])).unwrap(), json!({"unavailable":true}));
 }
 
 #[test]
@@ -1044,7 +1044,7 @@ fn selected_release_survives_queue_and_playback() {
     assert_eq!(rows[1]["stream"]["year"], 1988);
     assert_eq!(rows[2]["stream"]["album_id"], "album:294912");
     let resolve = call("resolve", json!({"id":id,"release_metadata":true,"stream_details":true})).unwrap();
-    assert!(api(&resolve, json!([other])).is_err());
+    assert_eq!(api(&resolve, json!([other])).unwrap(), json!({"unavailable":true}));
     let info = api(&resolve, json!([nirvana])).unwrap();
     assert_eq!(info["$call"]["state"]["stream"], *stream);
     let selection = json!({"id":id,"play":true});

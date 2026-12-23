@@ -175,12 +175,14 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
     match op {
         "audio:tracks" if state["resolve"] == true => {
             let id = &state["ids"][0];
-            let metadata = find(&rows, id).and_then(|row| metadata(row, id, state)).ok_or("Track unavailable")?;
+            let Some(metadata) = find(&rows, id).and_then(|row| metadata(row, id, state)) else {
+                return Ok(json!({"unavailable":true}));
+            };
             variants(id, &metadata, false)
         }
         "audio:tracks" => Ok(batch(&rows, state)),
         "audio:variants" => {
-            let (bitrate, path) = array(&rows)
+            let Some((bitrate, path)) = array(&rows)
                 .iter()
                 .filter(|v| v["preview"] == false && v["codec"] == "mp3" && v["key"].is_null())
                 .filter_map(|v| {
@@ -192,7 +194,9 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
                     .then_some((v["bitrateInKbps"].as_u64().unwrap_or(0), path))
                 })
                 .max_by_key(|v| v.0)
-                .ok_or_else(|| message(Error::Unsupported))?;
+            else {
+                return Ok(json!({"unavailable":true}));
+            };
             let mut next = state.clone();
             next["op"] = json!("audio:location");
             if (1..=u32::MAX as u64).contains(&bitrate) {

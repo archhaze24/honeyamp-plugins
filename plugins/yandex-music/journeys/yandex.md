@@ -402,7 +402,7 @@ Motion without a recording · Sections appear
 
 **Check** Empty history leaves the page unchanged. Back returns to the previous page.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1187) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1191) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y25
 
@@ -804,7 +804,7 @@ Motion without a recording · Heart fills
 
 **Check** A 429 at startup schedules one retry after the wait. Skipping cancels it. A second 429 pauses playback on that track.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L217) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L221) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate)
 
 ### Y49
 
@@ -926,9 +926,9 @@ Motion without a recording · Heart fills
 
 **Response** The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.
 
-**Check** Check the count, order and tags. Escape discards the ZIP. The library stays unchanged.
+**Check** Unavailable tracks are skipped. A network error stops the copy. Esc discards the ZIP.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L225)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L228)
 
 ### Y57
 
@@ -940,6 +940,6 @@ Motion without a recording · Heart fills
 
 **Response** The player saves MP3s and rescans. Playlists also appear in Local library.
 
-**Check** Check repeats and unavailable tracks. Cancel and save again. Existing files stay intact.
+**Check** Save again. Identical files are reused. Different contents under the same name stop the save without overwriting.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L374)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L410)
