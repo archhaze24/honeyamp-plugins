@@ -201,19 +201,48 @@ fn public_key(hex: &str) -> Result<[u8; 32], String> {
     Ok(bytes)
 }
 
+// Keep display names separate so v1 clients can still verify the strict release index.
+fn names(packages: &[Package]) -> Result<Vec<u8>, Box<dyn Error>> {
+    let rows: Vec<_> = packages
+        .iter()
+        .map(|package| {
+            let manifest = package.manifest();
+            serde_json::json!({"id": manifest.id, "sha256": package.digest(), "name": manifest.name})
+        })
+        .collect();
+    let mut bytes = serde_json::to_vec_pretty(&serde_json::json!({
+        "schema": 1, "source": SOURCE, "names": rows,
+    }))?;
+    bytes.push(b'\n');
+    if bytes.len() > MAX_MESSAGE {
+        return Err("display names exceed the player size limit".into());
+    }
+    Ok(bytes)
+}
+
+fn verify_names(key: [u8; 32], packages: &[Package], data: &[u8], signature: &[u8]) -> Result<(), Box<dyn Error>> {
+    if names(packages)? != data {
+        return Err("display names do not match the published packages".into());
+    }
+    ed25519_dalek::VerifyingKey::from_bytes(&key)?
+        .verify_strict(data, &ed25519_dalek::Signature::from_slice(signature)?)?;
+    Ok(())
+}
+
 fn verify(
     key: [u8; 32],
     metadata: &[u8],
     signature: &[u8],
     now: u64,
     load: impl Fn(&str) -> std::io::Result<Vec<u8>>,
-) -> Result<usize, Box<dyn Error>> {
+) -> Result<Vec<Package>, Box<dyn Error>> {
     let mut trust = SourceTrust::new(SOURCE.into(), key)?;
     let signed = trust.verify(metadata, signature, now)?;
     let parsed: Catalog = serde_json::from_slice(metadata)?;
     if parsed.releases.len() != signed.releases().len() {
         return Err("catalog lists a revoked package".into());
     }
+    let mut packages = Vec::new();
     for release in signed.releases() {
         let file = format!("{}-{}.hamp", release.id, release.version);
         if release.url != format!("{PACKAGES}/{file}") {
@@ -222,8 +251,9 @@ fn verify(
         let pkg = Package::parse(load(&file)?)?;
         trust.check_package(&signed, release, &pkg, now)?;
         check_runtime(&pkg)?;
+        packages.push(pkg);
     }
-    Ok(signed.releases().len())
+    Ok(packages)
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -235,14 +265,21 @@ fn main() -> Result<(), Box<dyn Error>> {
             return Err("usage: honeyamp-catalog verify CATALOG_DIR PUBLIC_KEY_HEX".into());
         };
         let folder = Path::new(&folder);
-        let count = verify(
-            public_key(key.to_str().ok_or("invalid public key")?)?,
-            &fs::read(folder.join("plugins.json"))?,
-            &fs::read(folder.join("plugins.json.sig"))?,
-            now,
-            |file| fs::read(folder.join("packages").join(file)),
-        )?;
-        println!("Verified catalog signature and {count} packages.");
+        let key = public_key(key.to_str().ok_or("invalid public key")?)?;
+        let metadata = fs::read(folder.join("plugins.json"))?;
+        let packages = verify(key, &metadata, &fs::read(folder.join("plugins.json.sig"))?, now, |file| {
+            fs::read(folder.join("packages").join(file))
+        })?;
+        let index: Catalog = serde_json::from_slice(&metadata)?;
+        if index.revision >= 14 || folder.join("plugins.json.names").try_exists()? {
+            verify_names(
+                key,
+                &packages,
+                &fs::read(folder.join("plugins.json.names"))?,
+                &fs::read(folder.join("plugins.json.names.sig"))?,
+            )?;
+        }
+        println!("Verified catalog signature and {} packages.", packages.len());
         return Ok(());
     }
     let (Some(revision), Some(output), None) = (first, args.next(), args.next()) else {
@@ -274,6 +311,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let directory = Path::new(&output).join("catalog");
     let archives = directory.join("packages");
     fs::create_dir_all(&archives)?;
+    fs::write(directory.join("plugins.json.names"), names(&packages)?)?;
     for package in packages {
         fs::write(archives.join(filename(&package)), package.bytes())?;
     }
@@ -288,6 +326,19 @@ mod tests {
     fn packages() -> [Package; 1] {
         let json = br#"{"api":1,"id":"example","name":"Example","version":"1.0.0","runtime":"wasm"}"#;
         [Package::build(&Manifest::parse(json).unwrap(), b"\0asm\x01\0\0\0").unwrap()]
+    }
+
+    #[test]
+    fn signed_names_are_bound_to_the_actual_packages() {
+        use ed25519_dalek::{Signer, SigningKey};
+        let packages = packages();
+        let signing = SigningKey::from_bytes(&[2; 32]);
+        let key = signing.verifying_key().to_bytes();
+        let data = names(&packages).unwrap();
+        let signature = signing.sign(&data).to_bytes();
+        verify_names(key, &packages, &data, &signature).unwrap();
+        assert!(verify_names(key, &packages, &data, &[0; 64]).is_err());
+        assert!(verify_names(key, &[], &data, &signature).is_err());
     }
 
     #[test]
@@ -348,7 +399,7 @@ mod tests {
             assert_eq!(file, "example-1.0.0.hamp");
             Ok(packages[0].bytes().to_vec())
         };
-        assert_eq!(verify(key, &bytes, &sig, 0, load).unwrap(), 1);
+        assert_eq!(verify(key, &bytes, &sig, 0, load).unwrap().len(), 1);
         assert!(verify(key, &bytes, &sig, LIFETIME, load).is_err());
         assert!(verify(key, &bytes, &sig, 0, |_| Ok(vec![])).is_err());
         assert!(verify(key, &bytes, &[0; 64], 0, load).is_err());
