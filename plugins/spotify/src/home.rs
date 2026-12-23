@@ -47,7 +47,7 @@ fn request(mut state: Value, shelf: &str) -> Result<Value, String> {
     };
     let path = format!("/v1/{endpoint}?limit={}", state["limit"]);
     state["view"] = shelf.into();
-    Ok(json!({"$call":{"method":"account.request","params":{"path":path},"state":state,"on_error":true}}))
+    Ok(catalog::metadata(state, path))
 }
 
 pub fn resume(mut state: Value, result: &Value, error: &Value) -> Result<Value, String> {
@@ -59,7 +59,7 @@ pub fn resume(mut state: Value, result: &Value, error: &Value) -> Result<Value, 
             Some("Account access cancelled.") => "Check network access in Settings and try again.",
             Some("System credential storage unavailable.") => "Allow honeyamp to access your system credentials.",
             Some("Set up the OAuth client in plugin settings first.") => {
-                "Set Client ID in Spotify settings, then run :plugin honeyamp.spotify login."
+                "Set Client ID in Spotify settings, then run :spotify login."
             }
             _ => "Spotify did not respond. Check your connection and refresh Home.",
         }
@@ -131,7 +131,7 @@ pub fn resume(mut state: Value, result: &Value, error: &Value) -> Result<Value, 
                 return Ok(page.finish(None));
             }
             if state["denied"] == true {
-                return Err("Spotify denied access to Home. Run :plugin honeyamp.spotify login to grant access.".into());
+                return Err("Spotify denied access to Home. Run :spotify login to grant access.".into());
             }
             if state["failed"] == true {
                 return Err(FAILED.into());

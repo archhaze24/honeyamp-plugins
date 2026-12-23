@@ -9,9 +9,9 @@ Start with **Spotify Connect** if you use the Spotify app. On an Apple Silicon M
 1. Use Spotify Premium and your own [personal Web API app](https://developer.spotify.com/dashboard). Choose **Create app**, select **Web API** if asked, enter a name and a description, add exactly `http://127.0.0.1:43687/callback` under **Redirect URIs** and save. Open the saved app in the dashboard and copy **Client ID** from **Basic Information**.
 2. On Linux, Windows or macOS, [build honeyamp from main](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#install). The 0.4.0 release cannot load this package. In **Settings → Network**, enable network access. Under **Plugins → Catalog**, connect or refresh the official catalog. Select **Spotify**, review access and install it. This plugin runs native code as your user. Install it only if you trust the publisher.
 3. Enable Spotify under **Plugins → Installed**. Open **Settings → Spotify → OAuth client**, paste the Client ID into `client_id`, leave `client_secret` empty and save. Saving signs out the previous session.
-4. Close Settings. Type `:plugin honeyamp.spotify login` in the player, press Enter and approve access in the browser. Honeyamp stores the session in your system credential store. Select Spotify under **Plugins → Installed → Music source**.
+4. Close Settings. Type `:spotify login` in the player, press Enter and approve access in the browser. Honeyamp stores the session in your system credential store. Select Spotify under **Plugins → Installed → Music source**.
 
-After updating the Spotify plugin from 0.5.0, check that Spotify is enabled and repeat steps 3 and 4.
+Check your version in **Settings → Plugins → Installed**. Under **Sources**, choose **Check for updates**. Open **Catalog**, select Spotify and press Enter. When updating from 0.5.2 through the same signed catalog, leave the option to keep access selected. If you upgrade from 0.5.0, enable Spotify and repeat steps 3 and 4.
 Home needs permission to read your listening history.
 
 ## Home
@@ -23,13 +23,13 @@ restrict access to playlists you do not own or edit.
 
 ## Play on Spotify Connect
 
-Set **Settings → Spotify → Playback device** to **Spotify Connect**. Honeyamp follows the device selected in Spotify. In the Spotify app, choose this computer or another playback device, start a track and pause it. Leave that device selected. In honeyamp, select **Liked songs** in the top bar or click the magnifying glass in the title bar and search for a song. Press Enter on a track or use Play on an expanded album. Honeyamp pauses its local queue before giving the plugin control. Use the player bar to pause, resume, seek or skip. Add to queue appends one track. Play next is unavailable. Open **Connect queue** in the top bar for a snapshot of the device queue. Reopen the tab after adding a track to check the order on the device.
+Set **Settings → Spotify → Playback device** to **Spotify Connect**. Honeyamp follows the device selected in Spotify. In the Spotify app, choose this computer or another playback device, start a track and pause it. Leave that device selected. In honeyamp, select **Liked songs** in the top bar or click the magnifying glass in the title bar and search for a song. Press Enter on a track or use Play on an expanded album. Honeyamp pauses its local queue before giving the plugin control. Use the player bar to pause, resume, seek or skip. Add to queue appends one track. Play next is unavailable. The right sidebar shows the device queue. Volume, shuffle and repeat controls appear when the device supports them.
 
 Select a track in an album or playlist to continue playing from that position.
 When you take over playback from another app, Spotify supplies a preview of up to 20 upcoming tracks. The progress bar replaces the
 waveform because the audio plays on the device. Hover to preview a time or drag to seek. Enable **LRCLIB** under **Settings → Plugins** to look up lyrics.
 
-Use `:stop` before changing **Settings → Spotify → Playback device**. Honeyamp remembers the selection. It does not install or launch external players.
+Use `:stop` before changing **Settings → Spotify → Playback device**. Honeyamp remembers the selection.
 
 To take control of a track already playing, run `:plugin honeyamp.spotify connect-session`. Use `:stop` to pause the device and end the session. Your local queue stays paused. If the connection drops, check the device before retrying.
 
@@ -54,13 +54,17 @@ This option is experimental. Some Premium accounts get silent playback and skipp
 
 2. Open Spotify on this Mac or on a phone on the same local network. In the device picker, select **honeyamp-Soloist**. Play a track and pause it.
 3. In **Settings → Spotify**, type `auto` under **Soloist port on 127.0.0.1**, enable **I agree to local Soloist control** and choose **Soloist** under **Playback device**. If detection fails, press Command-Shift-G in Finder, open `~/Library/Application Support/soloist` and enter the number from `ws.port` instead. A manual port can change when Soloist restarts.
-4. Close Settings. In honeyamp, type `:plugin honeyamp.spotify soloist-status`, press Enter and check the message in the player. If Soloist is inactive, select **honeyamp-Soloist** in Spotify again. Once it is active, you can quit the Spotify app. Keep the Soloist terminal open and play an album in honeyamp.
+4. Close Settings. In honeyamp, type `:spotify soloist-status`, press Enter and check the message in the player. If Soloist is inactive, select **honeyamp-Soloist** in Spotify again. Once it is active, you can quit the Spotify app. Keep the Soloist terminal open and play an album in honeyamp.
 
 To stop Soloist, press Ctrl-C in its terminal. To restart, repeat only the second command. If it exits with code 10, download a fresh build from Spotify.
 
+For later sessions, put the `soloist` executable in `~/.local/bin` or a directory on honeyamp's PATH. Leave the port on `auto` and turn on **Start Soloist on demand**. Play a track in honeyamp. If prompted, select **honeyamp-Soloist** in Spotify. `:stop` closes a copy started by the plugin and leaves a manually started copy running.
+
 ## Sign out
 
-Run `:plugin honeyamp.spotify logout`. Revoke access separately in [Spotify account settings](https://www.spotify.com/account/apps/). Signing out of honeyamp leaves the device session intact.
+Run `:spotify logout`. Revoke access separately in [Spotify account settings](https://www.spotify.com/account/apps/). Signing out of honeyamp leaves the device session intact.
+
+[Spotify user journeys](journeys/spotify.md)
 
 ## Build a local package
 

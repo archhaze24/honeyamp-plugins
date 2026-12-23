@@ -41,8 +41,8 @@ fn soloist_requires_consent_and_an_active_device_on_every_connection() {
     assert!(soloist::action(&action, &disabled).is_err());
     assert!(soloist::queue(&disabled, &Value::Null).is_err());
     let tabs = |prefs| source("describe", json!({}), prefs)["result"]["tabs"].clone();
-    assert_eq!(tabs(disabled).as_array().unwrap().len(), 7);
-    assert_eq!(tabs(settings.clone())[7]["id"], "soloist");
+    assert_eq!(tabs(disabled).as_array().unwrap().len(), 5);
+    assert_eq!(tabs(settings.clone()), tabs(json!({})));
     for bad in ["0", "80", "65536", "-1", "localhost:9000"] {
         assert!(soloist::action(&action, &json!({"soloist-consent":true,"soloist-port":bad})).is_err());
     }
@@ -298,6 +298,30 @@ fn invalid_rows_are_inert() {
         assert!(catalog::split(row["id"].as_str().unwrap()).is_err());
         assert_ne!(row["open"], true);
     }
+}
+
+#[test]
+fn metadata_reuse_excludes_live_queue_and_does_not_persist_personal_searches() {
+    for (view, memory, disk) in [
+        ("queue", false, false),
+        ("search", true, false),
+        ("liked", true, false),
+        ("album", true, true),
+        ("artist", true, true),
+        ("track", true, true),
+    ] {
+        let state = json!({"view":view,"cache_reads":true});
+        let call = catalog::metadata(state, "/v1/test".into());
+        let params = &call["$call"]["params"];
+        assert_eq!(params["cache_read"] == true, memory);
+        assert_eq!(params["cache_disk"] == true, disk);
+    }
+}
+
+#[test]
+fn playlist_denial_is_not_a_playback_or_subscription_error() {
+    let error = resume(&json!({"state":{"view":"playlist"},"result":{"status":403}})).unwrap_err();
+    assert!(error.contains("playlist") && !error.contains("Premium"));
 }
 
 #[test]

@@ -109,6 +109,22 @@ fn command(control: &Value, name: &str, duration: u64) -> Result<Value, String> 
             let position = control["position_ms"].as_u64().ok_or("Missing seek position.")?.min(duration - 1);
             json!({"method":"PUT","path":format!("seek?position_ms={position}")})
         }
+        "shuffle" | "repeat" | "volume" => {
+            let param = match name {
+                "shuffle" => format!("state={}", control["shuffle"].as_bool().ok_or(MISSING)?),
+                "volume" => {
+                    format!("volume_percent={}", control["volume"].as_u64().filter(|v| *v <= 100).ok_or(MISSING)?)
+                }
+                _ => match control["repeat"].as_str() {
+                    Some("off") => "state=off",
+                    Some("all") => "state=context",
+                    Some("one") => "state=track",
+                    _ => return Err(MISSING.into()),
+                }
+                .into(),
+            };
+            json!({"method":"PUT","path":format!("{name}?{param}")})
+        }
         "stop" | "pause" => json!({"method":"PUT","path":"pause"}),
         "play" => json!({"method":"PUT","path":"play"}),
         "previous" | "next" => json!({"method":"POST","path":name}),
@@ -116,6 +132,9 @@ fn command(control: &Value, name: &str, duration: u64) -> Result<Value, String> 
     };
     params["path"] = format!("/v1/me/player/{}", params["path"].as_str().unwrap()).into();
     let mut effect = request(params, name);
+    if matches!(name, "shuffle" | "volume" | "repeat") {
+        effect["$call"]["state"]["value"] = control[name].clone();
+    }
     if name == "play_item" && control["kind"] == "track" {
         effect["$call"]["state"]["expected"] = control["id"].clone();
     }
@@ -255,6 +274,23 @@ fn snapshot(result: &Value, external_artwork: bool) -> Result<Value, String> {
     let duration = snapshot["duration_ms"].as_u64().unwrap();
     snapshot["position_ms"] = data["progress_ms"].as_u64().unwrap_or_default().min(duration).into();
     snapshot["playing"] = data["is_playing"].as_bool().ok_or(missing)?.into();
+    let blocked = &data["actions"]["disallows"];
+    if data["device"]["supports_volume"] != false
+        && let Some(volume) = data["device"]["volume_percent"].as_u64().filter(|v| *v <= 100)
+    {
+        snapshot["volume"] = volume.into();
+    }
+    if blocked["toggling_shuffle"] != true && data["shuffle_state"].is_boolean() {
+        snapshot["shuffle"] = data["shuffle_state"].clone();
+    }
+    if blocked["toggling_repeat_context"] != true && blocked["toggling_repeat_track"] != true {
+        match data["repeat_state"].as_str() {
+            Some("off") => snapshot["repeat"] = "off".into(),
+            Some("context") => snapshot["repeat"] = "all".into(),
+            Some("track") => snapshot["repeat"] = "one".into(),
+            _ => {}
+        }
+    }
     if external_artwork {
         if let Some(url) = catalog::large_artwork(&item["album"]) {
             snapshot["artwork_url"] = url.into();
@@ -290,7 +326,7 @@ pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, Str
         });
     }
     if error["code"] == "sign_in_required" || result["status"] == 401 {
-        return Err("Run :plugin honeyamp.spotify login, then start Spotify Connect again.".into());
+        return Err("Run :spotify login, then start Spotify Connect again.".into());
     }
     if !error.is_null() {
         return Err("Spotify connection failed. Check playback before retrying.".into());
@@ -345,7 +381,7 @@ pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, Str
                     "Spotify did not confirm playback. Check your Connect device or choose Soloist in Settings.".into(),
                 );
             }
-            let delay = if pending.is_some() { 2 } else { 5 };
+            let delay = if pending.is_some() { Duration::from_millis(450) } else { Duration::from_secs(5) };
             let refresh_queue = external_artwork
                 && session.as_ref().is_none_or(|d| d.queue_dirty || d.snapshot["id"] != snapshot["id"]);
             if !refresh_queue && let Some(queue) = session.as_mut().and_then(|d| d.snapshot.get_mut("upcoming")) {
@@ -356,7 +392,7 @@ pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, Str
                 target, launched:true,
                 snapshot,
                 observed: now,
-                refresh: now + Duration::from_secs(delay),
+                refresh: now + delay,
                 acquired,
                 external_artwork,
                 queue_dirty: false,
@@ -370,18 +406,19 @@ pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, Str
         device.snapshot = device.report()["external"].take();
         device.launched = true;
         device.observed = now;
-        if cmd == "queue_item" {
+        if matches!(cmd, "queue_item" | "shuffle" | "repeat") {
             device.queue_dirty = true;
-        } else {
+        } else if matches!(cmd, "play_item" | "previous" | "next" | "pause") {
             device.pending = state["expected"].as_str().map(|id| (id.to_owned(), now + Duration::from_secs(6)));
         }
         match cmd {
+            "volume" | "repeat" | "shuffle" => device.snapshot[cmd] = state["value"].clone(),
             "pause" => device.snapshot["playing"] = false.into(),
             "play" => device.snapshot["playing"] = true.into(),
             _ => {}
         }
         // Spotify applies commands asynchronously.
-        device.refresh = now + Duration::from_millis(500);
+        device.refresh = now + Duration::from_millis(if matches!(cmd, "play_item" | "previous" | "next") { 150 } else { 500 });
         Ok(device.report())
     })
 }
@@ -527,6 +564,21 @@ mod tests {
         assert_eq!(resume(state, &next, &Value::Null).unwrap(), queue);
         let stale = resume(&queue["$call"]["state"], &reply, &Value::Null).unwrap();
         assert!(stale["external"].get("upcoming").is_none());
+    }
+
+    #[test]
+    fn device_modes_follow_capabilities_and_validate_commands() {
+        for (command_name, input, path) in [
+            ("volume", json!({"volume":32}), "volume?volume_percent=32"),
+            ("repeat", json!({"repeat":"one"}), "repeat?state=track"),
+            ("repeat", json!({"repeat":"all"}), "repeat?state=context"),
+            ("shuffle", json!({"shuffle":false}), "shuffle?state=false"),
+        ] {
+            let request = command(&input, command_name, 1000).unwrap();
+            assert_eq!(request["$call"]["params"]["path"], format!("/v1/me/player/{path}"));
+        }
+        assert!(command(&json!({"volume":101}), "volume", 1000).is_err());
+        assert!(command(&json!({"repeat":"block"}), "repeat", 1000).is_err());
     }
 
     #[test]

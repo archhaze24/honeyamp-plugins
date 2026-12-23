@@ -80,7 +80,7 @@ fn resume(p: &Value) -> Result<Value, String> {
         return catalog::request(call, result);
     }
     if p["error"]["code"] == "sign_in_required" || result["status"] == 401 {
-        return Err("Run :plugin honeyamp.spotify login, then reopen this tab.".into());
+        return Err("Run :spotify login, then reopen this tab.".into());
     }
     if state["home"] == true {
         return home::resume(state.clone(), result, &p["error"]);
@@ -96,8 +96,17 @@ fn resume(p: &Value) -> Result<Value, String> {
     }
     let code = result["status"].as_u64().and_then(|v| u16::try_from(v).ok()).ok_or("Missing Spotify status.")?;
     if !(200..300).contains(&code) {
-        if code == 404 && state["command"] != true && state["view"] != "queue" {
-            return Err("Spotify item not found.".into());
+        if state["view"].is_string() && state["view"] != "queue" {
+            return Err(match code {
+                403 if state["view"] == "playlist" => {
+                    "Spotify limits playlist contents to owners and collaborators. Open this playlist in Spotify."
+                }
+                403 => "Spotify denied access to this page. Check the account and app permissions.",
+                404 => "Spotify item not found.",
+                429 => connect::problem(code),
+                _ => "Spotify could not load this page. Try again later.",
+            }
+            .into());
         }
         return Err(connect::problem(code).into());
     }
@@ -154,9 +163,13 @@ fn main() -> Result<(), String> {
     match args.as_slice() {
         [] => {
             let mut service = soloist::Service::default();
+            let mut modes = false;
             honeyamp_plugin_sdk::run_session(move |request| {
                 let p = &request.params;
-                match request.method.as_str() {
+                if request.method == "action.run" {
+                    modes = p["context"]["external_modes"] == true;
+                }
+                let mut reply = match request.method.as_str() {
                     "action.run" | "action.tick" if p["action"] == "connect-session" => device::step(&p["context"]),
                     "action.run" if p["action"] == "librespot-session" => device::discover(&p["context"]),
                     "action.tick" if p["action"] == "librespot-session" => device::named_step(&p["context"]),
@@ -174,7 +187,13 @@ fn main() -> Result<(), String> {
                     }
                     "action.cancel" => Ok(json!({})),
                     _ => handle(request),
+                }?;
+                if !modes && let Some(row) = reply.get_mut("external").and_then(Value::as_object_mut) {
+                    for key in ["volume", "shuffle", "repeat"] {
+                        row.remove(key);
+                    }
                 }
+                Ok(reply)
             })
             .map_err(|_| "Plugin I/O failed.".into())
         }

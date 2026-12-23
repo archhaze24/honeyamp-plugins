@@ -1,0 +1,455 @@
+# Spotify
+
+[Journeys](https://github.com/archhaze24/honeyamp/blob/main/journeys/README.md) · [Routes](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md) · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md) · [Guide](https://github.com/archhaze24/honeyamp/blob/main/journeys/guide.md)
+
+Install and update Spotify, sign in, browse your library and control Spotify Connect, librespot or Soloist.
+
+[Open the map](spotify.canvas)
+
+### O01
+
+**Install Spotify**
+
+**Start** The catalog is empty or out of date.
+
+**Event** Enable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify.
+
+**Response** Honeyamp shows the package permissions. Review them before installing and enabling the plugin.
+
+**Check** The plugin runs native code as your user. Cancel if you do not trust the publisher.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [network](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#network) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
+
+### O02
+
+**Register the browser callback**
+
+**Start** You have Spotify Premium and a personal Web API app in the Spotify developer dashboard.
+
+**Event** Save `http://127.0.0.1:43687/callback` as a redirect URI in the app.
+
+**Response** The saved app shows its Client ID under Basic Information.
+
+**Check** The address, port and path must match exactly.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-browser-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json)
+
+### O03
+
+**Save the Client ID**
+
+**Start** Spotify is enabled.
+
+**Event** Open Settings → Spotify → OAuth client. Paste the Client ID into `client_id`, leave `client_secret` empty and save.
+
+**Response** Saving the client settings signs out the previous session.
+
+**Check** Close Settings before starting the browser sign-in.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-browser-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json)
+
+### O04
+
+**Sign in through the browser**
+
+`:spotify login`
+
+**Start** The OAuth client is saved.
+
+**Event** Run `:spotify login` and approve access in the browser.
+
+**Response** Honeyamp receives the browser callback and saves the session in the system credential store.
+
+**Check** If the short command conflicts with another plugin, run `:plugin honeyamp.spotify login`.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
+
+### O05
+
+**Update from the signed catalog**
+
+**Start** Spotify is enabled and signed in.
+
+**Event** Check Installed for your version. Choose Sources → Check for updates, then Catalog → Spotify. Leave the option to keep access selected for a compatible update.
+
+**Response** The compatible update keeps Spotify enabled and reuses the saved account.
+
+**Check** After restarting, open Liked songs. For an update from 0.5.0, enable Spotify, enter the Client ID and sign in again.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
+
+### O06
+
+**Sign out of this profile**
+
+`:spotify logout`
+
+**Start** Honeyamp has a saved Spotify session.
+
+**Event** End playback with `:stop`. Run `:spotify logout`.
+
+**Response** Honeyamp removes the saved account from this profile. A separate device can still have its own session.
+
+**Check** Revoke app access separately in Spotify account settings. To reconnect, run `:spotify login`.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [stop](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#stop)
+
+### O07
+
+**Recover a sign-in**
+
+`:spotify login`
+
+**Start** The browser closes early or Spotify refuses a request.
+
+**Event** Check the redirect URI, network permission and access to the system credential store. Retry `:spotify login`.
+
+**Response** After approval, reopen the page that required sign-in.
+
+**Check** A playlist access error can persist even after sign-in. Check whether you own or edit that playlist.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/main.rs) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+
+### O08
+
+**Select Spotify**
+
+**Start** Spotify is enabled and signed in.
+
+**Event** Choose Spotify under Settings → Plugins → Installed → Music source.
+
+**Response** The player shows Home, Albums, Artists, Liked songs and Playlists.
+
+**Check** Switching sources alone leaves playback unchanged. Look for the device queue in the right sidebar during playback.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+Motion without a recording · The selected source opens its tabs.
+
+### O09
+
+**Browse the library**
+
+`gt · gT`
+
+**Start** Spotify is the current source.
+
+**Event** Click a tab or press g then t or g then T. Open a followed artist, a saved album or a playlist.
+
+**Response** The highlight moves to the tab. Artist pages lead to releases. Albums and playlists open their tracks.
+
+**Check** Return to a tab to check the previous selection and scroll position.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [next-view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#next-view) · [previous-view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#previous-view) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+Motion without a recording · The highlight follows the selected tab.
+
+### O10
+
+**Filter a collection**
+
+`/ · Esc`
+
+**Start** A full collection is open.
+
+**Event** Press / and type part of a title. Switch the search scope to reach the catalog.
+
+**Response** The list narrows to matching entries. Home offers catalog search directly.
+
+**Check** Cancel with Esc and check that keyboard navigation works again.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [filter](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#filter) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+### O11
+
+**Find music in the catalog**
+
+`⌘/Alt+Shift+F · Enter`
+
+**Start** You want music outside your library.
+
+**Event** Click the magnifying glass, enter a query and press Enter.
+
+**Response** Spotify groups results by track, album, artist and playlist. Open a section for more matches.
+
+**Check** Esc cancels a pending search. An older response must not replace a newer query.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+### O12
+
+**Explore Home**
+
+**Start** Home is open.
+
+**Event** Browse the sections as they arrive. Open a section heading when it links to a full list.
+
+**Response** Home can show recent albums, playlists, saved albums, more releases by an artist and recently liked tracks.
+
+**Check** Empty sections are skipped. A Daily Mix appears only if Spotify returns it among your playlists.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/home.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+Motion without a recording · Each populated section appears as it loads.
+
+### O13
+
+**Check a restricted playlist**
+
+**Start** Spotify denies access to playlist contents.
+
+**Event** Use Open in Spotify on the playlist or choose one you own or edit.
+
+**Response** Open in Spotify sends the selected playlist to the web player.
+
+**Check** Other albums and playlists should still open in honeyamp.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/main.rs) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+### O14
+
+**Load more items**
+
+**Start** A collection has more than one page.
+
+**Event** Move down through the list. If Spotify reports that a page is too large, reduce Page size in Settings → Spotify.
+
+**Response** The plugin requests smaller pages the next time it loads the collection.
+
+**Check** Choose a value from 2 to 10. After a rate limit, wait before retrying.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
+
+### O15
+
+**Recover a missing section**
+
+`:spotify login`
+
+**Start** A section is empty or a page fails to load.
+
+**Event** Check network access. If Spotify requests permission to read listening history, sign in again and reopen Home.
+
+**Response** The player requests the available sections again.
+
+**Check** A missing recent album alone does not mean the session expired. Check Saved albums or Liked songs too.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/home.rs) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+
+### O16
+
+**Choose where to play**
+
+`:stop`
+
+**Start** An album, playlist or track is available.
+
+**Event** Open Settings → Spotify → Playback device. Choose Spotify Connect, librespot or Soloist.
+
+**Response** Honeyamp remembers the device choice for the next playback session.
+
+**Check** Use `:stop` before switching devices. Pausing alone keeps the current session active.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [stop](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#stop) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
+
+### O17
+
+**Use Spotify Connect**
+
+**Start** Playback device is Spotify Connect.
+
+**Event** In Spotify select the target device, play a track and pause it. Leave that device selected.
+
+**Response** When you play a selection in honeyamp, Spotify Connect uses the active device.
+
+**Check** If Spotify cannot find a device, start a track on it again. Verify which device is active before retrying.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
+
+### O18
+
+**Try a named librespot receiver**
+
+**Start** Playback device is librespot.
+
+**Event** Follow the [librespot setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#try-a-named-librespot-receiver). Set librespot device name in Settings → Spotify to match the receiver.
+
+**Response** The plugin sends controls to the named receiver.
+
+**Check** Exactly one device must match. If songs skip or remain silent despite a moving clock, use Spotify Connect or Soloist.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
+
+### O19
+
+**Set up Soloist**
+
+**Start** Playback device is Soloist.
+
+**Event** Follow the [Soloist setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). Review the local control warning in Settings → Spotify.
+
+**Response** Enabling I agree to local Soloist control allows the plugin to contact the local player.
+
+**Check** Other apps or websites may control the local port without a password. Leave consent off if you do not accept that risk.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
+
+### O20
+
+**Attach to an active session**
+
+`:spotify connect-session`
+
+**Start** Spotify is already playing on a device.
+
+**Event** Run the command for your receiver. Use `:spotify connect-session`, `:spotify librespot-session` or `:spotify soloist-session`.
+
+**Response** Honeyamp pauses local playback and follows the current device track.
+
+**Check** Check the title, elapsed time and upcoming tracks. Earlier tracks may be absent.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md)
+
+### O21
+
+**Play a selection**
+
+`Enter`
+
+**Start** The receiver is ready.
+
+**Event** Press Enter on a track or choose Play on an expanded album.
+
+**Response** Local playback pauses. The receiver starts at the selected track and the player bar follows its position.
+
+**Check** Confirm that you hear the selected song on the intended device. Check the album cover and the current track marker.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
+
+Motion without a recording · The player bar changes to the device track.
+
+### O22
+
+**Recover a disconnected receiver**
+
+`:stop`
+
+**Start** The device drops out or a command times out.
+
+**Event** Check the receiver before retrying. If needed, stop the session and select the receiver again in Spotify.
+
+**Response** A fresh session reads the current device state.
+
+**Check** The receiver may have acted before the timeout. Check the track before sending Next again.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [stop](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#stop) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
+
+### O23
+
+**Start Soloist on demand**
+
+**Start** Local control is allowed. Soloist is installed and configured.
+
+**Event** Set Soloist port to auto, enable Start Soloist on demand and play a track.
+
+**Response** The plugin connects to a running receiver or starts an installed copy. If prompted, select honeyamp-Soloist in Spotify.
+
+**Check** Allow up to 90 seconds to activate a newly started receiver. If the executable is missing, install it in `~/.local/bin` or run it manually.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
+
+### O24
+
+**Connect to a running Soloist**
+
+`:spotify soloist-status`
+
+**Start** You prefer to start Soloist yourself.
+
+**Event** Start Soloist on 127.0.0.1. Select it in Spotify and play a track. Use auto where supported or enter the current number from `ws.port`.
+
+**Response** Run `:spotify soloist-status` to see the receiver status. A manual port disables automatic startup.
+
+**Check** If the port changes, stop the session and update the setting. If Soloist exits with code 10, replace the expired build.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
+
+### O25
+
+**Inspect the queue**
+
+**Start** A device session is active.
+
+**Event** Open the queue panel and select a track.
+
+**Response** The panel uses album numbers or playlist positions. Missing numbers fall back to positions in the visible queue.
+
+**Check** After connecting to an existing session, expect the current track and up to 20 upcoming tracks. Check the order again after shuffle.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md)
+
+### O26
+
+**Add one track**
+
+**Start** A track is selected in Spotify.
+
+**Event** Choose Add to queue on a supported track.
+
+**Response** The receiver appends the track to its own queue.
+
+**Check** Check the order on the receiver if the new track is beyond the preview. Play next and mixing in local files are unavailable.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md)
+
+### O27
+
+**Control playback**
+
+`Space · Esc`
+
+**Start** The player bar shows the device track.
+
+**Event** Press Space to pause or resume. Skip a track, or hover over the progress bar and drag to seek.
+
+**Response** The time label previews the target. Releasing the pointer sends the seek to the receiver when duration is known.
+
+**Check** Esc cancels a drag. Confirm the new position on the receiver. Enable LRCLIB for lyrics lookup.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#the-seek-bar-and-the-spectrum) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [play-pause](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-pause) · [seek](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#seek) · [Lyrics and Now Playing](https://github.com/archhaze24/honeyamp/blob/main/journeys/lyrics.md)
+
+Motion without a recording · The progress fill stays inside the rounded bar.
+
+### O28
+
+**Change order or volume**
+
+`s · R`
+
+**Start** The receiver reports its available controls.
+
+**Event** Click Shuffle or Repeat. Drag the volume slider or click the speaker.
+
+**Response** Shuffle toggles track order. Repeat cycles through all tracks, one track and off. Mute restores the last audible level when clicked again.
+
+**Check** Unavailable controls stay hidden. If the device was muted on connection, unmuting starts at 25%. Check that local settings stay unchanged.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [shuffle](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#shuffle) · [repeat](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#repeat) · [volume](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#volume) · [mute](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#mute) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
+
+Motion without a recording · The mode icons and slider follow device reports.
+
+### O29
+
+**Stop and return to local playback**
+
+`:stop`
+
+**Start** The device has control.
+
+**Event** Click Stop on the player bar or run `:stop`.
+
+**Response** Honeyamp ends device control and restores the paused local queue. A Soloist process started for this session exits.
+
+**Check** Check that a manually started receiver stays open. Resume local playback explicitly or choose another receiver.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [stop](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#stop) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)

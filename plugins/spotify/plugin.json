@@ -2,7 +2,7 @@
   "api": 1,
   "id": "honeyamp.spotify",
   "name": "Spotify",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
@@ -206,6 +206,12 @@
     "soloist-consent": {
       "label": "I agree to local Soloist control",
       "description": "Soloist runs separately with your user privileges. Other apps or websites could control its local port without a password. Install and update it manually.",
+      "default": false,
+      "kind": { "type": "bool" }
+    },
+    "soloist-start": {
+      "label": "Start Soloist on demand",
+      "description": "Start an installed copy when you play through Soloist. Requires local control and automatic port detection.",
       "default": false,
       "kind": { "type": "bool" }
     },

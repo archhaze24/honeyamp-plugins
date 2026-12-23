@@ -9,8 +9,7 @@ pub fn describe(sample: bool) -> Value {
     let name = if sample { "Spotify · Sample data" } else { "Spotify" };
     let mut source = json!({"name":name,"icon":"cloud","search":true,"tabs":[
         {"id":"albums","title":"Albums"},{"id":"artists","title":"Artists"},
-        {"id":"liked","title":"Liked songs"},{"id":"playlists","title":"Spotify playlists"},
-        {"id":"top","title":"Top tracks"},{"id":"queue","title":"Connect queue"}
+        {"id":"liked","title":"Liked songs"},{"id":"playlists","title":"Playlists"}
     ]});
     if !sample {
         source["tabs"].as_array_mut().unwrap().insert(0, json!({"id":"home","title":"Home"}));
@@ -49,16 +48,13 @@ pub fn request(call: &Value, settings: &Value) -> Reply {
         if p["roles"] == true {
             let home = if sample { "albums" } else { "home" };
             source["roles"] = json!({"home":home,"albums":"albums","artists":"artists",
-                "playlists":"playlists","favorites":"liked","discover":"top"});
+                "playlists":"playlists","favorites":"liked"});
             if !sample && p["links"] == true {
                 source["playlists_detail"] = "tab:playlists".into();
             }
         }
         if let Some(action) = service {
             honeyamp_plugin_sdk::source::external_service(p, &mut source, action);
-        }
-        if soloist {
-            source["tabs"].as_array_mut().unwrap().push(json!({"id":"soloist","title":"Soloist queue"}));
         }
         return Ok(source);
     }
@@ -78,7 +74,7 @@ pub fn request(call: &Value, settings: &Value) -> Reply {
     };
     let mut limit = settings["page-size"].as_u64().unwrap_or(10).clamp(2, 10) as u32;
     let mut state = json!({"offset":offset,"cursor":cursor,"sample":sample,"play_tracks":service.is_some() && p["external_service"] == true});
-    for flag in ["links", "subject", "explicit", "rank", "liked_collection"] {
+    for flag in ["links", "subject", "explicit", "rank", "liked_collection", "cache_reads"] {
         if p[flag] == true {
             state[flag] = true.into();
         }
@@ -173,7 +169,18 @@ pub fn request(call: &Value, settings: &Value) -> Reply {
     if sample {
         return page(&state, &demo::response(&state, p));
     }
-    Ok(json!({"$call":{"method":"account.request","params":{"path":path},"state":state}}))
+    Ok(metadata(state, path))
+}
+
+pub fn metadata(state: Value, path: String) -> Value {
+    let mut params = json!({"path":path});
+    if state["cache_reads"] == true && state["view"] != "queue" {
+        params["cache_read"] = true.into();
+        if matches!(state["view"].as_str(), Some("album" | "artist" | "track" | "more")) {
+            params["cache_disk"] = true.into();
+        }
+    }
+    json!({"$call":{"method":"account.request","params":params,"state":state,"on_error":true}})
 }
 
 pub fn clean(s: &str) -> String {
@@ -244,7 +251,7 @@ pub(crate) fn row(item: &Value, state: &Value) -> Option<Value> {
     {
         parts.push(year.to_owned());
     }
-    if parts.is_empty() || sample || kind != "album" {
+    if parts.is_empty() || sample {
         parts.push(if sample { "Sample" } else { "Spotify" }.into());
     }
     let blocked = item["is_playable"] == false || item["restrictions"]["reason"].is_string();

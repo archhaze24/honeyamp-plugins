@@ -1,7 +1,10 @@
 //! Keep one connection per service or standalone request. Never retry a mutation after a lost reply.
 use crate::catalog;
 use serde_json::{Value, json};
+use std::io::ErrorKind;
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tungstenite::{Message, WebSocket, client::client_with_config, protocol::WebSocketConfig};
 
@@ -10,6 +13,7 @@ const LOST: &str =
 const INACTIVE: &str = "Select your Soloist device in Spotify first. The setup example calls it honeyamp-Soloist.";
 const INVALID: &str = "Unexpected Soloist response.";
 const WAIT: Duration = Duration::from_secs(2);
+const MISSING: &str = "Start Soloist or enter the port from ws.port.";
 
 struct Session {
     name: Option<String>,
@@ -20,7 +24,7 @@ struct Session {
 }
 
 impl Session {
-    fn port(settings: &Value) -> Result<u16, String> {
+    fn port(settings: &Value) -> Result<Option<u16>, String> {
         if settings["soloist-consent"] != true || settings["sample"] == true {
             return Err("Read the Spotify plugin README and allow local Soloist control in plugin settings.".into());
         }
@@ -38,16 +42,15 @@ impl Session {
             } else {
                 None
             };
-            detected = dir
-                .and_then(|dir| {
-                    let path = dir.join("ws.port");
-                    let meta = path.symlink_metadata().ok()?;
-                    if !meta.is_file() || meta.len() > 16 {
-                        return None;
-                    }
-                    std::fs::read_to_string(path).ok()
-                })
-                .ok_or("Start Soloist or enter the port from ws.port.")?;
+            let path = dir.filter(|dir| dir.is_absolute()).ok_or(MISSING)?.join("ws.port");
+            let meta = match path.symlink_metadata() {
+                Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+                result => result.map_err(|_| MISSING)?,
+            };
+            if !meta.is_file() || meta.len() > 16 {
+                return Err(MISSING.into());
+            }
+            detected = std::fs::read_to_string(path).map_err(|_| MISSING)?;
             detected.trim()
         } else {
             value
@@ -56,14 +59,24 @@ impl Session {
             .parse::<u16>()
             .ok()
             .filter(|n| *n >= 1024)
+            .map(Some)
             .ok_or_else(|| "Set the Soloist port from ws.port in plugin settings. Use a port above 1023.".into())
     }
 
     fn open(settings: &Value) -> Result<(Self, Value), String> {
-        let port = Self::port(settings)?;
+        let port = Self::port(settings)?.ok_or(MISSING)?;
+        Self::connect(port)?.ok_or_else(|| LOST.into())
+    }
+
+    // Only a refused TCP connection means the recorded port is stale. Never
+    // start a second receiver after a handshake or authentication failure.
+    fn connect(port: u16) -> Result<Option<(Self, Value)>, String> {
         let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
         let deadline = Instant::now() + WAIT;
-        let stream = TcpStream::connect_timeout(&addr, WAIT).map_err(|_| LOST)?;
+        let stream = match TcpStream::connect_timeout(&addr, WAIT) {
+            Err(error) if error.kind() == ErrorKind::ConnectionRefused => return Ok(None),
+            result => result.map_err(|_| LOST)?,
+        };
         stream.set_read_timeout(Some(WAIT)).map_err(|_| LOST)?;
         stream.set_write_timeout(Some(WAIT)).map_err(|_| LOST)?;
         let config = WebSocketConfig::default().max_message_size(Some(2 << 20)).max_frame_size(Some(2 << 20));
@@ -72,7 +85,7 @@ impl Session {
         let auth = session.receive("auth_state")?;
         session.name = auth["device_name"].as_str().filter(|s| !s.is_empty()).map(str::to_owned);
         let state = session.receive("playback_state")?;
-        Ok((session, state))
+        Ok(Some((session, state)))
     }
 
     fn send(&mut self, data: &Value) -> Result<(), String> {
@@ -81,7 +94,12 @@ impl Session {
 
     fn command(&mut self, state: &Value, request: &Value) -> Result<(), String> {
         let command = request["command"].as_str().ok_or(INVALID)?;
-        if !state["available_actions"][command].is_object() {
+        let action = match command {
+            "set_shuffle" => "shuffle",
+            "set_repeat_track" | "set_repeat_context" => "set_repeat",
+            other => other,
+        };
+        if command != "set_volume" && !state["available_actions"][action].is_object() {
             return Err("Soloist does not allow this action right now.".into());
         }
         self.send(request)?;
@@ -119,6 +137,25 @@ impl Session {
             }
         }
         Err(LOST.into())
+    }
+}
+
+fn option_commands(control: &Value) -> Result<Vec<Value>, String> {
+    let toggle = |command: &str, enabled: bool| json!({"type":"command","command":command,"enabled":enabled});
+    match control["command"].as_str() {
+        Some("shuffle") => Ok(vec![toggle("set_shuffle", control["shuffle"].as_bool().ok_or(INVALID)?)]),
+        Some("volume") => {
+            let volume = control["volume"].as_u64().filter(|v| *v <= 100).ok_or(INVALID)?;
+            Ok(vec![json!({"type":"command","command":"set_volume","volume":volume})])
+        }
+        Some("repeat") => match control["repeat"].as_str() {
+            Some("one") => Ok(vec![toggle("set_repeat_context", false), toggle("set_repeat_track", true)]),
+            Some("off" | "all") => {
+                Ok(vec![toggle("set_repeat_track", false), toggle("set_repeat_context", control["repeat"] == "all")])
+            }
+            _ => Err(INVALID.into()),
+        },
+        _ => Err(INVALID.into()),
     }
 }
 
@@ -161,8 +198,97 @@ pub fn action(params: &Value, settings: &Value) -> Result<Value, String> {
     Ok(json!({"message":"Soloist accepted the command. Check playback in Spotify."}))
 }
 
+fn autostart(settings: &Value) -> bool {
+    settings["player"] == "Soloist"
+        && settings["soloist-consent"] == true
+        && settings["soloist-start"] == true
+        && settings["soloist-port"] == "auto"
+        && settings["sample"] != true
+}
+
+fn executable(dir: &Path) -> Option<PathBuf> {
+    if !dir.is_absolute() {
+        return None;
+    }
+    let path = dir.join("soloist").canonicalize().ok()?;
+    if !path.is_file() {
+        return None;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let owner = std::env::home_dir()?.metadata().ok()?.uid();
+        if path.metadata().ok()?.mode() & 0o111 == 0 {
+            return None;
+        }
+        let directory = dir.canonicalize().ok()?;
+        for parent in directory.ancestors().chain(path.ancestors()) {
+            let meta = parent.metadata().ok()?;
+            if meta.mode() & 0o002 != 0 || (meta.uid() != 0 && meta.uid() != owner) {
+                return None;
+            }
+        }
+    }
+    Some(path)
+}
+
+struct Receiver {
+    child: Child,
+    started: Instant,
+}
+
+impl Receiver {
+    fn start() -> Result<Self, String> {
+        let home = std::env::home_dir().filter(|dir| dir.is_absolute()).ok_or(MISSING)?;
+        let path = std::env::var_os("HONEYAMP_EXEC_PATH").unwrap_or_default();
+        let dirs = [
+            home.join(".local/bin"),
+            home.join("bin"),
+            PathBuf::from("/opt/homebrew/bin"),
+            PathBuf::from("/usr/local/bin"),
+            PathBuf::from("/usr/bin"),
+            home.join("Applications/Soloist.app/Contents/MacOS"),
+            PathBuf::from("/Applications/Soloist.app/Contents/MacOS"),
+        ];
+        let program = std::env::split_paths(&path)
+            .chain(dirs)
+            .find_map(|dir| executable(&dir))
+            .ok_or("Install the Soloist executable in ~/.local/bin or start Soloist manually.")?;
+        let child = Command::new(program)
+            .args(["--ws", "127.0.0.1:0", "--device-name", "honeyamp-Soloist"])
+            .env_clear()
+            .env("HOME", home)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|_| "Could not start Soloist. Run it manually to check the installation.")?;
+        Ok(Self { child, started: Instant::now() })
+    }
+
+    fn check(&mut self) -> Result<(), String> {
+        if let Some(status) = self.child.try_wait().map_err(|_| LOST)? {
+            return Err(if status.code() == Some(10) {
+                "This Soloist build expired. Download a new version from Spotify."
+            } else {
+                "Soloist exited. Run it manually to check the installation and setup."
+            }
+            .into());
+        }
+        Ok(())
+    }
+}
+
+impl Drop for Receiver {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
 #[derive(Default)]
 pub struct Service {
+    receiver: Option<Receiver>,
     selection: Option<(Value, Value)>,
     pub rich: bool,
     queue_track: Option<String>,
@@ -176,6 +302,14 @@ pub struct Service {
 impl Service {
     // The local play command takes one URI. The Web API also accepts a list or an offset.
     pub fn selected(&mut self, p: &Value) -> Result<Value, String> {
+        let reply = self.finish_selection(p);
+        if reply.is_err() {
+            self.receiver = None;
+        }
+        reply
+    }
+
+    fn finish_selection(&mut self, p: &Value) -> Result<Value, String> {
         let result = &p["result"];
         let code = result["status"].as_u64().ok_or("Could not reach Spotify for this selection.")?;
         if !(200..300).contains(&code) {
@@ -210,23 +344,58 @@ impl Service {
                 &json!({"command":"stop"}),
             );
         }
+        self.receiver = None;
         Err("Network access disabled.".into())
     }
 
     pub fn step(&mut self, settings: &Value, control: &Value) -> Result<Value, String> {
+        let reply = self.tick(settings, control);
+        // The host can terminate the plugin as soon as it receives a final reply.
+        if reply.is_err() || control["command"] == "stop" {
+            self.receiver = None;
+        }
+        reply
+    }
+
+    fn tick(&mut self, settings: &Value, control: &Value) -> Result<Value, String> {
         let command = control["command"].as_str();
         if !self.acquired && command == Some("stop") {
             return Ok(json!({}));
         }
+        if let Some(receiver) = &mut self.receiver {
+            receiver.check()?;
+            if command != Some("stop") && !autostart(settings) {
+                return Err("Soloist startup settings changed. Restart playback.".into());
+            }
+        }
         let state = match &mut self.session {
             None => {
-                let (session, state) = Session::open(settings)?;
+                let port = Session::port(settings)?;
+                let connection = match port {
+                    Some(port) => Session::connect(port),
+                    None => Ok(None),
+                };
+                let (session, state) = match connection {
+                    Ok(Some(pair)) => pair,
+                    Err(error) if self.receiver.is_none() || error != INACTIVE => return Err(error),
+                    _ if !autostart(settings) => return Err(if port.is_some() { LOST } else { MISSING }.into()),
+                    _ => {
+                        if let Some(receiver) = &self.receiver {
+                            if receiver.started.elapsed() > Duration::from_secs(90) {
+                                return Err(INACTIVE.into());
+                            }
+                        } else {
+                            self.receiver = Some(Receiver::start()?);
+                        }
+                        return Ok(json!({"next_ms":500,"progress":{"message":INACTIVE}}));
+                    }
+                };
                 self.session = Some(session);
                 self.waiting_since = Some(Instant::now());
                 state
             }
             Some(session) => {
-                if Session::port(settings)? != session.port {
+                if Session::port(settings)? != Some(session.port) {
                     return Err(
                         "Soloist port changed. Copy the number from ws.port to settings and restart the session."
                             .into(),
@@ -282,6 +451,13 @@ impl Service {
                 "next" => Some("skip_next"),
                 "previous" => Some("skip_prev"),
                 "seek" => Some("seek"),
+                "volume" | "shuffle" | "repeat" => {
+                    let session = self.session.as_mut().ok_or(LOST)?;
+                    for request in option_commands(control)? {
+                        session.command(&state, &request)?;
+                    }
+                    None
+                }
                 _ => return Err(INVALID.into()),
             };
             if let Some(name) = name {
@@ -379,6 +555,25 @@ fn snapshot(state: &Value, now: u64) -> Result<Value, String> {
     };
     let item = &state["item"];
     let mut external = json!({"playing":playing,"title":field(&title(item))});
+    if let Some(volume) = state["volume"].as_u64().filter(|v| *v <= 100) {
+        external["volume"] = volume.into();
+    }
+    if state["available_actions"]["shuffle"].is_object()
+        && let Some(enabled) = state["options"]["shuffle"].as_bool()
+    {
+        external["shuffle"] = enabled.into();
+    }
+    if state["available_actions"]["set_repeat"].is_object() {
+        let mode = match state["options"]["repeat"].as_str() {
+            Some("track") => Some("one"),
+            Some("context") => Some("all"),
+            Some("off") => Some("off"),
+            _ => None,
+        };
+        if let Some(mode) = mode {
+            external["repeat"] = mode.into();
+        }
+    }
     if let Some(id) = item["uri"].as_str().and_then(|s| s.strip_prefix("spotify:"))
         && matches!(catalog::split(id), Ok(("track", _)))
     {
@@ -413,6 +608,115 @@ fn snapshot(state: &Value, now: u64) -> Result<Value, String> {
         external["position_ms"] = ms.saturating_add(elapsed).min(duration.unwrap_or(MAX_MS)).into();
     }
     Ok(external)
+}
+
+#[test]
+fn service_controls_follow_soloist_permissions_and_volume_range() {
+    let mut state = json!({"status":"paused","volume":0,"options":{"shuffle":true,"repeat":"context"},
+        "available_actions":{"shuffle":{},"set_repeat":{}}});
+    for (reported, mode) in [("off", "off"), ("context", "all"), ("track", "one")] {
+        state["options"]["repeat"] = reported.into();
+        let row = snapshot(&state, 0).unwrap();
+        assert_eq!(row["repeat"], mode);
+        assert_eq!(row["shuffle"], true);
+        assert_eq!(row["volume"], 0);
+    }
+    state["available_actions"] = json!({});
+    state["volume"] = 101.into();
+    let row = snapshot(&state, 0).unwrap();
+    assert!(row.get("volume").is_none() && row.get("shuffle").is_none() && row.get("repeat").is_none());
+    assert!(option_commands(&json!({"command":"volume","volume":101})).is_err());
+    assert!(option_commands(&json!({"command":"repeat","repeat":"block"})).is_err());
+}
+
+#[test]
+fn repeat_disables_the_other_mode_first() {
+    for (mode, first, second, enabled) in [
+        ("one", "set_repeat_context", "set_repeat_track", true),
+        ("all", "set_repeat_track", "set_repeat_context", true),
+        ("off", "set_repeat_track", "set_repeat_context", false),
+    ] {
+        let commands = option_commands(&json!({"command":"repeat","repeat":mode})).unwrap();
+        assert_eq!(
+            commands,
+            [
+                json!({"type":"command","command":first,"enabled":false}),
+                json!({"type":"command","command":second,"enabled":enabled})
+            ]
+        );
+    }
+}
+
+#[test]
+fn service_sends_only_supported_option_commands_over_the_existing_socket() {
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port().to_string();
+    let settings = json!({"soloist-consent":true,"soloist-port":port});
+    let server = std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(WAIT)).unwrap();
+        let mut ws = tungstenite::accept(stream).unwrap();
+        let read = |ws: &mut WebSocket<TcpStream>| {
+            serde_json::from_str::<Value>(ws.read().unwrap().to_text().unwrap()).unwrap()
+        };
+        let send = |ws: &mut WebSocket<TcpStream>, data: Value| ws.send(Message::text(data.to_string())).unwrap();
+        send(&mut ws, json!({"type":"auth_state","logged_in":true,"is_active":true}));
+        for turn in 0..5 {
+            if turn != 0 {
+                assert_eq!(read(&mut ws), json!({"type":"command","command":"get_state"}));
+            }
+            send(
+                &mut ws,
+                json!({"type":"playback_state","status":"paused","is_active":true,"volume":50,
+                "options":{"shuffle":false,"repeat":"off"},"available_actions":{"shuffle":{},"set_repeat":{}}}),
+            );
+            let requests = match turn {
+                2 => vec![json!({"type":"command","command":"set_volume","volume":100})],
+                3 => vec![json!({"type":"command","command":"set_shuffle","enabled":true})],
+                4 => vec![
+                    json!({"type":"command","command":"set_repeat_track","enabled":false}),
+                    json!({"type":"command","command":"set_repeat_context","enabled":true}),
+                ],
+                _ => continue,
+            };
+            for request in requests {
+                assert_eq!(read(&mut ws), request);
+                send(&mut ws, json!({"type":"command_result","command":request["command"]}));
+            }
+        }
+    });
+    let mut service = Service::default();
+    for control in [
+        Value::Null,
+        json!({"command":"acquired"}),
+        json!({"command":"volume","volume":100}),
+        json!({"command":"shuffle","shuffle":true}),
+        json!({"command":"repeat","repeat":"all"}),
+    ] {
+        let reply = service.step(&settings, &control).unwrap();
+        assert_eq!(reply["external"]["volume"], 50);
+        assert!(service.receiver.is_none());
+    }
+    server.join().unwrap();
+}
+
+#[test]
+fn autostart_requires_the_local_player_and_explicit_consent() {
+    let settings = json!({"player":"Soloist","soloist-consent":true,"soloist-start":true,"soloist-port":"auto"});
+    assert!(autostart(&settings));
+    for (name, value) in [
+        ("player", json!("Spotify Connect")),
+        ("soloist-consent", json!(false)),
+        ("soloist-start", Value::Null),
+        ("soloist-port", json!("5678")),
+        ("sample", json!(true)),
+    ] {
+        let mut disabled = settings.clone();
+        disabled[name] = value;
+        assert!(!autostart(&disabled));
+    }
+    assert!(executable(Path::new(".")).is_none());
+    assert!(executable(Path::new("")).is_none());
 }
 
 #[test]

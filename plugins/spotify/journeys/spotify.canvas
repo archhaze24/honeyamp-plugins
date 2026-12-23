@@ -1,0 +1,655 @@
+{
+  "nodes": [
+    {
+      "id": "spotify-area-1",
+      "type": "group",
+      "x": -32,
+      "y": -40,
+      "width": 2676,
+      "height": 506,
+      "label": "1   Installation and browser sign-in"
+    },
+    {
+      "id": "spotify-area-2",
+      "type": "group",
+      "x": -32,
+      "y": 575,
+      "width": 2676,
+      "height": 506,
+      "label": "2   Account access and updates"
+    },
+    {
+      "id": "spotify-area-3",
+      "type": "group",
+      "x": -32,
+      "y": 1190,
+      "width": 2676,
+      "height": 506,
+      "label": "3   Home, library and search"
+    },
+    {
+      "id": "spotify-area-4",
+      "type": "group",
+      "x": -32,
+      "y": 1805,
+      "width": 2676,
+      "height": 506,
+      "label": "4   Access errors and playback settings"
+    },
+    {
+      "id": "spotify-area-5",
+      "type": "group",
+      "x": -32,
+      "y": 2420,
+      "width": 1986,
+      "height": 506,
+      "label": "5   Choose a receiver"
+    },
+    {
+      "id": "spotify-area-6",
+      "type": "group",
+      "x": -32,
+      "y": 3035,
+      "width": 2676,
+      "height": 506,
+      "label": "6   Start or join a session"
+    },
+    {
+      "id": "spotify-area-7",
+      "type": "group",
+      "x": -32,
+      "y": 3650,
+      "width": 2676,
+      "height": 506,
+      "label": "7   Device queue and transport"
+    },
+    {
+      "id": "spotify-area-8",
+      "type": "group",
+      "x": -32,
+      "y": 4265,
+      "width": 1296,
+      "height": 506,
+      "label": "8   Playback modes and session end"
+    },
+    {
+      "id": "spotify",
+      "type": "text",
+      "x": 0,
+      "y": -430,
+      "width": 900,
+      "height": 268,
+      "color": "6",
+      "text": "# Spotify\n\nInstall and update Spotify, sign in, browse your library and control Spotify Connect, librespot or Soloist.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[spotify|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
+    },
+    {
+      "id": "O01",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 542,
+      "height": 430,
+      "text": "### Install Spotify\n\nEnable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify.\n\n**Response** Honeyamp shows the package permissions. Review them before installing and enabling the plugin.\n\n[[spotify#O01|O01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+    },
+    {
+      "id": "O02",
+      "type": "text",
+      "x": 690,
+      "y": 0,
+      "width": 542,
+      "height": 430,
+      "text": "### Register the browser callback\n\nSave `http://127.0.0.1:43687/callback` as a redirect URI in the app.\n\n**Response** The saved app shows its Client ID under Basic Information.\n\n[[spotify#O02|O02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-browser-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json)"
+    },
+    {
+      "id": "O03",
+      "type": "text",
+      "x": 1380,
+      "y": 0,
+      "width": 542,
+      "height": 430,
+      "text": "### Save the Client ID\n\nOpen Settings → Spotify → OAuth client. Paste the Client ID into `client_id`, leave `client_secret` empty and save.\n\n**Response** Saving the client settings signs out the previous session.\n\n[[spotify#O03|O03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-browser-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json)"
+    },
+    {
+      "id": "O04",
+      "type": "text",
+      "x": 2070,
+      "y": 0,
+      "width": 542,
+      "height": 430,
+      "text": "### Sign in through the browser\n\n`:spotify login`\n\nRun `:spotify login` and approve access in the browser.\n\n**Response** Honeyamp receives the browser callback and saves the session in the system credential store.\n\n[[spotify#O04|O04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+    },
+    {
+      "id": "O05",
+      "type": "text",
+      "x": 0,
+      "y": 615,
+      "width": 542,
+      "height": 430,
+      "text": "### Update from the signed catalog\n\nCheck Installed for your version. Choose Sources → Check for updates, then Catalog → Spotify. Leave the option to keep access selected for a compatible update.\n\n**Response** The compatible update keeps Spotify enabled and reuses the saved account.\n\n[[spotify#O05|O05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+    },
+    {
+      "id": "O06",
+      "type": "text",
+      "x": 690,
+      "y": 615,
+      "width": 542,
+      "height": 430,
+      "text": "### Sign out of this profile\n\n`:spotify logout`\n\nEnd playback with `:stop`. Run `:spotify logout`.\n\n**Response** Honeyamp removes the saved account from this profile. A separate device can still have its own session.\n\n[[spotify#O06|O06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json)"
+    },
+    {
+      "id": "O07",
+      "type": "text",
+      "x": 1380,
+      "y": 615,
+      "width": 542,
+      "height": 430,
+      "text": "### Recover a sign-in\n\n`:spotify login`\n\nCheck the redirect URI, network permission and access to the system credential store. Retry `:spotify login`.\n\n**Response** After approval, reopen the page that required sign-in.\n\n[[spotify#O07|O07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/main.rs)"
+    },
+    {
+      "id": "O08",
+      "type": "text",
+      "x": 2070,
+      "y": 615,
+      "width": 542,
+      "height": 430,
+      "text": "### Select Spotify\n\nChoose Spotify under Settings → Plugins → Installed → Music source.\n\n**Response** The player shows Home, Albums, Artists, Liked songs and Playlists.\n\n◌ The selected source opens its tabs. · [[spotify#O08|O08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "O09",
+      "type": "text",
+      "x": 0,
+      "y": 1230,
+      "width": 542,
+      "height": 430,
+      "text": "### Browse the library\n\n`gt · gT`\n\nClick a tab or press g then t or g then T. Open a followed artist, a saved album or a playlist.\n\n**Response** The highlight moves to the tab. Artist pages lead to releases. Albums and playlists open their tracks.\n\n◌ The highlight follows the selected tab. · [[spotify#O09|O09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "O10",
+      "type": "text",
+      "x": 690,
+      "y": 1230,
+      "width": 542,
+      "height": 430,
+      "text": "### Filter a collection\n\n`/ · Esc`\n\nPress / and type part of a title. Switch the search scope to reach the catalog.\n\n**Response** The list narrows to matching entries. Home offers catalog search directly.\n\n[[spotify#O10|O10]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "O11",
+      "type": "text",
+      "x": 1380,
+      "y": 1230,
+      "width": 542,
+      "height": 430,
+      "text": "### Find music in the catalog\n\n`⌘/Alt+Shift+F · Enter`\n\nClick the magnifying glass, enter a query and press Enter.\n\n**Response** Spotify groups results by track, album, artist and playlist. Open a section for more matches.\n\n[[spotify#O11|O11]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "O12",
+      "type": "text",
+      "x": 2070,
+      "y": 1230,
+      "width": 542,
+      "height": 430,
+      "text": "### Explore Home\n\nBrowse the sections as they arrive. Open a section heading when it links to a full list.\n\n**Response** Home can show recent albums, playlists, saved albums, more releases by an artist and recently liked tracks.\n\n◌ Each populated section appears as it loads. · [[spotify#O12|O12]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/home.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "O13",
+      "type": "text",
+      "x": 0,
+      "y": 1845,
+      "width": 542,
+      "height": 430,
+      "text": "### Check a restricted playlist\n\nUse Open in Spotify on the playlist or choose one you own or edit.\n\n**Response** Open in Spotify sends the selected playlist to the web player.\n\n[[spotify#O13|O13]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/main.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "O14",
+      "type": "text",
+      "x": 690,
+      "y": 1845,
+      "width": 542,
+      "height": 430,
+      "text": "### Load more items\n\nMove down through the list. If Spotify reports that a page is too large, reduce Page size in Settings → Spotify.\n\n**Response** The plugin requests smaller pages the next time it loads the collection.\n\n[[spotify#O14|O14]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+    },
+    {
+      "id": "O15",
+      "type": "text",
+      "x": 1380,
+      "y": 1845,
+      "width": 542,
+      "height": 430,
+      "text": "### Recover a missing section\n\n`:spotify login`\n\nCheck network access. If Spotify requests permission to read listening history, sign in again and reopen Home.\n\n**Response** The player requests the available sections again.\n\n[[spotify#O15|O15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/home.rs)"
+    },
+    {
+      "id": "O16",
+      "type": "text",
+      "x": 2070,
+      "y": 1845,
+      "width": 542,
+      "height": 430,
+      "text": "### Choose where to play\n\n`:stop`\n\nOpen Settings → Spotify → Playback device. Choose Spotify Connect, librespot or Soloist.\n\n**Response** Honeyamp remembers the device choice for the next playback session.\n\n[[spotify#O16|O16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+    },
+    {
+      "id": "O17",
+      "type": "text",
+      "x": 0,
+      "y": 2460,
+      "width": 542,
+      "height": 430,
+      "text": "### Use Spotify Connect\n\nIn Spotify select the target device, play a track and pause it. Leave that device selected.\n\n**Response** When you play a selection in honeyamp, Spotify Connect uses the active device.\n\n[[spotify#O17|O17]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+    },
+    {
+      "id": "O18",
+      "type": "text",
+      "x": 690,
+      "y": 2460,
+      "width": 542,
+      "height": 430,
+      "text": "### Try a named librespot receiver\n\nFollow the [librespot setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#try-a-named-librespot-receiver). Set librespot device name in Settings → Spotify to match the receiver.\n\n**Response** The plugin sends controls to the named receiver.\n\n[[spotify#O18|O18]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+    },
+    {
+      "id": "O19",
+      "type": "text",
+      "x": 1380,
+      "y": 2460,
+      "width": 542,
+      "height": 430,
+      "text": "### Set up Soloist\n\nFollow the [Soloist setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). Review the local control warning in Settings → Spotify.\n\n**Response** Enabling I agree to local Soloist control allows the plugin to contact the local player.\n\n[[spotify#O19|O19]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+    },
+    {
+      "id": "O20",
+      "type": "text",
+      "x": 0,
+      "y": 3075,
+      "width": 542,
+      "height": 430,
+      "text": "### Attach to an active session\n\n`:spotify connect-session`\n\nRun the command for your receiver. Use `:spotify connect-session`, `:spotify librespot-session` or `:spotify soloist-session`.\n\n**Response** Honeyamp pauses local playback and follows the current device track.\n\n[[spotify#O20|O20]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas)"
+    },
+    {
+      "id": "O21",
+      "type": "text",
+      "x": 690,
+      "y": 3075,
+      "width": 542,
+      "height": 430,
+      "text": "### Play a selection\n\n`Enter`\n\nPress Enter on a track or choose Play on an expanded album.\n\n**Response** Local playback pauses. The receiver starts at the selected track and the player bar follows its position.\n\n◌ The player bar changes to the device track. · [[spotify#O21|O21]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+    },
+    {
+      "id": "O22",
+      "type": "text",
+      "x": 0,
+      "y": 3690,
+      "width": 542,
+      "height": 430,
+      "text": "### Recover a disconnected receiver\n\n`:stop`\n\nCheck the receiver before retrying. If needed, stop the session and select the receiver again in Spotify.\n\n**Response** A fresh session reads the current device state.\n\n[[spotify#O22|O22]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+    },
+    {
+      "id": "O23",
+      "type": "text",
+      "x": 1380,
+      "y": 3075,
+      "width": 542,
+      "height": 430,
+      "text": "### Start Soloist on demand\n\nSet Soloist port to auto, enable Start Soloist on demand and play a track.\n\n**Response** The plugin connects to a running receiver or starts an installed copy. If prompted, select honeyamp-Soloist in Spotify.\n\n[[spotify#O23|O23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+    },
+    {
+      "id": "O24",
+      "type": "text",
+      "x": 2070,
+      "y": 3075,
+      "width": 542,
+      "height": 430,
+      "text": "### Connect to a running Soloist\n\n`:spotify soloist-status`\n\nStart Soloist on 127.0.0.1. Select it in Spotify and play a track. Use auto where supported or enter the current number from `ws.port`.\n\n**Response** Run `:spotify soloist-status` to see the receiver status. A manual port disables automatic startup.\n\n[[spotify#O24|O24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+    },
+    {
+      "id": "O25",
+      "type": "text",
+      "x": 690,
+      "y": 3690,
+      "width": 542,
+      "height": 430,
+      "text": "### Inspect the queue\n\nOpen the queue panel and select a track.\n\n**Response** The panel uses album numbers or playlist positions. Missing numbers fall back to positions in the visible queue.\n\n[[spotify#O25|O25]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas)"
+    },
+    {
+      "id": "O26",
+      "type": "text",
+      "x": 1380,
+      "y": 3690,
+      "width": 542,
+      "height": 430,
+      "text": "### Add one track\n\nChoose Add to queue on a supported track.\n\n**Response** The receiver appends the track to its own queue.\n\n[[spotify#O26|O26]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas)"
+    },
+    {
+      "id": "O27",
+      "type": "text",
+      "x": 2070,
+      "y": 3690,
+      "width": 542,
+      "height": 430,
+      "text": "### Control playback\n\n`Space · Esc`\n\nPress Space to pause or resume. Skip a track, or hover over the progress bar and drag to seek.\n\n**Response** The time label previews the target. Releasing the pointer sends the seek to the receiver when duration is known.\n\n◌ The progress fill stays inside the rounded bar. · [[spotify#O27|O27]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#the-seek-bar-and-the-spectrum) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Lyrics and Now Playing](https://github.com/archhaze24/honeyamp/blob/main/journeys/lyrics.canvas)"
+    },
+    {
+      "id": "O28",
+      "type": "text",
+      "x": 690,
+      "y": 4305,
+      "width": 542,
+      "height": 430,
+      "text": "### Change order or volume\n\n`s · R`\n\nClick Shuffle or Repeat. Drag the volume slider or click the speaker.\n\n**Response** Shuffle toggles track order. Repeat cycles through all tracks, one track and off. Mute restores the last audible level when clicked again.\n\n◌ The mode icons and slider follow device reports. · [[spotify#O28|O28]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+    },
+    {
+      "id": "O29",
+      "type": "text",
+      "x": 0,
+      "y": 4305,
+      "width": 542,
+      "height": 430,
+      "text": "### Stop and return to local playback\n\n`:stop`\n\nClick Stop on the player bar or run `:stop`.\n\n**Response** Honeyamp ends device control and restores the paused local queue. A Soloist process started for this session exits.\n\n[[spotify#O29|O29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-spotify-O01",
+      "fromNode": "spotify",
+      "fromSide": "bottom",
+      "toNode": "O01",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O01-O02",
+      "fromNode": "O01",
+      "fromSide": "right",
+      "toNode": "O02",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O02-O03",
+      "fromNode": "O02",
+      "fromSide": "right",
+      "toNode": "O03",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O03-O04",
+      "fromNode": "O03",
+      "fromSide": "right",
+      "toNode": "O04",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O04-O08",
+      "fromNode": "O04",
+      "fromSide": "bottom",
+      "toNode": "O08",
+      "toSide": "top",
+      "label": "Approved"
+    },
+    {
+      "id": "e-O07-O04",
+      "fromNode": "O07",
+      "fromSide": "top",
+      "toNode": "O04",
+      "toSide": "bottom",
+      "label": "Sign in"
+    },
+    {
+      "id": "e-O08-O07",
+      "fromNode": "O08",
+      "fromSide": "left",
+      "toNode": "O07",
+      "toSide": "right",
+      "label": "Denied"
+    },
+    {
+      "id": "e-O07-O06",
+      "fromNode": "O07",
+      "fromSide": "left",
+      "toNode": "O06",
+      "toSide": "right",
+      "label": "Sign out"
+    },
+    {
+      "id": "e-O01-O05",
+      "fromNode": "O01",
+      "fromSide": "bottom",
+      "toNode": "O05",
+      "toSide": "top",
+      "label": "Later"
+    },
+    {
+      "id": "e-O05-O09",
+      "fromNode": "O05",
+      "fromSide": "bottom",
+      "toNode": "O09",
+      "toSide": "top",
+      "label": "Check access"
+    },
+    {
+      "id": "e-O08-O12",
+      "fromNode": "O08",
+      "fromSide": "bottom",
+      "toNode": "O12",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O12-O11",
+      "fromNode": "O12",
+      "fromSide": "left",
+      "toNode": "O11",
+      "toSide": "right",
+      "label": "Search"
+    },
+    {
+      "id": "e-O11-O10",
+      "fromNode": "O11",
+      "fromSide": "left",
+      "toNode": "O10",
+      "toSide": "right",
+      "label": "Filter"
+    },
+    {
+      "id": "e-O10-O09",
+      "fromNode": "O10",
+      "fromSide": "left",
+      "toNode": "O09",
+      "toSide": "right"
+    },
+    {
+      "id": "e-O09-O13",
+      "fromNode": "O09",
+      "fromSide": "bottom",
+      "toNode": "O13",
+      "toSide": "top",
+      "label": "Restricted"
+    },
+    {
+      "id": "e-O10-O14",
+      "fromNode": "O10",
+      "fromSide": "bottom",
+      "toNode": "O14",
+      "toSide": "top",
+      "label": "More"
+    },
+    {
+      "id": "e-O11-O15",
+      "fromNode": "O11",
+      "fromSide": "bottom",
+      "toNode": "O15",
+      "toSide": "top",
+      "label": "Error"
+    },
+    {
+      "id": "e-O12-O16",
+      "fromNode": "O12",
+      "fromSide": "bottom",
+      "toNode": "O16",
+      "toSide": "top",
+      "label": "Play"
+    },
+    {
+      "id": "e-O13-O14",
+      "fromNode": "O13",
+      "fromSide": "right",
+      "toNode": "O14",
+      "toSide": "left",
+      "label": "Browse"
+    },
+    {
+      "id": "e-O14-O15",
+      "fromNode": "O14",
+      "fromSide": "right",
+      "toNode": "O15",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O15-O16",
+      "fromNode": "O15",
+      "fromSide": "right",
+      "toNode": "O16",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O16-O17",
+      "fromNode": "O16",
+      "fromSide": "bottom",
+      "toNode": "O17",
+      "toSide": "top",
+      "label": "Connect"
+    },
+    {
+      "id": "e-O16-O18",
+      "fromNode": "O16",
+      "fromSide": "bottom",
+      "toNode": "O18",
+      "toSide": "top",
+      "label": "librespot"
+    },
+    {
+      "id": "e-O16-O19",
+      "fromNode": "O16",
+      "fromSide": "bottom",
+      "toNode": "O19",
+      "toSide": "top",
+      "label": "Soloist"
+    },
+    {
+      "id": "e-O17-O20",
+      "fromNode": "O17",
+      "fromSide": "bottom",
+      "toNode": "O20",
+      "toSide": "top",
+      "label": "Active"
+    },
+    {
+      "id": "e-O17-O21",
+      "fromNode": "O17",
+      "fromSide": "bottom",
+      "toNode": "O21",
+      "toSide": "top",
+      "label": "Play"
+    },
+    {
+      "id": "e-O18-O21",
+      "fromNode": "O18",
+      "fromSide": "bottom",
+      "toNode": "O21",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O19-O23",
+      "fromNode": "O19",
+      "fromSide": "bottom",
+      "toNode": "O23",
+      "toSide": "top",
+      "label": "Automatic"
+    },
+    {
+      "id": "e-O19-O24",
+      "fromNode": "O19",
+      "fromSide": "bottom",
+      "toNode": "O24",
+      "toSide": "top",
+      "label": "Manual"
+    },
+    {
+      "id": "e-O24-O23",
+      "fromNode": "O24",
+      "fromSide": "left",
+      "toNode": "O23",
+      "toSide": "right",
+      "label": "Switch"
+    },
+    {
+      "id": "e-O23-O21",
+      "fromNode": "O23",
+      "fromSide": "left",
+      "toNode": "O21",
+      "toSide": "right"
+    },
+    {
+      "id": "e-O20-O25",
+      "fromNode": "O20",
+      "fromSide": "bottom",
+      "toNode": "O25",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O20-O22",
+      "fromNode": "O20",
+      "fromSide": "bottom",
+      "toNode": "O22",
+      "toSide": "top",
+      "label": "Lost",
+      "toEnd": "arrow",
+      "fromEnd": "arrow"
+    },
+    {
+      "id": "e-O21-O25",
+      "fromNode": "O21",
+      "fromSide": "bottom",
+      "toNode": "O25",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O25-O26",
+      "fromNode": "O25",
+      "fromSide": "right",
+      "toNode": "O26",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O26-O27",
+      "fromNode": "O26",
+      "fromSide": "right",
+      "toNode": "O27",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O27-O28",
+      "fromNode": "O27",
+      "fromSide": "bottom",
+      "toNode": "O28",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O28-O29",
+      "fromNode": "O28",
+      "fromSide": "left",
+      "toNode": "O29",
+      "toSide": "right"
+    },
+    {
+      "id": "e-O22-O29",
+      "fromNode": "O22",
+      "fromSide": "bottom",
+      "toNode": "O29",
+      "toSide": "top",
+      "label": "Stop"
+    },
+    {
+      "id": "e-O06-O07",
+      "fromNode": "O06",
+      "fromSide": "top",
+      "toNode": "O07",
+      "toSide": "top",
+      "label": "Reconnect"
+    }
+  ]
+}

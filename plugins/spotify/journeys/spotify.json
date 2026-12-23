@@ -1,0 +1,1019 @@
+{
+  "title": "Spotify",
+  "summary": "Install and update Spotify, sign in, browse your library and control Spotify Connect, librespot or Soloist.",
+  "nodes": [
+    {
+      "id": "spotify-area-1",
+      "box": [
+        -32,
+        -40,
+        2676,
+        506
+      ],
+      "group": "1   Installation and browser sign-in"
+    },
+    {
+      "id": "spotify-area-2",
+      "box": [
+        -32,
+        575,
+        2676,
+        506
+      ],
+      "group": "2   Account access and updates"
+    },
+    {
+      "id": "spotify-area-3",
+      "box": [
+        -32,
+        1190,
+        2676,
+        506
+      ],
+      "group": "3   Home, library and search"
+    },
+    {
+      "id": "spotify-area-4",
+      "box": [
+        -32,
+        1805,
+        2676,
+        506
+      ],
+      "group": "4   Access errors and playback settings"
+    },
+    {
+      "id": "spotify-area-5",
+      "box": [
+        -32,
+        2420,
+        1986,
+        506
+      ],
+      "group": "5   Choose a receiver"
+    },
+    {
+      "id": "spotify-area-6",
+      "box": [
+        -32,
+        3035,
+        2676,
+        506
+      ],
+      "group": "6   Start or join a session"
+    },
+    {
+      "id": "spotify-area-7",
+      "box": [
+        -32,
+        3650,
+        2676,
+        506
+      ],
+      "group": "7   Device queue and transport"
+    },
+    {
+      "id": "spotify-area-8",
+      "box": [
+        -32,
+        4265,
+        1296,
+        506
+      ],
+      "group": "8   Playback modes and session end"
+    },
+    {
+      "id": "spotify",
+      "box": [
+        0,
+        -430,
+        900,
+        268
+      ],
+      "color": "6",
+      "header": "spotify"
+    },
+    {
+      "id": "O01",
+      "box": [
+        0,
+        0,
+        542,
+        430
+      ],
+      "title": "Install Spotify",
+      "trigger": "Enable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify.",
+      "state": "The catalog is empty or out of date.",
+      "response": "Honeyamp shows the package permissions. Review them before installing and enabling the plugin.",
+      "check": "The plugin runs native code as your user. Cancel if you do not trust the publisher.",
+      "commands": [
+        "network"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json",
+      "see": [
+        "plugins"
+      ]
+    },
+    {
+      "id": "O02",
+      "box": [
+        690,
+        0,
+        542,
+        430
+      ],
+      "title": "Register the browser callback",
+      "trigger": "Save `http://127.0.0.1:43687/callback` as a redirect URI in the app.",
+      "state": "You have Spotify Premium and a personal Web API app in the Spotify developer dashboard.",
+      "response": "The saved app shows its Client ID under Basic Information.",
+      "check": "The address, port and path must match exactly.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-browser-sign-in",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json"
+    },
+    {
+      "id": "O03",
+      "box": [
+        1380,
+        0,
+        542,
+        430
+      ],
+      "title": "Save the Client ID",
+      "trigger": "Open Settings → Spotify → OAuth client. Paste the Client ID into `client_id`, leave `client_secret` empty and save.",
+      "state": "Spotify is enabled.",
+      "response": "Saving the client settings signs out the previous session.",
+      "check": "Close Settings before starting the browser sign-in.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-browser-sign-in",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json"
+    },
+    {
+      "id": "O04",
+      "box": [
+        2070,
+        0,
+        542,
+        430
+      ],
+      "title": "Sign in through the browser",
+      "trigger": "Run `:spotify login` and approve access in the browser.",
+      "state": "The OAuth client is saved.",
+      "response": "Honeyamp receives the browser callback and saves the session in the system credential store.",
+      "check": "If the short command conflicts with another plugin, run `:plugin honeyamp.spotify login`.",
+      "keys": ":spotify login",
+      "commands": [
+        "plugin"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json",
+      "see": [
+        "plugins"
+      ]
+    },
+    {
+      "id": "O05",
+      "box": [
+        0,
+        615,
+        542,
+        430
+      ],
+      "title": "Update from the signed catalog",
+      "trigger": "Check Installed for your version. Choose Sources → Check for updates, then Catalog → Spotify. Leave the option to keep access selected for a compatible update.",
+      "state": "Spotify is enabled and signed in.",
+      "response": "The compatible update keeps Spotify enabled and reuses the saved account.",
+      "check": "After restarting, open Liked songs. For an update from 0.5.0, enable Spotify, enter the Client ID and sign in again.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json",
+      "see": [
+        "plugins"
+      ]
+    },
+    {
+      "id": "O06",
+      "box": [
+        690,
+        615,
+        542,
+        430
+      ],
+      "title": "Sign out of this profile",
+      "trigger": "End playback with `:stop`. Run `:spotify logout`.",
+      "state": "Honeyamp has a saved Spotify session.",
+      "response": "Honeyamp removes the saved account from this profile. A separate device can still have its own session.",
+      "check": "Revoke app access separately in Spotify account settings. To reconnect, run `:spotify login`.",
+      "keys": ":spotify logout",
+      "commands": [
+        "plugin",
+        "stop"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json"
+    },
+    {
+      "id": "O07",
+      "box": [
+        1380,
+        615,
+        542,
+        430
+      ],
+      "title": "Recover a sign-in",
+      "trigger": "Check the redirect URI, network permission and access to the system credential store. Retry `:spotify login`.",
+      "state": "The browser closes early or Spotify refuses a request.",
+      "response": "After approval, reopen the page that required sign-in.",
+      "check": "A playlist access error can persist even after sign-in. Check whether you own or edit that playlist.",
+      "keys": ":spotify login",
+      "commands": [
+        "plugin"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/main.rs"
+    },
+    {
+      "id": "O08",
+      "box": [
+        2070,
+        615,
+        542,
+        430
+      ],
+      "title": "Select Spotify",
+      "trigger": "Choose Spotify under Settings → Plugins → Installed → Music source.",
+      "state": "Spotify is enabled and signed in.",
+      "response": "The player shows Home, Albums, Artists, Liked songs and Playlists.",
+      "check": "Switching sources alone leaves playback unchanged. Look for the device queue in the right sidebar during playback.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs",
+      "see": [
+        "service"
+      ],
+      "motion": "The selected source opens its tabs."
+    },
+    {
+      "id": "O09",
+      "box": [
+        0,
+        1230,
+        542,
+        430
+      ],
+      "title": "Browse the library",
+      "trigger": "Click a tab or press g then t or g then T. Open a followed artist, a saved album or a playlist.",
+      "state": "Spotify is the current source.",
+      "response": "The highlight moves to the tab. Artist pages lead to releases. Albums and playlists open their tracks.",
+      "check": "Return to a tab to check the previous selection and scroll position.",
+      "keys": "gt · gT",
+      "commands": [
+        "next-view",
+        "previous-view"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs",
+      "see": [
+        "service"
+      ],
+      "motion": "The highlight follows the selected tab."
+    },
+    {
+      "id": "O10",
+      "box": [
+        690,
+        1230,
+        542,
+        430
+      ],
+      "title": "Filter a collection",
+      "trigger": "Press / and type part of a title. Switch the search scope to reach the catalog.",
+      "state": "A full collection is open.",
+      "response": "The list narrows to matching entries. Home offers catalog search directly.",
+      "check": "Cancel with Esc and check that keyboard navigation works again.",
+      "keys": "/ · Esc",
+      "commands": [
+        "filter"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs",
+      "see": [
+        "service"
+      ]
+    },
+    {
+      "id": "O11",
+      "box": [
+        1380,
+        1230,
+        542,
+        430
+      ],
+      "title": "Find music in the catalog",
+      "trigger": "Click the magnifying glass, enter a query and press Enter.",
+      "state": "You want music outside your library.",
+      "response": "Spotify groups results by track, album, artist and playlist. Open a section for more matches.",
+      "check": "Esc cancels a pending search. An older response must not replace a newer query.",
+      "keys": "⌘/Alt+Shift+F · Enter",
+      "commands": [
+        "search"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs",
+      "see": [
+        "service"
+      ]
+    },
+    {
+      "id": "O12",
+      "box": [
+        2070,
+        1230,
+        542,
+        430
+      ],
+      "title": "Explore Home",
+      "trigger": "Browse the sections as they arrive. Open a section heading when it links to a full list.",
+      "state": "Home is open.",
+      "response": "Home can show recent albums, playlists, saved albums, more releases by an artist and recently liked tracks.",
+      "check": "Empty sections are skipped. A Daily Mix appears only if Spotify returns it among your playlists.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/home.rs",
+      "see": [
+        "service"
+      ],
+      "motion": "Each populated section appears as it loads."
+    },
+    {
+      "id": "O13",
+      "box": [
+        0,
+        1845,
+        542,
+        430
+      ],
+      "title": "Check a restricted playlist",
+      "trigger": "Use Open in Spotify on the playlist or choose one you own or edit.",
+      "state": "Spotify denies access to playlist contents.",
+      "response": "Open in Spotify sends the selected playlist to the web player.",
+      "check": "Other albums and playlists should still open in honeyamp.",
+      "commands": [
+        "plugin"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/main.rs",
+      "see": [
+        "service"
+      ]
+    },
+    {
+      "id": "O14",
+      "box": [
+        690,
+        1845,
+        542,
+        430
+      ],
+      "title": "Load more items",
+      "trigger": "Move down through the list. If Spotify reports that a page is too large, reduce Page size in Settings → Spotify.",
+      "state": "A collection has more than one page.",
+      "response": "The plugin requests smaller pages the next time it loads the collection.",
+      "check": "Choose a value from 2 to 10. After a rate limit, wait before retrying.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json",
+      "see": [
+        "settings"
+      ]
+    },
+    {
+      "id": "O15",
+      "box": [
+        1380,
+        1845,
+        542,
+        430
+      ],
+      "title": "Recover a missing section",
+      "trigger": "Check network access. If Spotify requests permission to read listening history, sign in again and reopen Home.",
+      "state": "A section is empty or a page fails to load.",
+      "response": "The player requests the available sections again.",
+      "check": "A missing recent album alone does not mean the session expired. Check Saved albums or Liked songs too.",
+      "keys": ":spotify login",
+      "commands": [
+        "plugin"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/home.rs"
+    },
+    {
+      "id": "O16",
+      "box": [
+        2070,
+        1845,
+        542,
+        430
+      ],
+      "title": "Choose where to play",
+      "trigger": "Open Settings → Spotify → Playback device. Choose Spotify Connect, librespot or Soloist.",
+      "state": "An album, playlist or track is available.",
+      "response": "Honeyamp remembers the device choice for the next playback session.",
+      "check": "Use `:stop` before switching devices. Pausing alone keeps the current session active.",
+      "keys": ":stop",
+      "commands": [
+        "stop"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json",
+      "see": [
+        "settings"
+      ]
+    },
+    {
+      "id": "O17",
+      "box": [
+        0,
+        2460,
+        542,
+        430
+      ],
+      "title": "Use Spotify Connect",
+      "trigger": "In Spotify select the target device, play a track and pause it. Leave that device selected.",
+      "state": "Playback device is Spotify Connect.",
+      "response": "When you play a selection in honeyamp, Spotify Connect uses the active device.",
+      "check": "If Spotify cannot find a device, start a track on it again. Verify which device is active before retrying.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs",
+      "see": [
+        "playback"
+      ]
+    },
+    {
+      "id": "O18",
+      "box": [
+        690,
+        2460,
+        542,
+        430
+      ],
+      "title": "Try a named librespot receiver",
+      "trigger": "Follow the [librespot setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#try-a-named-librespot-receiver). Set librespot device name in Settings → Spotify to match the receiver.",
+      "state": "Playback device is librespot.",
+      "response": "The plugin sends controls to the named receiver.",
+      "check": "Exactly one device must match. If songs skip or remain silent despite a moving clock, use Spotify Connect or Soloist.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs",
+      "see": [
+        "playback"
+      ]
+    },
+    {
+      "id": "O19",
+      "box": [
+        1380,
+        2460,
+        542,
+        430
+      ],
+      "title": "Set up Soloist",
+      "trigger": "Follow the [Soloist setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). Review the local control warning in Settings → Spotify.",
+      "state": "Playback device is Soloist.",
+      "response": "Enabling I agree to local Soloist control allows the plugin to contact the local player.",
+      "check": "Other apps or websites may control the local port without a password. Leave consent off if you do not accept that risk.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs",
+      "see": [
+        "settings"
+      ]
+    },
+    {
+      "id": "O20",
+      "box": [
+        0,
+        3075,
+        542,
+        430
+      ],
+      "title": "Attach to an active session",
+      "trigger": "Run the command for your receiver. Use `:spotify connect-session`, `:spotify librespot-session` or `:spotify soloist-session`.",
+      "state": "Spotify is already playing on a device.",
+      "response": "Honeyamp pauses local playback and follows the current device track.",
+      "check": "Check the title, elapsed time and upcoming tracks. Earlier tracks may be absent.",
+      "keys": ":spotify connect-session",
+      "commands": [
+        "plugin"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json",
+      "see": [
+        "queue"
+      ]
+    },
+    {
+      "id": "O21",
+      "box": [
+        690,
+        3075,
+        542,
+        430
+      ],
+      "title": "Play a selection",
+      "trigger": "Press Enter on a track or choose Play on an expanded album.",
+      "state": "The receiver is ready.",
+      "response": "Local playback pauses. The receiver starts at the selected track and the player bar follows its position.",
+      "check": "Confirm that you hear the selected song on the intended device. Check the album cover and the current track marker.",
+      "keys": "Enter",
+      "commands": [
+        "activate"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs",
+      "see": [
+        "playback"
+      ],
+      "motion": "The player bar changes to the device track."
+    },
+    {
+      "id": "O22",
+      "box": [
+        0,
+        3690,
+        542,
+        430
+      ],
+      "title": "Recover a disconnected receiver",
+      "trigger": "Check the receiver before retrying. If needed, stop the session and select the receiver again in Spotify.",
+      "state": "The device drops out or a command times out.",
+      "response": "A fresh session reads the current device state.",
+      "check": "The receiver may have acted before the timeout. Check the track before sending Next again.",
+      "keys": ":stop",
+      "commands": [
+        "stop"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs",
+      "see": [
+        "playback"
+      ]
+    },
+    {
+      "id": "O23",
+      "box": [
+        1380,
+        3075,
+        542,
+        430
+      ],
+      "title": "Start Soloist on demand",
+      "trigger": "Set Soloist port to auto, enable Start Soloist on demand and play a track.",
+      "state": "Local control is allowed. Soloist is installed and configured.",
+      "response": "The plugin connects to a running receiver or starts an installed copy. If prompted, select honeyamp-Soloist in Spotify.",
+      "check": "Allow up to 90 seconds to activate a newly started receiver. If the executable is missing, install it in `~/.local/bin` or run it manually.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs",
+      "see": [
+        "plugins"
+      ]
+    },
+    {
+      "id": "O24",
+      "box": [
+        2070,
+        3075,
+        542,
+        430
+      ],
+      "title": "Connect to a running Soloist",
+      "trigger": "Start Soloist on 127.0.0.1. Select it in Spotify and play a track. Use auto where supported or enter the current number from `ws.port`.",
+      "state": "You prefer to start Soloist yourself.",
+      "response": "Run `:spotify soloist-status` to see the receiver status. A manual port disables automatic startup.",
+      "check": "If the port changes, stop the session and update the setting. If Soloist exits with code 10, replace the expired build.",
+      "keys": ":spotify soloist-status",
+      "commands": [
+        "plugin"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs",
+      "see": [
+        "settings"
+      ]
+    },
+    {
+      "id": "O25",
+      "box": [
+        690,
+        3690,
+        542,
+        430
+      ],
+      "title": "Inspect the queue",
+      "trigger": "Open the queue panel and select a track.",
+      "state": "A device session is active.",
+      "response": "The panel uses album numbers or playlist positions. Missing numbers fall back to positions in the visible queue.",
+      "check": "After connecting to an existing session, expect the current track and up to 20 upcoming tracks. Check the order again after shuffle.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs",
+      "see": [
+        "queue"
+      ]
+    },
+    {
+      "id": "O26",
+      "box": [
+        1380,
+        3690,
+        542,
+        430
+      ],
+      "title": "Add one track",
+      "trigger": "Choose Add to queue on a supported track.",
+      "state": "A track is selected in Spotify.",
+      "response": "The receiver appends the track to its own queue.",
+      "check": "Check the order on the receiver if the new track is beyond the preview. Play next and mixing in local files are unavailable.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs",
+      "see": [
+        "queue"
+      ]
+    },
+    {
+      "id": "O27",
+      "box": [
+        2070,
+        3690,
+        542,
+        430
+      ],
+      "title": "Control playback",
+      "trigger": "Press Space to pause or resume. Skip a track, or hover over the progress bar and drag to seek.",
+      "state": "The player bar shows the device track.",
+      "response": "The time label previews the target. Releasing the pointer sends the seek to the receiver when duration is known.",
+      "check": "Esc cancels a drag. Confirm the new position on the receiver. Enable LRCLIB for lyrics lookup.",
+      "keys": "Space · Esc",
+      "commands": [
+        "play-pause",
+        "seek"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#the-seek-bar-and-the-spectrum",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs",
+      "see": [
+        "lyrics"
+      ],
+      "motion": "The progress fill stays inside the rounded bar."
+    },
+    {
+      "id": "O28",
+      "box": [
+        690,
+        4305,
+        542,
+        430
+      ],
+      "title": "Change order or volume",
+      "trigger": "Click Shuffle or Repeat. Drag the volume slider or click the speaker.",
+      "state": "The receiver reports its available controls.",
+      "response": "Shuffle toggles track order. Repeat cycles through all tracks, one track and off. Mute restores the last audible level when clicked again.",
+      "check": "Unavailable controls stay hidden. If the device was muted on connection, unmuting starts at 25%. Check that local settings stay unchanged.",
+      "keys": "s · R",
+      "commands": [
+        "shuffle",
+        "repeat",
+        "volume",
+        "mute"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs",
+      "see": [
+        "playback"
+      ],
+      "motion": "The mode icons and slider follow device reports."
+    },
+    {
+      "id": "O29",
+      "box": [
+        0,
+        4305,
+        542,
+        430
+      ],
+      "title": "Stop and return to local playback",
+      "trigger": "Click Stop on the player bar or run `:stop`.",
+      "state": "The device has control.",
+      "response": "Honeyamp ends device control and restores the paused local queue. A Soloist process started for this session exits.",
+      "check": "Check that a manually started receiver stays open. Resume local playback explicitly or choose another receiver.",
+      "keys": ":stop",
+      "commands": [
+        "stop"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs",
+      "see": [
+        "playback"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-spotify-O01",
+      "fromNode": "spotify",
+      "fromSide": "bottom",
+      "toNode": "O01",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O01-O02",
+      "fromNode": "O01",
+      "fromSide": "right",
+      "toNode": "O02",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O02-O03",
+      "fromNode": "O02",
+      "fromSide": "right",
+      "toNode": "O03",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O03-O04",
+      "fromNode": "O03",
+      "fromSide": "right",
+      "toNode": "O04",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O04-O08",
+      "fromNode": "O04",
+      "fromSide": "bottom",
+      "toNode": "O08",
+      "toSide": "top",
+      "label": "Approved"
+    },
+    {
+      "id": "e-O07-O04",
+      "fromNode": "O07",
+      "fromSide": "top",
+      "toNode": "O04",
+      "toSide": "bottom",
+      "label": "Sign in"
+    },
+    {
+      "id": "e-O08-O07",
+      "fromNode": "O08",
+      "fromSide": "left",
+      "toNode": "O07",
+      "toSide": "right",
+      "label": "Denied"
+    },
+    {
+      "id": "e-O07-O06",
+      "fromNode": "O07",
+      "fromSide": "left",
+      "toNode": "O06",
+      "toSide": "right",
+      "label": "Sign out"
+    },
+    {
+      "id": "e-O01-O05",
+      "fromNode": "O01",
+      "fromSide": "bottom",
+      "toNode": "O05",
+      "toSide": "top",
+      "label": "Later"
+    },
+    {
+      "id": "e-O05-O09",
+      "fromNode": "O05",
+      "fromSide": "bottom",
+      "toNode": "O09",
+      "toSide": "top",
+      "label": "Check access"
+    },
+    {
+      "id": "e-O08-O12",
+      "fromNode": "O08",
+      "fromSide": "bottom",
+      "toNode": "O12",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O12-O11",
+      "fromNode": "O12",
+      "fromSide": "left",
+      "toNode": "O11",
+      "toSide": "right",
+      "label": "Search"
+    },
+    {
+      "id": "e-O11-O10",
+      "fromNode": "O11",
+      "fromSide": "left",
+      "toNode": "O10",
+      "toSide": "right",
+      "label": "Filter"
+    },
+    {
+      "id": "e-O10-O09",
+      "fromNode": "O10",
+      "fromSide": "left",
+      "toNode": "O09",
+      "toSide": "right"
+    },
+    {
+      "id": "e-O09-O13",
+      "fromNode": "O09",
+      "fromSide": "bottom",
+      "toNode": "O13",
+      "toSide": "top",
+      "label": "Restricted"
+    },
+    {
+      "id": "e-O10-O14",
+      "fromNode": "O10",
+      "fromSide": "bottom",
+      "toNode": "O14",
+      "toSide": "top",
+      "label": "More"
+    },
+    {
+      "id": "e-O11-O15",
+      "fromNode": "O11",
+      "fromSide": "bottom",
+      "toNode": "O15",
+      "toSide": "top",
+      "label": "Error"
+    },
+    {
+      "id": "e-O12-O16",
+      "fromNode": "O12",
+      "fromSide": "bottom",
+      "toNode": "O16",
+      "toSide": "top",
+      "label": "Play"
+    },
+    {
+      "id": "e-O13-O14",
+      "fromNode": "O13",
+      "fromSide": "right",
+      "toNode": "O14",
+      "toSide": "left",
+      "label": "Browse"
+    },
+    {
+      "id": "e-O14-O15",
+      "fromNode": "O14",
+      "fromSide": "right",
+      "toNode": "O15",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O15-O16",
+      "fromNode": "O15",
+      "fromSide": "right",
+      "toNode": "O16",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O16-O17",
+      "fromNode": "O16",
+      "fromSide": "bottom",
+      "toNode": "O17",
+      "toSide": "top",
+      "label": "Connect"
+    },
+    {
+      "id": "e-O16-O18",
+      "fromNode": "O16",
+      "fromSide": "bottom",
+      "toNode": "O18",
+      "toSide": "top",
+      "label": "librespot"
+    },
+    {
+      "id": "e-O16-O19",
+      "fromNode": "O16",
+      "fromSide": "bottom",
+      "toNode": "O19",
+      "toSide": "top",
+      "label": "Soloist"
+    },
+    {
+      "id": "e-O17-O20",
+      "fromNode": "O17",
+      "fromSide": "bottom",
+      "toNode": "O20",
+      "toSide": "top",
+      "label": "Active"
+    },
+    {
+      "id": "e-O17-O21",
+      "fromNode": "O17",
+      "fromSide": "bottom",
+      "toNode": "O21",
+      "toSide": "top",
+      "label": "Play"
+    },
+    {
+      "id": "e-O18-O21",
+      "fromNode": "O18",
+      "fromSide": "bottom",
+      "toNode": "O21",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O19-O23",
+      "fromNode": "O19",
+      "fromSide": "bottom",
+      "toNode": "O23",
+      "toSide": "top",
+      "label": "Automatic"
+    },
+    {
+      "id": "e-O19-O24",
+      "fromNode": "O19",
+      "fromSide": "bottom",
+      "toNode": "O24",
+      "toSide": "top",
+      "label": "Manual"
+    },
+    {
+      "id": "e-O24-O23",
+      "fromNode": "O24",
+      "fromSide": "left",
+      "toNode": "O23",
+      "toSide": "right",
+      "label": "Switch"
+    },
+    {
+      "id": "e-O23-O21",
+      "fromNode": "O23",
+      "fromSide": "left",
+      "toNode": "O21",
+      "toSide": "right"
+    },
+    {
+      "id": "e-O20-O25",
+      "fromNode": "O20",
+      "fromSide": "bottom",
+      "toNode": "O25",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O20-O22",
+      "fromNode": "O20",
+      "fromSide": "bottom",
+      "toNode": "O22",
+      "toSide": "top",
+      "label": "Lost",
+      "toEnd": "arrow",
+      "fromEnd": "arrow"
+    },
+    {
+      "id": "e-O21-O25",
+      "fromNode": "O21",
+      "fromSide": "bottom",
+      "toNode": "O25",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O25-O26",
+      "fromNode": "O25",
+      "fromSide": "right",
+      "toNode": "O26",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O26-O27",
+      "fromNode": "O26",
+      "fromSide": "right",
+      "toNode": "O27",
+      "toSide": "left"
+    },
+    {
+      "id": "e-O27-O28",
+      "fromNode": "O27",
+      "fromSide": "bottom",
+      "toNode": "O28",
+      "toSide": "top"
+    },
+    {
+      "id": "e-O28-O29",
+      "fromNode": "O28",
+      "fromSide": "left",
+      "toNode": "O29",
+      "toSide": "right"
+    },
+    {
+      "id": "e-O22-O29",
+      "fromNode": "O22",
+      "fromSide": "bottom",
+      "toNode": "O29",
+      "toSide": "top",
+      "label": "Stop"
+    },
+    {
+      "id": "e-O06-O07",
+      "fromNode": "O06",
+      "fromSide": "top",
+      "toNode": "O07",
+      "toSide": "top",
+      "label": "Reconnect"
+    }
+  ]
+}

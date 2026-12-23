@@ -66,7 +66,7 @@ fn installed_catalog_and_connect() {
     let error = registry
         .invoke_source(id, digest, &Request::Browse { tab: "albums".into(), cursor: None }, &mut api)
         .unwrap_err();
-    assert_eq!(error, "Sign in to this music service.");
+    assert_eq!(error, "Run :spotify login, then reopen this tab.");
     api.signed_in = true;
     let Reply::Page(page) = browse("liked", &mut api) else { panic!() };
     let track = &page.items[0];
