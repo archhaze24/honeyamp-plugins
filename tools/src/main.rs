@@ -6,11 +6,19 @@ use std::{env, fs};
 
 use honeyamp_plugins::catalog::{Release, SourceTrust};
 use honeyamp_plugins::{MAX_MESSAGE, Manifest, Package, Runtime};
+use object::{Architecture, BinaryFormat, Object};
 use serde::{Deserialize, Serialize};
 
 const SOURCE: &str = "honeyamp.official";
 const PACKAGES: &str = "https://raw.githubusercontent.com/archhaze24/honeyamp-plugins/main/catalog/packages";
 const LIFETIME: u64 = 30 * 24 * 60 * 60;
+const SPOTIFY: &str = "honeyamp.spotify";
+const LASTFM: &str = "archhaze.lastfm";
+type Platform = (BinaryFormat, Architecture);
+const LINUX: Platform = (BinaryFormat::Elf, Architecture::X86_64);
+const MAC_INTEL: Platform = (BinaryFormat::MachO, Architecture::X86_64);
+const MAC_ARM: Platform = (BinaryFormat::MachO, Architecture::Aarch64);
+const WINDOWS: Platform = (BinaryFormat::Pe, Architecture::X86_64);
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -75,7 +83,7 @@ fn build(name: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
     Ok(Package::build(&manifest, &wasm)?)
 }
 
-fn native_bundle(name: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
+fn native_bundle(name: &str, id: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
     let manifest = Manifest::parse(&fs::read(format!("plugins/{name}/plugin.json"))?)?;
     let file = format!("{}-{}.hamp", manifest.id, manifest.version);
     let path = target.join(&file);
@@ -84,26 +92,57 @@ fn native_bundle(name: &str, target: &Path) -> Result<Package, Box<dyn Error>> {
         result => result?,
     };
     let package = Package::parse(bytes)?;
-    if manifest.id != format!("honeyamp.{name}")
-        || serde_json::to_value(&manifest)? != serde_json::to_value(package.manifest())?
-    {
+    if manifest.id != id || serde_json::to_value(&manifest)? != serde_json::to_value(package.manifest())? {
         return Err(format!("unexpected manifest for {file}").into());
     }
     check_runtime(&package)?;
     Ok(package)
 }
 
+// Package::parse already validates the HNAT entries and rejects duplicate platforms.
+// The publisher also needs the exact set, independent of the machine running it.
+fn builds(package: &Package) -> Result<Vec<&[u8]>, Box<dyn Error>> {
+    let body = package.payload().strip_prefix(b"HNAT\x01").ok_or("expected a native bundle")?;
+    let (&count, mut rest) = body.split_first().ok_or("missing build count")?;
+    let mut builds = Vec::new();
+    for _ in 0..count {
+        let (length, data) = rest.split_first_chunk::<4>().ok_or("missing build size")?;
+        let (build, tail) = data.split_at_checked(u32::from_be_bytes(*length) as usize).ok_or("truncated build")?;
+        builds.push(build);
+        rest = tail;
+    }
+    Ok(builds)
+}
+
 fn check_runtime(package: &Package) -> Result<(), Box<dyn Error>> {
     let manifest = package.manifest();
-    if manifest.id == "honeyamp.spotify" {
-        if manifest.runtime != Runtime::Native
-            || !package.payload().starts_with(b"HNAT\x01")
-            || !manifest.account.as_ref().is_some_and(|a| a.client_id.is_none())
-        {
-            return Err("expected a native Spotify bundle without a shared client ID".into());
+    let required: &[Platform] = match manifest.id.as_str() {
+        SPOTIFY => {
+            if !manifest.account.as_ref().is_some_and(|a| a.client_id.is_none()) {
+                return Err("expected Spotify without a shared client ID".into());
+            }
+            &[LINUX, MAC_INTEL, MAC_ARM, WINDOWS]
         }
-    } else if manifest.runtime != Runtime::Wasm {
-        return Err(format!("expected a Wasm package for {}", manifest.id).into());
+        LASTFM => {
+            // Last.fm stores personal credentials outside the manifest on Linux and macOS.
+            if manifest.account.is_some() || manifest.settings.values().any(|s| !s.default.is_boolean()) {
+                return Err("expected Last.fm without an account or non-boolean settings".into());
+            }
+            &[LINUX, MAC_INTEL, MAC_ARM]
+        }
+        _ if manifest.runtime == Runtime::Wasm => return Ok(()),
+        _ => return Err(format!("expected a Wasm package for {}", manifest.id).into()),
+    };
+    if manifest.runtime != Runtime::Native {
+        return Err(format!("expected a native package for {}", manifest.id).into());
+    }
+    let mut platforms = Vec::new();
+    for build in builds(package)? {
+        let file = object::File::parse(build).map_err(|e| e.to_string())?;
+        platforms.push((file.format(), file.architecture()));
+    }
+    if platforms.len() != required.len() || !required.iter().all(|target| platforms.contains(target)) {
+        return Err(format!("{} requires {required:?}, got {platforms:?}", manifest.id).into());
     }
     Ok(())
 }
@@ -163,22 +202,29 @@ fn main() -> Result<(), Box<dyn Error>> {
         println!("Verified catalog signature and {count} packages.");
         return Ok(());
     }
-    let (Some(revision), Some(output), None) = (first, args.next(), args.next()) else {
-        return Err("usage: honeyamp-catalog REVISION OUTPUT_DIR | verify CATALOG_DIR PUBLIC_KEY_HEX".into());
+    let (Some(revision), Some(output), option, None) = (first, args.next(), args.next(), args.next()) else {
+        return Err("usage: honeyamp-catalog REVISION OUTPUT_DIR [--lastfm] | verify CATALOG_DIR PUBLIC_KEY_HEX".into());
     };
+    if option.as_ref().is_some_and(|flag| flag != "--lastfm") {
+        return Err("expected --lastfm".into());
+    }
     let revision = revision.to_str().ok_or("invalid revision")?.parse()?;
-    let previous = match fs::read("catalog/plugins.json") {
+    let previous: Option<Catalog> = match fs::read("catalog/plugins.json") {
         Ok(bytes) => Some(serde_json::from_slice(&bytes)?),
         Err(error) if error.kind() == ErrorKind::NotFound => None,
         Err(error) => return Err(error.into()),
     };
     let target = PathBuf::from(env::var_os("CARGO_TARGET_DIR").unwrap_or_else(|| "target".into()));
-    let packages = [
+    let mut packages = vec![
         build("lrclib", &target)?,
         build("artist-pictures", &target)?,
         build("yandex-music", &target)?,
-        native_bundle("spotify", &target)?,
+        native_bundle("spotify", SPOTIFY, &target)?,
     ];
+    // Require explicit opt-in only for the first publication.
+    if option.is_some() || previous.as_ref().is_some_and(|old| old.releases.iter().any(|r| r.id == LASTFM)) {
+        packages.push(native_bundle("lastfm", LASTFM, &target)?);
+    }
     let mut metadata = serde_json::to_vec_pretty(&catalog(revision, now, &packages, previous)?)?;
     metadata.push(b'\n');
     if metadata.len() > MAX_MESSAGE {
@@ -203,6 +249,35 @@ mod tests {
     fn packages() -> [Package; 1] {
         let json = br#"{"api":1,"id":"example","name":"Example","version":"1.0.0","runtime":"wasm"}"#;
         [Package::build(&Manifest::parse(json).unwrap(), b"\0asm\x01\0\0\0").unwrap()]
+    }
+
+    #[test]
+    fn native_policy_checks_exact_platforms_and_personal_credentials() {
+        // Reuse real binaries to exercise the parser. Never run or save these test bundles.
+        let current: Catalog = serde_json::from_slice(include_bytes!("../../catalog/plugins.json")).unwrap();
+        let release = current.releases.iter().find(|r| r.id == SPOTIFY).unwrap();
+        let path = format!("../catalog/packages/{SPOTIFY}-{}.hamp", release.version);
+        let spotify = Package::parse(fs::read(path).unwrap()).unwrap();
+        check_runtime(&spotify).unwrap();
+        let all = builds(&spotify).unwrap();
+        let unix: Vec<_> = all.iter().copied().filter(|b| !b.starts_with(b"MZ")).collect();
+        let accepts = |manifest: &Manifest, binaries: &[&[u8]]| {
+            check_runtime(&Package::build_native_bundle(manifest, binaries).unwrap()).is_ok()
+        };
+        assert!(!accepts(spotify.manifest(), &unix));
+        let mut shared = spotify.manifest().clone();
+        shared.account.as_mut().unwrap().client_id = Some("1".repeat(32));
+        assert!(!accepts(&shared, &all));
+        let mut lastfm = Manifest::parse(include_bytes!("../../plugins/lastfm/plugin.json")).unwrap();
+        assert!(accepts(&lastfm, &unix));
+        assert!(!accepts(&lastfm, &all));
+        assert!(!accepts(&lastfm, &unix[..2]));
+        lastfm.id = "example".into();
+        assert!(!accepts(&lastfm, &unix));
+        lastfm.id = LASTFM.into();
+        let text = shared.settings.values().find(|s| s.default.is_string()).unwrap();
+        lastfm.settings.insert("example".into(), text.clone());
+        assert!(!accepts(&lastfm, &unix));
     }
 
     #[test]

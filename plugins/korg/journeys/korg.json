@@ -1,0 +1,349 @@
+{
+  "title": "Korg",
+  "summary": "Preview and resume imports, recover after a restart and fetch synced lyrics for local files.",
+  "nodes": [
+    {
+      "id": "korg-area-1",
+      "box": [
+        -32,
+        -40,
+        2676,
+        506
+      ],
+      "group": "1   Setup and preview"
+    },
+    {
+      "id": "korg-area-2",
+      "box": [
+        -32,
+        575,
+        2676,
+        506
+      ],
+      "group": "2   Import and recovery"
+    },
+    {
+      "id": "korg-area-3",
+      "box": [
+        -32,
+        1190,
+        2676,
+        506
+      ],
+      "group": "3   Synced lyrics"
+    },
+    {
+      "id": "korg",
+      "box": [
+        0,
+        -430,
+        900,
+        268
+      ],
+      "color": "6",
+      "header": "korg"
+    },
+    {
+      "id": "K01",
+      "box": [
+        0,
+        0,
+        542,
+        430
+      ],
+      "title": "Install Korg",
+      "state": "You have a trusted Korg executable and package.",
+      "trigger": "Choose Install from file in Settings → Plugins → Installed. Open `korg.hamp`.",
+      "response": "The player lists the requested permissions.",
+      "check": "Review native access before installing and enabling Korg.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json",
+      "see": [
+        "plugins"
+      ]
+    },
+    {
+      "id": "K02",
+      "box": [
+        690,
+        0,
+        542,
+        430
+      ],
+      "title": "Choose paths",
+      "state": "Open Settings → Korg.",
+      "trigger": "Press p or click the folder icon to select the executable, Source and Destination.",
+      "response": "The player saves each path. Enter lets you type it.",
+      "check": "Cancel keeps the old path. Use separate folders and add Destination to the library.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json",
+      "see": [
+        "settings"
+      ]
+    },
+    {
+      "id": "K03",
+      "box": [
+        1380,
+        0,
+        542,
+        430
+      ],
+      "title": "Check tools",
+      "state": "The executable path is set.",
+      "trigger": "Run `:plugin korg doctor`.",
+      "response": "Korg checks its tools.",
+      "check": "Install opusenc for encoding. Leave cover and ReplayGain updates off without rsgain.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs"
+    },
+    {
+      "id": "K04",
+      "box": [
+        2070,
+        0,
+        542,
+        430
+      ],
+      "title": "Preview the import",
+      "state": "Source contains album folders.",
+      "trigger": "Run `:plugin korg preview`.",
+      "response": "Korg reports the pending work.",
+      "check": "Check the counts and confirm that Destination has no new files.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs",
+      "see": [
+        "files"
+      ]
+    },
+    {
+      "id": "K05",
+      "box": [
+        2070,
+        615,
+        542,
+        430
+      ],
+      "title": "Start an import",
+      "state": "The preview matches your folders.",
+      "trigger": "Run `:plugin korg run`.",
+      "response": "The player shows progress as Korg imports the albums.",
+      "check": "Update covers and ReplayGain also changes artwork and volume tags in Source.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs"
+    },
+    {
+      "id": "K06",
+      "box": [
+        1380,
+        615,
+        542,
+        430
+      ],
+      "title": "Cancel",
+      "state": "An import is running.",
+      "trigger": "Click the progress indicator or repeat `:plugin korg run`.",
+      "response": "Korg requests a stop at the next checkpoint.",
+      "check": "Wait for the current tool to finish. Completed tracks stay on disk.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs"
+    },
+    {
+      "id": "K07",
+      "box": [
+        690,
+        615,
+        542,
+        430
+      ],
+      "title": "Check after a restart",
+      "state": "A session ended during import.",
+      "trigger": "Run `:plugin korg status`.",
+      "response": "Korg reports the active job or the latest known result.",
+      "check": "Use `:plugin korg cancel` if still busy. Check both folders if the result is unknown.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs"
+    },
+    {
+      "id": "K08",
+      "box": [
+        0,
+        615,
+        542,
+        430
+      ],
+      "title": "Resume and refresh",
+      "state": "Korg has stopped.",
+      "trigger": "Run `:plugin korg run` again.",
+      "response": "Korg completes unfinished albums and requests a library scan.",
+      "check": "Check for duplicates. Use `:rescan-library` if the previous session missed completion.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs",
+      "see": [
+        "library"
+      ]
+    },
+    {
+      "id": "K09",
+      "box": [
+        0,
+        1230,
+        542,
+        430
+      ],
+      "title": "Allow lyrics requests",
+      "state": "You want synced lyrics from LRCLIB.",
+      "trigger": "Enable network access and Allow Korg lyrics requests.",
+      "response": "Lyrics actions can send tags and duration.",
+      "check": "Turning off network access requests cancellation. Imports work offline.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs",
+      "see": [
+        "settings"
+      ]
+    },
+    {
+      "id": "K10",
+      "box": [
+        690,
+        1230,
+        542,
+        430
+      ],
+      "title": "Fetch for a selection",
+      "state": "Local playback can be stopped.",
+      "trigger": "Right-click a local track or album and choose Fetch synced lyrics with Korg.",
+      "response": "Korg checks the selected paths and saves matching lyrics beside the files.",
+      "check": "A track with identical tags elsewhere stays untouched.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs",
+      "see": [
+        "lyrics"
+      ]
+    },
+    {
+      "id": "K11",
+      "box": [
+        1380,
+        1230,
+        542,
+        430
+      ],
+      "title": "Fetch during playback",
+      "state": "A local track is playing.",
+      "trigger": "Run `:plugin korg track` or `:plugin korg album`.",
+      "response": "Korg matches the track in the Lyrics folder or Destination. Album includes matching tracks in the same folder.",
+      "check": "For ambiguous matches, select the file directly.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs",
+      "see": [
+        "playback"
+      ]
+    },
+    {
+      "id": "K12",
+      "box": [
+        2070,
+        1230,
+        542,
+        430
+      ],
+      "title": "Repeat the lookup",
+      "state": "An earlier lookup finished or stopped.",
+      "trigger": "Run the lyrics action again.",
+      "response": "Korg keeps existing `.lrc` files and reports missing matches.",
+      "check": "Check the lyrics after a save. Retry unavailable tracks later.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs",
+      "see": [
+        "lyrics"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-korg-K01",
+      "fromNode": "korg",
+      "fromSide": "bottom",
+      "toNode": "K01",
+      "toSide": "top"
+    },
+    {
+      "id": "e-K01-K02",
+      "fromNode": "K01",
+      "fromSide": "right",
+      "toNode": "K02",
+      "toSide": "left"
+    },
+    {
+      "id": "e-K02-K03",
+      "fromNode": "K02",
+      "fromSide": "right",
+      "toNode": "K03",
+      "toSide": "left"
+    },
+    {
+      "id": "e-K03-K04",
+      "fromNode": "K03",
+      "fromSide": "right",
+      "toNode": "K04",
+      "toSide": "left"
+    },
+    {
+      "id": "e-K04-K05",
+      "fromNode": "K04",
+      "fromSide": "bottom",
+      "toNode": "K05",
+      "toSide": "top"
+    },
+    {
+      "id": "e-K05-K06",
+      "fromNode": "K05",
+      "fromSide": "left",
+      "toNode": "K06",
+      "toSide": "right"
+    },
+    {
+      "id": "e-K06-K07",
+      "fromNode": "K06",
+      "fromSide": "left",
+      "toNode": "K07",
+      "toSide": "right"
+    },
+    {
+      "id": "e-K07-K08",
+      "fromNode": "K07",
+      "fromSide": "left",
+      "toNode": "K08",
+      "toSide": "right"
+    },
+    {
+      "id": "e-K08-K09",
+      "fromNode": "K08",
+      "fromSide": "bottom",
+      "toNode": "K09",
+      "toSide": "top"
+    },
+    {
+      "id": "e-K09-K10",
+      "fromNode": "K09",
+      "fromSide": "right",
+      "toNode": "K10",
+      "toSide": "left"
+    },
+    {
+      "id": "e-K10-K11",
+      "fromNode": "K10",
+      "fromSide": "right",
+      "toNode": "K11",
+      "toSide": "left"
+    },
+    {
+      "id": "e-K11-K12",
+      "fromNode": "K11",
+      "fromSide": "right",
+      "toNode": "K12",
+      "toSide": "left"
+    }
+  ]
+}

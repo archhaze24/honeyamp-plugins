@@ -1,0 +1,283 @@
+{
+  "title": "Gamepad",
+  "summary": "Connect a controller, check assignments, browse the library and resume control after interruptions.",
+  "nodes": [
+    {
+      "id": "gamepad-area-1",
+      "box": [
+        -32,
+        -40,
+        1986,
+        506
+      ],
+      "group": "1   Approval and controller setup"
+    },
+    {
+      "id": "gamepad-area-2",
+      "box": [
+        -32,
+        575,
+        1986,
+        506
+      ],
+      "group": "2   Navigation and text entry"
+    },
+    {
+      "id": "gamepad-area-3",
+      "box": [
+        -32,
+        1190,
+        1986,
+        506
+      ],
+      "group": "3   Interruptions and recovery"
+    },
+    {
+      "id": "gamepad",
+      "box": [
+        0,
+        -430,
+        900,
+        268
+      ],
+      "color": "6",
+      "header": "gamepad"
+    },
+    {
+      "id": "G01",
+      "box": [
+        0,
+        0,
+        542,
+        430
+      ],
+      "title": "Approve Gamepad",
+      "trigger": "Install the package in Settings under Plugins. Choose Allow and enable.",
+      "state": "You trust the native package and have a keyboard or mouse available.",
+      "response": "Gamepad starts by default and waits quietly for a controller.",
+      "check": "The command palette offers Stop Gamepad. Declining approval leaves the service off.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json",
+      "see": [
+        "plugins"
+      ]
+    },
+    {
+      "id": "G02",
+      "box": [
+        690,
+        0,
+        542,
+        430
+      ],
+      "title": "Connect a controller",
+      "trigger": "Connect a supported controller. Release the buttons and center both sticks.",
+      "state": "Gamepad is running without a controller.",
+      "response": "The service picks up the controller without restarting honeyamp.",
+      "check": "If the controls do nothing, leave one device connected and set Controller number to 1.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs",
+      "see": [
+        "settings"
+      ]
+    },
+    {
+      "id": "G03",
+      "box": [
+        1380,
+        0,
+        542,
+        430
+      ],
+      "title": "Identify a binding",
+      "trigger": "Run `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X within ten seconds.",
+      "state": "The controller is connected.",
+      "response": "The check reports the assignment without running it. X defaults to Toggle.",
+      "check": "If the check times out, retry it. Run `:toggle-gamepad` to resume.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs",
+      "see": [
+        "search"
+      ]
+    },
+    {
+      "id": "G04",
+      "box": [
+        1380,
+        615,
+        542,
+        430
+      ],
+      "title": "Change the library view",
+      "trigger": "Hold Back and press the right bumper once. Release both controls.",
+      "state": "Albums has focus and Gamepad uses the default bindings.",
+      "response": "The player switches views using `g t`. A tap on Y moves focus instead.",
+      "check": "The track stays the same. Hold Back and press the left bumper to return.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs",
+      "see": [
+        "library"
+      ]
+    },
+    {
+      "id": "G05",
+      "box": [
+        690,
+        615,
+        542,
+        430
+      ],
+      "title": "Control playback",
+      "trigger": "Press X and keep it down, then release it.",
+      "state": "The player has a track ready and no editor has focus.",
+      "response": "Playback toggles once. Holding X does not repeat the command.",
+      "check": "Press X again to return to the previous playback state.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs",
+      "see": [
+        "playback"
+      ]
+    },
+    {
+      "id": "G06",
+      "box": [
+        0,
+        615,
+        542,
+        430
+      ],
+      "title": "Type into search",
+      "trigger": "Hold Y to open search. Release it and tap B three times within 750 ms.",
+      "state": "The default Latin layout is active.",
+      "response": "The letter cycles from p to q to r in the same position.",
+      "check": "After a keyboard edit, a rejected tap leaves your edit intact. Release and tap again for a new letter.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs",
+      "see": [
+        "search"
+      ]
+    },
+    {
+      "id": "G07",
+      "box": [
+        0,
+        1230,
+        542,
+        430
+      ],
+      "title": "Return to the player",
+      "trigger": "Switch away from honeyamp. Hold the right stick down and return to the player.",
+      "state": "You have left search and the controller can adjust volume.",
+      "response": "The held gesture stays inactive until the stick returns to center.",
+      "check": "Volume stays unchanged until you center the stick and move it down again.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs",
+      "see": [
+        "window"
+      ]
+    },
+    {
+      "id": "G08",
+      "box": [
+        690,
+        1230,
+        542,
+        430
+      ],
+      "title": "Reconnect while holding X",
+      "trigger": "Disconnect the controller. Reconnect it with X held down.",
+      "state": "Playback is active and Gamepad is running.",
+      "response": "The service waits for neutral input and ignores the held button.",
+      "check": "Playback continues. Release all controls and tap X once to pause.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs",
+      "see": [
+        "playback"
+      ]
+    },
+    {
+      "id": "G09",
+      "box": [
+        1380,
+        1230,
+        542,
+        430
+      ],
+      "title": "Stop and update",
+      "trigger": "Stop it with `:toggle-gamepad`. Turn off Start Gamepad automatically in Settings and install the new package.",
+      "state": "The service is active and you want to start it manually after an update.",
+      "response": "Review any new permissions. Updates from 0.4.0 keep your startup choice. After upgrading from 0.3.1, turn automatic startup off again.",
+      "check": "Restart honeyamp. The controller stays idle until you run `:toggle-gamepad`.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json",
+      "see": [
+        "plugins"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-gamepad-G01",
+      "fromNode": "gamepad",
+      "fromSide": "bottom",
+      "toNode": "G01",
+      "toSide": "top"
+    },
+    {
+      "id": "e-G01-G02",
+      "fromNode": "G01",
+      "fromSide": "right",
+      "toNode": "G02",
+      "toSide": "left"
+    },
+    {
+      "id": "e-G02-G03",
+      "fromNode": "G02",
+      "fromSide": "right",
+      "toNode": "G03",
+      "toSide": "left"
+    },
+    {
+      "id": "e-G03-G04",
+      "fromNode": "G03",
+      "fromSide": "bottom",
+      "toNode": "G04",
+      "toSide": "top"
+    },
+    {
+      "id": "e-G04-G05",
+      "fromNode": "G04",
+      "fromSide": "left",
+      "toNode": "G05",
+      "toSide": "right"
+    },
+    {
+      "id": "e-G05-G06",
+      "fromNode": "G05",
+      "fromSide": "left",
+      "toNode": "G06",
+      "toSide": "right"
+    },
+    {
+      "id": "e-G06-G07",
+      "fromNode": "G06",
+      "fromSide": "bottom",
+      "toNode": "G07",
+      "toSide": "top"
+    },
+    {
+      "id": "e-G07-G08",
+      "fromNode": "G07",
+      "fromSide": "right",
+      "toNode": "G08",
+      "toSide": "left"
+    },
+    {
+      "id": "e-G08-G09",
+      "fromNode": "G08",
+      "fromSide": "right",
+      "toNode": "G09",
+      "toSide": "left"
+    }
+  ]
+}

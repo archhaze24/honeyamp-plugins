@@ -7,6 +7,7 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+object = { version = "0.40", default-features = false, features = ["read_core", "elf", "macho", "pe", "unaligned"] }
 honeyamp-plugins.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -6,7 +6,7 @@ Turn on network access in Settings → Network, then choose each plugin in Setti
 - [LRCLIB](plugins/lrclib) looks up timed and plain lyrics on lrclib.net. It sends the artist, track title, album and duration.
 - [Artist Pictures](plugins/artist-pictures) looks up photos on Wikimedia Commons. It sends artist names to MusicBrainz, MusicBrainz IDs to Wikidata and image filenames to Wikimedia.
 
-Each plugin has its own Cargo package, version and `plugin.json` manifest listing
+Each plugin has its own Cargo package, version and manifest listing
 its interfaces and permissions. The [SDK and protocol](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md)
 live in the player repository.
 
@@ -14,7 +14,17 @@ The [official catalog](catalog/README.md) also offers [Yandex Music](plugins/yan
 [Spotify](plugins/spotify). Both require a current development build of honeyamp.
 Spotify requires Premium and a playback device. See [Connect your account](plugins/spotify#connect-your-account).
 
+## Build from source
+
+These native plugins run with your user account's permissions. Review the code before installing them.
+
+- [Last.fm](plugins/lastfm) counts plays offline. Sharing requires personal API credentials and a Last.fm Pro subscription. Live sharing is experimental.
+- [Gamepad](plugins/gamepad) lets you control the player with a game controller.
+- [Korg](plugins/korg) imports albums and fetches lyrics. It requires a separate private Korg executable.
+
 ## Build and test
+
+Gamepad builds SDL2 from source. Install [its build dependencies](plugins/gamepad#install-on-macos-or-linux) before testing the workspace.
 
 From this repository’s root with Rust installed through rustup, run:
 

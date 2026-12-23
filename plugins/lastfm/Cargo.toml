@@ -1,0 +1,29 @@
+[package]
+name = "honeyamp-lastfm"
+version = "0.1.1"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "6dd3dc17a78b3624ef8ddb64b17c15e107579f3a" }
+serde.workspace = true
+serde_json.workspace = true
+dirs = "6"
+tempfile = "3"
+md5 = "0.8"
+form_urlencoded = "1.2"
+ureq = { version = "~3.5.2", default-features = false, features = ["rustls"] }
+rpassword = "7"
+open = "5"
+sha2 = "0.10"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3.7"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1", features = ["process"] }
+
+[dev-dependencies]
+honeyamp-plugins.workspace = true

@@ -1,0 +1,226 @@
+{
+  "title": "Last.fm",
+  "summary": "[Setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/README.md) · Test play counting offline, sign in and share your listening history.",
+  "nodes": [
+    {
+      "id": "lastfm",
+      "header": "lastfm",
+      "box": [
+        0,
+        -390,
+        910,
+        260
+      ]
+    },
+    {
+      "id": "Z01",
+      "box": [
+        0,
+        0,
+        560,
+        465
+      ],
+      "title": "Install Last.fm",
+      "state": "You built lastfm.hamp.",
+      "trigger": "Open the package and review its permissions.",
+      "response": "Select Allow and enable, then Install.",
+      "check": "Cancel leaves the plugin list unchanged.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/plugin.json",
+      "see": [
+        "plugins"
+      ]
+    },
+    {
+      "id": "Z02",
+      "box": [
+        680,
+        0,
+        560,
+        465
+      ],
+      "title": "Count without sharing",
+      "state": "The plugin is enabled.",
+      "trigger": "Start the offline test and play a track longer than 30 seconds.",
+      "response": "The player bar counts eligible plays. Nothing is saved or sent.",
+      "check": "Pause and seek. Only time heard counts. Run the command again to stop.",
+      "keys": ":plugin archhaze.lastfm preview",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/listen.rs",
+      "see": [
+        "playback"
+      ]
+    },
+    {
+      "id": "Z03",
+      "box": [
+        1360,
+        0,
+        560,
+        465
+      ],
+      "title": "Sign in",
+      "state": "You have a Last.fm API account and Pro subscription.",
+      "trigger": "Stop the test. Run the login command from the setup guide. Approve access in the browser.",
+      "response": "The plugin stores the session in the system credential store.",
+      "check": "If you cancel, run login again. Never paste credentials into the player.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/account.rs",
+      "see": [
+        "plugins"
+      ]
+    },
+    {
+      "id": "Z04",
+      "box": [
+        2040,
+        0,
+        560,
+        465
+      ],
+      "title": "Start sharing",
+      "state": "You signed in and allowed network access.",
+      "trigger": "Start the sharing service.",
+      "response": "Last.fm receives the current song, then the play after half the duration or four minutes, whichever comes first.",
+      "check": "Only tracks longer than 30 seconds qualify. Repeating the track starts another play.",
+      "keys": ":plugin archhaze.lastfm share",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/service.rs",
+      "see": [
+        "playback"
+      ]
+    },
+    {
+      "id": "Z05",
+      "box": [
+        0,
+        630,
+        560,
+        465
+      ],
+      "title": "Switch players",
+      "state": "A local song is playing.",
+      "trigger": "Start an external player, then return to the local song.",
+      "response": "The plugin skips external playback and keeps the local play ID.",
+      "check": "Returning to the same listen cannot send it twice. A new play has a new ID.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/listen.rs",
+      "see": [
+        "service"
+      ]
+    },
+    {
+      "id": "Z06",
+      "box": [
+        680,
+        630,
+        560,
+        465
+      ],
+      "title": "Recover offline plays",
+      "state": "Sharing is active.",
+      "trigger": "Run `:network off`, play a song, then restart sharing.",
+      "response": "Eligible plays remain in the queue. Run `:network on` to send them in order.",
+      "check": "The queue belongs to the account that created it. A lost reply can cause a duplicate.",
+      "keys": ":plugin archhaze.lastfm status",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/queue.rs",
+      "see": [
+        "plugins"
+      ]
+    },
+    {
+      "id": "Z07",
+      "box": [
+        1360,
+        630,
+        560,
+        465
+      ],
+      "title": "Stop and update",
+      "state": "The service is running.",
+      "trigger": "Stop sharing and open a newer package.",
+      "response": "Review the update and enable the new version.",
+      "check": "Check the startup setting. To remove the account, run logout before uninstalling.",
+      "keys": ":plugin archhaze.lastfm share",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/main.rs",
+      "see": [
+        "plugins"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "start",
+      "fromNode": "lastfm",
+      "fromSide": "bottom",
+      "toNode": "Z01",
+      "toSide": "top"
+    },
+    {
+      "id": "e-Z01-Z02",
+      "fromNode": "Z01",
+      "toNode": "Z02",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z02-Z03",
+      "fromNode": "Z02",
+      "toNode": "Z03",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z03-Z04",
+      "fromNode": "Z03",
+      "toNode": "Z04",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z04-Z07",
+      "fromNode": "Z04",
+      "toNode": "Z07",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z05-Z06",
+      "fromNode": "Z05",
+      "toNode": "Z06",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z06-Z07",
+      "fromNode": "Z06",
+      "toNode": "Z07",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z04-Z06",
+      "fromNode": "Z04",
+      "toNode": "Z06",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Offline"
+    },
+    {
+      "id": "switch",
+      "fromNode": "Z02",
+      "toNode": "Z05",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Change source"
+    }
+  ]
+}

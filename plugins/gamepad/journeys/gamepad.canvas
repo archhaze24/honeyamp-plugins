@@ -1,0 +1,187 @@
+{
+  "nodes": [
+    {
+      "id": "gamepad-area-1",
+      "type": "group",
+      "x": -32,
+      "y": -40,
+      "width": 1986,
+      "height": 506,
+      "label": "1   Approval and controller setup"
+    },
+    {
+      "id": "gamepad-area-2",
+      "type": "group",
+      "x": -32,
+      "y": 575,
+      "width": 1986,
+      "height": 506,
+      "label": "2   Navigation and text entry"
+    },
+    {
+      "id": "gamepad-area-3",
+      "type": "group",
+      "x": -32,
+      "y": 1190,
+      "width": 1986,
+      "height": 506,
+      "label": "3   Interruptions and recovery"
+    },
+    {
+      "id": "gamepad",
+      "type": "text",
+      "x": 0,
+      "y": -430,
+      "width": 900,
+      "height": 268,
+      "color": "6",
+      "text": "# Gamepad\n\nConnect a controller, check assignments, browse the library and resume control after interruptions.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[gamepad|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
+    },
+    {
+      "id": "G01",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 542,
+      "height": 430,
+      "text": "### Approve Gamepad\n\nInstall the package in Settings under Plugins. Choose Allow and enable.\n\n**Response** Gamepad starts by default and waits quietly for a controller.\n\n[[gamepad#G01|G01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+    },
+    {
+      "id": "G02",
+      "type": "text",
+      "x": 690,
+      "y": 0,
+      "width": 542,
+      "height": 430,
+      "text": "### Connect a controller\n\nConnect a supported controller. Release the buttons and center both sticks.\n\n**Response** The service picks up the controller without restarting honeyamp.\n\n[[gamepad#G02|G02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+    },
+    {
+      "id": "G03",
+      "type": "text",
+      "x": 1380,
+      "y": 0,
+      "width": 542,
+      "height": 430,
+      "text": "### Identify a binding\n\nRun `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X within ten seconds.\n\n**Response** The check reports the assignment without running it. X defaults to Toggle.\n\n[[gamepad#G03|G03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.canvas)"
+    },
+    {
+      "id": "G04",
+      "type": "text",
+      "x": 1380,
+      "y": 615,
+      "width": 542,
+      "height": 430,
+      "text": "### Change the library view\n\nHold Back and press the right bumper once. Release both controls.\n\n**Response** The player switches views using `g t`. A tap on Y moves focus instead.\n\n[[gamepad#G04|G04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Library](https://github.com/archhaze24/honeyamp/blob/main/journeys/library.canvas)"
+    },
+    {
+      "id": "G05",
+      "type": "text",
+      "x": 690,
+      "y": 615,
+      "width": 542,
+      "height": 430,
+      "text": "### Control playback\n\nPress X and keep it down, then release it.\n\n**Response** Playback toggles once. Holding X does not repeat the command.\n\n[[gamepad#G05|G05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+    },
+    {
+      "id": "G06",
+      "type": "text",
+      "x": 0,
+      "y": 615,
+      "width": 542,
+      "height": 430,
+      "text": "### Type into search\n\nHold Y to open search. Release it and tap B three times within 750 ms.\n\n**Response** The letter cycles from p to q to r in the same position.\n\n[[gamepad#G06|G06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.canvas)"
+    },
+    {
+      "id": "G07",
+      "type": "text",
+      "x": 0,
+      "y": 1230,
+      "width": 542,
+      "height": 430,
+      "text": "### Return to the player\n\nSwitch away from honeyamp. Hold the right stick down and return to the player.\n\n**Response** The held gesture stays inactive until the stick returns to center.\n\n[[gamepad#G07|G07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.canvas)"
+    },
+    {
+      "id": "G08",
+      "type": "text",
+      "x": 690,
+      "y": 1230,
+      "width": 542,
+      "height": 430,
+      "text": "### Reconnect while holding X\n\nDisconnect the controller. Reconnect it with X held down.\n\n**Response** The service waits for neutral input and ignores the held button.\n\n[[gamepad#G08|G08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+    },
+    {
+      "id": "G09",
+      "type": "text",
+      "x": 1380,
+      "y": 1230,
+      "width": 542,
+      "height": 430,
+      "text": "### Stop and update\n\nStop it with `:toggle-gamepad`. Turn off Start Gamepad automatically in Settings and install the new package.\n\n**Response** Review any new permissions. Updates from 0.4.0 keep your startup choice. After upgrading from 0.3.1, turn automatic startup off again.\n\n[[gamepad#G09|G09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-gamepad-G01",
+      "fromNode": "gamepad",
+      "fromSide": "bottom",
+      "toNode": "G01",
+      "toSide": "top"
+    },
+    {
+      "id": "e-G01-G02",
+      "fromNode": "G01",
+      "fromSide": "right",
+      "toNode": "G02",
+      "toSide": "left"
+    },
+    {
+      "id": "e-G02-G03",
+      "fromNode": "G02",
+      "fromSide": "right",
+      "toNode": "G03",
+      "toSide": "left"
+    },
+    {
+      "id": "e-G03-G04",
+      "fromNode": "G03",
+      "fromSide": "bottom",
+      "toNode": "G04",
+      "toSide": "top"
+    },
+    {
+      "id": "e-G04-G05",
+      "fromNode": "G04",
+      "fromSide": "left",
+      "toNode": "G05",
+      "toSide": "right"
+    },
+    {
+      "id": "e-G05-G06",
+      "fromNode": "G05",
+      "fromSide": "left",
+      "toNode": "G06",
+      "toSide": "right"
+    },
+    {
+      "id": "e-G06-G07",
+      "fromNode": "G06",
+      "fromSide": "bottom",
+      "toNode": "G07",
+      "toSide": "top"
+    },
+    {
+      "id": "e-G07-G08",
+      "fromNode": "G07",
+      "fromSide": "right",
+      "toNode": "G08",
+      "toSide": "left"
+    },
+    {
+      "id": "e-G08-G09",
+      "fromNode": "G08",
+      "fromSide": "right",
+      "toNode": "G09",
+      "toSide": "left"
+    }
+  ]
+}

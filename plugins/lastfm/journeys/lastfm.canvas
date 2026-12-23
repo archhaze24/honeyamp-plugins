@@ -1,0 +1,149 @@
+{
+  "nodes": [
+    {
+      "id": "lastfm",
+      "type": "text",
+      "x": 0,
+      "y": -390,
+      "width": 910,
+      "height": 260,
+      "text": "# Last.fm\n\n[Setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/README.md) · Test play counting offline, sign in and share your listening history.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[lastfm|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
+    },
+    {
+      "id": "Z01",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 560,
+      "height": 465,
+      "text": "### Install Last.fm\n\nOpen the package and review its permissions.\n\n**Response** Select Allow and enable, then Install.\n\n[[lastfm#Z01|Z01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+    },
+    {
+      "id": "Z02",
+      "type": "text",
+      "x": 680,
+      "y": 0,
+      "width": 560,
+      "height": 465,
+      "text": "### Count without sharing\n\n`:plugin archhaze.lastfm preview`\n\nStart the offline test and play a track longer than 30 seconds.\n\n**Response** The player bar counts eligible plays. Nothing is saved or sent.\n\n[[lastfm#Z02|Z02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/listen.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+    },
+    {
+      "id": "Z03",
+      "type": "text",
+      "x": 1360,
+      "y": 0,
+      "width": 560,
+      "height": 465,
+      "text": "### Sign in\n\nStop the test. Run the login command from the setup guide. Approve access in the browser.\n\n**Response** The plugin stores the session in the system credential store.\n\n[[lastfm#Z03|Z03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/account.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+    },
+    {
+      "id": "Z04",
+      "type": "text",
+      "x": 2040,
+      "y": 0,
+      "width": 560,
+      "height": 465,
+      "text": "### Start sharing\n\n`:plugin archhaze.lastfm share`\n\nStart the sharing service.\n\n**Response** Last.fm receives the current song, then the play after half the duration or four minutes, whichever comes first.\n\n[[lastfm#Z04|Z04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/service.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+    },
+    {
+      "id": "Z05",
+      "type": "text",
+      "x": 0,
+      "y": 630,
+      "width": 560,
+      "height": 465,
+      "text": "### Switch players\n\nStart an external player, then return to the local song.\n\n**Response** The plugin skips external playback and keeps the local play ID.\n\n[[lastfm#Z05|Z05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/listen.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "Z06",
+      "type": "text",
+      "x": 680,
+      "y": 630,
+      "width": 560,
+      "height": 465,
+      "text": "### Recover offline plays\n\n`:plugin archhaze.lastfm status`\n\nRun `:network off`, play a song, then restart sharing.\n\n**Response** Eligible plays remain in the queue. Run `:network on` to send them in order.\n\n[[lastfm#Z06|Z06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/queue.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+    },
+    {
+      "id": "Z07",
+      "type": "text",
+      "x": 1360,
+      "y": 630,
+      "width": 560,
+      "height": 465,
+      "text": "### Stop and update\n\n`:plugin archhaze.lastfm share`\n\nStop sharing and open a newer package.\n\n**Response** Review the update and enable the new version.\n\n[[lastfm#Z07|Z07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/main.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+    }
+  ],
+  "edges": [
+    {
+      "id": "start",
+      "fromNode": "lastfm",
+      "fromSide": "bottom",
+      "toNode": "Z01",
+      "toSide": "top"
+    },
+    {
+      "id": "e-Z01-Z02",
+      "fromNode": "Z01",
+      "toNode": "Z02",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z02-Z03",
+      "fromNode": "Z02",
+      "toNode": "Z03",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z03-Z04",
+      "fromNode": "Z03",
+      "toNode": "Z04",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z04-Z07",
+      "fromNode": "Z04",
+      "toNode": "Z07",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z05-Z06",
+      "fromNode": "Z05",
+      "toNode": "Z06",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z06-Z07",
+      "fromNode": "Z06",
+      "toNode": "Z07",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Next"
+    },
+    {
+      "id": "e-Z04-Z06",
+      "fromNode": "Z04",
+      "toNode": "Z06",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Offline"
+    },
+    {
+      "id": "switch",
+      "fromNode": "Z02",
+      "toNode": "Z05",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Change source"
+    }
+  ]
+}
