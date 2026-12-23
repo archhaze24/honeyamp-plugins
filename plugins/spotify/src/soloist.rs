@@ -88,6 +88,15 @@ impl Session {
     }
 }
 
+fn selection_uri(item: &Value, queue: bool) -> Result<String, String> {
+    let id = item["id"].as_str().ok_or("Select a Spotify item.")?;
+    let (kind, _) = catalog::split(id)?;
+    if item["kind"] != kind || kind == "artist" || (queue && kind != "track") {
+        return Err("Choose a track to queue or a track, album or playlist to play.".into());
+    }
+    Ok(format!("spotify:{id}"))
+}
+
 pub fn action(params: &Value, settings: &Value) -> Result<Value, String> {
     let name = params["action"].as_str().ok_or(INVALID)?;
     let command = match name {
@@ -102,13 +111,7 @@ pub fn action(params: &Value, settings: &Value) -> Result<Value, String> {
     };
     let mut request = json!({"type":"command","command":command});
     if name.ends_with("-item") {
-        let item = &params["context"]["selection"];
-        let id = item["id"].as_str().ok_or("Select a Spotify item.")?;
-        let (kind, _) = catalog::split(id)?;
-        if item["kind"] != kind || kind == "artist" || (command == "add_to_queue" && kind != "track") {
-            return Err("Choose a track to queue or a track, album or playlist to play.".into());
-        }
-        request["uri"] = format!("spotify:{id}").into();
+        request["uri"] = selection_uri(&params["context"]["selection"], command == "add_to_queue")?.into();
     }
     if command == "seek" {
         request["position_ms"] = 0.into();
@@ -132,6 +135,18 @@ pub struct Service {
 }
 
 impl Service {
+    pub fn disconnect(&mut self) -> Result<Value, String> {
+        if self.acquired
+            && let Some(session) = &self.session
+        {
+            return self.step(
+                &json!({"soloist-consent":true,"soloist-port":session.port.to_string()}),
+                &json!({"command":"stop"}),
+            );
+        }
+        Err("Network access disabled.".into())
+    }
+
     pub fn step(&mut self, settings: &Value, control: &Value) -> Result<Value, String> {
         let command = control["command"].as_str();
         if !self.acquired && command == Some("stop") {
@@ -170,6 +185,8 @@ impl Service {
             let paused = matches!(state["status"].as_str(), Some("paused" | "idle"));
             let name = match cmd {
                 "acquired" => None,
+                "play_item" => Some("play"),
+                "queue_item" => Some("add_to_queue"),
                 "play" if state["status"] == "playing" => None,
                 "play" => Some("play"),
                 "pause" | "stop" if paused && !state["available_actions"]["pause"].is_object() => None,
@@ -183,6 +200,9 @@ impl Service {
                 let mut request = json!({"type":"command","command":name});
                 if name == "seek" {
                     request["position_ms"] = control["position_ms"].as_u64().ok_or(INVALID)?.into();
+                }
+                if matches!(cmd, "play_item" | "queue_item") {
+                    request["uri"] = selection_uri(control, cmd == "queue_item")?.into();
                 }
                 self.session.as_mut().ok_or(LOST)?.command(&state, &request)?;
             }
@@ -210,6 +230,11 @@ fn snapshot(state: &Value, now: u64) -> Result<Value, String> {
     };
     let item = &state["item"];
     let mut external = json!({"playing":playing,"title":field(&title(item))});
+    if let Some(id) = item["uri"].as_str().and_then(|s| s.strip_prefix("spotify:"))
+        && matches!(catalog::split(id), Ok(("track", _)))
+    {
+        external["id"] = id.into();
+    }
     let decorations = &item["decorations"];
     let album = &decorations["parent"]["entity"];
     if album["entity_type"] == "album" {

@@ -34,14 +34,17 @@ fn callback(line: &str, state: &str) -> Result<String> {
 }
 
 pub fn open(url: &str) -> Result<()> {
-    connect::require_mac()?;
-    std::process::Command::new("/usr/bin/open")
-        .arg(url)
-        .status()
-        .ok()
-        .filter(|s| s.success())
-        .map(|_| ())
-        .ok_or("Could not open the browser.")
+    #[cfg(target_os = "macos")]
+    let mut opener = std::process::Command::new("/usr/bin/open");
+    #[cfg(target_os = "windows")]
+    let mut opener = {
+        let mut command = std::process::Command::new("rundll32.exe");
+        command.arg("url.dll,FileProtocolHandler");
+        command
+    };
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let mut opener = std::process::Command::new("xdg-open");
+    opener.arg(url).status().ok().filter(|s| s.success()).map(|_| ()).ok_or("Could not open the browser.")
 }
 
 pub fn login(client: &str) -> Result<()> {

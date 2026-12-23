@@ -1,6 +1,7 @@
 mod catalog;
 mod connect;
 mod demo;
+mod device;
 mod login;
 mod soloist;
 #[cfg(test)]
@@ -66,17 +67,10 @@ fn action(params: &Value) -> Result<Value, String> {
 }
 
 fn resume(p: &Value) -> Result<Value, String> {
-    match response(p) {
-        Err(message) if p["state"]["view"] == "albums" && p["state"]["offset"] == 0 => Ok(json!({"items":[
-            {"kind":"collection","id":"retry-albums","title":"Spotify · Press Enter to retry","subtitle":message,"open":true},
-            {"kind":"collection","id":"sign-in","title":"Sign in with :plugin honeyamp.spotify login","subtitle":"Allow network access in Settings and unlock your system credential store."}
-        ]})),
-        other => other,
-    }
-}
-
-fn response(p: &Value) -> Result<Value, String> {
     let state = &p["state"];
+    if state["device"] == true {
+        return device::resume(state, &p["result"], &p["error"]);
+    }
     let result = &p["result"];
     if let Some(params) = state.get("soloist") {
         return soloist::action(params, result);
@@ -159,7 +153,11 @@ fn main() -> Result<(), String> {
             honeyamp_plugin_sdk::run_session(move |request| {
                 let p = &request.params;
                 match request.method.as_str() {
+                    "action.run" | "action.tick" if p["action"] == "connect-session" => device::step(&p["context"]),
                     "action.run" | "action.tick" if p["action"] == "soloist-session" => {
+                        if p["context"]["network_allowed"] == false {
+                            return service.disconnect();
+                        }
                         Ok(json!({"$call":{"method":"settings.get","params":{},
                             "state":{"control":p["context"]["external_control"]}}}))
                     }

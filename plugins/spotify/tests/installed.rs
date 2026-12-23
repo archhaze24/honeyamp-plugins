@@ -30,6 +30,11 @@ impl Host for AccountFixture {
             return Err("Sign in to this music service.".into());
         }
         match params["path"].as_str().unwrap() {
+            "/v1/me/player" => {
+                let player = json!({"is_playing":false,"progress_ms":0,"item":{"id":"0123456789012345678901","type":"track","name":"Example","duration_ms":90000}});
+                Ok(json!({"status":200,"text":player.to_string()}))
+            }
+            "/v1/me/player/pause" => Ok(json!({"status":204})),
             "/v1/me/tracks?limit=10&offset=0" => {
                 let body = json!({"items":[{"track":{"type":"track","name":"Example","id":"0123456789012345678901","duration_ms":90000}}]});
                 Ok(json!({"status":200,"text":body.to_string()}))
@@ -58,18 +63,37 @@ fn installed_catalog_and_connect() {
     let browse = |tab: &str, host: &mut AccountFixture| {
         registry.invoke_source(id, digest, &Request::Browse { tab: tab.into(), cursor: None }, host).unwrap()
     };
-    let Reply::Page(page) = browse("albums", &mut api) else { panic!() };
-    assert_eq!(page.items[0].id, "retry-albums");
+    let error = registry
+        .invoke_source(id, digest, &Request::Browse { tab: "albums".into(), cursor: None }, &mut api)
+        .unwrap_err();
+    assert_eq!(error, "Sign in to this music service.");
     api.signed_in = true;
     let Reply::Page(page) = browse("liked", &mut api) else { panic!() };
     let track = &page.items[0];
     assert_eq!(track.title, "Example");
-    assert!(!track.play);
+    assert!(track.play);
+    let Reply::Descriptor(descriptor) = registry.invoke_source(id, digest, &Request::Describe, &mut api).unwrap()
+    else {
+        panic!()
+    };
+    assert_eq!(descriptor.external_service.as_deref(), Some("connect-session"));
     for action in ["play-item", "queue-item"] {
         registry.invoke_item_action(id, digest, action, track, &mut api).unwrap();
     }
     assert_eq!(api.calls[2]["body"]["uris"][0], "spotify:track:0123456789012345678901");
     assert_eq!(api.calls[3]["method"], "POST");
+    {
+        let mut service = registry.resident(id, digest, "connect-session").unwrap();
+        let first = service.step(json!({"network_allowed":true}), &mut api).unwrap();
+        assert_eq!(first["external"]["title"], "Example");
+        service.step(json!({"external_control":{"command":"acquired"}}), &mut api).unwrap();
+        service
+            .step(json!({"external_control":{"command":"play_item","kind":"track","id":track.id}}), &mut api)
+            .unwrap();
+        assert_eq!(api.calls.last().unwrap()["body"]["uris"][0], "spotify:track:0123456789012345678901");
+        service.step(json!({"external_control":{"command":"stop"}}), &mut api).unwrap();
+        assert_eq!(api.calls.last().unwrap()["path"], "/v1/me/player/pause");
+    }
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port().to_string();
     registry.set_setting(id, "soloist-port", Some(json!(port))).unwrap();
@@ -138,9 +162,10 @@ fn installed_catalog_and_connect() {
         registry.invoke_action(id, action, &mut api).unwrap();
     }
     server.join().unwrap();
+    let before_revoke = api.calls.len();
     registry.revoke(id).unwrap();
     assert!(registry.invoke_item_action(id, digest, "play-item", track, &mut api).is_err());
-    assert_eq!(api.calls.len(), 4);
+    assert_eq!(api.calls.len(), before_revoke);
 }
 
 #[test]
@@ -176,7 +201,9 @@ fn installed_soloist_service() {
         };
         send(&mut ws, json!({"type":"auth_state","logged_in":true,"is_active":true}));
         for (i, cmd) in
-            ["", "", "", "play", "", "seek", "skip_next", "skip_prev", "pause", "play", "pause"].into_iter().enumerate()
+            ["", "", "", "play", "", "seek", "skip_next", "skip_prev", "pause", "play", "play", "add_to_queue", "pause"]
+                .into_iter()
+                .enumerate()
         {
             if i > 0 {
                 assert_eq!(read(&mut ws), json!({"type":"command","command":"get_state"}));
@@ -189,25 +216,45 @@ fn installed_soloist_service() {
                     "parent":{"entity":{"entity_type":"album","decorations":{"identity":{"name":"Album"}}}},
                     "creators":[{"entity":{"decorations":{"identity":{"name":"Artist"}}}}]}},
                 "position":{"position_ms":if i < 6 { 1000 } else { 32123 }},
-                "available_actions":{"play":{},"pause":{},"skip_next":{},"skip_prev":{},"seek":{}}}),
+                "available_actions":{"play":{},"pause":{},"skip_next":{},"skip_prev":{},"seek":{},"add_to_queue":{}}}),
             );
             if !cmd.is_empty() {
                 let mut expected = json!({"type":"command","command":cmd});
                 if cmd == "seek" {
                     expected["position_ms"] = 32123.into();
                 }
+                if matches!(i, 10 | 11) {
+                    expected["uri"] = "spotify:track:0123456789012345678901".into();
+                }
                 assert_eq!(read(&mut ws), expected);
                 send(&mut ws, json!({"type":"command_result","command":cmd}));
             }
         }
     });
-    for (i, cmd) in ["", "play", "acquired", "play", "", "seek", "next", "previous", "pause", "play", "stop"]
-        .into_iter()
-        .enumerate()
+    for (i, cmd) in [
+        "",
+        "play_item",
+        "acquired",
+        "play",
+        "",
+        "seek",
+        "next",
+        "previous",
+        "pause",
+        "play",
+        "play_item",
+        "queue_item",
+        "stop",
+    ]
+    .into_iter()
+    .enumerate()
     {
         let context = match cmd {
             "" => json!({}),
             "seek" => json!({"external_control":{"command":cmd,"position_ms":32123}}),
+            "play_item" | "queue_item" => {
+                json!({"external_control":{"command":cmd,"kind":"track","id":"track:0123456789012345678901"}})
+            }
             _ => json!({"external_control":{"command":cmd}}),
         };
         let reply = service.step(context, &mut api).unwrap();

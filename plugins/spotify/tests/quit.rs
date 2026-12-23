@@ -1,4 +1,4 @@
-//! Linux with a display and a private D-Bus session:
+//! Linux with xdotool, a private X display and a private D-Bus session:
 //! HONEYAMP_BIN=/path/to/honeyamp CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked -p honeyamp-spotify --test quit -- --ignored
 #![cfg(target_os = "linux")]
 
@@ -75,6 +75,9 @@ fn quit_pauses_installed_soloist() {
     let root = profile.path();
     fs::set_permissions(root, fs::Permissions::from_mode(0o700)).unwrap();
     let data = root.join("data/honeyamp");
+    let config = root.join("config/honeyamp");
+    fs::create_dir_all(&config).unwrap();
+    fs::write(config.join("config.toml"), "[network]\nenabled = true\n").unwrap();
     fs::create_dir_all(&data).unwrap();
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port().to_string();
@@ -110,6 +113,21 @@ fn quit_pauses_installed_soloist() {
         assert!(player.0.try_wait().unwrap().is_none(), "player exited during startup");
         state().is_object()
     });
+    // Skip first-run setup in this disposable profile. Until then the host
+    // withholds network consent even when config.toml enables it.
+    let pid = player.0.id().to_string();
+    wait_for("welcome window", || {
+        Command::new("xdotool").args(["search", "--onlyvisible", "--pid", &pid]).output().unwrap().status.success()
+    });
+    thread::sleep(Duration::from_millis(650));
+    assert!(
+        Command::new("xdotool")
+            .args(["search", "--onlyvisible", "--pid", &pid, "windowfocus", "key", "--delay", "100", "Left", "Return"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    thread::sleep(Duration::from_millis(500));
     let (quit, quitting) = mpsc::channel();
     let server = thread::spawn(move || soloist(listener, quitting));
     assert!(host().args(["cmd", "plugin", id, "soloist-session"]).status().unwrap().success());

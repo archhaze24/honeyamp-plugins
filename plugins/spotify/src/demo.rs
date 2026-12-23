@@ -8,6 +8,8 @@ fn item(kind: &str, n: usize) -> Value {
         value["artists"] = json!([item("artist", album / 2)]);
         if kind == "track" {
             value["album"] = item("album", album);
+            value["disc_number"] = 1.into();
+            value["track_number"] = (n % 10 + 1).into();
             value["duration_ms"] = (180000 + n * 1000).into();
         }
     }
@@ -53,7 +55,12 @@ pub fn response(state: &Value, p: &Value) -> Value {
         "track" => item("track", id),
         "queue" => json!({"currently_playing":item("track",2),"queue":list("track",4)}),
         "search" => {
-            let query = p["query"].as_str().unwrap_or_default().trim().to_lowercase();
+            let query = p["query"]
+                .as_str()
+                .or_else(|| p["id"].as_str()?.splitn(3, ':').nth(2))
+                .unwrap_or_default()
+                .trim()
+                .to_lowercase();
             let mut result = json!({});
             for (kind, count) in [("track", 120), ("album", 12), ("artist", 6), ("playlist", 1)] {
                 result[format!("{kind}s")] = page(

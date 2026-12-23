@@ -127,12 +127,10 @@ fn search_bounds_and_encoding() {
 }
 
 #[test]
-fn album_failure_stays_in_source_and_retries() {
+fn album_failure_uses_native_retry_and_sign_in() {
     let state = json!({"view":"albums","offset":0,"limit":5});
     for error in [json!({"code":"host_error"}), json!({"code":"sign_in_required"})] {
-        let page = resume(&json!({"state":state,"error":error})).unwrap();
-        let again = source("detail", json!({"id":page["items"][0]["id"]}), json!({}));
-        assert_eq!(again["result"]["$call"]["params"]["path"], "/v1/me/albums?limit=10&offset=0");
+        assert!(resume(&json!({"state":state,"error":error})).is_err());
     }
     for status in [401, 403, 404, 429, 500] {
         assert!(resume(&json!({"state":{"command":true},"result":{"status":status}})).is_err())
@@ -217,5 +215,73 @@ fn invalid_rows_are_inert() {
     for row in page["items"].as_array().unwrap() {
         assert!(catalog::split(row["id"].as_str().unwrap()).is_err());
         assert_ne!(row["open"], true);
+    }
+}
+
+#[test]
+fn native_navigation_and_sample_relations() {
+    let settings = json!({"sample":true,"soloist-consent":true});
+    let description = source("describe", json!({"roles":true,"external_service":true}), settings.clone());
+    let descriptor = &description["result"];
+    Source::Describe.reply(descriptor.clone()).unwrap();
+    assert_eq!(descriptor["roles"]["favorites"], "liked");
+    assert!(descriptor["external_service"].is_null());
+    let liked =
+        source("browse", json!({"tab":"liked","liked_collection":true,"external_service":true}), settings.clone());
+    let track = &liked["result"]["items"][0];
+    assert_eq!(liked["result"]["liked_collection"], true);
+    assert_eq!(track["liked"], true);
+    assert_eq!(track["play"], false);
+    let artist = source("detail", json!({"id":track["artist_id"],"links":true,"subject":true}), settings.clone());
+    assert_eq!(artist["result"]["subject"]["id"], track["artist_id"]);
+    assert_eq!(artist["result"]["items"][0]["id"], track["album_id"]);
+    let album = source("detail", json!({"id":track["album_id"]}), settings.clone());
+    assert_eq!(album["result"]["items"][0]["id"], track["id"]);
+    assert_eq!(track["disc"], 1);
+    assert_eq!(track["number"], 1);
+    let detail = source("detail", json!({"id":track["id"],"subject":true,"links":true}), settings);
+    assert_eq!(detail["result"]["subject"]["id"], track["id"]);
+    Source::Detail { id: track["id"].as_str().unwrap().into(), cursor: None }.reply(detail["result"].clone()).unwrap();
+}
+
+#[test]
+fn grouped_search_opens_a_paged_category() {
+    let settings = json!({"sample":true,"page-size":2});
+    let search = source("search", json!({"query":"Demo","links":true}), settings.clone());
+    let page = &search["result"];
+    Source::Search { query: "Demo".into(), cursor: None }.reply(page.clone()).unwrap();
+    assert_eq!(page["sections"][1]["start"], 2);
+    assert_eq!(page["sections"][1]["layout"], "grid");
+    assert_eq!(page["links"][1]["title"], "Albums");
+    assert!(page["next_cursor"].is_null());
+    let id = &page["links"][1]["id"];
+    let result = source("detail", json!({"id":id,"cursor":"2"}), settings);
+    assert_eq!(result["result"]["items"][0]["title"], "Demo album 002");
+    assert_eq!(result["result"]["next_cursor"], "4");
+    let api = source("detail", json!({"id":"results:album:One & Two","cursor":"2"}), json!({}));
+    assert_eq!(api["result"]["$call"]["params"]["path"], "/v1/search?q=One+%26+Two&type=album&limit=10&offset=2");
+    assert!(source("detail", json!({"id":"results:track&market=US:a"}), json!({}))["error"].is_string());
+}
+
+#[test]
+fn play_requires_both_host_support_and_consent() {
+    for consent in [false, true] {
+        for supported in [false, true] {
+            let settings = json!({"soloist-consent":consent,"player":"Soloist"});
+            let descriptor = source("describe", json!({"external_service":supported}), settings.clone());
+            assert_eq!(descriptor["result"]["external_service"] == "soloist-session", consent && supported);
+            let request = source(
+                "browse",
+                json!({"tab":"top","rank":true,"cursor":"5","explicit":true,"external_service":supported}),
+                settings,
+            );
+            let state = &request["result"]["$call"]["state"];
+            let data = json!({"items":[{"type":"track","id":KEY,"name":"Song","explicit":true}]});
+            let page = resume(&json!({"state":state,"result":{"status":200,"text":data.to_string()}})).unwrap();
+            let track = &page["items"][0];
+            assert_eq!(track["play"], consent && supported);
+            assert_eq!(track["explicit"], true);
+            assert_eq!(track["rank"], 6);
+        }
     }
 }
