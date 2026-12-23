@@ -2,7 +2,7 @@
   "api": 1,
   "id": "honeyamp.spotify",
   "name": "Spotify",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",

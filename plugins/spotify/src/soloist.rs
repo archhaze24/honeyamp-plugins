@@ -254,10 +254,23 @@ impl Receiver {
             .chain(dirs)
             .find_map(|dir| executable(&dir))
             .ok_or("Install the Soloist executable in ~/.local/bin or start Soloist manually.")?;
-        let child = Command::new(program)
+        let mut command = Command::new(program);
+        command.env_clear().env("HOME", &home);
+        // The native plugin starts with a clean environment. PipeWire needs the
+        // user's runtime directory to find the desktop audio socket.
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::fs::MetadataExt;
+            if let Ok(meta) = home.metadata() {
+                let uid = meta.uid();
+                let dir = PathBuf::from(format!("/run/user/{uid}"));
+                if dir.symlink_metadata().is_ok_and(|m| m.is_dir() && m.uid() == uid && m.mode() & 0o077 == 0) {
+                    command.env("XDG_RUNTIME_DIR", dir);
+                }
+            }
+        }
+        let child = command
             .args(["--ws", "127.0.0.1:0", "--device-name", "honeyamp-Soloist"])
-            .env_clear()
-            .env("HOME", home)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
