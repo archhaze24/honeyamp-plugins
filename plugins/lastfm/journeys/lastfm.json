@@ -22,7 +22,7 @@
       ],
       "title": "Install Last.fm",
       "state": "The official catalog is connected.",
-      "trigger": "Select Last.fm in Settings → Plugins → Catalog and review its permissions.",
+      "trigger": "Select Last.fm (experimental) in Settings → Plugins → Catalog and review its permissions.",
       "response": "Select Allow and enable, then Install.",
       "check": "Cancel leaves the plugin list unchanged.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval",
@@ -44,7 +44,7 @@
       "trigger": "Start the offline test and play a track longer than 30 seconds.",
       "response": "The player bar counts eligible plays. Nothing is saved or sent.",
       "check": "Pause and seek. Only time heard counts. Run the command again to stop.",
-      "keys": ":plugin archhaze.lastfm preview",
+      "keys": ":plugin honeyamp.lastfm preview",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/listen.rs",
       "see": [
@@ -83,7 +83,7 @@
       "trigger": "Start the sharing service.",
       "response": "Last.fm receives the current song, then the play after half the duration or four minutes, whichever comes first.",
       "check": "Only tracks longer than 30 seconds qualify. Repeating the track starts another play.",
-      "keys": ":plugin archhaze.lastfm share",
+      "keys": ":plugin honeyamp.lastfm share",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/service.rs",
       "see": [
@@ -122,7 +122,7 @@
       "trigger": "Run `:network off`, play a song, then restart sharing.",
       "response": "Eligible plays remain in the queue. Run `:network on` to send them in order.",
       "check": "The queue belongs to the account that created it. A lost reply can cause a duplicate.",
-      "keys": ":plugin archhaze.lastfm status",
+      "keys": ":plugin honeyamp.lastfm status",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/queue.rs",
       "see": [
@@ -139,10 +139,10 @@
       ],
       "title": "Stop and update",
       "state": "The service is running.",
-      "trigger": "Stop sharing and open a newer package.",
+      "trigger": "For versions before 0.1.3, follow the migration steps in the README. Otherwise stop sharing and open the update.",
       "response": "Review the update and enable the new version.",
       "check": "Check the startup setting. To remove the account, run logout before uninstalling.",
-      "keys": ":plugin archhaze.lastfm share",
+      "keys": ":plugin honeyamp.lastfm share",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/main.rs",
       "see": [

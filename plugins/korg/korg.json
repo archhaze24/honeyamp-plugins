@@ -1,8 +1,8 @@
 {
   "api": 1,
-  "id": "korg",
-  "name": "korg",
-  "version": "0.3.2",
+  "id": "honeyamp.korg",
+  "name": "korg (experimental)",
+  "version": "0.3.3",
   "author": "archhaze24",
   "runtime": "native",
   "license": "GPL-3.0-or-later",

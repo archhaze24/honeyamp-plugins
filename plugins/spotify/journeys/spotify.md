@@ -12,7 +12,7 @@ Install and update Spotify, sign in, browse your library and control Spotify Con
 
 **Start** The catalog is empty or out of date.
 
-**Event** Enable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify.
+**Event** Enable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify (experimental).
 
 **Response** Honeyamp shows the package permissions. Review them before installing and enabling the plugin.
 

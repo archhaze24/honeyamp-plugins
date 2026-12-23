@@ -13,9 +13,9 @@ const SOURCE: &str = "honeyamp.official";
 const PACKAGES: &str = "https://raw.githubusercontent.com/archhaze24/honeyamp-plugins/main/catalog/packages";
 const LIFETIME: u64 = 30 * 24 * 60 * 60;
 const SPOTIFY: &str = "honeyamp.spotify";
-const LASTFM: &str = "archhaze.lastfm";
+const LASTFM: &str = "honeyamp.lastfm";
 const GAMEPAD: &str = "honeyamp.gamepad";
-const KORG: &str = "korg";
+const KORG: &str = "honeyamp.korg";
 type Platform = (BinaryFormat, Architecture);
 const LINUX: Platform = (BinaryFormat::Elf, Architecture::X86_64);
 const MAC_INTEL: Platform = (BinaryFormat::MachO, Architecture::X86_64);
@@ -165,14 +165,14 @@ fn check_runtime(package: &Package) -> Result<(), Box<dyn Error>> {
                 return Err("expected Spotify without a shared client ID".into());
             }
         }
-        LASTFM => {
+        LASTFM | "archhaze.lastfm" => {
             // Last.fm stores personal credentials outside the manifest.
             if manifest.account.is_some() || manifest.settings.values().any(|s| !s.default.is_boolean()) {
                 return Err("expected Last.fm without an account or non-boolean settings".into());
             }
         }
-        GAMEPAD | KORG if manifest.account.is_none() => {}
-        GAMEPAD | KORG => return Err("unexpected account registration".into()),
+        GAMEPAD | KORG | "korg" if manifest.account.is_none() => {}
+        GAMEPAD | KORG | "korg" => return Err("unexpected account registration".into()),
         _ if manifest.runtime == Runtime::Wasm => return Ok(()),
         _ => return Err(format!("expected a Wasm package for {}", manifest.id).into()),
     };

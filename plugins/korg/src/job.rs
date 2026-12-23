@@ -106,7 +106,7 @@ pub fn inspect(dir: &Path, cancel: bool) -> Result<Value, String> {
     let idle = lock(dir)?;
     if idle.is_some() && machine_busy(dir)? {
         let machine = dir.join("machine");
-        let retry = "korg is busy. Run :plugin korg status in the player again before retrying.";
+        let retry = "korg is busy. Run :plugin honeyamp.korg status in the player again before retrying.";
         let snapshot = read_status(&machine).ok_or(retry)?;
         if snapshot["version"] != 1 || snapshot["status"] != "running" {
             return Err(retry.into());
@@ -116,7 +116,7 @@ pub fn inspect(dir: &Path, cancel: bool) -> Result<Value, String> {
             atomic(&machine.join("cancel"), id.as_bytes()).map_err(|e| e.to_string())?;
             return Ok(json!({"message":"Cancellation requested."}));
         }
-        return Ok(json!({"message":"korg is still running. Wait or use :plugin korg cancel."}));
+        return Ok(json!({"message":"korg is still running. Wait or use :plugin honeyamp.korg cancel."}));
     }
     let Some(view) = latest(dir) else {
         return Ok(json!({"message":"No korg jobs yet."}));
@@ -131,7 +131,9 @@ pub fn inspect(dir: &Path, cancel: bool) -> Result<Value, String> {
                 && s["id"] == id
             {
                 match s["status"].as_str() {
-                    Some("cancelled") => return Err("Cancelled. Resume in the player with :plugin korg run.".into()),
+                    Some("cancelled") => {
+                        return Err("Cancelled. Resume in the player with :plugin honeyamp.korg run.".into());
+                    }
                     Some("failed") => {
                         if let Some(error) = s["error"].as_str().filter(|e| !e.is_empty()) {
                             return Err(clean(error, 180));
@@ -181,7 +183,7 @@ fn clean(s: &str, len: usize) -> String {
 fn supervise(task: Task) -> Result<Value, String> {
     let _guard = lock(&task.dir)?.ok_or("korg is busy. Check progress or cancel the current job.")?;
     if machine_busy(&task.dir)? {
-        return Err("korg is still running. Wait or use :plugin korg cancel.".into());
+        return Err("korg is still running. Wait or use :plugin honeyamp.korg cancel.".into());
     }
     let run = Run {
         task: &task,
@@ -228,7 +230,7 @@ impl Run<'_> {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         if t.action == "lyrics" {
             if !t.config.online {
-                return Err("Turn on 'Allow korg lyrics requests' in Settings → korg.".into());
+                return Err("Turn on 'Allow korg lyrics requests' in Settings → korg (experimental).".into());
             }
             let paths = selected(&t.selection)?;
             let mut saved = 0;
@@ -301,7 +303,7 @@ impl Run<'_> {
                     return match s["status"].as_str() {
                         Some("done") if code.success() => Ok(s),
                         Some("cancelled") if self.task.action == "run" => {
-                            Err("Cancelled. Resume in the player with :plugin korg run.".into())
+                            Err("Cancelled. Resume in the player with :plugin honeyamp.korg run.".into())
                         }
                         Some("cancelled") => Err("Cancelled. Run the action again to continue.".into()),
                         _ => Err(s["error"]

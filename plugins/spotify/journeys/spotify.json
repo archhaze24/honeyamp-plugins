@@ -102,7 +102,7 @@
         430
       ],
       "title": "Install Spotify",
-      "trigger": "Enable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify.",
+      "trigger": "Enable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify (experimental).",
       "state": "The catalog is empty or out of date.",
       "response": "Honeyamp shows the package permissions. Review them before installing and enabling the plugin.",
       "check": "The plugin runs native code as your user. Cancel if you do not trust the publisher.",

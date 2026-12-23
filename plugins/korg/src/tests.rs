@@ -4,6 +4,8 @@ use tempfile::tempdir;
 
 fn defaults() -> Settings {
     let manifest = honeyamp_plugins::Manifest::parse(include_bytes!("../korg.json")).unwrap();
+    assert_eq!(manifest.id, "honeyamp.korg");
+    assert_eq!(manifest.name, "korg (experimental)");
     assert_eq!(manifest.version.to_string(), env!("CARGO_PKG_VERSION"));
     let mut defaults = json!({});
     for (key, setting) in manifest.settings {

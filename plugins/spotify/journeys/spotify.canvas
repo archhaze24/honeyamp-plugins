@@ -89,7 +89,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Install Spotify\n\nEnable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify.\n\n**Response** Honeyamp shows the package permissions. Review them before installing and enabling the plugin.\n\n[[spotify#O01|O01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Install Spotify\n\nEnable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify (experimental).\n\n**Response** Honeyamp shows the package permissions. Review them before installing and enabling the plugin.\n\n[[spotify#O01|O01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "O02",

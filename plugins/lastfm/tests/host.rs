@@ -16,7 +16,7 @@ fn installed_offline_service_reads_only_the_player() {
     let dir = tempfile::tempdir().unwrap();
     let mut db = Registry::open(&dir.path().join("profile.db")).unwrap();
     let manifest = Manifest::parse(include_bytes!("../plugin.json")).unwrap();
-    let id = "archhaze.lastfm";
+    let id = "honeyamp.lastfm";
     let bin = env!("CARGO_BIN_EXE_honeyamp-lastfm");
     // Debug symbols can exceed the host's 16 MiB package limit.
     let bytes = if cfg!(debug_assertions) {

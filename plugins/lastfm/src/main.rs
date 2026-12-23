@@ -13,7 +13,7 @@ fn main() -> Result<(), String> {
     if args.next().is_some() || !matches!(command.as_str(), "login" | "logout" | "clear") {
         return Err("Usage: honeyamp-lastfm login | logout | clear".into());
     }
-    let dir = dirs::data_dir().ok_or("No data folder.")?.join("honeyamp/plugins/plugin-archhaze.lastfm");
+    let dir = dirs::data_dir().ok_or("No data folder.")?.join("honeyamp/plugins/plugin-honeyamp.lastfm");
     let _lock = queue::lock(&dir)?;
     match command.as_str() {
         "login" => account::login(&dir),

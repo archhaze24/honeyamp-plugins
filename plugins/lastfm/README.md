@@ -6,7 +6,9 @@ Live sharing is experimental. You can [try the offline test](journeys/lastfm.md#
 
 ## Install from the catalog
 
-In Settings → Network, allow network access. In Settings → Plugins → Catalog, connect the official catalog or refresh it under Sources. Select Last.fm, review the permissions, then choose **Allow and enable** and **Install**. The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
+Version 0.1.3 uses a new plugin ID. If you used an earlier version, check `:plugin archhaze.lastfm status`. Let the old plugin send pending plays until the queue is empty. If sharing is running, stop it with `:plugin archhaze.lastfm share`. If you signed in, run `honeyamp-lastfm logout` with the old utility before uninstalling the old plugin. The new plugin has a separate queue and settings. Sign in again with the new utility.
+
+In Settings → Network, allow network access. In Settings → Plugins → Catalog, connect the official catalog or refresh it under Sources. Select Last.fm (experimental), review the permissions, then choose **Allow and enable** and **Install**. The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
 
 ## Build from source
 
@@ -21,7 +23,7 @@ The second command creates `lastfm.hamp`. Rename any previous package before run
 
 ## Try it without an account
 
-In honeyamp, press `:`, type `plugin archhaze.lastfm preview` and press Enter. Play a local track longer than 30 seconds with a title and artist. Hover over the Last.fm indicator on the player bar. Pause for ten seconds, resume and listen to half the track or four minutes, whichever comes first. "Eligible plays" should reach one. Seeking ahead should not count as listening. Repeat the command to stop. This test never contacts Last.fm or saves plays.
+In honeyamp, press `:`, type `plugin honeyamp.lastfm preview` and press Enter. Play a local track longer than 30 seconds with a title and artist. Hover over the Last.fm indicator on the player bar. Pause for ten seconds, resume and listen to half the track or four minutes, whichever comes first. "Eligible plays" should reach one. Seeking ahead should not count as listening. Repeat the command to stop. This test never contacts Last.fm or saves plays.
 
 ## Connect your account
 
@@ -29,7 +31,7 @@ Last.fm requires an active Pro subscription to create and use API keys. [Registe
 
 Catalog users also need the login utility. Follow the source instructions above through `cargo build`. From the repository root, run `target/release/honeyamp-lastfm login` or `target\release\honeyamp-lastfm.exe login` on Windows. Enter the API key and shared secret at the hidden prompts. Approve access in the browser, then press Enter in the terminal. The plugin stores the credentials and session in the system credential store. Sign in again if Last.fm revokes access.
 
-Enable network access in honeyamp. Run `:plugin archhaze.lastfm share` to start sharing or repeat it to stop. For future sessions, enable **Start sharing when honeyamp opens** in the plugin settings. Uploads stay off if the player cannot report network access. Terminal login uses its own connection.
+Enable network access in honeyamp. Run `:plugin honeyamp.lastfm share` to start sharing or repeat it to stop. For future sessions, enable **Start sharing when honeyamp opens** in the plugin settings. Uploads stay off if the player cannot report network access. Terminal login uses its own connection.
 
 ## What gets sent
 
@@ -37,7 +39,7 @@ The plugin sends the artist, title, album when available and duration to Last.fm
 
 The plugin counts only time the player reports as heard. It skips tracks without a listening counter. Pauses and skipped sections do not count.
 
-While sharing is active, eligible plays go into a private file in the plugin data folder. The file contains unencrypted track details and start times. The plugin retries pending plays in order after network failures, even after restart. A lost acknowledgement can cause a duplicate. Current track updates are never queued. Run `:plugin archhaze.lastfm status` to check the queue. If the queue already holds 2,000 plays, the next eligible play is lost and sharing stops. Restore network access and run `:plugin archhaze.lastfm share` to send the saved plays.
+While sharing is active, eligible plays go into a private file in the plugin data folder. The file contains unencrypted track details and start times. The plugin retries pending plays in order after network failures, even after restart. A lost acknowledgement can cause a duplicate. Current track updates are never queued. Run `:plugin honeyamp.lastfm status` to check the queue. If the queue already holds 2,000 plays, the next eligible play is lost and sharing stops. Restore network access and run `:plugin honeyamp.lastfm share` to send the saved plays.
 
 Stop sharing before running either terminal command.
 

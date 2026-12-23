@@ -8,11 +8,11 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 ### K01
 
-**Install korg**
+**Install korg (experimental)**
 
-**Start** You have a trusted korg executable and package.
+**Start** You have a trusted korg executable.
 
-**Event** Select korg in Settings → Plugins → Catalog and choose Download and review.
+**Event** Select korg (experimental) in Settings → Plugins → Catalog and choose Download and review.
 
 **Response** The player lists the requested permissions.
 
@@ -24,7 +24,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Choose paths**
 
-**Start** Open Settings → korg.
+**Start** Open Settings → korg (experimental).
 
 **Event** Press p or click the folder icon to select the executable, Source and Destination.
 
@@ -40,7 +40,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Start** The executable path is set.
 
-**Event** Run `:plugin korg doctor`.
+**Event** Run `:plugin honeyamp.korg doctor`.
 
 **Response** korg checks its tools.
 
@@ -54,7 +54,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Start** Source contains album folders.
 
-**Event** Run `:plugin korg preview`.
+**Event** Run `:plugin honeyamp.korg preview`.
 
 **Response** korg reports the pending work.
 
@@ -68,7 +68,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Start** The preview matches your folders.
 
-**Event** Run `:plugin korg run`.
+**Event** Run `:plugin honeyamp.korg run`.
 
 **Response** The player shows progress as korg imports the albums.
 
@@ -82,7 +82,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Start** An import is running.
 
-**Event** Click the progress indicator or repeat `:plugin korg run`.
+**Event** Click the progress indicator or repeat `:plugin honeyamp.korg run`.
 
 **Response** korg requests a stop at the next checkpoint.
 
@@ -96,11 +96,11 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Start** A session ended during import.
 
-**Event** Run `:plugin korg status`.
+**Event** Run `:plugin honeyamp.korg status`.
 
 **Response** korg reports the active job or the latest known result.
 
-**Check** Use `:plugin korg cancel` if still busy. Check both folders if the result is unknown.
+**Check** Use `:plugin honeyamp.korg cancel` if still busy. Check both folders if the result is unknown.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)
 
@@ -110,7 +110,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Start** korg has stopped.
 
-**Event** Run `:plugin korg run` again.
+**Event** Run `:plugin honeyamp.korg run` again.
 
 **Response** korg completes unfinished albums and requests a library scan.
 
@@ -152,7 +152,7 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Start** A local track is playing.
 
-**Event** Run `:plugin korg track` or `:plugin korg album`.
+**Event** Run `:plugin honeyamp.korg track` or `:plugin honeyamp.korg album`.
 
 **Response** korg matches the track in the Lyrics folder or Destination. Album includes matching tracks in the same folder.
 

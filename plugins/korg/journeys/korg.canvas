@@ -44,7 +44,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Install korg\n\nSelect korg in Settings → Plugins → Catalog and choose Download and review.\n\n**Response** The player lists the requested permissions.\n\n[[korg#K01|K01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Install korg (experimental)\n\nSelect korg (experimental) in Settings → Plugins → Catalog and choose Download and review.\n\n**Response** The player lists the requested permissions.\n\n[[korg#K01|K01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "K02",
@@ -62,7 +62,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Check tools\n\nRun `:plugin korg doctor`.\n\n**Response** korg checks its tools.\n\n[[korg#K03|K03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
+      "text": "### Check tools\n\nRun `:plugin honeyamp.korg doctor`.\n\n**Response** korg checks its tools.\n\n[[korg#K03|K03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
     },
     {
       "id": "K04",
@@ -71,7 +71,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Preview the import\n\nRun `:plugin korg preview`.\n\n**Response** korg reports the pending work.\n\n[[korg#K04|K04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs) · [Files and history](https://github.com/archhaze24/honeyamp/blob/main/journeys/files.canvas)"
+      "text": "### Preview the import\n\nRun `:plugin honeyamp.korg preview`.\n\n**Response** korg reports the pending work.\n\n[[korg#K04|K04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs) · [Files and history](https://github.com/archhaze24/honeyamp/blob/main/journeys/files.canvas)"
     },
     {
       "id": "K05",
@@ -80,7 +80,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Start an import\n\nRun `:plugin korg run`.\n\n**Response** The player shows progress as korg imports the albums.\n\n[[korg#K05|K05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
+      "text": "### Start an import\n\nRun `:plugin honeyamp.korg run`.\n\n**Response** The player shows progress as korg imports the albums.\n\n[[korg#K05|K05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
     },
     {
       "id": "K06",
@@ -89,7 +89,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Cancel\n\nClick the progress indicator or repeat `:plugin korg run`.\n\n**Response** korg requests a stop at the next checkpoint.\n\n[[korg#K06|K06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
+      "text": "### Cancel\n\nClick the progress indicator or repeat `:plugin honeyamp.korg run`.\n\n**Response** korg requests a stop at the next checkpoint.\n\n[[korg#K06|K06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
     },
     {
       "id": "K07",
@@ -98,7 +98,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Check after a restart\n\nRun `:plugin korg status`.\n\n**Response** korg reports the active job or the latest known result.\n\n[[korg#K07|K07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
+      "text": "### Check after a restart\n\nRun `:plugin honeyamp.korg status`.\n\n**Response** korg reports the active job or the latest known result.\n\n[[korg#K07|K07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
     },
     {
       "id": "K08",
@@ -107,7 +107,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Resume and refresh\n\nRun `:plugin korg run` again.\n\n**Response** korg completes unfinished albums and requests a library scan.\n\n[[korg#K08|K08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs) · [Library](https://github.com/archhaze24/honeyamp/blob/main/journeys/library.canvas)"
+      "text": "### Resume and refresh\n\nRun `:plugin honeyamp.korg run` again.\n\n**Response** korg completes unfinished albums and requests a library scan.\n\n[[korg#K08|K08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs) · [Library](https://github.com/archhaze24/honeyamp/blob/main/journeys/library.canvas)"
     },
     {
       "id": "K09",
@@ -134,7 +134,7 @@
       "y": 1230,
       "width": 542,
       "height": 430,
-      "text": "### Fetch during playback\n\nRun `:plugin korg track` or `:plugin korg album`.\n\n**Response** korg matches the track in the Lyrics folder or Destination. Album includes matching tracks in the same folder.\n\n[[korg#K11|K11]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Fetch during playback\n\nRun `:plugin honeyamp.korg track` or `:plugin honeyamp.korg album`.\n\n**Response** korg matches the track in the Lyrics folder or Destination. Album includes matching tracks in the same folder.\n\n[[korg#K11|K11]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "K12",

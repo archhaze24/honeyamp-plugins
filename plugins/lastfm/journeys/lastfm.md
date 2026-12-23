@@ -12,7 +12,7 @@
 
 **Start** The official catalog is connected.
 
-**Event** Select Last.fm in Settings → Plugins → Catalog and review its permissions.
+**Event** Select Last.fm (experimental) in Settings → Plugins → Catalog and review its permissions.
 
 **Response** Select Allow and enable, then Install.
 
@@ -24,7 +24,7 @@
 
 **Count without sharing**
 
-`:plugin archhaze.lastfm preview`
+`:plugin honeyamp.lastfm preview`
 
 **Start** The plugin is enabled.
 
@@ -54,7 +54,7 @@
 
 **Start sharing**
 
-`:plugin archhaze.lastfm share`
+`:plugin honeyamp.lastfm share`
 
 **Start** You signed in and allowed network access.
 
@@ -84,7 +84,7 @@
 
 **Recover offline plays**
 
-`:plugin archhaze.lastfm status`
+`:plugin honeyamp.lastfm status`
 
 **Start** Sharing is active.
 
@@ -100,11 +100,11 @@
 
 **Stop and update**
 
-`:plugin archhaze.lastfm share`
+`:plugin honeyamp.lastfm share`
 
 **Start** The service is running.
 
-**Event** Stop sharing and open a newer package.
+**Event** For versions before 0.1.3, follow the migration steps in the README. Otherwise stop sharing and open the update.
 
 **Response** Review the update and enable the new version.
 

@@ -479,7 +479,7 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-korg"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
  "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
@@ -491,7 +491,7 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-lastfm"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "dirs",
  "form_urlencoded",
@@ -601,7 +601,7 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-spotify"
-version = "0.5.4"
+version = "0.5.5"
 dependencies = [
  "base64 0.22.1",
  "form_urlencoded",

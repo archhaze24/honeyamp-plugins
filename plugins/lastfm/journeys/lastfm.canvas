@@ -16,7 +16,7 @@
       "y": 0,
       "width": 560,
       "height": 465,
-      "text": "### Install Last.fm\n\nSelect Last.fm in Settings → Plugins → Catalog and review its permissions.\n\n**Response** Select Allow and enable, then Install.\n\n[[lastfm#Z01|Z01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Install Last.fm\n\nSelect Last.fm (experimental) in Settings → Plugins → Catalog and review its permissions.\n\n**Response** Select Allow and enable, then Install.\n\n[[lastfm#Z01|Z01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "Z02",
@@ -25,7 +25,7 @@
       "y": 0,
       "width": 560,
       "height": 465,
-      "text": "### Count without sharing\n\n`:plugin archhaze.lastfm preview`\n\nStart the offline test and play a track longer than 30 seconds.\n\n**Response** The player bar counts eligible plays. Nothing is saved or sent.\n\n[[lastfm#Z02|Z02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/listen.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Count without sharing\n\n`:plugin honeyamp.lastfm preview`\n\nStart the offline test and play a track longer than 30 seconds.\n\n**Response** The player bar counts eligible plays. Nothing is saved or sent.\n\n[[lastfm#Z02|Z02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/listen.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "Z03",
@@ -43,7 +43,7 @@
       "y": 0,
       "width": 560,
       "height": 465,
-      "text": "### Start sharing\n\n`:plugin archhaze.lastfm share`\n\nStart the sharing service.\n\n**Response** Last.fm receives the current song, then the play after half the duration or four minutes, whichever comes first.\n\n[[lastfm#Z04|Z04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/service.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Start sharing\n\n`:plugin honeyamp.lastfm share`\n\nStart the sharing service.\n\n**Response** Last.fm receives the current song, then the play after half the duration or four minutes, whichever comes first.\n\n[[lastfm#Z04|Z04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/service.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "Z05",
@@ -61,7 +61,7 @@
       "y": 630,
       "width": 560,
       "height": 465,
-      "text": "### Recover offline plays\n\n`:plugin archhaze.lastfm status`\n\nRun `:network off`, play a song, then restart sharing.\n\n**Response** Eligible plays remain in the queue. Run `:network on` to send them in order.\n\n[[lastfm#Z06|Z06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/queue.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Recover offline plays\n\n`:plugin honeyamp.lastfm status`\n\nRun `:network off`, play a song, then restart sharing.\n\n**Response** Eligible plays remain in the queue. Run `:network on` to send them in order.\n\n[[lastfm#Z06|Z06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/queue.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "Z07",
@@ -70,7 +70,7 @@
       "y": 630,
       "width": 560,
       "height": 465,
-      "text": "### Stop and update\n\n`:plugin archhaze.lastfm share`\n\nStop sharing and open a newer package.\n\n**Response** Review the update and enable the new version.\n\n[[lastfm#Z07|Z07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/main.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Stop and update\n\n`:plugin honeyamp.lastfm share`\n\nFor versions before 0.1.3, follow the migration steps in the README. Otherwise stop sharing and open the update.\n\n**Response** Review the update and enable the new version.\n\n[[lastfm#Z07|Z07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/main.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     }
   ],
   "edges": [
