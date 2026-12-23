@@ -12,6 +12,7 @@ const INVALID: &str = "Unexpected Soloist response.";
 const WAIT: Duration = Duration::from_secs(2);
 
 struct Session {
+    name: Option<String>,
     queue_changed: bool,
     socket: WebSocket<TcpStream>,
     deadline: Instant,
@@ -67,8 +68,9 @@ impl Session {
         stream.set_write_timeout(Some(WAIT)).map_err(|_| LOST)?;
         let config = WebSocketConfig::default().max_message_size(Some(2 << 20)).max_frame_size(Some(2 << 20));
         let (socket, _) = client_with_config(format!("ws://{addr}/"), stream, Some(config)).map_err(|_| LOST)?;
-        let mut session = Self { socket, deadline, port, queue_changed: false };
-        session.receive("auth_state")?;
+        let mut session = Self { socket, deadline, port, queue_changed: false, name: None };
+        let auth = session.receive("auth_state")?;
+        session.name = auth["device_name"].as_str().filter(|s| !s.is_empty()).map(str::to_owned);
         let state = session.receive("playback_state")?;
         Ok((session, state))
     }
@@ -161,6 +163,7 @@ pub fn action(params: &Value, settings: &Value) -> Result<Value, String> {
 
 #[derive(Default)]
 pub struct Service {
+    selection: Option<(Value, Value)>,
     pub rich: bool,
     queue_track: Option<String>,
     settle_queue: Option<Instant>,
@@ -171,6 +174,33 @@ pub struct Service {
 }
 
 impl Service {
+    // The local play command takes one URI. The Web API also accepts a list or an offset.
+    pub fn selected(&mut self, p: &Value) -> Result<Value, String> {
+        let result = &p["result"];
+        let code = result["status"].as_u64().ok_or("Could not reach Spotify for this selection.")?;
+        if !(200..300).contains(&code) {
+            return Err(crate::connect::problem(code as u16).into());
+        }
+        if p["state"]["soloist_selection"] == "play" {
+            let (_, external) = self.selection.take().ok_or(INVALID)?;
+            self.queue_track = None;
+            return Ok(json!({"next_ms":100,"external":external}));
+        }
+        let name = self.session.as_ref().and_then(|s| s.name.as_deref()).ok_or(INACTIVE)?;
+        let data: Value = serde_json::from_str(result["text"].as_str().ok_or(INVALID)?).map_err(|_| INVALID)?;
+        let mut matches = data["devices"].as_array().ok_or(INACTIVE)?.iter().filter(|d| d["name"] == name);
+        let d = matches.next().ok_or(INACTIVE)?;
+        if matches.next().is_some() || d["is_active"] != true || d["is_restricted"] != false {
+            return Err(INACTIVE.into());
+        }
+        let id = d["id"].as_str().filter(|s| !s.is_empty() && s.len() <= 256).ok_or(INACTIVE)?;
+        let query = form_urlencoded::Serializer::new(String::new()).append_pair("device_id", id).finish();
+        let (body, _) = self.selection.as_ref().ok_or(INVALID)?;
+        Ok(
+            json!({"$call":{"method":"account.request","params":{"method":"PUT","path":format!("/v1/me/player/play?{query}"),"body":body},"state":{"soloist_selection":"play"},"on_error":true}}),
+        )
+    }
+
     pub fn disconnect(&mut self) -> Result<Value, String> {
         if self.acquired
             && let Some(session) = &self.session
@@ -261,6 +291,20 @@ impl Service {
                 }
                 if matches!(cmd, "play_item" | "queue_item") {
                     request["uri"] = selection_uri(control, cmd == "queue_item")?.into();
+                    if cmd == "play_item"
+                        && (control["event_context"].is_string()
+                            || control["following"].as_array().is_some_and(|v| !v.is_empty()))
+                    {
+                        let body = crate::device::playback_body(control)?;
+                        if body["offset"]["position"] == 0 {
+                            request["uri"] = body["context_uri"].clone();
+                        } else {
+                            self.selection = Some((body, external));
+                            return Ok(
+                                json!({"$call":{"method":"account.request","params":{"path":"/v1/me/player/devices"},"state":{"soloist_selection":"find"},"on_error":true}}),
+                            );
+                        }
+                    }
                 }
                 self.session.as_mut().ok_or(LOST)?.command(&state, &request)?;
                 if matches!(cmd, "queue_item" | "play_item" | "next" | "previous") {

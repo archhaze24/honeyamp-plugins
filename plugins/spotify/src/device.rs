@@ -60,48 +60,50 @@ pub fn named_step(context: &Value) -> Result<Value, String> {
     step(context)
 }
 
+pub(super) fn playback_body(control: &Value) -> Result<Value, String> {
+    let id = control["id"].as_str().ok_or("Select a Spotify item.")?;
+    let (kind, _) = catalog::split(id)?;
+    if control["kind"] != kind || !matches!(kind, "track" | "album" | "playlist") {
+        return Err("Select a Spotify track, album or playlist.".into());
+    }
+    let uri = format!("spotify:{id}");
+    let body = if kind != "track" {
+        json!({"context_uri":uri})
+    } else if let Some(context) = control["event_context"].as_str() {
+        let invalid = "Select a Spotify track, album or playlist.";
+        let mut parts = context.split('_');
+        let group = parts.next().filter(|v| matches!(*v, "playlist" | "album")).ok_or(invalid)?;
+        let key = parts.next().filter(|key| catalog::valid_key(key)).ok_or(invalid)?;
+        let position = parts.next().and_then(|s| s.parse::<u32>().ok()).ok_or(invalid)?;
+        if parts.next().is_some() {
+            return Err(invalid.into());
+        }
+        json!({"context_uri":format!("spotify:{group}:{key}"),"offset":{"position":position}})
+    } else {
+        let mut uris = vec![uri];
+        if let Some(rows) = control["following"].as_array() {
+            for row in rows.iter().take(99) {
+                let id = row.as_str().ok_or("Invalid Spotify track.")?;
+                if catalog::split(id)?.0 != "track" {
+                    return Err("Invalid Spotify track.".into());
+                }
+                uris.push(format!("spotify:{id}"));
+            }
+        }
+        json!({"uris":uris})
+    };
+    Ok(body)
+}
+
 fn command(control: &Value, name: &str, duration: u64) -> Result<Value, String> {
     let mut params = match name {
-        "play_item" | "queue_item" => {
-            let id = control["id"].as_str().ok_or("Select a Spotify item.")?;
-            let (kind, key) = catalog::split(id)?;
-            if control["kind"] != kind || !matches!(kind, "track" | "album" | "playlist") {
-                return Err("Select a Spotify track, album or playlist.".into());
+        "play_item" => json!({"method":"PUT","path":"play","body":playback_body(control)?}),
+        "queue_item" => {
+            let (kind, key) = catalog::split(control["id"].as_str().ok_or("Select a Spotify item.")?)?;
+            if kind != "track" || control["kind"] != kind {
+                return Err("Select one track for the Spotify queue.".into());
             }
-            if name == "queue_item" {
-                if kind != "track" {
-                    return Err("Select one track for the Spotify queue.".into());
-                }
-                json!({"method":"POST","path":format!("queue?uri=spotify%3Atrack%3A{key}")})
-            } else {
-                let uri = format!("spotify:{id}");
-                let body = if kind != "track" {
-                    json!({"context_uri":uri})
-                } else if let Some(context) = control["event_context"].as_str() {
-                    let invalid = "Select a Spotify track, album or playlist.";
-                    let mut parts = context.split('_');
-                    let group = parts.next().filter(|v| matches!(*v, "playlist" | "album")).ok_or(invalid)?;
-                    let key = parts.next().filter(|key| catalog::valid_key(key)).ok_or(invalid)?;
-                    let position = parts.next().and_then(|s| s.parse::<u32>().ok()).ok_or(invalid)?;
-                    if parts.next().is_some() {
-                        return Err(invalid.into());
-                    }
-                    json!({"context_uri":format!("spotify:{group}:{key}"),"offset":{"position":position}})
-                } else {
-                    let mut uris = vec![uri];
-                    if let Some(rows) = control["following"].as_array() {
-                        for row in rows.iter().take(99) {
-                            let id = row.as_str().ok_or("Invalid Spotify track.")?;
-                            if catalog::split(id)?.0 != "track" {
-                                return Err("Invalid Spotify track.".into());
-                            }
-                            uris.push(format!("spotify:{id}"));
-                        }
-                    }
-                    json!({"uris":uris})
-                };
-                json!({"method":"PUT","path":"play","body":body})
-            }
+            json!({"method":"POST","path":format!("queue?uri=spotify%3Atrack%3A{key}")})
         }
         "seek" => {
             let position = control["position_ms"].as_u64().ok_or("Missing seek position.")?.min(duration - 1);
@@ -389,6 +391,20 @@ mod tests {
     use super::*;
 
     const KEY: &str = "0123456789012345678901";
+
+    #[test]
+    fn soloist_and_connect_share_the_album_offset_and_following_list() {
+        let track = format!("track:{KEY}");
+        let mut item = json!({"kind":"track","id":track,"event_context":format!("album_{KEY}_2")});
+        assert_eq!(
+            playback_body(&item).unwrap(),
+            json!({"context_uri":format!("spotify:album:{KEY}"),"offset":{"position":2}})
+        );
+        item["event_context"] = Value::Null;
+        item["following"] = json!([track]);
+        let uri = format!("spotify:{track}");
+        assert_eq!(playback_body(&item).unwrap(), json!({"uris":[uri,uri]}));
+    }
 
     #[test]
     fn named_receiver_never_redirects_controls_to_the_active_device() {

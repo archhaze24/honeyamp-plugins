@@ -167,6 +167,7 @@ fn main() -> Result<(), String> {
                         Ok(json!({"$call":{"method":"settings.get","params":{},
                             "state":{"control":p["context"]["external_control"],"rich":p["context"]["external_artwork"]}}}))
                     }
+                    "resume" if p["state"]["soloist_selection"].is_string() => service.selected(p),
                     "resume" if p["state"].get("control").is_some() => {
                         service.rich = p["state"]["rich"] == true;
                         service.step(&p["result"], &p["state"]["control"])
