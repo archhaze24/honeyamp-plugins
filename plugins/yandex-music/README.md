@@ -10,8 +10,9 @@ Music access. The plugin cannot grant it or detect which permissions your app la
 Full tracks and My Wave have been tested with Yandex Plus.
 
 Searches, catalog IDs and account requests go to `api.music.yandex.net`.
-The player loads covers from `avatars.yandex.net` and requests audio from
-`storage.mds.yandex.net` and `mds.storage.yandex.net`. These undocumented endpoints may change.
+The player loads covers from `avatars.yandex.net`. Audio requests use `api.music.yandex.net`,
+`storage.mds.yandex.net` or `mds.storage.yandex.net`. Yandex can redirect audio to a server
+under `strm.yandex.net`.
 
 Thanks to [Plastinka](https://github.com/welcomeforalone/plastinka-yamusic-rust)
 for examples of how Yandex Music handles device sign-in, collections, audio formats and radio sessions.
@@ -20,12 +21,13 @@ for examples of how Yandex Music handles device sign-in, collections, audio form
 
 When upgrading from Yandex Music beta.19, enable the new package and sign in again. Have your app ID ready.
 
-Use the latest [honeyamp development build](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md). Enable network access in Settings → Network.
+Before installing beta.25, update to the latest [honeyamp development build](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md). Enable network access in Settings → Network.
 In Settings → Plugins → Catalog, connect the official catalog. If already connected, check for updates under **Sources**.
-In **Catalog**, select **Yandex Music** and review its permissions. After five seconds, choose **Install**
-or press `l` from **Cancel** and then Enter.
+In **Catalog**, select **Yandex Music** and review its permissions.
+For a first installation, wait five seconds and choose **Install**.
 If necessary, enable it under **Installed**. Choose **Installed → Music source → Yandex Music**.
-For catalog updates, leave the saved account checkbox selected to stay signed in.
+For updates from beta.21 or later, review **Follow audio redirects to \*.strm.yandex.net**
+and select the saved account checkbox before clicking **Update** to stay signed in.
 If the checkbox is missing, review the new permissions. After updating, enable the plugin and sign in again.
 A catalog update cannot replace a file installation. Keep using files for those updates.
 
@@ -50,7 +52,7 @@ In Settings → Plugins → Installed, choose **Install from file…** and open 
 - **First install:** Review network access and playback events. Enable the plugin if needed.
 - **Updating:** Review the new permissions.
   To stay signed in, select the checkbox that lets the update use your saved account before you click **Update**.
-  For beta.21 through beta.23 the sign-in settings match. If the box is missing or unchecked, enable the plugin and sign in again.
+  For beta.21 through beta.25 the sign-in settings match. If the box is missing or unchecked, enable the plugin and sign in again.
 
 Select **Yandex Music** under **Settings → Plugins → Installed → Music source**.
 

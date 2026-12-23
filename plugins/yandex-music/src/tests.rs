@@ -138,6 +138,18 @@ fn playback_rejects_previews_and_refreshes_once() {
     let url = audio["stream"]["url"].as_str().unwrap();
     assert!(url.starts_with("https://mds.storage.yandex.net/get-mp3/") && url.ends_with("/123abcde123abcde/a/b.mp3"));
     assert_eq!(audio["stream"]["duration_ms"], 123000);
+    entry["downloadInfoUrl"] = json!("https://api.music.yandex.net/info/9?format=xml");
+    let alternate = api(&info, json!([entry])).unwrap();
+    assert_eq!(alternate["$call"]["method"], "http.get");
+    assert_eq!(alternate["$call"]["params"]["host"], "api.music.yandex.net");
+    assert_eq!(alternate["$call"]["params"]["path"], "/info/9?format=xml");
+    let xml = xml.replace("mds.storage.yandex.net", "api.music.yandex.net");
+    let audio = continuation(&alternate, json!({"status":200,"text":xml}), Value::Null).unwrap();
+    assert!(audio["stream"]["url"].as_str().unwrap().starts_with("https://api.music.yandex.net/get-mp3/"));
+    for host in ["api.music.yandex.net.other.org", "api.music.yandex.net@other.org", "api.music.yandex.net:444"] {
+        entry["downloadInfoUrl"] = json!(format!("https://{host}/info"));
+        assert_eq!(api(&info, json!([entry])).unwrap(), json!({"unavailable":true}));
+    }
     entry["downloadInfoUrl"] = json!("https://storage.mds.yandex.net.example.org/info");
     assert_eq!(api(&info, json!([entry])).unwrap(), json!({"unavailable":true}));
 }

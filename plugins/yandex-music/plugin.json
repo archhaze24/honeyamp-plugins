@@ -4,7 +4,7 @@
   "name": "Yandex Music",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
-  "version": "0.6.0-beta.23",
+  "version": "0.6.0-beta.25",
   "mp3_export_folder": "Yandex Music",
   "runtime": "wasm",
   "license": "GPL-3.0-or-later",
@@ -15,7 +15,8 @@
     { "network": "avatars.yandex.net" },
     { "network": "oauth.yandex.ru" },
     { "network": "storage.mds.yandex.net" },
-    { "network": "mds.storage.yandex.net" }
+    { "network": "mds.storage.yandex.net" },
+    { "audio_redirect": "strm.yandex.net" }
   ],
   "account": {
     "authorization": "https://oauth.yandex.ru/device",

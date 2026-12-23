@@ -437,7 +437,7 @@ name = "honeyamp-catalog"
 version = "0.1.0"
 dependencies = [
  "ed25519-dalek",
- "honeyamp-plugins",
+ "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=0acc32fd73a9ea9878da14d7486190695e5aadcb)",
  "object",
  "serde",
  "serde_json",
@@ -448,11 +448,22 @@ name = "honeyamp-gamepad"
 version = "0.4.1"
 dependencies = [
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
- "honeyamp-plugins",
+ "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
  "sdl2",
  "serde",
  "serde_json",
  "tempfile",
+]
+
+[[package]]
+name = "honeyamp-i18n"
+version = "0.4.0"
+source = "git+https://github.com/archhaze24/honeyamp?rev=0acc32fd73a9ea9878da14d7486190695e5aadcb#0acc32fd73a9ea9878da14d7486190695e5aadcb"
+dependencies = [
+ "fluent-bundle",
+ "serde",
+ "sys-locale",
+ "unic-langid",
 ]
 
 [[package]]
@@ -471,7 +482,7 @@ name = "honeyamp-korg"
 version = "0.3.1"
 dependencies = [
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
- "honeyamp-plugins",
+ "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
  "lofty",
  "serde",
  "serde_json",
@@ -485,7 +496,7 @@ dependencies = [
  "dirs",
  "form_urlencoded",
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
- "honeyamp-plugins",
+ "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
  "md5",
  "open",
  "rpassword",
@@ -548,12 +559,33 @@ dependencies = [
 [[package]]
 name = "honeyamp-plugins"
 version = "0.4.0"
+source = "git+https://github.com/archhaze24/honeyamp?rev=0acc32fd73a9ea9878da14d7486190695e5aadcb#0acc32fd73a9ea9878da14d7486190695e5aadcb"
+dependencies = [
+ "base64 0.23.1",
+ "ed25519-dalek",
+ "getrandom 0.4.3",
+ "honeyamp-i18n 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=0acc32fd73a9ea9878da14d7486190695e5aadcb)",
+ "object",
+ "percent-encoding",
+ "rusqlite",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror",
+ "wasmi",
+]
+
+[[package]]
+name = "honeyamp-plugins"
+version = "0.4.0"
 source = "git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a#6dd3dc17a78b3624ef8ddb64b17c15e107579f3a"
 dependencies = [
  "base64 0.23.1",
  "ed25519-dalek",
  "getrandom 0.4.3",
- "honeyamp-i18n",
+ "honeyamp-i18n 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
  "object",
  "percent-encoding",
  "rusqlite",
@@ -574,7 +606,7 @@ dependencies = [
  "form_urlencoded",
  "getrandom 0.4.3",
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
- "honeyamp-plugins",
+ "honeyamp-plugins 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=6dd3dc17a78b3624ef8ddb64b17c15e107579f3a)",
  "security-framework",
  "serde",
  "serde_json",
@@ -591,7 +623,7 @@ source = "git+https://github.com/archhaze24/honeyamp-plugins?rev=41babd5755d1b5e
 
 [[package]]
 name = "honeyamp-yandex-music"
-version = "0.6.0-beta.23"
+version = "0.6.0-beta.25"
 dependencies = [
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=9e458d498883eb53f996b202288fac3b585c567e)",
  "honeyamp-streaming-common",

@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 object = { version = "0.40", default-features = false, features = ["read_core", "elf", "macho", "pe", "unaligned"] }
-honeyamp-plugins.workspace = true
+honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "0acc32fd73a9ea9878da14d7486190695e5aadcb" }
 serde.workspace = true
 serde_json.workspace = true
 

@@ -129,7 +129,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Keep the account signed in\n\n`Tab to Update → Enter`\n\nThe user reviews an update with a saved account checkbox.\n\n**Response** Leave the box checked in the catalog. For a trusted local file, Tab to the unchecked box and press Space.\n\n[[yandex#Y06|Y06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account)"
+      "text": "### Keep the account signed in\n\n`Tab to Update → Enter`\n\nThe user reviews an update with a saved account checkbox.\n\n**Response** Review audio redirects to *.strm.yandex.net. If the box is empty, press Tab then Space to keep the account.\n\n[[yandex#Y06|Y06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account)"
     },
     {
       "id": "Y07",

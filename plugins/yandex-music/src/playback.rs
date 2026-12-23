@@ -204,16 +204,20 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
         }
         "audio:tracks" => Ok(batch(&rows, state)),
         "audio:variants" => {
-            let Some((bitrate, path)) = array(&rows)
+            let Some((bitrate, host, path)) = array(&rows)
                 .iter()
                 .filter(|v| v["preview"] == false && v["codec"] == "mp3" && v["key"].is_null())
                 .filter_map(|v| {
-                    let path = v["downloadInfoUrl"].as_str()?.strip_prefix("https://storage.mds.yandex.net")?;
+                    let url = v["downloadInfoUrl"].as_str()?.strip_prefix("https://")?;
+                    let (host, path) = url.split_at(url.find('/')?);
+                    if !matches!(host, "storage.mds.yandex.net" | "api.music.yandex.net") {
+                        return None;
+                    }
                     (path.starts_with('/')
                         && !path.starts_with("//")
                         && !path.contains(['#', '\\'])
                         && !path.contains(char::is_control))
-                    .then_some((v["bitrateInKbps"].as_u64().unwrap_or(0), path))
+                    .then_some((v["bitrateInKbps"].as_u64().unwrap_or(0), host, path))
                 })
                 .max_by_key(|v| v.0)
             else {
@@ -225,7 +229,7 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
                 next["bitrate_kbps"] = json!(bitrate);
             }
             Ok(
-                json!({"$call":{"method":"http.get","params":{"host":"storage.mds.yandex.net","path":path,"include_status":true},"state":next}}),
+                json!({"$call":{"method":"http.get","params":{"host":host,"path":path,"include_status":true},"state":next}}),
             )
         }
         _ => Err("Unknown audio request".into()),
@@ -255,7 +259,7 @@ fn location(state: &Value, reply: &Value) -> Reply {
     let invalid = "Invalid audio location";
     let loc: Location = quick_xml::de::from_str(reply["text"].as_str().ok_or(invalid)?).map_err(|_| invalid)?;
     let path = loc.path.strip_prefix('/').ok_or(invalid)?;
-    if loc.host != "mds.storage.yandex.net"
+    if !matches!(loc.host.as_str(), "mds.storage.yandex.net" | "api.music.yandex.net")
         || !(1..=32).contains(&loc.ts.len())
         || !loc.ts.bytes().all(|b| b.is_ascii_hexdigit())
         || loc.s.is_empty()

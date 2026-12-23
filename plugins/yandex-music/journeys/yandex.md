@@ -98,7 +98,7 @@ Motion without a recording · Label changes
 
 **Event** The user reviews an update with a saved account checkbox.
 
-**Response** Leave the box checked in the catalog. For a trusted local file, Tab to the unchecked box and press Space.
+**Response** Review audio redirects to *.strm.yandex.net. If the box is empty, press Tab then Space to keep the account.
 
 **Check** With the box checked, Update keeps the plugin enabled. After restart, check that Yandex Music is still selected and signed in. Resume the paused track and check the queue covers.
 
