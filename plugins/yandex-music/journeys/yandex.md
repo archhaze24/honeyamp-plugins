@@ -386,7 +386,7 @@ Motion without a recording · Sections appear
 
 **Check** A personal playlist requires its owner's account.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1278) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1284) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y24
 
@@ -400,9 +400,9 @@ Motion without a recording · Sections appear
 
 **Response** The player opens recent listening history for the current service.
 
-**Check** Empty history leaves the page unchanged. Back returns to the previous page.
+**Check** Back restores the previous page. Check that recent tracks update without flashing the Home grid.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1191) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1216) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y25
 
@@ -884,7 +884,7 @@ Motion without a recording · Heart fills
 
 **Check** Restoration depends on the previous session, source version and start tab. An explicit navigation command takes priority.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L2965) · [close-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#close-window) · [show-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#show-window) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.md) · [Route 14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L2969) · [close-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#close-window) · [show-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#show-window) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.md) · [Route 14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)
 
 - Demo · [The Orbit demo service returns to Home when the window reopens](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-reopen.gif)
 
@@ -894,13 +894,13 @@ Motion without a recording · Heart fills
 
 **Start** Online with access to the full track.
 
-**Event** Right-click a playable track in the catalog or queue and choose Copy to clipboard.
+**Event** Press ⌘/Ctrl+Shift+C on a track in the catalog, search or queue.
 
 **Response** The player prepares a tagged MP3. If prompted, click Copy when ready.
 
 **Check** Paste the file into a folder. Escape cancels preparation without interrupting playback.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L7)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L34)
 
 ### Y55
 
@@ -908,13 +908,13 @@ Motion without a recording · Heart fills
 
 **Start** Online with a full MP3 stream and a music folder.
 
-**Event** Choose Save to local library in the track menu.
+**Event** Press ⌘/Ctrl+Shift+D or choose Save to local library.
 
-**Response** The player saves the tagged MP3 under Yandex Music in the selected folder and rescans.
+**Response** The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.
 
 **Check** Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L129)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L156)
 
 ### Y56
 
@@ -922,13 +922,13 @@ Motion without a recording · Heart fills
 
 **Start** Online with playable tracks.
 
-**Event** Right-click a cover and choose Copy album as ZIP or Copy playlist as ZIP.
+**Event** Press ⌘/Ctrl+Shift+C on an album or playlist cover.
 
 **Response** The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.
 
 **Check** Unavailable tracks are skipped. A network error stops the copy. Esc discards the ZIP.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L228)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L240)
 
 ### Y57
 
@@ -936,10 +936,10 @@ Motion without a recording · Heart fills
 
 **Start** Online with a local music folder.
 
-**Event** Choose Save to local library on an album or playlist cover.
+**Event** Press ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.
 
 **Response** The player saves MP3s and rescans. Playlists also appear in Local library.
 
 **Check** Save again. Identical files are reused. Different contents under the same name stop the save without overwriting.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L410)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L420)

@@ -112,6 +112,7 @@ Run `:plugin honeyamp.yandex-music logout` to sign out. The player keeps your ap
 ## Track files
 
 Right-click a track, album or playlist to [copy it or save it to your local library](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music).
+To download the selection, press ⌘⇧D on Mac or Ctrl+Shift+D on Windows and Linux. Files go under `Yandex Music/Album artist/Year - Album`.
 Copying an album or playlist prepares a ZIP. Saving a playlist creates a local playlist with the downloaded tracks.
 To add a destination, switch to **Local library**, choose **⋯ → Add music folder…**, then switch back to Yandex Music.
 See the [user journeys](journeys/yandex.md) and [Canvas map](journeys/yandex.canvas) for the full set of actions.

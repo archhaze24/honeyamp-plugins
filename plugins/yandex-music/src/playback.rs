@@ -64,13 +64,24 @@ pub fn request(method: &str, params: &Value) -> Reply {
     )
 }
 
+fn credits(item: &Value) -> String {
+    array(&item["artists"])
+        .iter()
+        .map(|a| label(&a["name"]))
+        .filter(|n| !n.is_empty())
+        .collect::<Vec<_>>()
+        .join(", ")
+        .chars()
+        .take(512)
+        .collect()
+}
+
 pub fn stream(t: &Value) -> Option<Value> {
     if t["available"] == false {
         return None;
     }
     let title = item_title("track", t)?;
-    let mut artist =
-        array(&t["artists"]).iter().map(|a| label(&a["name"])).filter(|n| !n.is_empty()).collect::<Vec<_>>().join(", ");
+    let mut artist = credits(t);
     let mut album = item_title("album", &t["albums"][0]).unwrap_or_default();
     if artist.is_empty() {
         artist = "Unknown artist".into();
@@ -79,7 +90,7 @@ pub fn stream(t: &Value) -> Option<Value> {
         album.clone_from(&title);
     }
     let ms = t["durationMs"].as_u64().filter(|n| *n > 0)?;
-    let mut metadata = json!({"title":title,"artist":artist.chars().take(512).collect::<String>(),"album":album,"duration_ms":ms,"extension":"mp3"});
+    let mut metadata = json!({"title":title,"artist":artist,"album":album,"duration_ms":ms,"extension":"mp3"});
     if let Some(url) = artwork(t) {
         metadata["artwork"] = json!(url);
     }
@@ -103,7 +114,18 @@ fn metadata(row: &Value, id: &Value, state: &Value) -> Option<Value> {
     }
     let mut metadata = stream(&track)?;
     if state["release_metadata"] == true {
-        release_details(&mut metadata, &track["albums"][0]);
+        let album = &track["albums"][0];
+        release_details(&mut metadata, album);
+        if state["download_metadata"] == true {
+            let artist = credits(album);
+            if !artist.is_empty() {
+                metadata["album_artist"] = json!(artist);
+            }
+            let genre = genres::title(&label(&album["genre"]), false);
+            if !genre.trim().is_empty() && genre.chars().count() <= 512 {
+                metadata["genre"] = json!(genre);
+            }
+        }
     }
     Some(metadata)
 }

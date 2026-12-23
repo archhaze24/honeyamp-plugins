@@ -510,7 +510,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse personal playlists\n\n`gs`\n\nThe user types gs.\n\n**Response** The player loads the user's own playlists and liked playlists in two independent groups.\n\n[[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1278)"
+      "text": "### Browse personal playlists\n\n`gs`\n\nThe user types gs.\n\n**Response** The player loads the user's own playlists and liked playlists in two independent groups.\n\n[[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1284)"
     },
     {
       "id": "Y24",
@@ -520,7 +520,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### View listening history\n\n`gh`\n\nThe user types gh.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1191)"
+      "text": "### View listening history\n\n`gh`\n\nThe user types gh.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1216)"
     },
     {
       "id": "Y33",
@@ -608,7 +608,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Copy a track\n\nRight-click a playable track in the catalog or queue and choose Copy to clipboard.\n\n**Response** The player prepares a tagged MP3. If prompted, click Copy when ready.\n\n[[yandex#Y54|Y54]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L7)"
+      "text": "### Copy a track\n\nPress ⌘/Ctrl+Shift+C on a track in the catalog, search or queue.\n\n**Response** The player prepares a tagged MP3. If prompted, click Copy when ready.\n\n[[yandex#Y54|Y54]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L34)"
     },
     {
       "id": "Y55",
@@ -618,7 +618,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Save to local library\n\nChoose Save to local library in the track menu.\n\n**Response** The player saves the tagged MP3 under Yandex Music in the selected folder and rescans.\n\n[[yandex#Y55|Y55]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L129)"
+      "text": "### Save to local library\n\nPress ⌘/Ctrl+Shift+D or choose Save to local library.\n\n**Response** The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.\n\n[[yandex#Y55|Y55]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L156)"
     },
     {
       "id": "Y48",
@@ -748,7 +748,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Restore Home\n\n`⌘/Ctrl+W · Show window`\n\nThe user closes the window on Home and reopens it from the Dock.\n\n**Response** The player restores Home. The local Albums tab leaves the service selection intact.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-reopen.gif) · [[yandex#Y53|Y53]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L2965) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
+      "text": "### Restore Home\n\n`⌘/Ctrl+W · Show window`\n\nThe user closes the window on Home and reopens it from the Dock.\n\n**Response** The player restores Home. The local Albums tab leaves the service selection intact.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-reopen.gif) · [[yandex#Y53|Y53]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L2969) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
     },
     {
       "id": "yandex-motion",
@@ -840,7 +840,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Copy an album or playlist\n\nRight-click a cover and choose Copy album as ZIP or Copy playlist as ZIP.\n\n**Response** The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.\n\n[[yandex#Y56|Y56]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L228)"
+      "text": "### Copy an album or playlist\n\nPress ⌘/Ctrl+Shift+C on an album or playlist cover.\n\n**Response** The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.\n\n[[yandex#Y56|Y56]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L240)"
     },
     {
       "id": "Y57",
@@ -850,7 +850,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Save an album or playlist\n\nChoose Save to local library on an album or playlist cover.\n\n**Response** The player saves MP3s and rescans. Playlists also appear in Local library.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L410)"
+      "text": "### Save an album or playlist\n\nPress ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.\n\n**Response** The player saves MP3s and rescans. Playlists also appear in Local library.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L420)"
     }
   ],
   "edges": [

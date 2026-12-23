@@ -402,7 +402,7 @@ source = "git+https://github.com/archhaze24/honeyamp-plugins?rev=41babd5755d1b5e
 
 [[package]]
 name = "honeyamp-yandex-music"
-version = "0.6.0-beta.21"
+version = "0.6.0-beta.22"
 dependencies = [
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=9e458d498883eb53f996b202288fac3b585c567e)",
  "honeyamp-streaming-common",

@@ -20,8 +20,8 @@ const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 fn handle(request: Request) -> Reply {
     let flags = if request.method == "resume" { &request.params["state"] } else { &request.params["params"] };
     let cache_reads = flags["cache_reads"] == true;
-    let capabilities =
-        ["queue_metadata", "release_metadata", "queue_ids", "known_liked"].map(|key| (key, flags[key] == true));
+    let capabilities = ["queue_metadata", "release_metadata", "download_metadata", "queue_ids", "known_liked"]
+        .map(|key| (key, flags[key] == true));
     let mut reply = respond(request)?;
     if let Some(call) = reply.get_mut("$call") {
         for (key, enabled) in capabilities {

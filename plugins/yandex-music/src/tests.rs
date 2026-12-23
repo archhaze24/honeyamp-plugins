@@ -1012,6 +1012,43 @@ fn album_details_keep_release_year_and_track_count() {
 }
 
 #[test]
+fn download_tags_belong_to_the_selected_release() {
+    let mut track = song(9);
+    track["artists"] = json!([{"name":"Rain"},{"name":"Guest"}]);
+    track["albums"] = json!([
+        {"id":7,"title":"Sea","genre":"pop","artists":[{"name":"Rain"}],"year":1998,
+         "trackPosition":{"volume":1,"index":1}},
+        {"id":8,"title":"Lake","genre":"numetal","artists":[{"name":"Rain"},{},{"name":"Sun"}],"year":2024,
+         "trackPosition":{"volume":2,"index":3}}
+    ]);
+    for enabled in [false, true] {
+        let req = call(
+            "resolve",
+            json!({"id":"track:9:album:8","release_metadata":true,"download_metadata":enabled,"stream_details":true}),
+        )
+        .unwrap();
+        let info = api(&req, json!([track])).unwrap();
+        let stream = &info["$call"]["state"]["stream"];
+        assert_eq!(stream["artist"], "Rain, Guest");
+        assert_eq!(stream["album"], "Lake");
+        assert_eq!(stream["year"], 2024);
+        assert_eq!(stream["disc"], 2);
+        assert_eq!(stream["number"], 3);
+        assert_eq!(stream["album_artist"].as_str(), enabled.then_some("Rain, Sun"));
+        assert_eq!(stream["genre"].as_str(), enabled.then_some("Nu Metal"));
+    }
+    track["albums"][1] = json!({"id":8,"title":"Lake","artists":[],"genre":" ","year":0,
+        "trackPosition":{"volume":0,"index":65536}});
+    let req =
+        call("metadata", json!({"ids":["track:9:album:8"],"release_metadata":true,"download_metadata":true})).unwrap();
+    let rows = api(&req, json!([track])).unwrap();
+    assert_eq!(rows[0]["stream"]["album"], "Lake");
+    for key in ["album_artist", "genre", "year", "number", "disc"] {
+        assert!(rows[0]["stream"].get(key).is_none());
+    }
+}
+
+#[test]
 fn selected_release_survives_queue_and_playback() {
     let id = "track:53408:album:19235265";
     let mut nirvana = song(53408);
