@@ -92,15 +92,15 @@ Motion without a recording · Label changes
 
 **Keep the account signed in**
 
-`Space · Enter`
+`Tab to Update → Enter`
 
-**Start** Update review.
+**Start** My Wave radio paused.
 
-**Event** The user reviews a compatible update.
+**Event** The user reviews an update with a saved account checkbox.
 
-**Response** The saved account checkbox starts checked in the signed catalog and unchecked for a local file.
+**Response** Leave the box checked in the catalog. For a trusted local file, Tab to the unchecked box and press Space.
 
-**Check** After Update and a restart, check the selected source and account. A changed sign-in flow requires a new sign-in.
+**Check** With the box checked, Update keeps the plugin enabled. After restart, check that Yandex Music is still selected and signed in. Resume the paused track and check the queue covers.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account)
 
