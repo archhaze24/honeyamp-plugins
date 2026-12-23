@@ -320,7 +320,7 @@
       "trigger": "The service returns HTTP 429.",
       "state": "Service page.",
       "response": "Search shows the wait time. The collection asks the user to retry later. Search never retries automatically. Try again refreshes the list.",
-      "check": "With a four-second delay, search must show no automatic retry after 4.5 seconds. What happens on a manual retry with two rows?",
+      "check": "After the wait, press Enter in the catalog search field to try again. When starting a track, the player retries once after the delay and keeps the queue.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/lib.rs#L20",
       "clips": [
@@ -347,7 +347,7 @@
       "title": "Search from the desktop",
       "trigger": "The user opens desktop search and types a query.",
       "state": "Service page.",
-      "response": "Available collection matches appear first. Catalog results arrive in batches.",
+      "response": "Saved names match without accents and in either Russian or US keyboard layout. Catalog results arrive in batches.",
       "check": "Data saver prioritizes only the first collection page. Esc closes the window.",
       "keys": "⌥+Space / Ctrl+Alt+Space",
       "commands": [
@@ -702,7 +702,7 @@
       "title": "Filter liked tracks",
       "trigger": "The user types part of a title in the filter field.",
       "state": "Liked tracks.",
-      "response": "Local matches appear first. New rows fade in as pages load.",
+      "response": "Local matches appear first. After a restart the filter can reuse indexed tracks in the current order. New matches fade in as the list loads.",
       "check": "Esc clears the filter. Tab transfers the same text to catalog search.",
       "keys": "/ · ↑ ↓ · Enter · Tab · Esc",
       "commands": [
@@ -933,7 +933,7 @@
       "trigger": "The service returns 401, 403, 404 or 410 during stream URL lookup.",
       "state": "Track playback.",
       "response": "The plugin requests available stream options one more time.",
-      "check": "The user restarts playback if no URL is available and waits after a 429 response.",
+      "check": "A 429 at startup schedules one retry after the wait. Skipping cancels it. A second 429 pauses playback on that track.",
       "keys": "Enter",
       "commands": [
         "activate"
@@ -948,7 +948,7 @@
       "title": "Handle an unavailable stream",
       "trigger": "The user starts a track and the stream URL request returns 403.",
       "state": "Full list.",
-      "response": "Only Stream unavailable appears. The service queue has no current track. Enter retries the request.",
+      "response": "If the service still refuses the link, the player reports the failed step and HTTP status when available. Enter retries the request.",
       "check": "Switching to Local leaves playback stopped. With three saved tracks, `:resume-library` restores all three and the saved position.",
       "commands": [
         "activate"

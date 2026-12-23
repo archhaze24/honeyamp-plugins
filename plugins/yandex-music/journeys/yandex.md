@@ -364,7 +364,7 @@ Motion without a recording · Sections appear
 
 **Event** The user types part of a title in the filter field.
 
-**Response** Local matches appear first. New rows fade in as pages load.
+**Response** Local matches appear first. After a restart the filter can reuse indexed tracks in the current order. New matches fade in as the list loads.
 
 **Check** Esc clears the filter. Tab transfers the same text to catalog search.
 
@@ -444,7 +444,7 @@ Motion without a recording · Sections appear
 
 **Event** The user opens desktop search and types a query.
 
-**Response** Available collection matches appear first. Catalog results arrive in batches.
+**Response** Saved names match without accents and in either Russian or US keyboard layout. Catalog results arrive in batches.
 
 **Check** Data saver prioritizes only the first collection page. Esc closes the window.
 
@@ -802,7 +802,7 @@ Motion without a recording · Heart fills
 
 **Response** The plugin requests available stream options one more time.
 
-**Check** The user restarts playback if no URL is available and waits after a 429 response.
+**Check** A 429 at startup schedules one retry after the wait. Skipping cancels it. A second 429 pauses playback on that track.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L217) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate)
 
@@ -832,7 +832,7 @@ Motion without a recording · Heart fills
 
 **Event** The user starts a track and the stream URL request returns 403.
 
-**Response** Only Stream unavailable appears. The service queue has no current track. Enter retries the request.
+**Response** If the service still refuses the link, the player reports the failed step and HTTP status when available. Enter retries the request.
 
 **Check** Switching to Local leaves playback stopped. With three saved tracks, `:resume-library` restores all three and the saved position.
 
@@ -864,7 +864,7 @@ Motion without a recording · Heart fills
 
 **Response** Search shows the wait time. The collection asks the user to retry later. Search never retries automatically. Try again refreshes the list.
 
-**Check** With a four-second delay, search must show no automatic retry after 4.5 seconds. What happens on a manual retry with two rows?
+**Check** After the wait, press Enter in the catalog search field to try again. When starting a track, the player retries once after the delay and keeps the queue.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/lib.rs#L20)
 

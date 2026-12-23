@@ -297,7 +297,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Search from the desktop\n\n`⌥+Space / Ctrl+Alt+Space`\n\nThe user opens desktop search and types a query.\n\n**Response** Available collection matches appear first. Catalog results arrive in batches.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-external-popup.gif) · [[yandex#Y27|Y27]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L37)"
+      "text": "### Search from the desktop\n\n`⌥+Space / Ctrl+Alt+Space`\n\nThe user opens desktop search and types a query.\n\n**Response** Saved names match without accents and in either Russian or US keyboard layout. Catalog results arrive in batches.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-external-popup.gif) · [[yandex#Y27|Y27]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L37)"
     },
     {
       "id": "Y25",
@@ -500,7 +500,7 @@
       "y": 4320,
       "width": 452,
       "height": 358,
-      "text": "### Filter liked tracks\n\n`/ · ↑ ↓ · Enter · Tab · Esc`\n\nThe user types part of a title in the filter field.\n\n**Response** Local matches appear first. New rows fade in as pages load.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-filter.gif) · [[yandex#Y22|Y22]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L170)"
+      "text": "### Filter liked tracks\n\n`/ · ↑ ↓ · Enter · Tab · Esc`\n\nThe user types part of a title in the filter field.\n\n**Response** Local matches appear first. After a restart the filter can reuse indexed tracks in the current order. New matches fade in as the list loads.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-filter.gif) · [[yandex#Y22|Y22]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L170)"
     },
     {
       "id": "Y23",
@@ -638,7 +638,7 @@
       "width": 452,
       "height": 358,
       "color": "1",
-      "text": "### Handle an unavailable stream\n\nThe user starts a track and the stream URL request returns 403.\n\n**Response** Only Stream unavailable appears. The service queue has no current track. Enter retries the request.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/relay-denied.gif) · [[yandex#Y50|Y50]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L5)"
+      "text": "### Handle an unavailable stream\n\nThe user starts a track and the stream URL request returns 403.\n\n**Response** If the service still refuses the link, the player reports the failed step and HTTP status when available. Enter retries the request.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/relay-denied.gif) · [[yandex#Y50|Y50]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L5)"
     },
     {
       "id": "Y51",
