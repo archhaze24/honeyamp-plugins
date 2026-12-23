@@ -57,11 +57,11 @@ fn shortcut(text: &str) -> Option<VecDeque<Value>> {
     Some(keys)
 }
 
-pub fn keys(action: &str, settings: &Value) -> VecDeque<Value> {
-    let binding = match action {
+fn binding<'a>(action: &str, settings: &'a Value) -> Option<&'a str> {
+    Some(match action {
         "Shortcut 1" => settings["shortcut-1"].as_str().unwrap_or_default(),
         "Shortcut 2" => settings["shortcut-2"].as_str().unwrap_or_default(),
-        "Full screen" if cfg!(target_os = "macos") => "ctrl+cmd+f",
+        "Full screen" if cfg!(target_os = "macos") => "cmd+ctrl+f",
         "Enter" => "enter",
         "Escape" => "escape",
         "Tab" => "tab",
@@ -108,9 +108,48 @@ pub fn keys(action: &str, settings: &Value) -> VecDeque<Value> {
         "Search" => "app+shift+f",
         "Palette" => "app+shift+p",
         "Backspace" => "backspace",
-        _ => return VecDeque::new(),
-    };
-    shortcut(binding).unwrap_or_default()
+        _ => return None,
+    })
+}
+
+pub fn keys(action: &str, settings: &Value) -> VecDeque<Value> {
+    binding(action, settings).and_then(shortcut).unwrap_or_default()
+}
+
+fn hint_name(action: &str, settings: &Value) -> Option<String> {
+    if !matches!(action, "Shortcut 1" | "Shortcut 2") {
+        return binding(action, settings).map(str::to_owned).or_else(|| transport(action, settings));
+    }
+    // Match the player's modifier order even if the user wrote shift+ctrl instead.
+    let mut name = String::new();
+    for key in keys(action, settings) {
+        if !name.is_empty() {
+            name.push(' ');
+        }
+        for (flag, prefix) in [("platform", "cmd+"), ("control", "ctrl+"), ("alt", "alt+"), ("shift", "shift+")] {
+            if key[flag] == true {
+                name.push_str(prefix);
+            }
+        }
+        name.push_str(key["key"].as_str()?);
+    }
+    (!name.is_empty()).then_some(name)
+}
+
+pub fn hints(settings: &Value, layout: &str) -> Value {
+    let mut hints = json!({"layout":layout});
+    for prefix in ["", "with-", "hold-"] {
+        for key in crate::input::controls() {
+            let control = format!("{prefix}{key}");
+            let Some(action) = settings[&control].as_str() else { continue };
+            if let Some(name) = hint_name(action, settings)
+                && hints.get(&name).is_none()
+            {
+                hints[name] = json!(control);
+            }
+        }
+    }
+    hints
 }
 
 #[derive(Default)]

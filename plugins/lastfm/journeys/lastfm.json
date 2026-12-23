@@ -140,7 +140,7 @@
       "title": "Stop and update",
       "state": "The service is running.",
       "trigger": "For versions before 0.1.3, follow the migration steps in the README. Otherwise stop sharing and open the update.",
-      "response": "Review the update and enable the new version.",
+      "response": "Choose Update. If the plugin is disabled, open it under Installed and choose Allow and enable.",
       "check": "Check the startup setting. To remove the account, run logout before uninstalling.",
       "keys": ":plugin honeyamp.lastfm share",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",

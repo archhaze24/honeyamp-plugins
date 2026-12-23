@@ -1,9 +1,8 @@
 # Gamepad
 
-Control playback, browse albums, edit playlists and type in honeyamp.
+Browse your library and control playback in honeyamp.
 Gamepad uses SDL2's built-in list of supported controllers.
-An Xbox or PlayStation layout is a good starting point. Use the control
-check below to test your model.
+Use the control check below to test your model.
 
 Gamepad requires honeyamp with plugin commands and automatic startup after approval.
 If the player rejects this package, build honeyamp from `main` using the
@@ -17,6 +16,8 @@ Playback continues. Use a keyboard or mouse to approve permissions.
 ## Install from the catalog
 
 In Settings → Network, allow network access. In Settings → Plugins → Catalog, connect the official catalog or refresh it under Sources. Select Gamepad, review the permissions, then choose **Allow and enable** and **Install**. The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
+
+For a normal update you can leave Gamepad running. Choose **Check for updates** under Sources, then **Gamepad → Update** in Catalog. Review the permissions with a keyboard or mouse. If Gamepad is disabled afterward, select it under Installed and choose **Allow and enable**. Custom bindings carry over.
 
 ## Build from source
 
@@ -33,12 +34,12 @@ and start with the `cargo build` line.
 git clone https://github.com/archhaze24/honeyamp-plugins.git
 cd honeyamp-plugins
 cargo build --locked --release -p honeyamp-gamepad --bin honeyamp-gamepad --example pack-gamepad
-target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad-0.4.1.hamp
+target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad-0.5.0.hamp
 ```
 
 If the output file already exists, change the last argument to a new `.hamp` filename.
 In **Settings → Plugins → Installed**, choose **Install from file…** and open the
-file you just built, normally `target/gamepad-0.4.1.hamp`. Review the permissions,
+file you just built, normally `target/gamepad-0.5.0.hamp`. Review the permissions,
 leave **Allow and enable** checked and click **Install**. Only enable builds you
 trust. Native code runs with your account's access.
 
@@ -65,31 +66,33 @@ and triggers and center both sticks before pressing again.
 A, B, X and Y usually mean bottom, right, left and top. On a DualShock 4 they are
 Cross, Circle, Square and Triangle. Use Share for Back and Options for Start.
 L1/R1 are the bumpers, L2/R2 the triggers and L3/R3 the stick clicks.
-Hold Back first for a combination. Return the stick to center between gestures.
+Hold Back first for a combination. On players with controller hints, pressing a button shows your current bindings. A keyboard press brings back keyboard hints. Return the stick to center between gestures.
 
 | Control | Tap or move | With Back held |
 | --- | --- | --- |
-| D-pad | Move | Up/down reorder, left/right page |
-| Left stick | Move | Up opens Playlists, down renames, left/right go to first/last |
-| Right stick | Up/down volume, left/right seek | Up marks a range, down removes a row, left shuffles, right cycles repeat |
-| A | Open or confirm | Mark or unmark |
-| B | Go back | Undo |
-| X | Play or pause | Append to queue |
-| Y | Change focus | Play next |
-| Start | Play selection | Toggle full screen |
-| Left/right bumper | Previous/next track | Previous/next library view |
-| Left/right trigger | Seek back/forward | Add to playlist/create playlist |
-| Left/right stick click | Type (opens search)/mute | Search/filter |
+| D-pad | Move | Up opens lyrics, down opens Playlists, left/right go to first/last |
+| Left stick | Move | Off |
+| Right stick | Up/down page, left/right go to first/last | Up/down volume, left/right seek |
+| A | Open or confirm (Enter) | Off |
+| B | Go back (Escape) | Off |
+| X | Play or pause | Off |
+| Y | Toggle full-screen lyrics | Command palette |
+| Start | Play selection | Settings |
+| Back | Change focus (Tab) | |
+| Left/right bumper | Previous/next library view | Shuffle/repeat |
+| Left/right trigger | Previous/next track | Off |
+| Left/right stick click | Go to queue/mute | Search/filter |
 
-On a DualShock 4, hold Share and press L1 or R1 to switch library tabs.
-Hold Share and press Options to enter or leave full screen.
-Tap Back alone for the command palette. Hold A to play the selection, Y to search
-or Start for Settings. Previous restarts a track unless it is near the start.
+Hold a direction on the D-pad or left stick to move faster through a long list.
+Hold the right stick up or down to scroll faster by page.
+On a DualShock 4, press L1 or R1 to switch library tabs. Hold Share and move
+the right stick up or down to adjust volume. Previous restarts a track unless
+it is near the start.
 
 In **Settings → Gamepad**, change assignments, hold and repeat delays, axis
 threshold and volume or seek steps. Changes apply within about a second.
-A button with a hold action sends its tap on release. Set the hold to Off for
-immediate taps. Toggle plays or pauses. Stop ends playback. End stops Gamepad.
+Hold actions default to Off. If you assign one, a short press sends its tap
+on release. Toggle plays or pauses. Stop ends playback. End stops Gamepad.
 Track skips repeat only if enabled. If a quick tap goes unnoticed, press a little longer.
 Gamepad samples the controls about every 20 ms while the window has focus.
 
@@ -106,10 +109,15 @@ four space-separated keys, for example `g q` or `shift+enter`. Modifiers are
 
 ## Type with the controller
 
-Hold Y to open search. Typing starts automatically in supported text fields.
-Use the keyboard for protected fields.
+Hold Back and click the left stick for search or the right stick for a filter.
+Use a physical keyboard or your system's on-screen keyboard to enter text.
+While editing, Gamepad blocks shortcuts that would type letters, including
+Play selection (`p`) and Full-screen lyrics (`f`). Use the keyboard for protected fields.
+
+Controller typing is off by default. In **Settings → Gamepad**, assign **Type**
+to a control. Focus a text field and press that control to start typing.
 Use the D-pad for directions. Tap a button repeatedly to
-cycle its letters. Wait 750 ms before the next letter on the same button.
+cycle its letters. By default, wait 750 ms before the next letter on the same button.
 For example, to type "rain", tap B three times, Up once, Down three times and A twice.
 
 | Layout | Up | Right | Down | Left | A | B | X | Y |
@@ -122,12 +130,11 @@ Typing starts in lowercase with the configured layout. Left trigger cycles layou
 Right trigger switches case. Left bumper erases,
 right bumper inserts a space and the left stick moves the caret horizontally.
 Start sends Enter and Back sends Escape. Click either stick to navigate
-results while the field still has focus. Click the left stick to resume typing
-with the default bindings. The Type action opens search outside a field.
+results while the field still has focus. Press A (Cross) to open the selected result. Press your **Type** control to resume.
 
-Switching fields starts a new letter. If you move the caret or edit the text
+Switching fields ends typing. If you move the caret or edit the text
 with the keyboard while cycling a letter, honeyamp can reject the next tap.
-Release the button and tap again to insert a new letter.
+Press **Type** again to start a new letter.
 
 ## Test without hardware
 

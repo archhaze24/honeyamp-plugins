@@ -2,7 +2,7 @@
 
 Import new albums and fetch synced lyrics from the player. This native plugin runs with your account's file and network access. Install only builds and executables you trust.
 
-In Settings → Plugins → Installed, look for the ID `korg`. Check `:plugin korg status`, finish the job or run `:plugin korg cancel`, then disable the old plugin. The player treats `honeyamp.korg` as a separate plugin. Reenter your settings and update your shortcuts.
+If Settings → Plugins → Installed lists the ID `korg`, check `:plugin korg status`, finish the job or run `:plugin korg cancel`, then disable the old plugin. The player treats `honeyamp.korg` as a separate plugin. Reenter your settings and update your shortcuts.
 
 ## Install from the catalog
 
@@ -23,7 +23,7 @@ cargo build --locked --release -p honeyamp-korg
 cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp-plugins --example pack -- plugins/korg/korg.json target/release/honeyamp-korg korg.hamp
 ```
 
-Choose **Settings → Plugins → Installed → Install from file…**, select the package and review its permissions. Leave **Allow and enable** checked and click **Install**. After a local update, select korg (experimental) and choose **Allow and enable** again.
+Choose **Settings → Plugins → Installed → Install from file…**, select the package and review its permissions. Leave **Allow and enable** checked and click **Install**. After an update, if korg (experimental) is disabled, open it under Installed and choose **Allow and enable**.
 
 ## Configure korg
 

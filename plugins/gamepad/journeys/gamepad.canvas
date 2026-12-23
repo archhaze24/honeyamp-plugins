@@ -16,7 +16,7 @@
       "y": 575,
       "width": 1986,
       "height": 506,
-      "label": "2   Navigation and text entry"
+      "label": "2   Navigation, playback and optional typing"
     },
     {
       "id": "gamepad-area-3",
@@ -62,7 +62,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Identify a binding\n\nRun `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X within ten seconds.\n\n**Response** The check reports the assignment without running it. X defaults to Toggle.\n\n[[gamepad#G03|G03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.canvas)"
+      "text": "### Identify a binding\n\nRun `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X (Square on DualShock 4) within ten seconds.\n\n**Response** The check reports the assignment without running it. X defaults to Toggle.\n\n[[gamepad#G03|G03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.canvas)"
     },
     {
       "id": "G04",
@@ -71,7 +71,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Change the library view\n\nHold Back and press the right bumper once. Release both controls.\n\n**Response** The player switches views using `g t`. A tap on Y moves focus instead.\n\n[[gamepad#G04|G04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Library](https://github.com/archhaze24/honeyamp/blob/main/journeys/library.canvas)"
+      "text": "### Change the library view\n\nPress the right bumper once. Hold the D-pad down in a long list, then release it.\n\n**Response** The next view opens. The selection moves faster until you release the D-pad.\n\n[[gamepad#G04|G04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Library](https://github.com/archhaze24/honeyamp/blob/main/journeys/library.canvas)"
     },
     {
       "id": "G05",
@@ -80,7 +80,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Control playback\n\nPress X and keep it down, then release it.\n\n**Response** Playback toggles once. Holding X does not repeat the command.\n\n[[gamepad#G05|G05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Control playback\n\nPress X (Square on DualShock 4) and keep it down, then release it.\n\n**Response** Playback toggles once. Holding X does not repeat the command.\n\n[[gamepad#G05|G05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "G06",
@@ -89,7 +89,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Type into search\n\nHold Y to open search. Release it and tap B three times within 750 ms.\n\n**Response** The letter cycles from p to q to r in the same position.\n\n[[gamepad#G06|G06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.canvas)"
+      "text": "### Type into search\n\nAssign Type to X (Square on DualShock 4) in Settings → Gamepad. Close Settings. Hold Back and click the left stick. Release both.\n\n**Response** Search opens. Press X to start typing. Tap B three times within 750 ms to enter r.\n\n[[gamepad#G06|G06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.canvas)"
     },
     {
       "id": "G07",
@@ -107,7 +107,7 @@
       "y": 1230,
       "width": 542,
       "height": 430,
-      "text": "### Reconnect while holding X\n\nDisconnect the controller. Reconnect it with X held down.\n\n**Response** The service waits for neutral input and ignores the held button.\n\n[[gamepad#G08|G08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Reconnect while holding X\n\nDisconnect the controller. Reconnect it with X (Square on DualShock 4) held down.\n\n**Response** The service waits for neutral input and ignores the held button.\n\n[[gamepad#G08|G08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "G09",
@@ -116,7 +116,7 @@
       "y": 1230,
       "width": 542,
       "height": 430,
-      "text": "### Stop and update\n\nStop it with `:toggle-gamepad`. Turn off Start Gamepad automatically in Settings and install the new package.\n\n**Response** Review any new permissions. Updates from 0.4.0 keep your startup choice. After upgrading from 0.3.1, turn automatic startup off again.\n\n[[gamepad#G09|G09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Stop and update\n\nUse a keyboard to run `:toggle-gamepad`. Turn off automatic startup in Settings → Gamepad, then install the update.\n\n**Response** Review any new permissions. Updates from 0.4.0 keep your startup choice. After upgrading from 0.3.1, turn automatic startup off again.\n\n[[gamepad#G09|G09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     }
   ],
   "edges": [

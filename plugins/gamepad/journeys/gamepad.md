@@ -40,7 +40,7 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Start** The controller is connected.
 
-**Event** Run `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X within ten seconds.
+**Event** Run `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X (Square on DualShock 4) within ten seconds.
 
 **Response** The check reports the assignment without running it. X defaults to Toggle.
 
@@ -54,11 +54,11 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Start** Albums has focus and Gamepad uses the default bindings.
 
-**Event** Hold Back and press the right bumper once. Release both controls.
+**Event** Press the right bumper once. Hold the D-pad down in a long list, then release it.
 
-**Response** The player switches views using `g t`. A tap on Y moves focus instead.
+**Response** The next view opens. The selection moves faster until you release the D-pad.
 
-**Check** The track stays the same. Hold Back and press the left bumper to return.
+**Check** The track stays the same. Press the left bumper to return. Tap Back to change focus.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Library](https://github.com/archhaze24/honeyamp/blob/main/journeys/library.md)
 
@@ -68,7 +68,7 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Start** The player has a track ready and no editor has focus.
 
-**Event** Press X and keep it down, then release it.
+**Event** Press X (Square on DualShock 4) and keep it down, then release it.
 
 **Response** Playback toggles once. Holding X does not repeat the command.
 
@@ -80,13 +80,13 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Type into search**
 
-**Start** The default Latin layout is active.
+**Start** The Latin layout is active. Typing is off by default.
 
-**Event** Hold Y to open search. Release it and tap B three times within 750 ms.
+**Event** Assign Type to X (Square on DualShock 4) in Settings → Gamepad. Close Settings. Hold Back and click the left stick. Release both.
 
-**Response** The letter cycles from p to q to r in the same position.
+**Response** Search opens. Press X to start typing. Tap B three times within 750 ms to enter r.
 
-**Check** After a keyboard edit, a rejected tap leaves your edit intact. Release and tap again for a new letter.
+**Check** Click either stick to stop typing. Close search and restore the previous binding for X.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.md)
 
@@ -94,13 +94,13 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Return to the player**
 
-**Start** You have left search and the controller can adjust volume.
+**Start** You have closed search and selected the first row in a long list.
 
 **Event** Switch away from honeyamp. Hold the right stick down and return to the player.
 
 **Response** The held gesture stays inactive until the stick returns to center.
 
-**Check** Volume stays unchanged until you center the stick and move it down again.
+**Check** The first row stays selected. Center the stick and move it down again to advance one page.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.md)
 
@@ -110,7 +110,7 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Start** Playback is active and Gamepad is running.
 
-**Event** Disconnect the controller. Reconnect it with X held down.
+**Event** Disconnect the controller. Reconnect it with X (Square on DualShock 4) held down.
 
 **Response** The service waits for neutral input and ignores the held button.
 
@@ -124,10 +124,10 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Start** The service is active and you want to start it manually after an update.
 
-**Event** Stop it with `:toggle-gamepad`. Turn off Start Gamepad automatically in Settings and install the new package.
+**Event** Use a keyboard to run `:toggle-gamepad`. Turn off automatic startup in Settings → Gamepad, then install the update.
 
 **Response** Review any new permissions. Updates from 0.4.0 keep your startup choice. After upgrading from 0.3.1, turn automatic startup off again.
 
-**Check** Restart honeyamp. The controller stays idle until you run `:toggle-gamepad`.
+**Check** Restart honeyamp. The controller stays idle until you type `:toggle-gamepad` on the keyboard.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)

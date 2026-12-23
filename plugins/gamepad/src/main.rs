@@ -21,10 +21,10 @@ struct Controls {
 }
 
 impl Controls {
-    fn focus(&mut self, context: &Value, settings: &Value) {
+    fn focus(&mut self, context: &Value) {
         let field = context["focus_id"].as_u64().filter(|id| *id != 0 && context["editing"] == true);
         if self.field != field {
-            *self = Self { field, keyboard: field.map(|_| Keyboard::new(settings)), ..Self::default() };
+            *self = Self { field, ..Self::default() };
         }
     }
 
@@ -35,6 +35,11 @@ impl Controls {
     fn sample(&mut self, s: &Value, now: u64, levels: &Levels, identify: bool) -> Option<Value> {
         // Check the device and the current field again between shortcut keys.
         if !self.keys.is_empty() {
+            // A quick tap can end on the same poll that sends the second key.
+            let threshold = s["threshold"].as_u64().unwrap_or(55);
+            if levels.values().all(|&level| u64::from(level) < threshold) {
+                self.gesture.sample(s, now, levels, false, false);
+            }
             return self.next_key();
         }
         let action = self.gesture.sample(s, now, levels, self.keyboard.is_some(), identify)?;
@@ -57,17 +62,27 @@ impl Controls {
             return Some(call("input.key", params, json!("key")));
         }
         if action == "Type" {
-            if self.field.is_some() {
-                self.keyboard = Some(Keyboard::new(s));
-                return None;
-            }
-            self.keys = actions::keys("Search", s);
+            self.field?;
+            self.keyboard = Some(Keyboard::new(s));
+            return None;
         } else if action == "End" {
             return Some(json!({"message":"Gamepad stopped."}));
         } else if let Some(command) = actions::transport(&action, s) {
             return Some(call("playback.command", json!({"command":command}), json!("transport")));
         } else {
-            self.keys = actions::keys(&action, s);
+            let keys = actions::keys(&action, s);
+            // Reject the whole sequence before a printable prefix can reach a field.
+            if self.field.is_some()
+                && keys.iter().any(|key| {
+                    key["control"] != true
+                        && key["platform"] != true
+                        && key["alt"] != true
+                        && key["key"].as_str().is_some_and(|k| k == "space" || k.chars().count() == 1)
+                })
+            {
+                return None;
+            }
+            self.keys = keys;
         }
         self.next_key()
     }
@@ -90,6 +105,7 @@ struct Service {
     controls: Controls,
     identify: bool,
     settings: Value,
+    hints: Value,
     start: Instant,
     refresh: u64,
     status: Option<(bool, bool)>,
@@ -111,6 +127,7 @@ impl Service {
             controls: Controls::default(),
             identify: p["action"] == "identify",
             settings: Value::Null,
+            hints: Value::Null,
             start: Instant::now(),
             refresh: 0,
             status: None,
@@ -124,7 +141,7 @@ impl Service {
         } else if !focused {
             100
         } else {
-            20
+            input::POLL_MS
         };
         let mut reply = json!({"next_ms":delay});
         let status = (connected, focused);
@@ -158,14 +175,22 @@ impl Service {
         if !focused {
             self.controls = Controls::default();
         } else if !self.identify {
-            self.controls.focus(context, &self.settings);
+            self.controls.focus(context);
         }
         if now >= self.refresh {
             self.refresh = now + 1000;
             return Ok(call("settings.get", json!({}), json!({"focused":focused})));
         }
         if let Some(levels) = self.device.read(&self.settings)? {
-            if focused && let Some(reply) = self.controls.sample(&self.settings, now, &levels, self.identify) {
+            if focused && let Some(mut reply) = self.controls.sample(&self.settings, now, &levels, self.identify) {
+                if context["controller_hints"] == true
+                    && matches!(reply["$call"]["method"].as_str(), Some("input.key" | "playback.command"))
+                {
+                    if self.hints["layout"] != self.device.layout {
+                        self.hints = actions::hints(&self.settings, self.device.layout);
+                    }
+                    reply["$call"]["params"]["controller"] = self.hints.clone();
+                }
                 return Ok(reply);
             }
         } else {
@@ -183,6 +208,7 @@ impl Service {
             if self.settings != p["result"] {
                 self.controls = Controls::default();
                 self.settings = p["result"].clone();
+                self.hints = Value::Null;
                 // Open the selected device, but never act on input using an old focus snapshot.
                 self.device.read(&self.settings)?;
             }

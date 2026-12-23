@@ -3,6 +3,11 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::time::Instant;
 
+pub const POLL_MS: u64 = 20;
+const SCROLL_DELAY: u64 = 210;
+const INITIAL_INTERVAL: u64 = 60;
+const FAST_INTERVAL: u64 = 25;
+
 const BUTTONS: &[(&str, Button)] = &[
     ("back", Button::Back),
     ("a", Button::A),
@@ -59,6 +64,7 @@ pub struct Device {
     events: sdl2::EventPump,
     slot: usize,
     opened: Instant,
+    pub layout: &'static str,
 }
 
 impl Device {
@@ -70,6 +76,7 @@ impl Device {
             events: sdl.event_pump()?,
             slot: 0,
             opened: Instant::now(),
+            layout: "xbox",
             #[cfg(feature = "virtual-controller")]
             fixture: fixture::Fixture::new(_context)?,
         })
@@ -92,6 +99,12 @@ impl Device {
                 .filter(|&i| self.controllers.is_game_controller(i))
                 .nth(slot - 1);
             if let Some(i) = index {
+                use sdl2::sys::SDL_GameControllerType::*;
+                // SAFETY: SDL is initialized and i is the selected joystick index.
+                self.layout = match unsafe { sdl2::sys::SDL_GameControllerTypeForIndex(i as i32) } {
+                    SDL_CONTROLLER_TYPE_PS3 | SDL_CONTROLLER_TYPE_PS4 | SDL_CONTROLLER_TYPE_PS5 => "ps",
+                    _ => "xbox",
+                };
                 self.pad = self.controllers.open(i).ok();
                 self.opened = Instant::now();
             }
@@ -117,6 +130,7 @@ pub struct Gesture {
     pending: Option<String>,
     action: String,
     next: u64,
+    repeat_start: u64,
 }
 
 pub fn controls() -> impl Iterator<Item = &'static str> {
@@ -124,6 +138,10 @@ pub fn controls() -> impl Iterator<Item = &'static str> {
 }
 
 impl Gesture {
+    fn scrolling(&self) -> bool {
+        matches!(self.action.as_str(), "Left" | "Right" | "Up" | "Down" | "Page up" | "Page down")
+    }
+
     // A held control owns the gesture until release. A diagonal must pass through neutral.
     pub fn sample(&mut self, s: &Value, now: u64, levels: &Levels, typing: bool, identify: bool) -> Option<String> {
         let threshold = s["threshold"].as_u64().unwrap_or(55);
@@ -178,28 +196,23 @@ impl Gesture {
                 self.next = u64::MAX;
                 return Some(hold);
             }
+            if self.scrolling() {
+                // Keep sub-frame timing across polls, but never replay a backlog after a stall.
+                let elapsed = now - self.repeat_start;
+                let interval = INITIAL_INTERVAL.saturating_sub(elapsed / 20).max(FAST_INTERVAL);
+                self.next = self.next.max(now.saturating_sub(POLL_MS - 1)) + interval;
+                return Some(self.action.clone());
+            }
             let skip = matches!(self.action.as_str(), "Next" | "Previous");
             if (skip && s["repeat"] == true)
-                || matches!(
-                    self.action.as_str(),
-                    "Left"
-                        | "Right"
-                        | "Up"
-                        | "Down"
-                        | "Volume up"
-                        | "Volume down"
-                        | "Seek forward"
-                        | "Seek back"
-                        | "Page up"
-                        | "Page down"
-                )
+                || matches!(self.action.as_str(), "Volume up" | "Volume down" | "Seek forward" | "Seek back")
             {
                 self.next = now + s["interval"].as_u64().unwrap_or(130).max(if skip { 350 } else { 70 });
                 return Some(self.action.clone());
             }
             return None;
         }
-        // A disabled combination still consumes Back, so it cannot open the palette.
+        // A disabled combination still consumes Back, so it cannot trigger its tap action.
         self.chord |= back && controls().any(|k| k != "back" && pressed(k));
         // Prefer buttons over a simultaneous stick deflection.
         let key = controls().filter(|k| pressed(k) && active(k)).min_by_key(|k| std::cmp::Reverse(value(k)))?;
@@ -212,6 +225,10 @@ impl Gesture {
         self.action = s[binding(key)].as_str().unwrap_or("Off").into();
         if !back {
             self.pending = s[format!("hold-{key}")].as_str().filter(|a| *a != "Off").map(str::to_owned);
+        }
+        if self.pending.is_none() && self.scrolling() {
+            self.repeat_start = now + SCROLL_DELAY;
+            self.next = self.repeat_start;
         }
         self.pending.is_none().then(|| self.action.clone())
     }

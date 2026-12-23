@@ -13,7 +13,7 @@ fn defaults() -> Value {
 }
 
 fn press(key: &str, level: u8) -> Levels {
-    Levels::from([(key.to_owned(), level)])
+    if key.is_empty() { Levels::new() } else { Levels::from([(key.to_owned(), level)]) }
 }
 
 #[test]
@@ -65,18 +65,9 @@ fn view_and_window_controls_are_distinct_from_focus_and_lyrics() {
     assert_eq!(
         sequence(
             &s,
-            &[
-                (0, ""),
-                (10, "back lb"),
-                (30, "back"),
-                (50, "back rb"),
-                (70, "back"),
-                (90, "back start"),
-                (700, "back start"),
-                (800, "")
-            ]
+            &[(0, ""), (10, "lb"), (30, ""), (50, "rb"), (70, ""), (90, "back start"), (700, "back start"), (800, "")]
         ),
-        ["Previous view", "Next view", "Full screen"]
+        ["Previous view", "Next view", "Settings"]
     );
     let keys = |action| actions::keys(action, &s).into_iter().collect::<Vec<_>>();
     assert_eq!(keys("Previous view"), [json!({"key":"g"}), json!({"key":"t","shift":true})]);
@@ -93,7 +84,10 @@ fn view_and_window_controls_are_distinct_from_focus_and_lyrics() {
 
 #[test]
 fn taps_holds_and_combinations_do_not_leak_into_each_other() {
-    let s = defaults();
+    let mut s = defaults();
+    s["hold-a"] = json!("Play selection");
+    s["with-a"] = json!("Mark");
+    s["with-x"] = json!("Queue");
     assert_eq!(
         sequence(&s, &[(0, ""), (10, "a"), (50, ""), (60, "a"), (540, "a"), (950, "a"), (999, "")]),
         ["Enter", "Play selection"]
@@ -113,12 +107,12 @@ fn taps_holds_and_combinations_do_not_leak_into_each_other() {
                 (270, "")
             ]
         ),
-        ["Mark", "Queue", "Palette"]
+        ["Mark", "Queue", "Tab"]
     );
     assert!(sequence(&s, &[(0, "x"), (500, "x"), (600, ""), (700, "a")]).is_empty());
     assert_eq!(
-        sequence(&s, &[(0, ""), (10, "r-down"), (25, "r-down back"), (40, "back"), (60, ""), (80, "x")]),
-        ["Volume down", "Toggle"]
+        sequence(&s, &[(0, ""), (10, "down"), (25, "down back"), (40, "back"), (60, ""), (80, "x")]),
+        ["Down", "Toggle"]
     );
     let mut disabled = s;
     disabled["with-x"] = json!("Off");
@@ -130,15 +124,16 @@ fn an_axis_in_the_release_band_cannot_arm_a_new_session() {
     let s = defaults();
     let mut g = Gesture::default();
     for (ms, level) in [(0, 50), (100, 60), (600, 100), (700, 42), (800, 55), (900, 41)] {
-        assert!(g.sample(&s, ms, &press("r-down", level), false, false).is_none());
+        assert!(g.sample(&s, ms, &press("l-down", level), false, false).is_none());
     }
-    assert_eq!(g.sample(&s, 950, &press("r-down", 55), false, false).as_deref(), Some("Volume down"));
+    assert_eq!(g.sample(&s, 950, &press("l-down", 55), false, false).as_deref(), Some("Down"));
 }
 
 #[test]
 fn hysteresis_requires_release_and_repeat_never_catches_up() {
     let mut g = Gesture::default();
-    let s = defaults();
+    let mut s = defaults();
+    s["r-right"] = json!("Seek forward");
     for (ms, level, fire) in [
         (0, 0, false),
         (10, 54, false),
@@ -159,7 +154,7 @@ fn hysteresis_requires_release_and_repeat_never_catches_up() {
 #[test]
 fn skips_are_opt_in_and_toggles_never_repeat() {
     let mut s = defaults();
-    let frames = [(0, ""), (1, "rb"), (481, "rb"), (680, "rb"), (831, "rb"), (940, ""), (990, "x"), (2000, "x")];
+    let frames = [(0, ""), (1, "rt"), (481, "rt"), (680, "rt"), (831, "rt"), (940, ""), (990, "x"), (2000, "x")];
     assert_eq!(sequence(&s, &frames), ["Next", "Toggle"]);
     s["repeat"] = json!(true);
     assert_eq!(sequence(&s, &frames), ["Next", "Next", "Next", "Toggle"]);
@@ -167,24 +162,29 @@ fn skips_are_opt_in_and_toggles_never_repeat() {
 
 #[test]
 fn text_cycles_only_until_timeout_and_rejection_drops_the_replacement() {
-    let s = defaults();
+    let mut s = defaults();
+    s["ls"] = json!("Type");
     let mut c = Controls::default();
     let field = json!({"editing":true,"focus_id":42});
-    c.focus(&field, &s);
+    c.focus(&field);
     c.sample(&s, 0, &Levels::new(), false);
+    c.sample(&s, 20, &press("ls", 100), false);
+    c.sample(&s, 40, &Levels::new(), false);
     let first = c.sample(&s, 100, &press("up", 100), false).unwrap();
     assert_eq!(first["$call"]["method"], "input.text");
     assert_eq!(first["$call"]["params"], json!({"focus_id":42,"text":"a"}));
     c.text_result(&json!({"accepted":true,"replace_id":31}));
-    c.focus(&field, &s);
+    c.focus(&field);
     c.sample(&s, 130, &Levels::new(), false);
     let next = c.sample(&s, 160, &press("up", 100), false).unwrap();
     assert_eq!(next["$call"]["params"], json!({"focus_id":42,"text":"b","replace_id":31}));
     c.text_result(&json!({"accepted":false}));
     assert!(c.keys.is_empty());
-    c.focus(&field, &s);
+    c.focus(&field);
     assert!(c.sample(&s, 200, &press("up", 100), false).is_none());
     c.sample(&s, 230, &Levels::new(), false);
+    c.sample(&s, 240, &press("ls", 100), false);
+    c.sample(&s, 250, &Levels::new(), false);
     let fresh = c.sample(&s, 260, &press("up", 100), false).unwrap();
     assert_eq!(fresh["$call"]["params"], first["$call"]["params"]);
     let mut k = actions::Keyboard::new(&s);
@@ -198,25 +198,80 @@ fn text_cycles_only_until_timeout_and_rejection_drops_the_replacement() {
 }
 
 #[test]
-fn field_changes_reset_held_controls_and_navigation_override() {
-    let s = defaults();
+fn typing_requires_explicit_activation_for_each_field() {
+    let mut s = defaults();
+    s["ls"] = json!("Type");
     let mut c = Controls::default();
     let mut sample = |id, key| {
-        c.focus(&json!({"editing":id != 0,"focus_id":id}), &s);
+        c.focus(&json!({"editing":id != 0,"focus_id":id}));
         c.sample(&s, 100, &press(key, 100), false).map(|v| v["$call"]["params"].clone())
     };
+    sample(0, "");
+    assert!(sample(0, "ls").is_none());
+    for key in ["rb", "lb", "start", "y"] {
+        sample(1, "");
+        assert!(sample(1, key).is_none());
+    }
     sample(1, "");
-    assert_eq!(sample(1, "rb").unwrap(), json!({"focus_id":1,"text":" "}));
-    assert!(sample(2, "rb").is_none());
-    sample(2, "");
-    sample(2, "ls");
+    assert_eq!(sample(1, "up").unwrap(), json!({"key":"up"}));
+    sample(1, "");
+    sample(1, "ls");
+    sample(1, "");
+    assert_eq!(sample(1, "up").unwrap(), json!({"focus_id":1,"text":"a"}));
+    assert!(sample(2, "up").is_none());
     sample(2, "");
     assert_eq!(sample(2, "up").unwrap(), json!({"key":"up"}));
-    sample(3, "");
-    assert_eq!(sample(3, "up").unwrap(), json!({"focus_id":3,"text":"a"}));
-    assert!(sample(0, "up").is_none());
-    sample(0, "");
-    assert_eq!(sample(0, "up").unwrap(), json!({"key":"up"}));
+}
+
+#[test]
+fn scrolling_accelerates_at_the_service_poll_rate_and_stops_on_release() {
+    let s = defaults();
+    for key in ["up", "l-up", "r-up"] {
+        let mut g = Gesture::default();
+        g.sample(&s, 0, &Levels::new(), false, false);
+        let fired: Vec<_> =
+            (0..=2000).step_by(20).filter(|&ms| g.sample(&s, ms, &press(key, 100), false, false).is_some()).collect();
+        assert_eq!(&fired[..3], &[0, 220, 280]);
+        assert_eq!(fired.iter().filter(|&&ms| ms > 1000).count(), 40);
+        assert!(g.sample(&s, 4000, &press(key, 100), false, false).is_some());
+        assert!(g.sample(&s, 4001, &press(key, 100), false, false).is_none());
+        assert!(g.sample(&s, 4020, &Levels::new(), false, false).is_none());
+        assert!(g.sample(&s, 4040, &press(key, 100), false, false).is_some());
+        assert!(g.sample(&s, 4249, &press(key, 100), false, false).is_none());
+    }
+}
+
+#[test]
+fn rapid_bumper_taps_switch_views_without_waiting_for_an_extra_poll() {
+    let s = defaults();
+    let mut c = Controls::default();
+    let keys: Vec<_> = ["", "rb", "", "lb", ""]
+        .iter()
+        .enumerate()
+        .filter_map(|(i, key)| c.sample(&s, i as u64 * POLL_MS, &press(key, 100), false))
+        .map(|v| v["$call"]["params"].clone())
+        .collect();
+    assert_eq!(keys, [json!({"key":"g"}), json!({"key":"t"}), json!({"key":"g"}), json!({"key":"t","shift":true})]);
+}
+
+#[test]
+fn hints_follow_remaps_and_prefer_direct_buttons() {
+    let mut s = defaults();
+    let hints = actions::hints(&s, "ps");
+    assert_eq!(hints["layout"], "ps");
+    assert_eq!(hints["g shift+t"], "lb");
+    assert_eq!(hints["up"], "up");
+    assert_eq!(hints["f"], "y");
+    assert_eq!(hints["home"], "r-left");
+    assert_eq!(hints["volume +5"], "with-r-up");
+    s["r-left"] = json!("Off");
+    s["hold-a"] = json!("Full-screen lyrics");
+    s["y"] = json!("Shortcut 1");
+    s["shortcut-1"] = json!("shift+ctrl+y");
+    let remapped = actions::hints(&s, "xbox");
+    assert_eq!(remapped["home"], "with-left");
+    assert_eq!(remapped["f"], "hold-a");
+    assert_eq!(remapped["ctrl+shift+y"], "y");
 }
 
 #[test]
@@ -229,7 +284,7 @@ fn shortcut_boundaries_and_acceptance() {
     let params = c.sample(&s, 25, &Levels::from([("back".into(), 100), ("a".into(), 100)]), false).unwrap();
     assert_eq!(params["$call"]["params"], json!({"key":"enter","control":true,"shift":true}));
     assert_eq!(c.sample(&s, 50, &Levels::new(), false).unwrap()["$call"]["params"], json!({"key":"g"}));
-    c.focus(&json!({"editing":true,"focus_id":5}), &s);
+    c.focus(&json!({"editing":true,"focus_id":5}));
     assert!(c.sample(&s, 75, &Levels::new(), false).is_none());
     assert!(c.keys.is_empty());
     for bad in ["g bogus+q", "a b c d e", "shift+"] {

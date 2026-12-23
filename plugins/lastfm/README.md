@@ -6,7 +6,7 @@ Live sharing is experimental. You can [try the offline test](journeys/lastfm.md#
 
 ## Install from the catalog
 
-Version 0.1.3 uses a new plugin ID. If you used an earlier version, check `:plugin archhaze.lastfm status`. Let the old plugin send pending plays until the queue is empty. If sharing is running, stop it with `:plugin archhaze.lastfm share`. If you signed in, run `honeyamp-lastfm logout` with the old utility before uninstalling the old plugin. The new plugin has a separate queue and settings. Sign in again with the new utility.
+Version 0.1.3 uses a new plugin ID. If you used an earlier version, check `:plugin archhaze.lastfm status`. Let the old plugin send pending plays until the queue is empty. If sharing is running, stop it with `:plugin archhaze.lastfm share`. If you signed in, run `honeyamp-lastfm logout` with the old utility before uninstalling the old plugin. If needed, rebuild the utility from the [0.1.2 source](https://github.com/archhaze24/honeyamp-plugins/archive/780a2e026705249afa69e7701f248a5425052ca9.zip) using the build command below. The new plugin has a separate queue and settings. Sign in again with the new utility.
 
 In Settings → Network, allow network access. In Settings → Plugins → Catalog, connect the official catalog or refresh it under Sources. Select Last.fm (experimental), review the permissions, then choose **Allow and enable** and **Install**. The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
 

@@ -20,7 +20,7 @@
         1986,
         506
       ],
-      "group": "2   Navigation and text entry"
+      "group": "2   Navigation, playback and optional typing"
     },
     {
       "id": "gamepad-area-3",
@@ -90,7 +90,7 @@
         430
       ],
       "title": "Identify a binding",
-      "trigger": "Run `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X within ten seconds.",
+      "trigger": "Run `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X (Square on DualShock 4) within ten seconds.",
       "state": "The controller is connected.",
       "response": "The check reports the assignment without running it. X defaults to Toggle.",
       "check": "If the check times out, retry it. Run `:toggle-gamepad` to resume.",
@@ -109,10 +109,10 @@
         430
       ],
       "title": "Change the library view",
-      "trigger": "Hold Back and press the right bumper once. Release both controls.",
+      "trigger": "Press the right bumper once. Hold the D-pad down in a long list, then release it.",
       "state": "Albums has focus and Gamepad uses the default bindings.",
-      "response": "The player switches views using `g t`. A tap on Y moves focus instead.",
-      "check": "The track stays the same. Hold Back and press the left bumper to return.",
+      "response": "The next view opens. The selection moves faster until you release the D-pad.",
+      "check": "The track stays the same. Press the left bumper to return. Tap Back to change focus.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs",
       "see": [
@@ -128,7 +128,7 @@
         430
       ],
       "title": "Control playback",
-      "trigger": "Press X and keep it down, then release it.",
+      "trigger": "Press X (Square on DualShock 4) and keep it down, then release it.",
       "state": "The player has a track ready and no editor has focus.",
       "response": "Playback toggles once. Holding X does not repeat the command.",
       "check": "Press X again to return to the previous playback state.",
@@ -147,10 +147,10 @@
         430
       ],
       "title": "Type into search",
-      "trigger": "Hold Y to open search. Release it and tap B three times within 750 ms.",
-      "state": "The default Latin layout is active.",
-      "response": "The letter cycles from p to q to r in the same position.",
-      "check": "After a keyboard edit, a rejected tap leaves your edit intact. Release and tap again for a new letter.",
+      "trigger": "Assign Type to X (Square on DualShock 4) in Settings → Gamepad. Close Settings. Hold Back and click the left stick. Release both.",
+      "state": "The Latin layout is active. Typing is off by default.",
+      "response": "Search opens. Press X to start typing. Tap B three times within 750 ms to enter r.",
+      "check": "Click either stick to stop typing. Close search and restore the previous binding for X.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs",
       "see": [
@@ -167,9 +167,9 @@
       ],
       "title": "Return to the player",
       "trigger": "Switch away from honeyamp. Hold the right stick down and return to the player.",
-      "state": "You have left search and the controller can adjust volume.",
+      "state": "You have closed search and selected the first row in a long list.",
       "response": "The held gesture stays inactive until the stick returns to center.",
-      "check": "Volume stays unchanged until you center the stick and move it down again.",
+      "check": "The first row stays selected. Center the stick and move it down again to advance one page.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs",
       "see": [
@@ -185,7 +185,7 @@
         430
       ],
       "title": "Reconnect while holding X",
-      "trigger": "Disconnect the controller. Reconnect it with X held down.",
+      "trigger": "Disconnect the controller. Reconnect it with X (Square on DualShock 4) held down.",
       "state": "Playback is active and Gamepad is running.",
       "response": "The service waits for neutral input and ignores the held button.",
       "check": "Playback continues. Release all controls and tap X once to pause.",
@@ -204,10 +204,10 @@
         430
       ],
       "title": "Stop and update",
-      "trigger": "Stop it with `:toggle-gamepad`. Turn off Start Gamepad automatically in Settings and install the new package.",
+      "trigger": "Use a keyboard to run `:toggle-gamepad`. Turn off automatic startup in Settings → Gamepad, then install the update.",
       "state": "The service is active and you want to start it manually after an update.",
       "response": "Review any new permissions. Updates from 0.4.0 keep your startup choice. After upgrading from 0.3.1, turn automatic startup off again.",
-      "check": "Restart honeyamp. The controller stays idle until you run `:toggle-gamepad`.",
+      "check": "Restart honeyamp. The controller stays idle until you type `:toggle-gamepad` on the keyboard.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json",
       "see": [

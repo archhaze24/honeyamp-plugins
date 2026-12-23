@@ -20,8 +20,6 @@ jobs:
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
           - os: macos-15-intel
-            target: aarch64-apple-darwin
-          - os: macos-15-intel
             target: x86_64-apple-darwin
           - os: windows-latest
             target: x86_64-pc-windows-msvc
@@ -42,5 +40,16 @@ jobs:
         with:
           name: spotify-${{ matrix.target }}
           path: target/${{ matrix.target }}/release/honeyamp-spotify${{ matrix.suffix }}
+          if-no-files-found: error
+          retention-days: 7
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin
+      - if: runner.os == 'macOS'
+        run: cargo build --locked --release --target aarch64-apple-darwin -p honeyamp-spotify --bin honeyamp-spotify
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v7
+        with:
+          name: spotify-aarch64-apple-darwin
+          path: target/aarch64-apple-darwin/release/honeyamp-spotify
           if-no-files-found: error
           retention-days: 7

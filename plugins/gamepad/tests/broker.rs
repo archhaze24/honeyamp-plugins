@@ -43,7 +43,8 @@ fn local_update_keeps_manual_start_and_bindings_but_requires_fresh_approval() {
     let mut manifest = Manifest::parse(include_bytes!("../plugin.json")).unwrap();
     let payload = std::fs::read(env!("CARGO_BIN_EXE_honeyamp-gamepad")).unwrap();
     let current = Package::build(&manifest, &payload).unwrap();
-    manifest.version = "0.4.0".parse().unwrap();
+    manifest.version = "0.4.1".parse().unwrap();
+    manifest.settings.get_mut("rb").unwrap().default = json!("Next");
     let old = Package::build(&manifest, &payload).unwrap();
     let id = &manifest.id;
     let mut registry = Registry::open(":memory:".as_ref()).unwrap();
@@ -58,6 +59,7 @@ fn local_update_keeps_manual_start_and_bindings_but_requires_fresh_approval() {
     let updated = registry.get(id).unwrap();
     assert!(updated.enabled);
     assert_eq!(updated.settings["startup"], false);
+    assert_eq!(updated.settings["rb"], "Next view");
     assert_eq!(updated.settings["with-lb"], "Artists");
 }
 
@@ -67,11 +69,11 @@ fn installed_gamepad_requires_approval_and_respects_remapping() {
     let (mut registry, package) = install();
     let id = &package.manifest().id;
     let mut player = Player::default();
-    let frames = json!({"frames":[{"ms":0,"levels":{}},{"ms":40,"levels":{"rb":100}}]});
+    let frames = json!({"frames":[{"ms":0,"levels":{}},{"ms":40,"levels":{"rt":100}}]});
     assert!(registry.invoke(id, "simulate", frames.clone(), &mut player).is_err());
     registry.approve(id, package.digest()).unwrap();
     assert_eq!(registry.invoke(id, "simulate", frames.clone(), &mut player).unwrap()["sent"], "Next");
-    registry.set_setting(id, "rb", Some(json!("Pause"))).unwrap();
+    registry.set_setting(id, "rt", Some(json!("Pause"))).unwrap();
     assert_eq!(registry.invoke(id, "simulate", frames.clone(), &mut player).unwrap()["sent"], "Pause");
     registry.revoke(id).unwrap();
     assert!(registry.invoke(id, "simulate", frames, &mut player).is_err());
@@ -107,6 +109,45 @@ fn resident_is_exclusive_and_releases_the_profile() {
 #[cfg(feature = "virtual-controller")]
 #[test]
 #[ignore = "run with --release --features virtual-controller"]
+fn installed_service_sends_hints_only_when_the_host_supports_them() {
+    #[derive(Default)]
+    struct Hints(Vec<Value>);
+    impl Host for Hints {
+        fn call(&mut self, method: &str, params: Value) -> Result<Value, String> {
+            assert!(matches!(method, "input.key" | "playback.command"));
+            self.0.push(params["controller"].clone());
+            Ok(json!({"accepted":true}))
+        }
+    }
+
+    let (mut registry, package) = install();
+    let id = &package.manifest().id;
+    let profile = tempfile::tempdir().unwrap();
+    let mut hints = Hints::default();
+    registry.approve(id, package.digest()).unwrap();
+    let mut service = registry.resident(id, package.digest(), "listen").unwrap();
+    let mut context = json!({"focused":true,"data_dir":profile.path()});
+    for (index, key) in ["", "", "a", "", "x", "", "a"].iter().enumerate() {
+        if index == 4 {
+            context["controller_hints"] = json!(true);
+        }
+        let frame = if key.is_empty() { json!({}) } else { json!({(*key):100}) };
+        std::fs::write(profile.path().join("virtual.json"), frame.to_string()).unwrap();
+        service.step(context.clone(), &mut hints).unwrap();
+        if index == 0 {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+    assert_eq!(hints.0.len(), 3);
+    assert!(hints.0[0].is_null());
+    assert_eq!(hints.0[1]["play-pause"], "x");
+    assert_eq!(hints.0[1]["enter"], "a");
+    assert_eq!(hints.0[1], hints.0[2]);
+}
+
+#[cfg(feature = "virtual-controller")]
+#[test]
+#[ignore = "run with --release --features virtual-controller"]
 fn virtual_hotplug_and_focus_use_the_installed_service() {
     let (mut registry, package) = install();
     let id = &package.manifest().id;
@@ -135,7 +176,7 @@ fn virtual_hotplug_and_focus_use_the_installed_service() {
     turn(true, json!({"x":100}));
     turn(true, json!({}));
     turn(true, json!({"r-down":100}));
-    assert_eq!(player.0, ["play-pause", "right", "volume -5"]);
+    assert_eq!(player.0, ["play-pause", "right", "pagedown"]);
 }
 
 #[cfg(feature = "virtual-controller")]
@@ -196,7 +237,7 @@ fn settings_refresh_waits_for_a_fresh_input_context() {
     turn(true, json!({"x":100}));
     turn(false, json!({"x":100}));
     turn(false, json!({}));
-    turn(false, json!({"rb":100}));
+    turn(false, json!({"rt":100}));
     assert_eq!(player.0, ["next"]);
 }
 
@@ -207,6 +248,7 @@ fn blocked_input_cancels_pending_taps_shortcuts_and_repeats() {
     let (mut registry, package) = install();
     let id = &package.manifest().id;
     registry.approve(id, package.digest()).unwrap();
+    registry.set_setting(id, "hold-a", Some(json!("Play selection"))).unwrap();
     let profile = tempfile::tempdir().unwrap();
     let mut service = registry.resident(id, package.digest(), "listen").unwrap();
     let mut player = Player::default();
@@ -226,7 +268,7 @@ fn blocked_input_cancels_pending_taps_shortcuts_and_repeats() {
     turn(true, 0, json!({"x":100}));
     turn(false, 0, json!({"x":100}));
     turn(false, 0, json!({}));
-    turn(false, 0, json!({"back":100,"rt":100}));
+    turn(false, 0, json!({"rb":100}));
     turn(true, 0, json!({}));
     turn(false, 0, json!({}));
     turn(false, 0, json!({"r-down":100}));
@@ -238,7 +280,7 @@ fn blocked_input_cancels_pending_taps_shortcuts_and_repeats() {
     turn(false, 9, json!({"up":100}));
     turn(false, 0, json!({}));
     turn(false, 0, json!({"x":100}));
-    assert_eq!(player.0, [",", "volume -5", "play-pause"]);
+    assert_eq!(player.0, ["g", "pagedown", "play-pause"]);
 }
 
 #[cfg(feature = "virtual-controller")]
@@ -266,7 +308,7 @@ fn shortcut_stops_on_rejection_focus_change_or_unplug() {
         let context = json!({"focused":true,"editing":editing,"focus_id":field,"data_dir":profile.path()});
         service.step(context, &mut window).unwrap();
     };
-    let chord = json!({"back":100,"rt":100});
+    let chord = json!({"rb":100});
     turn(false, 0, json!({}));
     std::thread::sleep(Duration::from_millis(50));
     turn(false, 0, json!({}));
@@ -285,7 +327,7 @@ fn shortcut_stops_on_rejection_focus_change_or_unplug() {
     turn(false, 0, json!({}));
     turn(false, 0, chord);
     turn(false, 0, json!({}));
-    assert_eq!(window.0, [",", ",", ",", ",", "n"]);
+    assert_eq!(window.0, ["g", "g", "g", "g", "t"]);
 }
 
 #[cfg(feature = "virtual-controller")]
@@ -310,20 +352,27 @@ fn installed_service_scopes_replacements_to_the_active_field() {
     let profile = tempfile::tempdir().unwrap();
     let mut editor = Editor::default();
     registry.approve(id, package.digest()).unwrap();
+    registry.set_setting(id, "ls", Some(json!("Type"))).unwrap();
     let mut service = registry.resident(id, package.digest(), "listen").unwrap();
-    for (field, pressed) in [
-        (1, false),
-        (1, false),
-        (1, true),
-        (1, false),
-        (1, true), // Rejected replacement. Ignore the held control.
-        (1, true),
-        (1, false),
-        (1, true),
-        (2, false),
-        (2, true),
+    for (field, key) in [
+        (1, ""),
+        (1, ""),
+        (1, "ls"),
+        (1, ""),
+        (1, "up"),
+        (1, ""),
+        (1, "up"), // Rejected replacement. Ignore the held control.
+        (1, "up"),
+        (1, ""),
+        (1, "ls"),
+        (1, ""),
+        (1, "up"),
+        (2, ""),
+        (2, "ls"),
+        (2, ""),
+        (2, "up"),
     ] {
-        let frame = if pressed { r#"{"up":100}"# } else { "{}" };
+        let frame = if key.is_empty() { json!({}) } else { json!({key:100}) }.to_string();
         std::fs::write(profile.path().join("virtual.json"), frame).unwrap();
         let context = json!({"focused":true,"editing":true,"focus_id":field,"data_dir":profile.path()});
         let reply = service.step(context, &mut editor).unwrap();

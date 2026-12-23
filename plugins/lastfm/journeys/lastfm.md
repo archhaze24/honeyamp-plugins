@@ -106,7 +106,7 @@
 
 **Event** For versions before 0.1.3, follow the migration steps in the README. Otherwise stop sharing and open the update.
 
-**Response** Review the update and enable the new version.
+**Response** Choose Update. If the plugin is disabled, open it under Installed and choose Allow and enable.
 
 **Check** Check the startup setting. To remove the account, run logout before uninstalling.
 
