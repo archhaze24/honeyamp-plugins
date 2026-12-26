@@ -1,13 +1,11 @@
 # Gamepad
 
 Browse your library and control playback in honeyamp.
-Gamepad uses SDL2's built-in list of supported controllers.
-Use the control check below to test your model.
-
-Gamepad requires honeyamp with plugin commands and automatic startup after approval.
-If the player rejects this package, build honeyamp from `main` using the
-[macOS instructions](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#building-on-macos) or
-[Linux instructions](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#building-on-linux).
+After installing Gamepad, [check a gamepad control](#start-and-stop) to test your model.
+honeyamp 0.4.0 and earlier have no plugin support. For a compatible player, build the latest `main` for
+[Windows](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#building-on-windows),
+[macOS](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#building-on-macos) or
+[Linux](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#building-on-linux).
 The [Gamepad map](journeys/gamepad.md) covers setup, controls and recovery.
 
 Gamepad pauses input when honeyamp loses focus or asks for plugin permissions.
@@ -34,12 +32,18 @@ and start with the `cargo build` line.
 git clone https://github.com/archhaze24/honeyamp-plugins.git
 cd honeyamp-plugins
 cargo build --locked --release -p honeyamp-gamepad --bin honeyamp-gamepad --example pack-gamepad
-target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad-0.5.0.hamp
+target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad-0.5.1.hamp
+```
+
+On Windows, use this last command instead.
+
+```powershell
+.\target\release\examples\pack-gamepad.exe .\target\release\honeyamp-gamepad.exe target\gamepad-0.5.1.hamp
 ```
 
 If the output file already exists, change the last argument to a new `.hamp` filename.
 In **Settings → Plugins → Installed**, choose **Install from file…** and open the
-file you just built, normally `target/gamepad-0.5.0.hamp`. Review the permissions,
+file you just built, normally `target/gamepad-0.5.1.hamp`. Review the permissions,
 leave **Allow and enable** checked and click **Install**. Only enable builds you
 trust. Native code runs with your account's access.
 
@@ -54,10 +58,18 @@ To start or stop it for this session, type `:toggle-gamepad` in the player and p
 If the suggestion says **Stop Gamepad**, it is already running.
 For manual startup, turn off **Settings → Gamepad → Start Gamepad automatically**.
 
-To check a binding, stop Gamepad, type `:identify-gamepad` and press Enter.
-Release all controls, then press one within ten seconds. The player shows its name and action.
-Run `:toggle-gamepad` to resume. If detection fails, leave one controller connected and set
-**Settings → Gamepad → Controller number** to 1. Device order can change on reconnect.
+To check a binding, stop Gamepad if it is running. Type `:identify-gamepad` and press Enter.
+Keep honeyamp in focus. Release the buttons and triggers and center both sticks.
+When you see **Press a control**, tap a button. The check lasts ten seconds in total.
+The player reports the button and its assignment without running the action.
+For example, **X → Toggle** means X plays or pauses the music.
+Run `:toggle-gamepad` to restore controller input.
+
+If the check times out, follow the message and try again. With a single controller
+connected, set **Settings → Gamepad → Controller number** to 1. Device order can change on reconnect.
+If the player still finds no controller, check whether your operating system detects it.
+Gamepad uses SDL2's [controller mappings](https://github.com/libsdl-org/SDL/blob/release-2.32.10/src/joystick/SDL_gamecontrollerdb.h).
+
 After reconnecting, returning to honeyamp or switching text fields, release all buttons
 and triggers and center both sticks before pressing again.
 
@@ -105,7 +117,7 @@ shows or hides the queue. **Full-screen lyrics** expands the lyrics inside the p
 Navigation uses the player's default shortcuts. For a custom keymap, assign
 **Shortcut 1** or **Shortcut 2** to a control. Enter up to
 four space-separated keys, for example `g q` or `shift+enter`. Modifiers are
-`shift`, `ctrl`, `alt`, `cmd` and `app`. The last means Command on macOS and Alt on Linux.
+`shift`, `ctrl`, `alt`, `cmd` and `app`. Use `app` for Command on macOS or Alt on Windows and Linux.
 
 ## Type with the controller
 

@@ -12,7 +12,7 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Start** You trust the native package and have a keyboard or mouse available.
 
-**Event** Select Gamepad in Settings → Plugins → Catalog. Choose Allow and enable.
+**Event** Select Gamepad in Settings → Plugins → Catalog. Choose Allow and enable, then Install.
 
 **Response** Gamepad starts by default and waits quietly for a controller.
 
@@ -40,11 +40,11 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Start** The controller is connected.
 
-**Event** Run `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X (Square on DualShock 4) within ten seconds.
+**Event** Type `:toggle-gamepad`. Press Enter for Stop Gamepad or Esc if already stopped. Run `:identify-gamepad`, release all controls and center both sticks. Tap X at "Press a control". The check lasts ten seconds.
 
-**Response** The check reports the assignment without running it. X defaults to Toggle.
+**Response** The player shows the button and its assignment without running it. The default is X → Toggle.
 
-**Check** If the check times out, retry it. Run `:toggle-gamepad` to resume.
+**Check** If time runs out, follow the message and retry. Run `:toggle-gamepad` to restore controller input.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.md)
 
@@ -70,9 +70,9 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Event** Press X (Square on DualShock 4) and keep it down, then release it.
 
-**Response** Playback toggles once. Holding X does not repeat the command.
+**Response** A tap toggles playback once. Holding X does not repeat the command.
 
-**Check** Press X again to return to the previous playback state.
+**Check** Tap X briefly. Playback should return to its previous state.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
 
@@ -126,7 +126,7 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Event** Use a keyboard to run `:toggle-gamepad`. Turn off automatic startup in Settings → Gamepad, then install the update.
 
-**Response** Review any new permissions. Updates from 0.4.0 keep your startup choice. After upgrading from 0.3.1, turn automatic startup off again.
+**Response** Review any new permissions. Updates from Gamepad 0.4.0 keep your startup choice. After upgrading from Gamepad 0.3.1, turn automatic startup off again.
 
 **Check** Restart honeyamp. The controller stays idle until you type `:toggle-gamepad` on the keyboard.
 

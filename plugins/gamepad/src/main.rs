@@ -108,7 +108,7 @@ struct Service {
     hints: Value,
     start: Instant,
     refresh: u64,
-    status: Option<(bool, bool)>,
+    status: Option<&'static str>,
 }
 
 impl Service {
@@ -134,6 +134,18 @@ impl Service {
         })
     }
 
+    fn identify_messages(&self, focused: bool) -> (&'static str, &'static str) {
+        if !self.device.connected() {
+            ("Waiting for a controller", "No controller found. Check the connection and controller number.")
+        } else if !focused {
+            ("Waiting for focus", "Return to honeyamp and try again.")
+        } else if !self.controls.gesture.ready {
+            ("Release all controls and center both sticks", "Release all controls, center both sticks and try again.")
+        } else {
+            ("Press a control", "No input. Check Controller number and try again.")
+        }
+    }
+
     fn idle(&mut self, focused: bool) -> Value {
         let connected = self.device.connected();
         let delay = if !connected {
@@ -144,16 +156,12 @@ impl Service {
             input::POLL_MS
         };
         let mut reply = json!({"next_ms":delay});
-        let status = (connected, focused);
-        if self.identify && self.status != Some(status) {
-            self.status = Some(status);
-            let message = if !connected {
-                "Waiting for a controller"
-            } else if !focused {
-                "Waiting for focus"
-            } else {
-                "Press a control"
-            };
+        if self.identify {
+            let (message, _) = self.identify_messages(focused);
+            if self.status == Some(message) {
+                return reply;
+            }
+            self.status = Some(message);
             reply["progress"] = json!({"done":u8::from(connected),"message":message});
         }
         reply
@@ -161,17 +169,13 @@ impl Service {
 
     fn tick(&mut self, context: &Value) -> Result<Value, String> {
         let now = self.start.elapsed().as_millis() as u64;
-        if self.identify && now >= 10000 {
-            let message = if self.device.connected() {
-                "No input. Release controls and try again."
-            } else {
-                "No controller found. Check the connection and controller number."
-            };
-            return Ok(json!({"message":message}));
-        }
         let editing = context["editing"] == true;
         let has_field = context["focus_id"].as_u64().is_some_and(|id| id != 0);
         let focused = context["focused"] == true && context["input_blocked"] != true && editing == has_field;
+        if self.identify && now >= 10_000 {
+            let (_, message) = self.identify_messages(focused);
+            return Ok(json!({"message":message}));
+        }
         if !focused {
             self.controls = Controls::default();
         } else if !self.identify {

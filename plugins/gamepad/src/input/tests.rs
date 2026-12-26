@@ -309,6 +309,9 @@ fn simulation_cannot_send_keys_or_repeat_a_held_control_after_reconnect() {
 #[test]
 fn sdl_virtual_controller_maps_buttons_axes_and_detach() {
     use sdl2::sys;
+    // Let Device initialize SDL first so the Windows test exercises its startup settings.
+    #[cfg(not(feature = "virtual-controller"))]
+    check_controller_selection();
     let sdl = sdl2::init().unwrap();
     let controllers = sdl.game_controller().unwrap();
     // SDL owns this process-local device. Keep the controller alive while borrowing its joystick.
@@ -328,15 +331,14 @@ fn sdl_virtual_controller_maps_buttons_axes_and_detach() {
         assert_eq!(sys::SDL_JoystickDetachVirtual(index), 0);
         assert!(!pad.attached());
     }
-    // Keep SDL initialization on a single test thread.
-    #[cfg(not(feature = "virtual-controller"))]
-    check_controller_selection();
 }
 
 #[cfg(not(feature = "virtual-controller"))]
 fn check_controller_selection() {
     use sdl2::sys;
     let mut device = Device::new(&Value::Null).unwrap();
+    #[cfg(windows)]
+    assert_eq!(sdl2::hint::get("SDL_JOYSTICK_THREAD").as_deref(), Some("1"));
     let existing =
         (0..device.controllers.num_joysticks().unwrap()).filter(|&i| device.controllers.is_game_controller(i)).count();
     if existing > 6 {
@@ -368,6 +370,28 @@ fn check_controller_selection() {
         assert_ne!(new_id, first_id);
         assert!(device.read(&first).unwrap().is_none());
         assert_eq!(device.pad.as_ref().unwrap().instance_id(), first_id);
+        device.opened -= std::time::Duration::from_millis(50);
+        let controllers = device.controllers.clone();
+        let other = controllers.open(replacement as u32).unwrap();
+        let tap = |id, button: Button| {
+            let joy = sys::SDL_JoystickFromInstanceID(id as i32);
+            assert!(!joy.is_null());
+            for state in [1, 0] {
+                assert_eq!(sys::SDL_JoystickSetVirtualButton(joy, button as i32, state), 0);
+                controllers.update();
+            }
+        };
+        // A busy second device must not defer a tap into a later poll with a different focus.
+        for _ in 0..130 {
+            tap(other.instance_id(), Button::A);
+        }
+        tap(first_id, Button::X);
+        assert_eq!(device.read(&first).unwrap().unwrap(), press("x", 100));
+        assert!(device.read(&first).unwrap().unwrap().is_empty());
+        // Two separate taps must not become a Back combination.
+        tap(first_id, Button::Back);
+        tap(first_id, Button::X);
+        assert!(device.read(&first).unwrap().unwrap().is_empty());
         assert_eq!(sys::SDL_JoystickDetachVirtual(replacement), 0);
         assert_eq!(sys::SDL_JoystickDetachVirtual(a), 0);
     }

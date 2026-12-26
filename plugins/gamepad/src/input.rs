@@ -1,4 +1,5 @@
 use sdl2::controller::{Axis, Button, GameController};
+use sdl2::event::Event;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::time::Instant;
@@ -70,6 +71,9 @@ pub struct Device {
 impl Device {
     pub fn new(_context: &Value) -> Result<Self, String> {
         let sdl = sdl2::init()?;
+        // The plugin has no SDL video loop to dispatch Windows Raw Input and hotplug messages.
+        #[cfg(windows)]
+        sdl2::hint::set("SDL_JOYSTICK_THREAD", "1");
         Ok(Self {
             pad: None,
             controllers: sdl.game_controller()?,
@@ -82,16 +86,33 @@ impl Device {
         })
     }
 
+    fn poll_tap(&mut self) -> Option<&'static str> {
+        let selected = self.pad.as_ref().map(GameController::instance_id);
+        let mut buttons = self.events.poll_iter().filter_map(|event| match event {
+            Event::ControllerButtonDown { which, button, .. } if Some(which) == selected => Some((button, true)),
+            Event::ControllerButtonUp { which, button, .. } if Some(which) == selected => Some((button, false)),
+            _ => None,
+        });
+        // Drain this SDL poll cycle even if focus is blocked. Only an isolated
+        // press and release can be recovered without guessing a chord.
+        match (buttons.next()?, buttons.next()?, buttons.count()) {
+            ((down, true), (up, false), 0) if down == up => {
+                BUTTONS.iter().find(|(_, button)| *button == down).map(|&(key, _)| key)
+            }
+            _ => None,
+        }
+    }
+
     pub fn read(&mut self, settings: &Value) -> Result<Option<Levels>, String> {
         #[cfg(feature = "virtual-controller")]
         self.fixture.update()?;
-        self.events.poll_iter().take(256).for_each(drop);
+        let tap = self.poll_tap();
         let slot = settings["controller"].as_u64().unwrap_or(1).clamp(1, 8) as usize;
         if slot != self.slot || self.pad.as_ref().is_some_and(|p| !p.attached()) {
             self.pad = None;
             self.slot = slot;
         }
-        if self.pad.is_none() {
+        let Some(pad) = self.pad.as_ref() else {
             #[cfg(feature = "virtual-controller")]
             let index = self.fixture.index().filter(|_| slot == 1);
             #[cfg(not(feature = "virtual-controller"))]
@@ -109,11 +130,18 @@ impl Device {
                 self.opened = Instant::now();
             }
             return Ok(None);
-        }
+        };
         if self.opened.elapsed().as_millis() < 35 {
             return Ok(None);
         }
-        Ok(self.pad.as_ref().map(levels))
+        let mut sample = levels(pad);
+        let threshold = settings["threshold"].as_u64().unwrap_or(55);
+        if let Some(key) = tap
+            && sample.values().all(|&level| u64::from(level) < threshold)
+        {
+            sample.insert(key.into(), 100);
+        }
+        Ok(Some(sample))
     }
 
     pub fn connected(&self) -> bool {
@@ -123,7 +151,7 @@ impl Device {
 
 #[derive(Default)]
 pub struct Gesture {
-    ready: bool,
+    pub(super) ready: bool,
     back: bool,
     chord: bool,
     held: Option<&'static str>,

@@ -24,7 +24,7 @@ In Settings → Plugins → Catalog, select the plugin and review its permission
 
 ## Build and test
 
-Gamepad builds SDL2 from source. Install [its build dependencies](plugins/gamepad#install-on-macos-or-linux) before testing the workspace.
+Gamepad builds SDL2 from source. Install [its build dependencies](plugins/gamepad#build-from-source) before testing the workspace.
 
 From this repository’s root with Rust installed through rustup, run:
 

@@ -52,7 +52,7 @@
         430
       ],
       "title": "Approve Gamepad",
-      "trigger": "Select Gamepad in Settings → Plugins → Catalog. Choose Allow and enable.",
+      "trigger": "Select Gamepad in Settings → Plugins → Catalog. Choose Allow and enable, then Install.",
       "state": "You trust the native package and have a keyboard or mouse available.",
       "response": "Gamepad starts by default and waits quietly for a controller.",
       "check": "The command palette offers Stop Gamepad. Declining approval leaves the service off.",
@@ -90,10 +90,10 @@
         430
       ],
       "title": "Identify a binding",
-      "trigger": "Run `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X (Square on DualShock 4) within ten seconds.",
+      "trigger": "Type `:toggle-gamepad`. Press Enter for Stop Gamepad or Esc if already stopped. Run `:identify-gamepad`, release all controls and center both sticks. Tap X at \"Press a control\". The check lasts ten seconds.",
       "state": "The controller is connected.",
-      "response": "The check reports the assignment without running it. X defaults to Toggle.",
-      "check": "If the check times out, retry it. Run `:toggle-gamepad` to resume.",
+      "response": "The player shows the button and its assignment without running it. The default is X → Toggle.",
+      "check": "If time runs out, follow the message and retry. Run `:toggle-gamepad` to restore controller input.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs",
       "see": [
@@ -130,8 +130,8 @@
       "title": "Control playback",
       "trigger": "Press X (Square on DualShock 4) and keep it down, then release it.",
       "state": "The player has a track ready and no editor has focus.",
-      "response": "Playback toggles once. Holding X does not repeat the command.",
-      "check": "Press X again to return to the previous playback state.",
+      "response": "A tap toggles playback once. Holding X does not repeat the command.",
+      "check": "Tap X briefly. Playback should return to its previous state.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs",
       "see": [
@@ -206,7 +206,7 @@
       "title": "Stop and update",
       "trigger": "Use a keyboard to run `:toggle-gamepad`. Turn off automatic startup in Settings → Gamepad, then install the update.",
       "state": "The service is active and you want to start it manually after an update.",
-      "response": "Review any new permissions. Updates from 0.4.0 keep your startup choice. After upgrading from 0.3.1, turn automatic startup off again.",
+      "response": "Review any new permissions. Updates from Gamepad 0.4.0 keep your startup choice. After upgrading from Gamepad 0.3.1, turn automatic startup off again.",
       "check": "Restart honeyamp. The controller stays idle until you type `:toggle-gamepad` on the keyboard.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json",

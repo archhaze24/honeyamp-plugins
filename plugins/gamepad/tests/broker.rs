@@ -182,6 +182,38 @@ fn virtual_hotplug_and_focus_use_the_installed_service() {
 #[cfg(feature = "virtual-controller")]
 #[test]
 #[ignore = "run with --release --features virtual-controller"]
+fn identify_waits_for_neutral_after_open_focus_change_and_reconnect() {
+    let (mut registry, package) = install();
+    let id = &package.manifest().id;
+    registry.approve(id, package.digest()).unwrap();
+    let profile = tempfile::tempdir().unwrap();
+    let mut service = registry.resident(id, package.digest(), "identify").unwrap();
+    let mut player = Player::default();
+    let mut turn = |focused, frame: Value| {
+        std::fs::write(profile.path().join("virtual.json"), frame.to_string()).unwrap();
+        service.step(json!({"focused":focused,"data_dir":profile.path()}), &mut player).unwrap()
+    };
+    let release = "Release all controls and center both sticks";
+    let held = json!({"x":100});
+    assert_eq!(turn(true, held.clone())["progress"]["message"], release);
+    std::thread::sleep(Duration::from_millis(50));
+    assert!(turn(true, held.clone()).get("message").is_none());
+    assert!(turn(true, json!({"lt":50})).get("progress").is_none());
+    assert_eq!(turn(true, json!({}))["progress"]["message"], "Press a control");
+    assert_eq!(turn(false, held.clone())["progress"]["message"], "Waiting for focus");
+    assert_eq!(turn(true, held.clone())["progress"]["message"], release);
+    assert_eq!(turn(true, Value::Null)["progress"]["message"], "Waiting for a controller");
+    assert_eq!(turn(true, held.clone())["progress"]["message"], release);
+    std::thread::sleep(Duration::from_millis(50));
+    assert!(turn(true, held.clone()).get("message").is_none());
+    assert_eq!(turn(true, json!({}))["progress"]["message"], "Press a control");
+    assert_eq!(turn(true, held)["message"], "X → Toggle");
+    assert!(player.0.is_empty());
+}
+
+#[cfg(feature = "virtual-controller")]
+#[test]
+#[ignore = "run with --release --features virtual-controller"]
 fn identify_reports_the_same_remapping_that_listen_sends() {
     let (mut registry, package) = install();
     let id = &package.manifest().id;

@@ -44,7 +44,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Approve Gamepad\n\nSelect Gamepad in Settings → Plugins → Catalog. Choose Allow and enable.\n\n**Response** Gamepad starts by default and waits quietly for a controller.\n\n[[gamepad#G01|G01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Approve Gamepad\n\nSelect Gamepad in Settings → Plugins → Catalog. Choose Allow and enable, then Install.\n\n**Response** Gamepad starts by default and waits quietly for a controller.\n\n[[gamepad#G01|G01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "G02",
@@ -62,7 +62,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Identify a binding\n\nRun `:toggle-gamepad` to stop the service. Run `:identify-gamepad`, release all controls and press X (Square on DualShock 4) within ten seconds.\n\n**Response** The check reports the assignment without running it. X defaults to Toggle.\n\n[[gamepad#G03|G03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.canvas)"
+      "text": "### Identify a binding\n\nType `:toggle-gamepad`. Press Enter for Stop Gamepad or Esc if already stopped. Run `:identify-gamepad`, release all controls and center both sticks. Tap X at \"Press a control\". The check lasts ten seconds.\n\n**Response** The player shows the button and its assignment without running it. The default is X → Toggle.\n\n[[gamepad#G03|G03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#actions-and-shortcuts) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/main.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.canvas)"
     },
     {
       "id": "G04",
@@ -80,7 +80,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Control playback\n\nPress X (Square on DualShock 4) and keep it down, then release it.\n\n**Response** Playback toggles once. Holding X does not repeat the command.\n\n[[gamepad#G05|G05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Control playback\n\nPress X (Square on DualShock 4) and keep it down, then release it.\n\n**Response** A tap toggles playback once. Holding X does not repeat the command.\n\n[[gamepad#G05|G05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "G06",
@@ -116,7 +116,7 @@
       "y": 1230,
       "width": 542,
       "height": 430,
-      "text": "### Stop and update\n\nUse a keyboard to run `:toggle-gamepad`. Turn off automatic startup in Settings → Gamepad, then install the update.\n\n**Response** Review any new permissions. Updates from 0.4.0 keep your startup choice. After upgrading from 0.3.1, turn automatic startup off again.\n\n[[gamepad#G09|G09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Stop and update\n\nUse a keyboard to run `:toggle-gamepad`. Turn off automatic startup in Settings → Gamepad, then install the update.\n\n**Response** Review any new permissions. Updates from Gamepad 0.4.0 keep your startup choice. After upgrading from Gamepad 0.3.1, turn automatic startup off again.\n\n[[gamepad#G09|G09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     }
   ],
   "edges": [

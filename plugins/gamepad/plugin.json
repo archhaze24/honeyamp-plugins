@@ -2,7 +2,7 @@
   "api": 1,
   "id": "honeyamp.gamepad",
   "name": "Gamepad",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
   "runtime": "native",
@@ -24,7 +24,7 @@
     "identify": {
       "command": "identify-gamepad",
       "label": "Check a gamepad control",
-      "description": "With Gamepad stopped, press a control within ten seconds to see its assignment.",
+      "description": "Stop Gamepad first. Release the controls, then press one when prompted to see its assignment.",
       "mode": "job"
     }
   },
