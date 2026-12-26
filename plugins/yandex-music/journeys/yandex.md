@@ -256,13 +256,13 @@ Motion without a recording · Sign-in opens the form automatically. It fades in 
 
 `:plugin honeyamp.yandex-music logout`
 
-**Start** Account settings.
+**Start** My Wave is playing.
 
-**Event** The user runs logout.
+**Event** Run the command above.
 
-**Response** The player clears the personal page and query but keeps the client registration.
+**Response** Playback pauses. The player clears the page and search but keeps the queue and app ID.
 
-**Check** The login command starts sign-in again with the saved registration.
+**Check** Run :plugin honeyamp.yandex-music login. Switch accounts in the browser. Play checks access again.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
@@ -386,7 +386,7 @@ Motion without a recording · Sections appear
 
 **Check** A personal playlist requires its owner's account.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1404) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1475) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y24
 
@@ -402,7 +402,7 @@ Motion without a recording · Sections appear
 
 **Check** Back restores the previous page. Check that recent tracks update without flashing the Home grid.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1262) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1324) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y25
 
@@ -704,7 +704,7 @@ Motion without a recording · Heart fills
 
 **Check** With 50 entries and 49 IDs, the expected batches are 24, 24 and 1. If the second batch fails, reopening retries only its 24 IDs. Opening the playlist again should send no requests.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/playlist.rs#L56) · [open](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#open) · [Selections and playlists](https://github.com/archhaze24/honeyamp/blob/main/journeys/playlists.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/playlist.rs#L63) · [open](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#open) · [Selections and playlists](https://github.com/archhaze24/honeyamp/blob/main/journeys/playlists.md)
 
 - Demo · [End loads the next page at the bottom of the list](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-pagination.gif)
 
@@ -740,7 +740,7 @@ Motion without a recording · Heart fills
 
 **Check** Pressing Space again resumes playback.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L456) · [play-pause](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-pause) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L465) · [play-pause](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-pause) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 - Demo · [A local track drives the station background and icon in a test build](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif)
 
@@ -766,15 +766,15 @@ Motion without a recording · Heart fills
 
 **Extend the queue**
 
-**Start** My Wave.
+**Start** My Wave with the next batch held on the server.
 
-**Event** My Wave reaches either of the last two tracks.
+**Event** Play either of the last two tracks.
 
-**Response** The player requests another batch of recommendations and appends it to the queue.
+**Response** Playback requests more tracks. Releasing the reply adds them to the queue.
 
-**Check** Pausing prevents new requests. A change to the end of the queue invalidates a pending response.
+**Check** Repeat, then pause, sign out or replace the last track before releasing the reply. The old station adds nothing.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L148) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L196) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 ### Y47
 
@@ -788,7 +788,7 @@ Motion without a recording · Heart fills
 
 **Check** Automatic retries stop if the delay exceeds 300 seconds or authorization fails.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L252) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L286) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 ### Y48
 
@@ -900,7 +900,7 @@ Motion without a recording · Heart fills
 
 **Check** Paste the file into a folder. Escape cancels preparation without interrupting playback.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L34)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L53)
 
 ### Y55
 
@@ -914,7 +914,7 @@ Motion without a recording · Heart fills
 
 **Check** Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L156)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L183)
 
 ### Y56
 
@@ -924,11 +924,11 @@ Motion without a recording · Heart fills
 
 **Event** Press ⌘/Ctrl+Shift+C on an album or playlist cover.
 
-**Response** The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.
+**Response** The player skips unavailable tracks. When ready, click Copy if prompted and paste the ZIP into a folder.
 
-**Check** Unavailable tracks are skipped. A network error stops the copy. Esc discards the ZIP.
+**Check** Playlist ZIPs include Playlist.m3u8. Press Esc or sign out during preparation. No ZIP reaches the clipboard, even after signing back in.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L240)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L243)
 
 ### Y57
 
@@ -942,4 +942,4 @@ Motion without a recording · Heart fills
 
 **Check** Save again. Identical files are reused. Different contents under the same name stop the save without overwriting.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L420)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L425)

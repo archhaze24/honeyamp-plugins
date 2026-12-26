@@ -282,10 +282,10 @@
       "box": [6400, 1080, 452, 358],
       "color": "2",
       "title": "Sign out",
-      "trigger": "The user runs logout.",
-      "state": "Account settings.",
-      "response": "The player clears the personal page and query but keeps the client registration.",
-      "check": "The login command starts sign-in again with the saved registration.",
+      "trigger": "Run the command above.",
+      "state": "My Wave is playing.",
+      "response": "Playback pauses. The player clears the page and search but keeps the queue and app ID.",
+      "check": "Run :plugin honeyamp.yandex-music login. Switch accounts in the browser. Play checks access again.",
       "keys": ":plugin honeyamp.yandex-music logout",
       "commands": [
         "plugin"
@@ -582,7 +582,7 @@
         "play-pause"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L456",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L465",
       "clips": [
         "svc-station-light.gif"
       ],
@@ -612,12 +612,12 @@
       "box": [6400, 2160, 452, 358],
       "color": "4",
       "title": "Extend the queue",
-      "trigger": "My Wave reaches either of the last two tracks.",
-      "state": "My Wave.",
-      "response": "The player requests another batch of recommendations and appends it to the queue.",
-      "check": "Pausing prevents new requests. A change to the end of the queue invalidates a pending response.",
+      "trigger": "Play either of the last two tracks.",
+      "state": "My Wave with the next batch held on the server.",
+      "response": "Playback requests more tracks. Releasing the reply adds them to the queue.",
+      "check": "Repeat, then pause, sign out or replace the last track before releasing the reply. The old station adds nothing.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L148",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L196",
       "see": [
         "queue"
       ]
@@ -632,7 +632,7 @@
       "response": "The player retries up to three times after 2, 5 and 15 seconds, honoring longer server delays.",
       "check": "Automatic retries stop if the delay exceeds 300 seconds or authorization fails.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L252"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L286"
     },
     {
       "id": "yandex-saved",
@@ -729,7 +729,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1404"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1475"
     },
     {
       "id": "Y24",
@@ -745,7 +745,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1262"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1324"
     },
     {
       "id": "Y33",
@@ -851,7 +851,7 @@
         "open"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/playlist.rs#L56",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/playlist.rs#L63",
       "see": [
         "playlists"
       ],
@@ -911,7 +911,7 @@
       "response": "The player prepares a tagged MP3. If prompted, click Copy when ready.",
       "check": "Paste the file into a folder. Escape cancels preparation without interrupting playback.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L34"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L53"
     },
     {
       "id": "Y55",
@@ -923,7 +923,7 @@
       "response": "The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.",
       "check": "Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L156"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L183"
     },
     {
       "id": "Y48",
@@ -1108,10 +1108,10 @@
       "title": "Copy an album or playlist",
       "state": "Online with playable tracks.",
       "trigger": "Press ⌘/Ctrl+Shift+C on an album or playlist cover.",
-      "response": "The player prepares one track at a time. Playlist ZIPs include Playlist.m3u8.",
-      "check": "Unavailable tracks are skipped. A network error stops the copy. Esc discards the ZIP.",
+      "response": "The player skips unavailable tracks. When ready, click Copy if prompted and paste the ZIP into a folder.",
+      "check": "Playlist ZIPs include Playlist.m3u8. Press Esc or sign out during preparation. No ZIP reaches the clipboard, even after signing back in.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L240"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L243"
     },
     {
       "id": "Y57",
@@ -1123,7 +1123,7 @@
       "response": "The player saves MP3s and rescans. Playlists also appear in Local library.",
       "check": "Save again. Identical files are reused. Different contents under the same name stop the save without overwriting.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L420"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L425"
     }
   ],
   "edges": [
