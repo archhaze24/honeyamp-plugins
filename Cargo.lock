@@ -520,7 +520,7 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-lrclib"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "honeyamp-lrc",
  "honeyamp-plugin-sdk 0.4.0 (git+https://github.com/archhaze24/honeyamp?rev=c97b87dd34a16e81d6a5a64dd93b6899d356ba6d)",
