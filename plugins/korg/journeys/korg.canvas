@@ -80,7 +80,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Start an import\n\nRun `:plugin honeyamp.korg run`.\n\n**Response** The player shows progress as korg imports the albums.\n\n[[korg#K05|K05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
+      "text": "### Start an import\n\nRun `:plugin honeyamp.korg run`.\n\n**Response** The player shows progress. With FLAC conversion on, the result also counts replaced originals.\n\n[[korg#K05|K05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
     },
     {
       "id": "K06",
@@ -89,7 +89,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Cancel\n\nClick the progress indicator or repeat `:plugin honeyamp.korg run`.\n\n**Response** korg requests a stop at the next checkpoint.\n\n[[korg#K06|K06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
+      "text": "### Cancel\n\nClick the progress indicator or repeat `:plugin honeyamp.korg run`.\n\n**Response** The player confirms the stop request. korg stops at the next checkpoint.\n\n[[korg#K06|K06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
     },
     {
       "id": "K07",
@@ -98,7 +98,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Check after a restart\n\nRun `:plugin honeyamp.korg status`.\n\n**Response** korg reports the active job or the latest known result.\n\n[[korg#K07|K07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
+      "text": "### Check after a restart\n\nRun `:plugin honeyamp.korg status`.\n\n**Response** korg shows the active job or last result. Check the source FLAC count even if no albums were pending.\n\n[[korg#K07|K07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
     },
     {
       "id": "K08",

@@ -54,13 +54,13 @@ Open **Settings → Plugins → Installed → korg (experimental)**. Leave **kor
 or press `p` on a path setting to browse. Press Enter to type a path. Use a full path such as `C:\Music\Source`. A leading `~/` starts in your user folder.
 
 Choose separate existing folders for **Source folder** and **Destination folder**.
-Use the parent of your FLAC or MP3 album folders as Source. For a first import, put just one album folder under that parent. Include title, artist and album tags for lyrics. Keep your FLAC originals. korg creates smaller, lossy Opus files in Destination and copies MP3s, covers, booklets and local lyric files there. Close Settings and choose **⋯ → Add music folder…** in the main window to add Destination. Leave **Home folder** empty for normal use.
+Use the parent of your FLAC or MP3 album folders as Source. For a first import, put just one album folder under that parent. Include title, artist and album tags for lyrics. Keep your FLAC originals. korg creates smaller, lossy Opus files in Destination and copies MP3s, covers, booklets and local lyric files there. Close Settings and choose **⋯ → Add music folder…** in the main window to add Destination. Leave **Home folder** empty to use your system home for paths and tool preferences.
 
 ### Convert source FLACs to CD quality
 
 **Overwrite source FLACs at 16-bit/44.1 kHz** is off by default. Back up Source before enabling it. Every import then permanently replaces eligible FLACs throughout Source, even in albums you already imported. Cancellation leaves completed conversions in place.
 
-Install FFmpeg (`brew install ffmpeg` on macOS). The plugin's tools check skips FFmpeg. On Windows, open PowerShell in the folder containing `korg.exe` and check `./ffmpeg.exe -version`. Check that `korg run --help` lists `--cd-quality`, substituting the executable selected in Settings. Enable the setting and run `:plugin honeyamp.korg preview`. Check the FLAC count even if no albums are pending. Run `:plugin honeyamp.korg run` to apply the changes. Turn the setting off to prevent future conversions.
+Install FFmpeg (`brew install ffmpeg` on macOS). The plugin's tools check skips FFmpeg. On Windows, put `ffmpeg.exe` beside `korg.exe`, open PowerShell there and check `./ffmpeg.exe -version`. Check that `korg run --help` lists `--cd-quality`, substituting the executable selected in Settings.
 
 korg skips FLACs already at CD quality and any file below 16 bits or 44.1 kHz. Conversion leaves existing Opus files in place.
 
@@ -72,6 +72,10 @@ korg run --cd-quality --skip covers,lyrics,gain --dry-run -v -s "SOURCE" -d "DES
 ```
 
 In PowerShell, if you chose a different executable, replace the first `korg` with its full path, for example `& "C:\Music Tools\korg.exe"`.
+
+Enable the setting and run `:plugin honeyamp.korg preview`. Check the FLAC count even if no albums are pending. To apply the changes, run `:plugin honeyamp.korg run`. Turn the setting off to prevent future conversions.
+
+After a successful import, check **Source FLACs replaced** in the result or run `:plugin honeyamp.korg status`. **Albums: 0** means there were no new albums to import. korg may still have replaced source files. If the count is missing, run the status command again until it no longer reports a busy or running job. A result with an unavailable count means the job finished. Compare Source and the backup by file contents with subfolders included and sync off. Review the changed FLACs before resuming.
 
 ## Commands
 
@@ -91,10 +95,10 @@ A preview with zero pending albums can still mean changes to `cover.jpg`, `bookl
 
 Each player profile allows one korg job at a time. Watch progress in the player.
 Click the indicator or repeat the running action to cancel. Quitting honeyamp or disabling korg also
-requests cancellation. Wait for the current operation to finish, then run the import again to resume.
+requests cancellation. The current tool can finish another file after you request a stop. Check `:plugin honeyamp.korg status` before restarting the import.
 Successful imports refresh the library. If an album is missing, try `:rescan-library`.
 
-After a crash, check `:plugin honeyamp.korg status` in the player. If korg is still running, wait or use `:plugin honeyamp.korg cancel`.
+After a crash, `:plugin honeyamp.korg status` can still find a running job. Use `:plugin honeyamp.korg cancel` to stop it.
 
 In `plugin-honeyamp.korg` under [honeyamp's plugins folder](../../catalog/README.md#uninstall-a-plugin),
 the plugin saves its last result in `job.json`. The separate korg executable writes `machine/status.json`.
@@ -109,7 +113,9 @@ See the [korg user journeys](journeys/korg.md) for cancellation, recovery and ly
 
 Right-click a local track or album and choose **Fetch synced lyrics with korg**. Playback can be stopped. korg saves a matching `.lrc` beside each selected file and keeps existing files, including untimed ones. The player refreshes after a save.
 
-Menu actions pass each selected file directly to korg, even when other tracks have identical tags. The `track` and `album` commands search Destination or the configured Lyrics folder for the playing track. These commands need a unique match by title, artist, album and duration (within one second).
+To try a new match, move the old `.lrc` to a backup folder first. For immediate playback, edit the copy beside the track you play, such as `Song.lrc` for `Song.opus`. Keep the same corrections beside the original in Source as `Song.lrc` for `Song.flac` so they survive the next import. Edit [timestamps](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#lyrics) such as `[01:23.45]` in a text editor. After you edit or restore a file in your library, run `:rescan-library`. To see local lyrics during playback, use `:lyrics-source local`.
+
+Menu actions pass each selected file directly to korg, even when other tracks have identical tags. The `track` and `album` commands search for the playing track in **Lyrics folder** if set, otherwise in Destination. These commands need a unique match by title, artist, album and duration (within one second).
 
 ## Shortcuts
 

@@ -147,7 +147,12 @@ pub fn inspect(dir: &Path, cancel: bool) -> Result<Value, String> {
                         }
                     }
                     Some("done") => {
-                        return Ok(json!({"message":"Import finished. Run :rescan-library in the player."}));
+                        let result = if view["replace_source"] == true {
+                            replaced_message(&s)
+                        } else {
+                            "Import finished".to_owned()
+                        };
+                        return Ok(json!({"message":format!("{result}. Run :rescan-library in the player.")}));
                     }
                     _ => {}
                 }
@@ -223,7 +228,11 @@ impl Run<'_> {
     }
 
     fn progress(&self, message: &str, done: u64, total: Option<u64>, import: Option<&str>) -> Result<(), String> {
-        self.publish(json!({"progress":{"message":clean(message,64),"done":done,"total":total},"import":import}))
+        self.publish(json!({
+            "progress":{"message":clean(message,64),"done":done,"total":total},
+            "import":import,
+            "replace_source":self.task.action == "run" && self.task.config.cd_quality
+        }))
     }
 
     fn stopping(&self) -> bool {
@@ -273,7 +282,7 @@ impl Run<'_> {
         }
         let cmd = t.config.command(&home, &dir, &t.action, &t.track)?;
         let s = self.invoke(&dir, cmd)?;
-        let message = result_message(&s, t.action == "preview" && t.config.cd_quality)?;
+        let message = result_message(&s, &t.action, t.config.cd_quality)?;
         let rescan = t.action == "run" || s["fetch"]["saved"].as_u64().unwrap_or(0) > 0;
         Ok(json!({"message":message,"rescan":rescan}))
     }
@@ -341,12 +350,24 @@ impl Run<'_> {
     }
 }
 
-fn result_message(s: &Value, cd_preview: bool) -> Result<String, String> {
+fn replaced_message(s: &Value) -> String {
+    match s["cd_flacs"].as_u64() {
+        Some(n) => format!("Source FLACs replaced: {n}"),
+        None => "Number of replaced source FLACs unavailable".to_owned(),
+    }
+}
+
+fn result_message(s: &Value, action: &str, cd_quality: bool) -> Result<String, String> {
     let mut parts = Vec::new();
     let count;
-    if cd_preview {
-        let n = s["cd_flacs"].as_u64().ok_or("Missing source FLAC count. Check korg run --cd-quality support.")?;
-        count = format!("Source FLACs to convert: {n}");
+    if cd_quality && matches!(action, "preview" | "run") {
+        count = if action == "preview" {
+            let n = s["cd_flacs"].as_u64().ok_or("Missing source FLAC count. Check korg run --cd-quality support.")?;
+            format!("Source FLACs to convert: {n}")
+        } else {
+            // invoke only returns a completed job. A cancelled conversion can have a partial count.
+            replaced_message(s)
+        };
         parts.push(count.as_str());
     }
     for key in ["plan", "message", "warning"] {
@@ -476,12 +497,18 @@ mod tests {
     #[test]
     fn preview_counts_source_flacs_even_without_pending_albums() {
         let mut s = json!({"plan":"Albums: 0 · Tracks: 0", "message":"Done"});
-        assert!(result_message(&s, true).is_err());
-        assert_eq!(result_message(&s, false).unwrap(), "Albums: 0 · Tracks: 0 · Done");
+        assert!(result_message(&s, "preview", true).is_err());
+        assert_eq!(result_message(&s, "run", false).unwrap(), "Albums: 0 · Tracks: 0 · Done");
+        assert!(result_message(&s, "run", true).unwrap().starts_with("Number of replaced source FLACs unavailable"));
         for n in [0, 3] {
             s["cd_flacs"] = json!(n);
             assert_eq!(
-                result_message(&s, true).unwrap(),
+                result_message(&s, "run", true).unwrap(),
+                format!("Source FLACs replaced: {n} · Albums: 0 · Tracks: 0 · Done")
+            );
+            assert_eq!(result_message(&s, "doctor", true).unwrap(), "Albums: 0 · Tracks: 0 · Done");
+            assert_eq!(
+                result_message(&s, "preview", true).unwrap(),
                 format!("Source FLACs to convert: {n} · Albums: 0 · Tracks: 0 · Done")
             );
         }
@@ -552,6 +579,14 @@ mod tests {
         let result = inspect(dir, false).unwrap();
         assert!(result["message"].as_str().unwrap().contains("rescan-library"));
         assert!(result.get("rescan").is_none());
+        atomic(&status, br#"{"version":1,"id":"current","status":"done","cd_flacs":2}"#).unwrap();
+        assert_eq!(inspect(dir, false).unwrap(), result);
+        atomic(&dir.join("job.json"), br#"{"progress":{},"import":"current","replace_source":true}"#).unwrap();
+        let recovered = inspect(dir, false).unwrap();
+        assert!(recovered["message"].as_str().unwrap().contains("Source FLACs replaced: 2"));
+        assert!(recovered.get("rescan").is_none());
+        atomic(&status, br#"{"version":1,"id":"current","status":"cancelled","cd_flacs":2}"#).unwrap();
+        assert!(inspect(dir, false).unwrap_err().starts_with("Cancelled"));
     }
 
     #[test]

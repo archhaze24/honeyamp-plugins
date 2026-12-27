@@ -127,7 +127,9 @@ fn cd_quality_previews_and_converts_an_already_imported_album() {
     assert!(message.contains("Source FLACs to convert: 1"), "{preview}");
     assert!(message.contains("Albums: 0"), "{preview}");
     assert_eq!(fs::read(&track).unwrap(), original);
-    assert_eq!(job("run", true)["rescan"], true);
+    let done = job("run", true);
+    assert_eq!(done["rescan"], true);
+    assert!(done["message"].as_str().unwrap().contains("Source FLACs replaced: 1"), "{done}");
     assert_ne!(fs::read(&track).unwrap(), original);
     assert_eq!(fs::read(&output).unwrap(), opus);
     let again = job("preview", true);

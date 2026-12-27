@@ -128,7 +128,7 @@
       "title": "Start an import",
       "state": "The preview matches your folders and settings. Preview again after any change.",
       "trigger": "Run `:plugin honeyamp.korg run`.",
-      "response": "The player shows progress as korg imports the albums.",
+      "response": "The player shows progress. With FLAC conversion on, the result also counts replaced originals.",
       "check": "Optional FLAC conversion permanently replaces eligible originals and keeps existing Opus files. Update covers and ReplayGain also changes artwork and volume tags in Source.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs"
@@ -144,7 +144,7 @@
       "title": "Cancel",
       "state": "An import is running.",
       "trigger": "Click the progress indicator or repeat `:plugin honeyamp.korg run`.",
-      "response": "korg requests a stop at the next checkpoint.",
+      "response": "The player confirms the stop request. korg stops at the next checkpoint.",
       "check": "Wait for the current tool to finish. Completed tracks stay on disk. Cancellation cannot restore overwritten FLACs.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs"
@@ -160,8 +160,8 @@
       "title": "Check after a restart",
       "state": "A session ended during import.",
       "trigger": "Run `:plugin honeyamp.korg status`.",
-      "response": "korg reports the active job or the latest known result.",
-      "check": "Use `:plugin honeyamp.korg cancel` if still busy. Check both folders if the result is unknown.",
+      "response": "korg shows the active job or last result. Check the source FLAC count even if no albums were pending.",
+      "check": "If busy, wait or run `:plugin honeyamp.korg cancel`. If the result is missing, compare Source with your backup.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs"
     },

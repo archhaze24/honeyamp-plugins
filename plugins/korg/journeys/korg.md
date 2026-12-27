@@ -72,7 +72,7 @@
 
 **Event** Run `:plugin honeyamp.korg run`.
 
-**Response** The player shows progress as korg imports the albums.
+**Response** The player shows progress. With FLAC conversion on, the result also counts replaced originals.
 
 **Check** Optional FLAC conversion permanently replaces eligible originals and keeps existing Opus files. Update covers and ReplayGain also changes artwork and volume tags in Source.
 
@@ -86,7 +86,7 @@
 
 **Event** Click the progress indicator or repeat `:plugin honeyamp.korg run`.
 
-**Response** korg requests a stop at the next checkpoint.
+**Response** The player confirms the stop request. korg stops at the next checkpoint.
 
 **Check** Wait for the current tool to finish. Completed tracks stay on disk. Cancellation cannot restore overwritten FLACs.
 
@@ -100,9 +100,9 @@
 
 **Event** Run `:plugin honeyamp.korg status`.
 
-**Response** korg reports the active job or the latest known result.
+**Response** korg shows the active job or last result. Check the source FLAC count even if no albums were pending.
 
-**Check** Use `:plugin honeyamp.korg cancel` if still busy. Check both folders if the result is unknown.
+**Check** If busy, wait or run `:plugin honeyamp.korg cancel`. If the result is missing, compare Source with your backup.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)
 
