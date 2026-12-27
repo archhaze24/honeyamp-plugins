@@ -80,7 +80,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Control playback\n\nPress X (Square on DualShock 4) and keep it down, then release it.\n\n**Response** A tap toggles playback once. Holding X does not repeat the command.\n\n[[gamepad#G05|G05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Control playback\n\nPress X (Square on DualShock 4) and keep it down, then release it.\n\n**Response** A tap toggles playback once. Holding X does not repeat the command.\n\n[[gamepad#G05|G05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-grid) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "G06",

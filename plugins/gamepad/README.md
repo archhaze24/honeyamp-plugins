@@ -127,6 +127,8 @@ move focus between the grid and panels. You can also assign a view such as **Art
 directly. **Go to queue** selects the playing track in the queue. **Queue panel**
 shows or hides the queue. **Full-screen lyrics** expands the lyrics inside the player.
 **Selection order** lets you reorder marked items before playback.
+**Play selection** sends Shift+Enter. If you haven't marked any items, press Start on an artist, year or genre to replace the queue with the group's albums and start playback. If you marked items, Start plays those instead.
+Assign **Rename** to a button to send F2. With the default keymap on the latest `main`, it renames a playlist from its cover or a track. A custom F2 binding takes priority.
 
 Navigation uses the player's default shortcuts. For a custom keymap, assign
 **Shortcut 1** or **Shortcut 2** to a control. Enter up to
@@ -137,8 +139,8 @@ four space-separated keys, for example `g q` or `shift+enter`. Modifiers are
 
 Hold Back and click the left stick for search or the right stick for a filter.
 Use a physical keyboard or your system's on-screen keyboard to enter text.
-While editing, Gamepad blocks shortcuts that would type letters, including
-Play selection (`p`) and Full-screen lyrics (`f`). Use the keyboard for protected fields.
+While editing, Gamepad blocks Play selection, Rename and shortcuts that would type text, such as
+Full-screen lyrics (`f`). Use the keyboard for private fields such as sign-in details.
 
 Controller typing is off by default. In **Settings → Plugins → Installed → Gamepad**, assign **Type**
 to a control. Focus a text field and press that control to start typing.

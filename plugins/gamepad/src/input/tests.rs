@@ -255,6 +255,26 @@ fn rapid_bumper_taps_switch_views_without_waiting_for_an_extra_poll() {
 }
 
 #[test]
+fn start_plays_groups_and_rename_never_requests_a_random_album() {
+    let mut settings = defaults();
+    settings["y"] = json!("Rename");
+    for (button, key) in [("start", json!({"key":"enter","shift":true})), ("y", json!({"key":"f2"}))] {
+        let mut controls = Controls::default();
+        controls.sample(&settings, 0, &Levels::new(), false);
+        let sent = controls.sample(&settings, 25, &press(button, 100), false).unwrap();
+        assert_eq!(sent["$call"]["params"], key);
+        controls.focus(&json!({"editing":true,"focus_id":42}));
+        controls.sample(&settings, 50, &Levels::new(), false);
+        assert!(controls.sample(&settings, 75, &press(button, 100), false).is_none());
+        assert!(controls.sample(&settings, 100, &Levels::new(), false).is_none());
+    }
+    let hints = actions::hints(&settings, "xbox");
+    assert_eq!(hints["shift+enter"], "start");
+    assert_eq!(hints["f2"], "y");
+    assert!(hints["r"].is_null());
+}
+
+#[test]
 fn hints_follow_remaps_and_prefer_direct_buttons() {
     let mut s = defaults();
     let hints = actions::hints(&s, "ps");

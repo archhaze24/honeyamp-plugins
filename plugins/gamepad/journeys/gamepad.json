@@ -131,8 +131,8 @@
       "trigger": "Press X (Square on DualShock 4) and keep it down, then release it.",
       "state": "The player has a track ready and no editor has focus.",
       "response": "A tap toggles playback once. Holding X does not repeat the command.",
-      "check": "Tap X briefly. Playback should return to its previous state.",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
+      "check": "Tap X to return to the previous state. In Artists, clear any marks with B and press Start on a group. Its albums should replace the queue and start playing.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-grid",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs",
       "see": [
         "playback"
@@ -150,7 +150,7 @@
       "trigger": "Open Settings → Plugins → Installed → Gamepad. Set X to Type and press Enter. Close Settings. Hold Back and click the left stick. Release both.",
       "state": "The Latin layout is active. Typing is off by default. X is Square on DualShock 4.",
       "response": "Search opens. Press X to start typing. Tap B three times within 750 ms to enter r.",
-      "check": "Click either stick to stop typing. Close search and restore the previous binding for X. Esc in the choices keeps the current binding.",
+      "check": "Click either stick to stop typing. With search still focused, Start must leave the queue alone. Close search and restore X. Esc in the choices keeps the current binding.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs",
       "see": [

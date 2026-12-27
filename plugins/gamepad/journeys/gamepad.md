@@ -72,9 +72,9 @@
 
 **Response** A tap toggles playback once. Holding X does not repeat the command.
 
-**Check** Tap X briefly. Playback should return to its previous state.
+**Check** Tap X to return to the previous state. In Artists, clear any marks with B and press Start on a group. Its albums should replace the queue and start playing.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-grid) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
 
 ### G06
 
@@ -86,7 +86,7 @@
 
 **Response** Search opens. Press X to start typing. Tap B three times within 750 ms to enter r.
 
-**Check** Click either stick to stop typing. Close search and restore the previous binding for X. Esc in the choices keeps the current binding.
+**Check** Click either stick to stop typing. With search still focused, Start must leave the queue alone. Close search and restore X. Esc in the choices keeps the current binding.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.md)
 

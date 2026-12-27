@@ -70,6 +70,10 @@ impl Controls {
         } else if let Some(command) = actions::transport(&action, s) {
             return Some(call("playback.command", json!({"command":command}), json!("transport")));
         } else {
+            // Shift+Enter would enqueue the search result while typing.
+            if self.field.is_some() && matches!(action.as_str(), "Play selection" | "Rename") {
+                return None;
+            }
             let keys = actions::keys(&action, s);
             // Reject the whole sequence before a printable prefix can reach a field.
             if self.field.is_some()
