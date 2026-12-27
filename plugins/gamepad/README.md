@@ -22,9 +22,11 @@ Playback continues. Use a keyboard or mouse to approve permissions.
    To return later, open **Settings → Plugins → Installed → Gamepad**.
 
 The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
-You can leave Gamepad running during a catalog update. Under **Settings → Plugins**, choose
-**Catalogs → Check for updates**, then **Find plugins → Gamepad**. Review any new permissions
-and choose **Update**. If Gamepad is disabled afterward, repeat step 3. Custom bindings carry over.
+To update a catalog installation, open **Settings → Plugins → Catalogs → Check for updates**,
+then **Find plugins → Gamepad**. Review any new permissions and choose **Update**.
+An update from Gamepad 0.3.1 leaves it disabled. For [manual startup](#start-and-stop), turn off
+**Start Gamepad automatically** on the Gamepad page before you enable it in step 3.
+Custom bindings carry over. If you installed from a file, [update from a file](#build-from-source) too.
 
 ## Build from source
 
@@ -52,19 +54,28 @@ On Windows, use this last command instead.
 
 If the output file already exists, change the last argument to a new `.hamp` filename.
 Choose **Install from file…** at the top of **Settings → Plugins** and open the
-file you just built, normally `target/gamepad-0.5.2.hamp`. Review the permissions,
-leave **Allow and enable** checked and click **Install** after ten seconds. Only enable builds you trust.
+file you just built, normally `target/gamepad-0.5.2.hamp`. Review the permissions. Only enable builds you trust.
 
-After a local update, choose **Enable** on the Gamepad page, then **Allow and enable**. Custom bindings carry over.
-Upgrading from 0.3.1 turns on automatic startup after approval, even if it was off before.
+- **First install**. For [manual startup](#start-and-stop), uncheck **Allow and enable**.
+  Click **Install** after ten seconds.
+- **Update**. Click **Update** after ten seconds. The plugin stays disabled until you approve it again.
+  Custom bindings carry over.
+
+For manual startup, turn off **Start Gamepad automatically** on the Gamepad page.
+If disabled, choose **Enable**, then **Allow and enable**.
 
 ## Start and stop
 
-Gamepad starts when you approve it and each time you open honeyamp.
+By default, Gamepad starts when you approve it and each time you open honeyamp.
 It waits for a controller without showing a progress indicator.
 To start or stop it for this session, type `:toggle-gamepad` in the player and press Enter.
 If the suggestion says **Stop Gamepad**, it is already running.
 For manual startup, open **Settings → Plugins → Installed → Gamepad** and turn off **Start Gamepad automatically**.
+
+On Gamepad 0.3.1, use `:plugin honeyamp.gamepad listen` to start or stop it.
+Updating from 0.3.1 resets automatic startup to on. Turn it off after **Update** and before **Enable**.
+If you've already enabled Gamepad, turning it off also stops the current session.
+Updates from Gamepad 0.4.0 or later keep your choice.
 
 To check a binding, stop Gamepad if it is running. Type `:identify-gamepad` and press Enter.
 Keep honeyamp in focus. Release the buttons and triggers and center both sticks.

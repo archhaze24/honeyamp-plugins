@@ -204,10 +204,10 @@
         430
       ],
       "title": "Stop and update",
-      "trigger": "Run `:toggle-gamepad` on the keyboard. In Settings → Plugins → Installed → Gamepad, turn off Start Gamepad automatically. Review the update and choose Update.",
-      "state": "The service is active and you want to start it manually after an update.",
-      "response": "Updates from 0.4.0 keep your choice. After 0.3.1, turn automatic startup off again.",
-      "check": "If disabled, choose Enable and approve access. Restart honeyamp. The controller stays idle until you run `:toggle-gamepad`.",
+      "trigger": "To stop before updating, run `:toggle-gamepad` or, on 0.3.1, `:plugin honeyamp.gamepad listen`. Review and install the update from a file.",
+      "state": "Gamepad is running. You want to start it manually after an update.",
+      "response": "On the Gamepad page, turn off Start Gamepad automatically before choosing Enable. Updates from 0.3.1 reset it to on. Later versions keep your choice.",
+      "check": "Approve access. Restart honeyamp. The controller stays idle until you run `:toggle-gamepad`.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json",
       "see": [

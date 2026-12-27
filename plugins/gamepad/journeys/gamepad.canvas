@@ -116,7 +116,7 @@
       "y": 1230,
       "width": 542,
       "height": 430,
-      "text": "### Stop and update\n\nRun `:toggle-gamepad` on the keyboard. In Settings → Plugins → Installed → Gamepad, turn off Start Gamepad automatically. Review the update and choose Update.\n\n**Response** Updates from 0.4.0 keep your choice. After 0.3.1, turn automatic startup off again.\n\n[[gamepad#G09|G09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Stop and update\n\nTo stop before updating, run `:toggle-gamepad` or, on 0.3.1, `:plugin honeyamp.gamepad listen`. Review and install the update from a file.\n\n**Response** On the Gamepad page, turn off Start Gamepad automatically before choosing Enable. Updates from 0.3.1 reset it to on. Later versions keep your choice.\n\n[[gamepad#G09|G09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     }
   ],
   "edges": [
