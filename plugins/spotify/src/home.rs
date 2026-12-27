@@ -50,20 +50,38 @@ fn request(mut state: Value, shelf: &str) -> Result<Value, String> {
     Ok(catalog::metadata(state, path))
 }
 
+fn account_error(error: &Value) -> &str {
+    let message = error["message"].as_str().unwrap_or_default();
+    let credentials = "honeyamp could not read your saved Spotify sign-in. Allow access if your system asks.";
+    if message == "System credential storage unavailable." {
+        return credentials;
+    }
+    if error["code"] == "network_disabled" || matches!(message, "Account access cancelled." | "Network access denied.")
+    {
+        return "Turn on network access under Network in honeyamp settings.";
+    }
+    // Older players reported credential store failures as host_error.
+    if error["code"] == "credential_store_unavailable"
+        || message.starts_with("Could not read the plugin session.")
+        || message.starts_with("Could not save the plugin session.")
+        || message == "Credential store timed out."
+    {
+        return if message.trim().is_empty() { credentials } else { message };
+    }
+    match message {
+        "Set up the OAuth client in plugin settings first." => {
+            "In honeyamp, open Settings → Plugins → Installed → Spotify and choose Sign in. Paste the Client ID from your Spotify Developer Dashboard app."
+        }
+        _ => "Spotify did not respond. Check your connection.",
+    }
+}
+
 pub fn resume(mut state: Value, result: &Value, error: &Value) -> Result<Value, String> {
     if result["status"] == 429 {
         return Err(connect::problem(429).into());
     }
     if !error.is_null() {
-        return Err(match error["message"].as_str() {
-            Some("Account access cancelled.") => "Check network access in Settings and try again.",
-            Some("System credential storage unavailable.") => "Allow honeyamp to access your system credentials.",
-            Some("Set up the OAuth client in plugin settings first.") => {
-                "Set Client ID in Spotify settings, then run :spotify login."
-            }
-            _ => "Spotify did not respond. Check your connection and refresh Home.",
-        }
-        .into());
+        return Err(account_error(error).into());
     }
     let shelf = state["view"].as_str().ok_or(FAILED)?.to_owned();
     let data: Value = if result["status"] == 200 {
@@ -151,4 +169,39 @@ pub fn resume(mut state: Value, result: &Value, error: &Value) -> Result<Value, 
     }
     let cursor = (!next.is_empty()).then(|| json!([next, artist, name, seen]).to_string());
     Ok(page.finish(cursor.as_deref()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn home_error(error: Value) -> String {
+        let start = start(json!({}), 10, "").unwrap();
+        crate::resume(&json!({"state":start["$call"]["state"],"error":error})).unwrap_err()
+    }
+
+    #[test]
+    fn home_preserves_the_credential_store_hint_from_the_player() {
+        for (code, message) in [
+            (
+                "host_error",
+                "Could not read the plugin session. Check that Secret Service is running and the keyring is unlocked.",
+            ),
+            ("host_error", "Could not save the plugin session. Check access to the system credential store."),
+            ("host_error", "Credential store timed out."),
+            ("credential_store_unavailable", "Unlock the system keyring."),
+        ] {
+            assert_eq!(home_error(json!({"code":code,"message":message})), message);
+        }
+        assert!(home_error(json!({"code":"credential_store_unavailable"})).contains("saved Spotify"));
+    }
+
+    #[test]
+    fn home_distinguishes_sign_in_and_network_errors() {
+        assert!(home_error(json!({"code":"sign_in_required"})).contains(":spotify login"));
+        let denied = home_error(json!({"code":"network_disabled","message":"Network access denied."}));
+        assert!(denied.contains("network access"));
+        let network = home_error(json!({"code":"host_error","message":"Account request failed."}));
+        assert!(network.contains("connection"));
+    }
 }

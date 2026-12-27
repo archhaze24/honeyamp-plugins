@@ -160,7 +160,7 @@ fn home_keeps_loaded_sections_when_last_shelf_is_forbidden() {
     assert!(end["next_cursor"].is_null());
     let error =
         resume(&json!({"state":state,"error":{"message":"System credential storage unavailable."}})).unwrap_err();
-    assert!(error.contains("credentials"));
+    assert!(error.contains("saved Spotify sign-in"));
 }
 
 #[test]

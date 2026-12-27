@@ -143,7 +143,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Recover a sign-in\n\n`:spotify login`\n\nCheck the redirect URI, network access and system credential store. Choose Sign in again on the Spotify page or run `:spotify login`.\n\n**Response** After approval in Settings, choose Open service and reopen the affected page.\n\n[[spotify#O07|O07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/main.rs)"
+      "text": "### Recover a sign-in\n\n`:spotify login`\n\nCheck the redirect URI and Settings → Network. If honeyamp cannot read your sign-in, unlock your keychain or keyring and try again. To [sign in again](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#connect-your-account), close Settings, type `:spotify login` in honeyamp and press Enter.\n\n**Response** After approval in Settings, choose Open service and reopen the affected page.\n\n[[spotify#O07|O07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/main.rs)"
     },
     {
       "id": "O08",
@@ -215,7 +215,7 @@
       "y": 1845,
       "width": 542,
       "height": 430,
-      "text": "### Recover a missing section\n\n`:spotify login`\n\nCheck network access. If Spotify requests permission to read listening history, sign in again and reopen Home.\n\n**Response** The player requests the available sections again.\n\n[[spotify#O15|O15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/home.rs)"
+      "text": "### Recover a missing section\n\n`:spotify login`\n\nCheck Settings → Network. If your system asks, allow honeyamp to read your saved Spotify sign-in. If Spotify asks for listening history, [sign in again](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#connect-your-account). On an error page, choose Try again. For a missing section, switch tabs and return.\n\n**Response** The player requests the available sections again.\n\n[[spotify#O15|O15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/home.rs)"
     },
     {
       "id": "O16",
@@ -224,7 +224,7 @@
       "y": 1845,
       "width": 542,
       "height": 430,
-      "text": "### Choose where to play\n\n`:stop · Enter · Esc`\n\nIn Settings → Plugins → Installed → Spotify (experimental), open Playback device. Choose Spotify Connect, librespot or Soloist and press Enter.\n\n**Response** The player saves the choice for the next playback session.\n\n[[spotify#O16|O16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+      "text": "### Choose where to play\n\n`:stop · Enter · Esc`\n\nIn Settings → Plugins → Installed → Spotify (experimental), open Playback device. Choose Spotify Connect for a speaker or phone in the Spotify app. Choose librespot or Soloist only if you set it up separately. Press Enter.\n\n**Response** The player saves the choice for the next playback session.\n\n[[spotify#O16|O16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
     },
     {
       "id": "O17",
@@ -233,7 +233,7 @@
       "y": 2460,
       "width": 542,
       "height": 430,
-      "text": "### Use Spotify Connect\n\nIn Spotify select the target device, play a track and pause it. Leave that device selected.\n\n**Response** When you play a selection in honeyamp, Spotify Connect uses the active device.\n\n[[spotify#O17|O17]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Use Spotify Connect\n\nIf the device is idle, select it in Spotify, play a track and pause it. To control a song already playing, leave it playing and follow O20.\n\n**Response** When you play a selection in honeyamp, Spotify Connect uses the active device.\n\n[[spotify#O17|O17]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "O18",
@@ -260,7 +260,7 @@
       "y": 3075,
       "width": 542,
       "height": 430,
-      "text": "### Attach to an active session\n\n`:spotify connect-session`\n\nRun the command for your receiver. Use `:spotify connect-session`, `:spotify librespot-session` or `:spotify soloist-session`.\n\n**Response** Honeyamp pauses local playback and follows the current device track.\n\n[[spotify#O20|O20]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas)"
+      "text": "### Attach to an active session\n\nClose Settings. In honeyamp, type `:spotify connect-session` for the Spotify app, `:spotify librespot-session` for librespot or `:spotify soloist-session` for Soloist. Press Enter.\n\n**Response** Honeyamp pauses local playback and follows the current device track.\n\n[[spotify#O20|O20]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas)"
     },
     {
       "id": "O21",
@@ -278,7 +278,7 @@
       "y": 3690,
       "width": 542,
       "height": 430,
-      "text": "### Recover a disconnected receiver\n\n`:stop`\n\nCheck the receiver before retrying. If needed, stop the session and select the receiver again in Spotify.\n\n**Response** A fresh session reads the current device state.\n\n[[spotify#O22|O22]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Recover a disconnected receiver\n\n`:stop`\n\nCheck playback on the receiver. If the track is still playing, follow O20 to reconnect. If needed, stop the session and select the receiver again in Spotify.\n\n**Response** A fresh session reads the current device state.\n\n[[spotify#O22|O22]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "O23",
@@ -296,7 +296,7 @@
       "y": 3075,
       "width": 542,
       "height": 430,
-      "text": "### Connect to a running Soloist\n\n`:spotify soloist-status`\n\nStart Soloist on 127.0.0.1. Select it in Spotify and play a track. Use auto where supported or enter the current number from `ws.port`.\n\n**Response** Run `:spotify soloist-status` to see the receiver status. A manual port disables automatic startup.\n\n[[spotify#O24|O24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+      "text": "### Connect to a running Soloist\n\n`:spotify soloist-status`\n\nFollow the [Soloist setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). On Mac, set Soloist port to `auto` or enter the number from `~/Library/Application Support/soloist/ws.port`.\n\n**Response** Run `:spotify soloist-status` to see the receiver status. A manual port disables automatic startup.\n\n[[spotify#O24|O24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
     },
     {
       "id": "O25",
@@ -314,7 +314,7 @@
       "y": 3690,
       "width": 542,
       "height": 430,
-      "text": "### Add one track\n\nChoose Add to queue on a supported track.\n\n**Response** The receiver appends the track to its own queue.\n\n[[spotify#O26|O26]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas)"
+      "text": "### Add one track\n\nRight-click a Spotify track and choose Add to queue if available.\n\n**Response** The receiver appends the track to its own queue.\n\n[[spotify#O26|O26]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas)"
     },
     {
       "id": "O27",
@@ -341,7 +341,7 @@
       "y": 4305,
       "width": 542,
       "height": 430,
-      "text": "### Stop and return to local playback\n\n`:stop`\n\nClick Stop on the player bar or run `:stop`.\n\n**Response** Honeyamp ends device control and restores the paused local queue. A Soloist process started for this session exits.\n\n[[spotify#O29|O29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Stop and return to local playback\n\n`:stop`\n\nClick Stop on the player bar or run `:stop`.\n\n**Response** Honeyamp pauses the device, ends control and restores the paused local queue. A Soloist process started for this session exits.\n\n[[spotify#O29|O29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     }
   ],
   "edges": [

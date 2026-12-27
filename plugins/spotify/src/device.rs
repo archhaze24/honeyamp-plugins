@@ -41,7 +41,7 @@ pub fn discover(context: &Value) -> Result<Value, String> {
         "device":true,"command":"settings","external_artwork":context["external_artwork"]==true}}}))
 }
 
-fn receiver(data: &Value, name: &str) -> Result<String, String> {
+fn receiver(data: &Value, name: &str) -> Result<(String, bool), String> {
     let mut found = data["devices"].as_array().ok_or(MISSING)?.iter().filter(|d| d["name"] == name);
     let device = found.next().ok_or(MISSING)?;
     if found.next().is_some() {
@@ -50,7 +50,8 @@ fn receiver(data: &Value, name: &str) -> Result<String, String> {
     if device["is_restricted"] != false {
         return Err("Spotify does not allow control of this receiver.".into());
     }
-    device["id"].as_str().filter(|s| !s.is_empty() && s.len() <= 256).map(str::to_owned).ok_or_else(|| MISSING.into())
+    let id = device["id"].as_str().filter(|s| !s.is_empty() && s.len() <= 256).ok_or(MISSING)?;
+    Ok((id.to_owned(), device["is_active"] == true))
 }
 
 pub fn named_step(context: &Value) -> Result<Value, String> {
@@ -348,20 +349,29 @@ pub fn resume(state: &Value, result: &Value, error: &Value) -> Result<Value, Str
         if cmd == "devices" {
             let data = serde_json::from_str(result["text"].as_str().ok_or(MISSING)?).map_err(|_| MISSING)?;
             let name = state["name"].as_str().ok_or(MISSING)?;
-            let target = receiver(&data, name)?;
+            let (target, active) = receiver(&data, name)?;
             let device = session.insert(Device {
-                target: Some(target), launched:false, pending: None,
+                target: Some(target),
+                launched: false,
+                pending: None,
                 snapshot: json!({"title":name, "playing":false, "position_ms":0}),
-                observed:now, refresh:now+Duration::from_secs(10),
-                acquired:false, external_artwork:state["external_artwork"] == true, queue_dirty:true,
+                observed: now,
+                refresh: now + Duration::from_secs(10),
+                acquired: false,
+                external_artwork: state["external_artwork"] == true,
+                queue_dirty: true,
             });
-            return Ok(device.report());
+            return Ok(if active { read(device.external_artwork) } else { device.report() });
         }
         if cmd == "stop" {
             *session = None;
             return Ok(json!({}));
         }
         if cmd == "read" {
+            // A receiver can be active without a current track. Let the user start a selection.
+            if code == 204 && let Some(device) = session.as_ref().filter(|d| !d.launched && !d.acquired) {
+                return Ok(device.report());
+            }
             let target = session.as_ref().and_then(|d| d.target.clone());
             if let Some(id) = &target {
                 let data: Value = serde_json::from_str(result["text"].as_str().unwrap_or_default()).unwrap_or_default();
@@ -445,11 +455,12 @@ mod tests {
 
     #[test]
     fn named_receiver_never_redirects_controls_to_the_active_device() {
-        let mut data = json!({"devices":[{"name":"Other","id":"active","is_restricted":false},
-            {"name":"Desk","id":"one&two","is_restricted":false}]});
+        let mut data = json!({"devices":[{"name":"Other","id":"active","is_restricted":false,"is_active":true},
+            {"name":"Desk","id":"one&two","is_restricted":false,"is_active":false}]});
         assert!(receiver(&data, "missing").is_err());
         let state = json!({"command":"devices","name":"Desk"});
-        resume(&state, &json!({"status":200,"text":data.to_string()}), &Value::Null).unwrap();
+        let idle = resume(&state, &json!({"status":200,"text":data.to_string()}), &Value::Null).unwrap();
+        assert_eq!(idle["external"]["title"], "Desk");
         named_step(&json!({"external_control":{"command":"acquired"}})).unwrap();
         let effect =
             named_step(&json!({"external_control":{"command":"play_item","kind":"album","id":format!("album:{KEY}")}}))
@@ -468,6 +479,56 @@ mod tests {
 
     fn control(cmd: &str) -> Value {
         json!({"external_control":{"command":cmd}})
+    }
+
+    fn active_receiver() -> Value {
+        let state = json!({"command":"devices","name":"Desk","external_artwork":true});
+        let data = json!({"devices":[{"name":"Desk","id":"desk","is_restricted":false,"is_active":true}]});
+        let effect = resume(&state, &json!({"status":200,"text":data.to_string()}), &Value::Null).unwrap();
+        assert_eq!(effect["$call"]["params"], json!({"path":"/v1/me/player"}));
+        effect["$call"]["state"].clone()
+    }
+
+    #[test]
+    fn active_receiver_reports_the_track_before_the_first_control() {
+        let read = active_receiver();
+        let item = json!({"id":KEY,"type":"track","name":"Song","duration_ms":5000});
+        let data = json!({"device":{"id":"desk"},"is_playing":true,"progress_ms":320,"item":item});
+        let queue = resume(&read, &json!({"status":200,"text":data.to_string()}), &Value::Null).unwrap();
+        assert_eq!(queue["$call"]["params"]["path"], "/v1/me/player/queue");
+        let rows = json!({"currently_playing":item,"queue":[item]});
+        let result = json!({"status":200,"text":rows.to_string()});
+        let report = resume(&queue["$call"]["state"], &result, &Value::Null).unwrap();
+        assert_eq!(report["external"]["title"], "Song");
+        assert_eq!(report["external"]["playing"], true);
+        assert_eq!(report["external"]["upcoming"][0]["id"], format!("track:{KEY}"));
+        assert!(named_step(&control("pause")).unwrap().get("$call").is_none());
+        named_step(&control("acquired")).unwrap();
+        let pause = named_step(&control("pause")).unwrap();
+        assert_eq!(pause["$call"]["params"]["path"], "/v1/me/player/pause?device_id=desk");
+        let paused = resume(&pause["$call"]["state"], &json!({"status":204}), &Value::Null).unwrap();
+        assert_eq!(paused["external"]["playing"], false);
+    }
+
+    #[test]
+    fn active_receiver_rejects_a_different_device_before_attaching() {
+        let read = active_receiver();
+        let data = json!({"device":{"id":"other"},"is_playing":true,
+            "item":{"id":KEY,"type":"track","name":"Song","duration_ms":5000}});
+        let error = resume(&read, &json!({"status":200,"text":data.to_string()}), &Value::Null).unwrap_err();
+        assert!(error.contains("selected librespot receiver"));
+    }
+
+    #[test]
+    fn active_receiver_without_a_track_still_accepts_a_selection() {
+        let read = active_receiver();
+        let idle = resume(&read, &json!({"status":204}), &Value::Null).unwrap();
+        assert_eq!(idle["external"]["playing"], false);
+        named_step(&control("acquired")).unwrap();
+        let play = named_step(&json!({"external_control":{
+            "command":"play_item","kind":"track","id":format!("track:{KEY}")}}))
+        .unwrap();
+        assert_eq!(play["$call"]["params"]["path"], "/v1/me/player/play?device_id=desk");
     }
 
     #[test]

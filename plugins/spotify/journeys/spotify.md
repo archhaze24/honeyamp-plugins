@@ -102,7 +102,7 @@
 
 **Start** The browser closes early or Spotify refuses a request.
 
-**Event** Check the redirect URI, network access and system credential store. Choose Sign in again on the Spotify page or run `:spotify login`.
+**Event** Check the redirect URI and Settings → Network. If honeyamp cannot read your sign-in, unlock your keychain or keyring and try again. To [sign in again](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#connect-your-account), close Settings, type `:spotify login` in honeyamp and press Enter.
 
 **Response** After approval in Settings, choose Open service and reopen the affected page.
 
@@ -230,11 +230,11 @@ Motion without a recording · Each populated section appears as it loads.
 
 **Start** A section is empty or a page fails to load.
 
-**Event** Check network access. If Spotify requests permission to read listening history, sign in again and reopen Home.
+**Event** Check Settings → Network. If your system asks, allow honeyamp to read your saved Spotify sign-in. If Spotify asks for listening history, [sign in again](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#connect-your-account). On an error page, choose Try again. For a missing section, switch tabs and return.
 
 **Response** The player requests the available sections again.
 
-**Check** A missing recent album alone does not mean the session expired. Check Saved albums or Liked songs too.
+**Check** A missing recent album alone does not mean the session expired. Check the Albums or Liked songs tab too.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/home.rs) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
@@ -246,7 +246,7 @@ Motion without a recording · Each populated section appears as it loads.
 
 **Start** Use `:stop` to end an active device session before switching. Pausing keeps the session active.
 
-**Event** In Settings → Plugins → Installed → Spotify (experimental), open Playback device. Choose Spotify Connect, librespot or Soloist and press Enter.
+**Event** In Settings → Plugins → Installed → Spotify (experimental), open Playback device. Choose Spotify Connect for a speaker or phone in the Spotify app. Choose librespot or Soloist only if you set it up separately. Press Enter.
 
 **Response** The player saves the choice for the next playback session.
 
@@ -260,7 +260,7 @@ Motion without a recording · Each populated section appears as it loads.
 
 **Start** Playback device is Spotify Connect.
 
-**Event** In Spotify select the target device, play a track and pause it. Leave that device selected.
+**Event** If the device is idle, select it in Spotify, play a track and pause it. To control a song already playing, leave it playing and follow O20.
 
 **Response** When you play a selection in honeyamp, Spotify Connect uses the active device.
 
@@ -300,15 +300,13 @@ Motion without a recording · Each populated section appears as it loads.
 
 **Attach to an active session**
 
-`:spotify connect-session`
-
 **Start** Spotify is already playing on a device.
 
-**Event** Run the command for your receiver. Use `:spotify connect-session`, `:spotify librespot-session` or `:spotify soloist-session`.
+**Event** Close Settings. In honeyamp, type `:spotify connect-session` for the Spotify app, `:spotify librespot-session` for librespot or `:spotify soloist-session` for Soloist. Press Enter.
 
 **Response** Honeyamp pauses local playback and follows the current device track.
 
-**Check** Check the title, elapsed time and upcoming tracks. Earlier tracks may be absent.
+**Check** Check the title and elapsed time before pressing Play or Pause. An idle librespot receiver shows its name until you start a track.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md)
 
@@ -338,7 +336,7 @@ Motion without a recording · The player bar changes to the device track.
 
 **Start** The device drops out or a command times out.
 
-**Event** Check the receiver before retrying. If needed, stop the session and select the receiver again in Spotify.
+**Event** Check playback on the receiver. If the track is still playing, follow O20 to reconnect. If needed, stop the session and select the receiver again in Spotify.
 
 **Response** A fresh session reads the current device state.
 
@@ -368,7 +366,7 @@ Motion without a recording · The player bar changes to the device track.
 
 **Start** You prefer to start Soloist yourself.
 
-**Event** Start Soloist on 127.0.0.1. Select it in Spotify and play a track. Use auto where supported or enter the current number from `ws.port`.
+**Event** Follow the [Soloist setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). On Mac, set Soloist port to `auto` or enter the number from `~/Library/Application Support/soloist/ws.port`.
 
 **Response** Run `:spotify soloist-status` to see the receiver status. A manual port disables automatic startup.
 
@@ -396,7 +394,7 @@ Motion without a recording · The player bar changes to the device track.
 
 **Start** A track is selected in Spotify.
 
-**Event** Choose Add to queue on a supported track.
+**Event** Right-click a Spotify track and choose Add to queue if available.
 
 **Response** The receiver appends the track to its own queue.
 
@@ -450,7 +448,7 @@ Motion without a recording · The mode icons and slider follow device reports.
 
 **Event** Click Stop on the player bar or run `:stop`.
 
-**Response** Honeyamp ends device control and restores the paused local queue. A Soloist process started for this session exits.
+**Response** Honeyamp pauses the device, ends control and restores the paused local queue. A Soloist process started for this session exits.
 
 **Check** Check that a manually started receiver stays open. Resume local playback explicitly or choose another receiver.
 

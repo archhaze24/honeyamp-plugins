@@ -219,7 +219,7 @@
         430
       ],
       "title": "Recover a sign-in",
-      "trigger": "Check the redirect URI, network access and system credential store. Choose Sign in again on the Spotify page or run `:spotify login`.",
+      "trigger": "Check the redirect URI and Settings → Network. If honeyamp cannot read your sign-in, unlock your keychain or keyring and try again. To [sign in again](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#connect-your-account), close Settings, type `:spotify login` in honeyamp and press Enter.",
       "state": "The browser closes early or Spotify refuses a request.",
       "response": "After approval in Settings, choose Open service and reopen the affected page.",
       "check": "A playlist access error can persist even after sign-in. Check whether you own or edit that playlist.",
@@ -392,10 +392,10 @@
         430
       ],
       "title": "Recover a missing section",
-      "trigger": "Check network access. If Spotify requests permission to read listening history, sign in again and reopen Home.",
+      "trigger": "Check Settings → Network. If your system asks, allow honeyamp to read your saved Spotify sign-in. If Spotify asks for listening history, [sign in again](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#connect-your-account). On an error page, choose Try again. For a missing section, switch tabs and return.",
       "state": "A section is empty or a page fails to load.",
       "response": "The player requests the available sections again.",
-      "check": "A missing recent album alone does not mean the session expired. Check Saved albums or Liked songs too.",
+      "check": "A missing recent album alone does not mean the session expired. Check the Albums or Liked songs tab too.",
       "keys": ":spotify login",
       "commands": [
         "plugin"
@@ -412,7 +412,7 @@
         430
       ],
       "title": "Choose where to play",
-      "trigger": "In Settings → Plugins → Installed → Spotify (experimental), open Playback device. Choose Spotify Connect, librespot or Soloist and press Enter.",
+      "trigger": "In Settings → Plugins → Installed → Spotify (experimental), open Playback device. Choose Spotify Connect for a speaker or phone in the Spotify app. Choose librespot or Soloist only if you set it up separately. Press Enter.",
       "state": "Use `:stop` to end an active device session before switching. Pausing keeps the session active.",
       "response": "The player saves the choice for the next playback session.",
       "check": "Reopen the list, move to another device and press Esc. The saved choice stays selected.",
@@ -435,7 +435,7 @@
         430
       ],
       "title": "Use Spotify Connect",
-      "trigger": "In Spotify select the target device, play a track and pause it. Leave that device selected.",
+      "trigger": "If the device is idle, select it in Spotify, play a track and pause it. To control a song already playing, leave it playing and follow O20.",
       "state": "Playback device is Spotify Connect.",
       "response": "When you play a selection in honeyamp, Spotify Connect uses the active device.",
       "check": "If Spotify cannot find a device, start a track on it again. Verify which device is active before retrying.",
@@ -492,11 +492,10 @@
         430
       ],
       "title": "Attach to an active session",
-      "trigger": "Run the command for your receiver. Use `:spotify connect-session`, `:spotify librespot-session` or `:spotify soloist-session`.",
+      "trigger": "Close Settings. In honeyamp, type `:spotify connect-session` for the Spotify app, `:spotify librespot-session` for librespot or `:spotify soloist-session` for Soloist. Press Enter.",
       "state": "Spotify is already playing on a device.",
       "response": "Honeyamp pauses local playback and follows the current device track.",
-      "check": "Check the title, elapsed time and upcoming tracks. Earlier tracks may be absent.",
-      "keys": ":spotify connect-session",
+      "check": "Check the title and elapsed time before pressing Play or Pause. An idle librespot receiver shows its name until you start a track.",
       "commands": [
         "plugin"
       ],
@@ -539,7 +538,7 @@
         430
       ],
       "title": "Recover a disconnected receiver",
-      "trigger": "Check the receiver before retrying. If needed, stop the session and select the receiver again in Spotify.",
+      "trigger": "Check playback on the receiver. If the track is still playing, follow O20 to reconnect. If needed, stop the session and select the receiver again in Spotify.",
       "state": "The device drops out or a command times out.",
       "response": "A fresh session reads the current device state.",
       "check": "The receiver may have acted before the timeout. Check the track before sending Next again.",
@@ -581,7 +580,7 @@
         430
       ],
       "title": "Connect to a running Soloist",
-      "trigger": "Start Soloist on 127.0.0.1. Select it in Spotify and play a track. Use auto where supported or enter the current number from `ws.port`.",
+      "trigger": "Follow the [Soloist setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). On Mac, set Soloist port to `auto` or enter the number from `~/Library/Application Support/soloist/ws.port`.",
       "state": "You prefer to start Soloist yourself.",
       "response": "Run `:spotify soloist-status` to see the receiver status. A manual port disables automatic startup.",
       "check": "If the port changes, stop the session and update the setting. If Soloist exits with code 10, replace the expired build.",
@@ -623,7 +622,7 @@
         430
       ],
       "title": "Add one track",
-      "trigger": "Choose Add to queue on a supported track.",
+      "trigger": "Right-click a Spotify track and choose Add to queue if available.",
       "state": "A track is selected in Spotify.",
       "response": "The receiver appends the track to its own queue.",
       "check": "Check the order on the receiver if the new track is beyond the preview. Play next and mixing in local files are unavailable.",
@@ -696,7 +695,7 @@
       "title": "Stop and return to local playback",
       "trigger": "Click Stop on the player bar or run `:stop`.",
       "state": "The device has control.",
-      "response": "Honeyamp ends device control and restores the paused local queue. A Soloist process started for this session exits.",
+      "response": "Honeyamp pauses the device, ends control and restores the paused local queue. A Soloist process started for this session exits.",
       "check": "Check that a manually started receiver stays open. Resume local playback explicitly or choose another receiver.",
       "keys": ":stop",
       "commands": [
