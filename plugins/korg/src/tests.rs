@@ -77,7 +77,7 @@ fn cargo_install_works_with_the_default_path() {
     fs::write(&exe, []).unwrap();
     let config = defaults();
     let command = config.command(dir.path(), dir.path(), "doctor", &Value::Null).unwrap();
-    assert_eq!(command.get_program(), exe.as_os_str());
+    assert_eq!(Path::new(command.get_program()), exe);
 }
 
 #[test]
