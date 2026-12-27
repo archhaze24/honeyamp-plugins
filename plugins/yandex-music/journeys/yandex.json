@@ -86,7 +86,7 @@
       "response": "The review shows the author, account access, radio requests, network hosts and playback events.",
       "check": "Cancel stops installation. A current package installed from a file needs no reinstall.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L147",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L140",
       "clips": [
         "settings-service-download.gif",
         "settings-service-review.gif"
@@ -927,7 +927,7 @@
       "response": "The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.",
       "check": "Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L183"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L186"
     },
     {
       "id": "Y48",

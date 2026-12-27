@@ -99,7 +99,7 @@
       "y": 0,
       "width": 452,
       "height": 358,
-      "text": "### Review Yandex Music\n\nSelect Yandex Music under Find plugins and choose Download and review.\n\n**Response** The review shows the author, account access, radio requests, network hosts and playback events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-download.gif) · [[yandex#Y03|Y03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L147)"
+      "text": "### Review Yandex Music\n\nSelect Yandex Music under Find plugins and choose Download and review.\n\n**Response** The review shows the author, account access, radio requests, network hosts and playback events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-download.gif) · [[yandex#Y03|Y03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L140)"
     },
     {
       "id": "Y04",
@@ -257,7 +257,7 @@
       "width": 452,
       "height": 358,
       "color": "1",
-      "text": "### Handle an expired session\n\n`Enter`\n\nThe service requires a new sign-in on a personal page.\n\n**Response** Sign in appears and public search still works. Enter may leave the personal list unchanged.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/relay-signin.gif) · [[yandex#Y49|Y49]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L767)"
+      "text": "### Handle an expired session\n\n`Enter`\n\nThe service requires a new sign-in on a personal page.\n\n**Response** Sign in appears and public search still works. Enter may leave the personal list unchanged.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/relay-signin.gif) · [[yandex#Y49|Y49]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L767)"
     },
     {
       "id": "Y52",
@@ -588,7 +588,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Play an album track\n\n`Enter`\n\nThe user selects an album row and presses Enter.\n\n**Response** The player fetches the specific release and starts playback.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-album-play.gif) · [[yandex#Y40|Y40]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L192) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
+      "text": "### Play an album track\n\n`Enter`\n\nThe user selects an album row and presses Enter.\n\n**Response** The player fetches the specific release and starts playback.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-album-play.gif) · [[yandex#Y40|Y40]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L192) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
     },
     {
       "id": "Y41",
@@ -618,7 +618,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Save to local library\n\nPress ⌘/Ctrl+Shift+D or choose Save to local library.\n\n**Response** The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.\n\n[[yandex#Y55|Y55]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L183)"
+      "text": "### Save to local library\n\nPress ⌘/Ctrl+Shift+D or choose Save to local library.\n\n**Response** The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.\n\n[[yandex#Y55|Y55]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L186)"
     },
     {
       "id": "Y48",
@@ -638,7 +638,7 @@
       "width": 452,
       "height": 358,
       "color": "1",
-      "text": "### Handle an unavailable stream\n\nThe user starts a track and the stream URL request returns 403.\n\n**Response** If the service still refuses the link, the player reports the failed step and HTTP status when available. Enter retries the request.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/relay-denied.gif) · [[yandex#Y50|Y50]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L5)"
+      "text": "### Handle an unavailable stream\n\nThe user starts a track and the stream URL request returns 403.\n\n**Response** If the service still refuses the link, the player reports the failed step and HTTP status when available. Enter retries the request.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/relay-denied.gif) · [[yandex#Y50|Y50]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L5)"
     },
     {
       "id": "Y51",
@@ -748,7 +748,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Restore Home\n\n`⌘/Ctrl+W · Show window`\n\nThe user closes the window on Home and reopens it from the Dock.\n\n**Response** The player restores Home. The local Albums tab leaves the service selection intact.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-reopen.gif) · [[yandex#Y53|Y53]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3039) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
+      "text": "### Restore Home\n\n`⌘/Ctrl+W · Show window`\n\nThe user closes the window on Home and reopens it from the Dock.\n\n**Response** The player restores Home. The local Albums tab leaves the service selection intact.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif) · [[yandex#Y53|Y53]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3039) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
     },
     {
       "id": "yandex-motion",
@@ -758,7 +758,7 @@
       "width": 520,
       "height": 270,
       "color": "6",
-      "text": "### Motion · Y53\n\nThe user closes and reopens Home in the Orbit service.\n\n[Watch](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-reopen.gif)"
+      "text": "### Motion · Y53\n\nThe user closes and reopens Home in the Orbit service.\n\n[Watch](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif)"
     },
     {
       "id": "yandex-preview",
@@ -767,7 +767,7 @@
       "y": -735,
       "width": 600,
       "height": 314,
-      "text": "![The Orbit demo service returns to Home when the window reopens|544](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-reopen.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-reopen.gif)"
+      "text": "![The window closes and reopens on Orbit. The local track keeps playing.|326](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif)"
     },
     {
       "id": "yandex-clip-settings-update",
