@@ -720,14 +720,15 @@
       "title": "Filter liked tracks",
       "trigger": "The user types part of a title in the filter field.",
       "state": "Liked tracks.",
-      "response": "Local matches appear first. After a restart the filter can reuse indexed tracks in the current order. New matches fade in as the list loads.",
-      "check": "Esc clears the filter. Tab transfers the same text to catalog search.",
-      "keys": "/ · ↑ ↓ · Enter · Tab · Esc",
+      "response": "Matches from loaded likes appear first. After a restart the filter can reuse saved titles in the current order. New matches fade in as the list loads.",
+      "check": "Shift+Enter plays the highlighted track. Esc clears the filter. Tab transfers the same text to catalog search.",
+      "keys": "/ · ↑ ↓ · Enter · Shift+Enter · Tab · Esc",
       "commands": [
-        "filter"
+        "filter",
+        "play-selection"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L170",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L192",
       "clips": [
         "svc-filter.gif"
       ],
@@ -1074,7 +1075,7 @@
         "show-window"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3073",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3074",
       "see": [
         "window"
       ],

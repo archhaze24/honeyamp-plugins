@@ -365,17 +365,17 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Filter liked tracks**
 
-`/ · ↑ ↓ · Enter · Tab · Esc`
+`/ · ↑ ↓ · Enter · Shift+Enter · Tab · Esc`
 
 **Start** Liked tracks.
 
 **Event** The user types part of a title in the filter field.
 
-**Response** Local matches appear first. After a restart the filter can reuse indexed tracks in the current order. New matches fade in as the list loads.
+**Response** Matches from loaded likes appear first. After a restart the filter can reuse saved titles in the current order. New matches fade in as the list loads.
 
-**Check** Esc clears the filter. Tab transfers the same text to catalog search.
+**Check** Shift+Enter plays the highlighted track. Esc clears the filter. Tab transfers the same text to catalog search.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L170) · [filter](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#filter)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L192) · [filter](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#filter) · [play-selection](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-selection)
 
 - Demo · [Matches fade in as the list loads. Down selects a track and Esc clears the filter.](https://raw.githubusercontent.com/archhaze24/honeyamp-media/830f3640c50bc27f74a40e4fe25ea1903d3ffde1/clips/svc-filter.gif)
 
@@ -894,7 +894,7 @@ Motion without a recording · Heart fills
 
 **Check** Restoration depends on the previous session, source version and start tab. An explicit navigation command takes priority.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3073) · [close-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#close-window) · [show-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#show-window) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.md) · [Route 14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3074) · [close-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#close-window) · [show-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#show-window) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.md) · [Route 14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)
 
 - Demo · [The window closes and reopens on Orbit. The local track keeps playing.](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif)
 
