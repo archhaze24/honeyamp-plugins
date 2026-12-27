@@ -12,13 +12,13 @@ Sign-in, Home, library sync, likes, My Wave and saving tracks.
 
 `:network on`
 
-**Start** Network settings.
+**Start** You want to browse or stream Yandex Music.
 
-**Event** The user allows network requests.
+**Event** Turn on Network access in Settings → Network.
 
-**Response** The player lifts the global restriction. Individual plugin permissions still apply.
+**Response** The player allows online requests. Individual plugin permissions still apply.
 
-**Check** Blocking network access prevents requests for new catalog pages.
+**Check** If the Yandex Music page offers Network access, open it, turn the switch on and press Esc to return.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [network](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#network) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
 
@@ -26,59 +26,60 @@ Sign-in, Home, library sync, likes, My Wave and saving tracks.
 
 **Connect a plugin catalog**
 
-**Start** Plugin settings.
+**Start** Network access is on.
 
-**Event** The user connects or refreshes a catalog.
+**Event** In Settings → Plugins → Find plugins, choose Connect official catalog.
 
-**Response** The button label changes during the request. The package list appears after the response.
+**Response** The player checks the signature and lists new plugins and updates.
 
-**Check** On failure, is network access enabled? The installed package stays in place.
+**Check** If already connected, choose Catalogs → Check for updates and return to Find plugins. A failed refresh leaves installed packages in place.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog)
 
-Motion without a recording · Label changes
+Motion without a recording · The catalog list replaces Connect official catalog
 
 ### Y03
 
 **Review Yandex Music**
 
-**Start** Plugin catalog.
+**Start** The official catalog is connected.
 
-**Event** The user selects the package in the catalog.
+**Event** Select Yandex Music under Find plugins and choose Download and review.
 
-**Response** The card slides up and shows the author, network access and player event permissions.
+**Response** The review shows the author, account access, radio requests, network hosts and playback events.
 
 **Check** Cancel stops installation. A current package installed from a file needs no reinstall.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view.rs#L1022)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L147)
 
-- Demo · [The Echo package checkbox clears before the countdown ends](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/settings-package.gif)
+- Demo · [Download and review opens the signed Yandex Music package](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-download.gif)
+- Demo · [The Yandex Music permissions scroll while Allow and enable stays in view](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-review.gif)
 
 ### Y04
 
 **Install Yandex Music**
 
-`l → Enter`
+`→ then Enter`
 
-**Start** Package review.
+**Start** You have reviewed the permissions.
 
-**Event** The user waits five seconds and confirms installation.
+**Event** Leave Allow and enable checked. After five seconds, move from Cancel to Install and press Enter.
 
-**Response** The button becomes available. The package appears under Installed after installation.
+**Response** The Yandex Music page opens with Sign in selected.
 
-**Check** If the plugin is disabled, the user enables it under Installed.
+**Check** With the box cleared, Enable takes focus. Choose Enable, review the permissions and choose Allow and enable.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin)
 
-- Demo · [Echo installs without permissions and its technical details expand](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/settings-install.gif)
+- Demo · [Installing Yandex Music leaves Sign in selected on its page](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-install.gif)
 
 ### Y05
 
 **Update from a file**
 
-**Start** Installed plugin.
+**Start** You installed Yandex Music from a file.
 
-**Event** The user opens a newer `.hamp` file.
+**Event** Choose Install from file… at the top of Settings → Plugins. Select a newer `.hamp` file.
 
 **Response** The player compares versions, shows permissions and offers an update.
 
@@ -86,21 +87,21 @@ Motion without a recording · Label changes
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
-- Demo · [Echo updates from a file after a countdown of five seconds](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/settings-update.gif)
+- Demo · [Canceling a file update leaves the earlier version of Yandex Music installed](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-update.gif)
 
 ### Y06
 
 **Keep the account signed in**
 
-`Tab to Update → Enter`
+`Shift+Tab · Space · Tab twice · Enter`
 
-**Start** My Wave radio paused.
+**Start** My Wave is paused. The update offers to keep the saved account.
 
-**Event** The user reviews an update with a saved account checkbox.
+**Event** Review redirects to *.strm.yandex.net. If the saved account box is empty, press Shift+Tab from Cancel, then Space.
 
-**Response** Review audio redirects to *.strm.yandex.net. If the box is empty, press Tab then Space to keep the account.
+**Response** Choosing Update with the box checked keeps Yandex Music enabled and signed in.
 
-**Check** With the box checked, Update keeps the plugin enabled. After restart, check that Yandex Music is still selected and signed in. Resume the paused track and check the queue covers.
+**Check** After restart, check the selected service, resume the track and check queue covers. Without the option, enable the plugin and sign in again.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account)
 
@@ -108,47 +109,51 @@ Motion without a recording · Label changes
 
 **Select Yandex Music**
 
-**Start** Installed plugin.
+`Enter`
 
-**Event** The user chooses Yandex Music under Music source.
+**Start** Yandex Music is enabled.
 
-**Response** The tabs change while the current queue keeps playing.
+**Event** Open Settings → Plugins → Installed → Yandex Music.
 
-**Check** Public browsing and search work when signed out. Personal pages prompt the user to sign in.
+**Response** The plugin page offers Sign in and Open service. If already signed in, Open service comes first.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)
+**Check** Press Enter on Open service to close Settings and switch tabs. Music keeps playing. Stopped playback stays stopped.
 
-- Demo · [The sample service becomes the selected music source in Settings](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-source-select.gif)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/page.rs#L41)
+
+- Demo · [The Installed list opens the Yandex Music page and the focus moves to Open service](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-select.gif)
 
 ### Y08
 
 **Choose the start screen**
 
-**Start** Yandex Music settings.
+`Enter · ↑ ↓ · Enter · Esc`
 
-**Event** The user selects Home or Albums under Start screen.
+**Start** Settings → Plugins → Installed → Yandex Music is open.
 
-**Response** The plugin changes the tab order in the source description.
+**Event** On the Yandex Music plugin page, open Start screen. Choose Home or Albums and press Enter.
 
-**Check** Switching back to Home puts the home page first.
+**Response** The selected tab comes first. Home is the default.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)
+**Check** Reopen the list and move to the other option. Esc keeps the previous choice.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)
 
 ### Y09
 
 **Start sign-in**
 
-`:plugin honeyamp.yandex-music login`
+`Enter · :plugin honeyamp.yandex-music login`
 
-**Start** Service page.
+**Start** Network access is on. The Yandex app supports device codes.
 
-**Event** The user runs login in the palette.
+**Event** Choose Sign in at the top of the Yandex Music plugin page.
 
-**Response** First use opens the client form. A saved ID brings up a code. Unavailable storage triggers an error.
+**Response** First use opens the OAuth client form. With a saved ID, a code appears.
 
-**Check** The code requires a Yandex client with device authorization. Registration alone grants no music access.
+**Check** If storage is unavailable, unlock the system credential store and retry. Outside Settings, use `:plugin honeyamp.yandex-music login`.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 ### Y10
 
@@ -156,17 +161,17 @@ Motion without a recording · Label changes
 
 `Enter on Apply`
 
-**Start** Without a saved Client ID, sign-in opens the OAuth client dialog automatically.
+**Start** Sign in opened the form because no Client ID is saved.
 
-**Event** In the OAuth client dialog, the user checks https://oauth.yandex.ru/token, pastes the Yandex app's Client ID into client_id and selects Apply.
+**Event** Check https://oauth.yandex.ru/token. Paste the app's Client ID into `client_id` and choose Apply.
 
-**Response** The player saves the app details in system storage and requests a sign-in code from Yandex.
+**Response** honeyamp saves the app details in the system credential store and requests a Yandex code.
 
-**Check** The user leaves client_secret blank unless Yandex requires it. Esc cancels sign-in. A save error keeps the form open.
+**Check** Leave `client_secret` blank unless Yandex requires it. Esc cancels. A failed save keeps the form open.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
-Motion without a recording · Sign-in opens the form automatically. It fades in with focus on client_id.
+Motion without a recording · The form fades in with focus on `client_id`.
 
 ### Y11
 
@@ -206,15 +211,15 @@ Motion without a recording · Sign-in opens the form automatically. It fades in 
 
 **Authorize the app**
 
-**Start** Yandex confirmation page.
+**Start** You started sign-in on the plugin page.
 
-**Event** The user enters the code in the browser and grants access.
+**Event** Enter the code in the browser, approve access and return to honeyamp.
 
-**Response** The player shows Signed in when the service confirms access.
+**Response** Settings stays open. Signed in appears and Open service takes focus.
 
-**Check** Denying access keeps the personal collection private.
+**Check** Press Enter to open Yandex Music. No track starts automatically. Denying access leaves the personal collection private.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
 ### Y14
 
@@ -222,15 +227,15 @@ Motion without a recording · Sign-in opens the form automatically. It fades in 
 
 `Esc`
 
-**Start** Device code.
+**Start** You started sign-in on the Yandex Music plugin page.
 
-**Event** The user presses Esc before sign-in completes.
+**Event** Press Esc while the sign-in code is visible.
 
-**Response** The card fades out and focus returns to the service page.
+**Response** The code fades out. Focus returns to Sign in on the plugin page.
 
-**Check** Restarting sign-in requests a new code.
+**Check** Choose Sign in again to request a new code, or Open service to browse as a guest.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L101) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
 - Demo · [Tab and Shift+Tab move between buttons in a simulated login and Esc cancels](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/account-tab.gif)
 
@@ -240,15 +245,15 @@ Motion without a recording · Sign-in opens the form automatically. It fades in 
 
 `:plugin honeyamp.yandex-music check`
 
-**Start** Account settings.
+**Start** The plugin page shows Signed in.
 
-**Event** The user runs check.
+**Event** Press Enter on Open service, then run the account check in the player.
 
-**Response** The player reports account status without requesting a stream. A previous page error may persist until the user switches tabs.
+**Response** The player reports whether Yandex Music recognizes the account without requesting a stream.
 
-**Check** A recognized account does not guarantee playback access.
+**Check** Try a full track to test playback. If Yandex still reports a guest, use public search or ask Yandex about Music access for your app.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L568) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 ### Y16
 
@@ -258,11 +263,11 @@ Motion without a recording · Sign-in opens the form automatically. It fades in 
 
 **Start** My Wave is playing.
 
-**Event** Run the command above.
+**Event** On the Yandex Music plugin page, choose Sign out below Permissions and details.
 
 **Response** Playback pauses. The player clears the page and search but keeps the queue and app ID.
 
-**Check** Run :plugin honeyamp.yandex-music login. Switch accounts in the browser. Play checks access again.
+**Check** Sign in again and switch accounts in the browser. Play checks access again. Outside Settings, `:plugin honeyamp.yandex-music logout` also signs out.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
@@ -300,7 +305,7 @@ Motion without a recording · Sections appear
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316)
 
-- Demo · [Shift+A shows every track in a section and Esc restores the results](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-show-all.gif)
+- Demo · [Shift+A opens all the top tracks and Esc returns to the section](https://raw.githubusercontent.com/archhaze24/honeyamp-media/16bb8aa4d4b86fb873b270e3c60287f7f65d977e/clips/svc-show-all.gif)
 
 ### Y19
 
@@ -350,7 +355,7 @@ Motion without a recording · Sections appear
 
 **Check** Up to 60 more tracks load per page without scrolling unless Data Saver is on. Check for gaps or duplicates at tracks 25 and 85.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 - Demo · [The outline moves along the rows and reverses direction](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-rows.gif)
 
@@ -386,7 +391,7 @@ Motion without a recording · Sections appear
 
 **Check** A personal playlist requires its owner's account.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1475) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1490) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y24
 
@@ -402,7 +407,7 @@ Motion without a recording · Sections appear
 
 **Check** Back restores the previous page. Check that recent tracks update without flashing the Home grid.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1324) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1341) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y25
 

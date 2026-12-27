@@ -2,7 +2,7 @@
 
 [Journeys](https://github.com/archhaze24/honeyamp/blob/main/journeys/README.md) · [Routes](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md) · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md) · [Guide](https://github.com/archhaze24/honeyamp/blob/main/journeys/guide.md)
 
-Preview and resume imports, recover after a restart and fetch synced lyrics for local files.
+[Setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/README.md) · Preview and resume imports, recover after a restart and fetch synced lyrics for local files.
 
 [Open the map](korg.canvas)
 
@@ -10,13 +10,13 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Install korg (experimental)**
 
-**Start** You have a trusted korg executable.
+**Start** The official catalog is connected. You have a trusted korg executable.
 
-**Event** Select korg (experimental) in Settings → Plugins → Catalog and choose Download and review.
+**Event** Select korg (experimental) in Settings → Plugins → Find plugins. Review native access, leave Allow and enable checked and choose Install after five seconds.
 
-**Response** The player lists the requested permissions.
+**Response** The korg page opens with the settings for the executable and folders.
 
-**Check** Review native access before installing and enabling korg.
+**Check** If the page says Disabled, choose Enable, review the permissions and choose Allow and enable.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
@@ -24,15 +24,17 @@ Preview and resume imports, recover after a restart and fetch synced lyrics for 
 
 **Choose paths**
 
-**Start** Open Settings → korg (experimental).
+`p · Enter · Esc`
 
-**Event** Press p or click the folder icon to select the executable, Source and Destination.
+**Start** korg is installed.
 
-**Response** The player saves each path. Enter lets you type it.
+**Event** Open Settings → Plugins → Installed → korg (experimental). Press p or click the folder icon for korg executable, Source folder and Destination folder.
+
+**Response** The player saves each selected path. Enter lets you type it.
 
 **Check** Cancel keeps the old path. Use separate folders and add Destination to the library.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
 
 ### K03
 

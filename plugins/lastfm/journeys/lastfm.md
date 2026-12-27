@@ -12,11 +12,11 @@
 
 **Start** The official catalog is connected.
 
-**Event** Select Last.fm (experimental) in Settings → Plugins → Catalog and review its permissions.
+**Event** Select Last.fm (experimental) in Settings → Plugins → Find plugins. Review native access, leave Allow and enable checked and choose Install after five seconds.
 
-**Response** Select Allow and enable, then Install.
+**Response** The Last.fm page opens. Sharing is off by default.
 
-**Check** Cancel leaves the plugin list unchanged.
+**Check** Cancel leaves the plugin list unchanged. If installed without approval, choose Enable on the page, then Allow and enable.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
@@ -42,7 +42,7 @@
 
 **Start** You have a Last.fm API account and Pro subscription.
 
-**Event** Stop the test. Run the login command from the setup guide. Approve access in the browser.
+**Event** Stop the test. Run the [login utility](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/README.md#connect-your-account), approve access in the browser and press Enter in the terminal.
 
 **Response** The plugin stores the session in the system credential store.
 
@@ -58,11 +58,11 @@
 
 **Start** You signed in and allowed network access.
 
-**Event** Start the sharing service.
+**Event** Run the sharing command or turn on Start sharing when honeyamp opens in Settings → Plugins → Installed → Last.fm (experimental).
 
-**Response** Last.fm receives the current song, then the play after half the duration or four minutes, whichever comes first.
+**Response** Sharing starts immediately. With automatic sharing on, it also starts when you enable the plugin or open honeyamp.
 
-**Check** Only tracks longer than 30 seconds qualify. Repeating the track starts another play.
+**Check** Last.fm receives the current song. For tracks longer than 30 seconds, it counts a play after half the track or four minutes, whichever comes first. Repeat the command to stop.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/service.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
 
@@ -104,10 +104,10 @@
 
 **Start** The service is running.
 
-**Event** For versions before 0.1.3, follow the migration steps in the README. Otherwise stop sharing and open the update.
+**Event** Before 0.1.3, follow the [migration steps](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/README.md#switch-from-an-older-plugin). Otherwise stop sharing. Use Catalogs → Check for updates, then Find plugins → Last.fm (experimental).
 
-**Response** Choose Update. If the plugin is disabled, open it under Installed and choose Allow and enable.
+**Response** Choose Update. If the page says Disabled, choose Enable, then Allow and enable.
 
-**Check** Check the startup setting. To remove the account, run logout before uninstalling.
+**Check** Check automatic sharing. Before uninstalling, stop sharing and run the login utility with logout. This clears pending plays and saved credentials.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/main.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/main.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)

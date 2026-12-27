@@ -35,7 +35,7 @@
       "width": 900,
       "height": 268,
       "color": "6",
-      "text": "# korg\n\nPreview and resume imports, recover after a restart and fetch synced lyrics for local files.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[korg|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
+      "text": "# korg\n\n[Setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/README.md) · Preview and resume imports, recover after a restart and fetch synced lyrics for local files.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[korg|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
     },
     {
       "id": "K01",
@@ -44,7 +44,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Install korg (experimental)\n\nSelect korg (experimental) in Settings → Plugins → Catalog and choose Download and review.\n\n**Response** The player lists the requested permissions.\n\n[[korg#K01|K01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Install korg (experimental)\n\nSelect korg (experimental) in Settings → Plugins → Find plugins. Review native access, leave Allow and enable checked and choose Install after five seconds.\n\n**Response** The korg page opens with the settings for the executable and folders.\n\n[[korg#K01|K01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "K02",
@@ -53,7 +53,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Choose paths\n\nPress p or click the folder icon to select the executable, Source and Destination.\n\n**Response** The player saves each path. Enter lets you type it.\n\n[[korg#K02|K02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+      "text": "### Choose paths\n\n`p · Enter · Esc`\n\nOpen Settings → Plugins → Installed → korg (experimental). Press p or click the folder icon for korg executable, Source folder and Destination folder.\n\n**Response** The player saves each selected path. Enter lets you type it.\n\n[[korg#K02|K02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
     },
     {
       "id": "K03",

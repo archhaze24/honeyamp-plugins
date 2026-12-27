@@ -1,28 +1,46 @@
 # honeyamp plugins
 
 [honeyamp](https://github.com/archhaze24/honeyamp) ships with two optional plugins.
-Turn on network access in Settings → Network, then choose each plugin in Settings → Plugins.
+Turn on network access in **Settings → Network**. Under **Settings → Plugins → Installed**,
+open the plugin you want. Choose **Enable**, review its permissions and choose **Allow and enable**.
 
 - [LRCLIB](plugins/lrclib) looks up timed and plain lyrics on lrclib.net. It sends the artist, track title, album and duration.
 - [Artist Pictures](plugins/artist-pictures) looks up photos on Wikimedia Commons. It sends artist names to MusicBrainz, MusicBrainz IDs to Wikidata and image filenames to Wikimedia.
 
-Each plugin has its own Cargo package, version and manifest listing
-its interfaces and permissions. The [SDK and protocol](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md)
-live in the player repository.
+## Install a plugin
 
-The [official catalog](catalog/README.md) also offers [Yandex Music](plugins/yandex-music) and
-[Spotify (experimental)](plugins/spotify). Both require a current development build of honeyamp.
-Spotify runs native code as your user and requires Premium and a playback device. See [Connect your account](plugins/spotify#connect-your-account).
+Use a [current development build of honeyamp](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#install).
+With network access on, open **Settings → Plugins → Find plugins**.
+Choose **Connect official catalog** if needed, then select a plugin to download and review.
+To refresh the list, open **Catalogs**, choose **Check for updates** and return to **Find plugins**.
+If you already have a `.hamp` file, choose **Install from file…** at the top of **Plugins**.
+You can install a file offline.
 
-## Native plugins in the official catalog
+Review the permissions. Leave **Allow and enable** checked to use the plugin right away.
+After five seconds, choose **Install**. The plugin page opens with its settings.
+You can reopen it under **Installed**. If the plugin is disabled, choose **Enable**,
+review its permissions and choose **Allow and enable**.
 
-In Settings → Plugins → Catalog, select the plugin and review its permissions. These native plugins run with your user account's permissions. Review the code before installing them.
+## Choose a plugin
 
-- [Last.fm (experimental)](plugins/lastfm) counts plays offline. Sharing requires personal API credentials and a Last.fm Pro subscription.
+- [Yandex Music](plugins/yandex-music) lets you search and browse public playlists as a guest. Your collection, full tracks and My Wave require sign-in with a [Yandex app that has Music access](plugins/yandex-music#check-a-yandex-music-account).
+- [Spotify (experimental)](plugins/spotify) lets you browse your library and control a playback device. You need Premium and a [personal Spotify app](plugins/spotify#connect-your-account).
+- [Last.fm (experimental)](plugins/lastfm) shares plays with Last.fm using your personal API credentials and a Pro subscription. To sign in or out, you need to [build the login utility with Rust](plugins/lastfm#build-from-source). Its [offline test](plugins/lastfm#try-it-without-an-account) counts plays without saving or sending them.
 - [Gamepad](plugins/gamepad) lets you control the player with a game controller.
 - [korg (experimental)](plugins/korg) imports albums and fetches lyrics. Install the korg executable separately.
 
+To connect an account, choose **Sign in** on the Yandex Music or Spotify page. After approval,
+press Enter on **Open service** to switch tabs without starting or interrupting playback.
+
+Spotify, Last.fm, Gamepad and korg run native code with your account's file and network access.
+Install only packages you trust. See the catalog guide to [update a plugin](catalog/README.md#update-an-installed-plugin)
+or [sign out and uninstall it](catalog/README.md#uninstall-a-plugin).
+
 ## Build and test
+
+Each plugin has its own Cargo package, version and manifest listing
+its interfaces and permissions. The [SDK and protocol](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md)
+live in the player repository.
 
 Gamepad builds SDL2 from source. Install [its build dependencies](plugins/gamepad#build-from-source) before testing the workspace.
 

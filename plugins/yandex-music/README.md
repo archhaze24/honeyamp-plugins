@@ -4,9 +4,7 @@ Browse the public catalog without signing in. Sign in to open your collection,
 like music, stream full tracks and start the My Wave radio station. Availability depends on your
 account and the track. The plugin skips previews.
 
-To sign in, you need an app ID that tells Yandex which app is requesting access to your account.
-Use an existing app with Music access if you have one. Registering a new app does not guarantee
-Music access. The plugin cannot grant it or detect which permissions your app lacks.
+To [sign in](#check-a-yandex-music-account), you need a Yandex app with Music access.
 Full tracks and My Wave have been tested with Yandex Plus.
 
 Searches, catalog IDs and account requests go to `api.music.yandex.net`.
@@ -19,17 +17,31 @@ for examples of how Yandex Music handles device sign-in, collections, audio form
 
 ## Install from the catalog
 
-When upgrading from Yandex Music beta.19, enable the new package and sign in again. Have your app ID ready.
+Before installing beta.25, update to the latest [honeyamp development build](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md).
+During setup you can choose **Music services**, allow network access and choose **Connect catalog**.
+You can skip music folder setup for streaming.
 
-Before installing beta.25, update to the latest [honeyamp development build](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md). Enable network access in Settings → Network.
-In Settings → Plugins → Catalog, connect the official catalog. If already connected, check for updates under **Sources**.
-In **Catalog**, select **Yandex Music** and review its permissions.
-For a first installation, wait five seconds and choose **Install**.
-If necessary, enable it under **Installed**. Choose **Installed → Music source → Yandex Music**.
+1. If setup is complete, allow network access in **Settings → Network**. Open **Settings → Plugins → Find plugins**
+   and choose **Connect official catalog** if needed.
+2. Select **Yandex Music** and choose **Download and review**. Review network access, account permissions, radio requests and playback events.
+   Leave **Allow and enable** checked and choose **Install** after five seconds.
+3. The Yandex Music page opens. If it says **Disabled**, choose **Enable**, review access and choose **Allow and enable**.
+   To return later, open **Settings → Plugins → Installed → Yandex Music**.
+
+To browse as a guest, choose **Open service** below **Sign in**. Open **Public playlists**
+or [search the catalog](#browse-the-catalog). For your collection and full tracks,
+[sign in](#check-a-yandex-music-account) on the Yandex Music page.
+
+## Update Yandex Music
+
+Open **Settings → Plugins → Catalogs** and choose **Check for updates**.
+Select **Yandex Music** under **Find plugins**. If you installed from a file, use
+**Install from file…** with a newer package instead. A catalog update cannot replace a file installation.
+
+When upgrading from beta.19, enable the new package and sign in again. Have your app ID ready.
 For updates from beta.21 or later, review **Follow audio redirects to \*.strm.yandex.net**
 and select the saved account checkbox before clicking **Update** to stay signed in.
-If the checkbox is missing, review the new permissions. After updating, enable the plugin and sign in again.
-A catalog update cannot replace a file installation. Keep using files for those updates.
+If the checkbox is missing or unchecked, review the new permissions, enable the plugin after updating and sign in again.
 
 ## Build and install from a file
 
@@ -46,44 +58,55 @@ cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp-plugins --
 ```
 
 If you already run the latest honeyamp from `main`, open it. Otherwise follow the [player build instructions](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md)
-in the extracted player folder and launch honeyamp. You can skip music folder setup for streaming. Enable network access in Settings → Network.
-In Settings → Plugins → Installed, choose **Install from file…** and open the `.hamp` file you just built.
-
-- **First install:** Review network access and playback events. Enable the plugin if needed.
-- **Updating:** Review the new permissions.
-  To stay signed in, select the checkbox that lets the update use your saved account before you click **Update**.
-  For beta.21 through beta.25 the sign-in settings match. If the box is missing or unchecked, enable the plugin and sign in again.
-
-Select **Yandex Music** under **Settings → Plugins → Installed → Music source**.
+in the extracted player folder and launch honeyamp. Enable network access in **Settings → Network**.
+Choose **Install from file…** at the top of **Settings → Plugins** and select the `.hamp` file.
+For a first installation, review the permissions, leave **Allow and enable** checked
+and choose **Install** after five seconds. On the Yandex Music page, choose **Open service** to browse
+or **Sign in** for your collection.
+For an [update](#update-yandex-music), review the saved account option. Versions beta.21 through beta.25 use the same sign-in settings.
 
 ## Check a Yandex Music account
 
-If you kept your sign-in during the update, skip straight to the command in step 4.
+If you kept your sign-in during the update, skip to step 4.
+Otherwise, you need your own Yandex app with Music access and support for
+[device codes](https://yandex.ru/dev/id/doc/ru/codes/screen-code-oauth).
+[Registering an app](https://yandex.ru/dev/id/doc/ru/register-client) does not guarantee Music access.
+The plugin cannot grant that access. If step 5 still reports a guest account,
+ask Yandex whether it can enable Music for your app, or [browse as a guest](#browse-the-catalog).
 
-1. [Register your own Yandex app](https://yandex.ru/dev/id/doc/ru/register-client) for user sign-in
-   or use an existing one that supports [device codes](https://yandex.ru/dev/id/doc/ru/codes/screen-code-oauth).
-   Open the app in [Yandex OAuth](https://oauth.yandex.ru/) and copy its Client ID.
-   The plugin requests the permissions already registered for your app.
-2. Press `:` and enter `plugin honeyamp.yandex-music login`. If asked, enter your app's `client_id`.
+1. Open your app in [Yandex OAuth](https://oauth.yandex.ru/). Copy its Client ID.
+   This ID tells Yandex which app is requesting access.
+2. Under **Settings → Plugins → Installed → Yandex Music**, choose **Sign in** at the top.
+   If asked, paste your app's Client ID into `client_id`.
    Check that the OAuth client dialog shows `https://oauth.yandex.ru/token`.
    Leave `client_secret` blank unless Yandex instructs you to use it for this app. Choose **Apply**.
-   The player stores both values in the system credential store. Replacing them signs you out.
+   The player stores both values in the system credential store. Changing them under **OAuth client** signs you out.
 3. Press Enter to copy the code and Enter again to open
    [Yandex device authorization](https://oauth.yandex.ru/device). Paste the code there.
-   Check the app name and permissions before confirming. Press Esc in honeyamp to cancel.
-   If it expires, start sign-in again. Wait for **Signed in** in honeyamp.
-4. Run `:plugin honeyamp.yandex-music check` in the player to see the result.
-   A guest response means this sign-in cannot open your collection or play tracks.
-   Check the account and your app's permissions in Yandex OAuth. If the response is still guest, try an existing app with confirmed Music access.
-   If the check succeeds, try playing a full track.
-   A successful account check alone does not confirm streaming access.
-   You can still search the catalog and browse **Public playlists**.
+   Check the app name and permissions before confirming. Esc in honeyamp cancels the code and returns to the plugin page.
+   If the code expires, choose **Sign in** again.
+4. When **Signed in** appears, Settings stays open with **Open service** selected.
+   Press Enter or click **Open service** to switch tabs. This leaves playback unchanged.
+5. Run `:plugin honeyamp.yandex-music check` in the player to see the result.
+   If Yandex returns a guest session, check which account you approved and your app's permissions in Yandex OAuth.
+   You can still search and browse **Public playlists**. If Yandex recognizes your account,
+   play a full track to check streaming access.
 
-Run `:plugin honeyamp.yandex-music logout` to sign out. The player keeps your app registration.
+## Sign out
+
+Choose **Sign out** below **Permissions and details** on the Yandex Music page.
+honeyamp clears the session and account cache. It keeps your Client ID and any client secret
+in the system credential store for your next sign-in. Outside Settings, you can also use
+`:plugin honeyamp.yandex-music login` and `:plugin honeyamp.yandex-music logout`.
+
+If you **Disable** or [uninstall](../../catalog/README.md#uninstall-a-plugin) the plugin, honeyamp also
+forgets the Client ID and secret. You will need to enter them again. Tracks you saved stay in your library.
+To revoke the app's access to your Yandex account, remove the app under [Data access in Yandex ID](https://id.yandex.ru/personal/data-access).
 
 ## Play music
 
-- In **Settings → Yandex Music → Start screen**, choose **Home** or **Albums**.
+- Under **Settings → Plugins → Installed → Yandex Music**, open **Start screen**.
+  Choose **Home** or **Albums** with the arrow keys and press Enter. Esc keeps the previous choice.
   Home opens by default.
 - Open **Albums** for your liked albums or **Home** for My Wave, liked albums and your playlists.
   Press Enter on an album, select a track and press Enter to play from there. To retry an expired link, play the track again.

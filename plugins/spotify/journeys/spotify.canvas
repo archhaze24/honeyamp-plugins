@@ -80,7 +80,7 @@
       "width": 900,
       "height": 268,
       "color": "6",
-      "text": "# Spotify\n\nInstall and update Spotify, sign in, browse your library and control Spotify Connect, librespot or Soloist.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[spotify|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
+      "text": "# Spotify\n\n[Setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md) · Install and update Spotify, sign in, browse your library and control Spotify Connect, librespot or Soloist.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[spotify|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
     },
     {
       "id": "O01",
@@ -89,7 +89,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Install Spotify\n\nEnable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify (experimental).\n\n**Response** Honeyamp shows the package permissions. Review them before installing and enabling the plugin.\n\n[[spotify#O01|O01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Install Spotify\n\nIn Settings → Plugins → Find plugins, connect the official catalog and select Spotify (experimental). Review native access. Leave Allow and enable checked and choose Install after five seconds.\n\n**Response** The Spotify page opens with Sign in selected.\n\n[[spotify#O01|O01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "O02",
@@ -107,7 +107,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Save the Client ID\n\nOpen Settings → Spotify → OAuth client. Paste the Client ID into `client_id`, leave `client_secret` empty and save.\n\n**Response** Saving the client settings signs out the previous session.\n\n[[spotify#O03|O03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-browser-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json)"
+      "text": "### Save the Client ID\n\nChoose Sign in under Settings → Plugins → Installed → Spotify (experimental). Paste the Client ID into `client_id`, leave `client_secret` empty and choose Apply.\n\n**Response** The player saves the ID and opens the browser. Settings stays open.\n\n[[spotify#O03|O03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-browser-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json)"
     },
     {
       "id": "O04",
@@ -116,7 +116,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Sign in through the browser\n\n`:spotify login`\n\nRun `:spotify login` and approve access in the browser.\n\n**Response** Honeyamp receives the browser callback and saves the session in the system credential store.\n\n[[spotify#O04|O04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Sign in through the browser\n\n`:spotify login`\n\nApprove Spotify access in the browser and return to the plugin page.\n\n**Response** The player saves the session in the system credential store. Signed in appears and focus moves to Open service.\n\n[[spotify#O04|O04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "O05",
@@ -125,7 +125,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Update from the signed catalog\n\nCheck Installed for your version. Choose Sources → Check for updates, then Catalog → Spotify. Leave the option to keep access selected for a compatible update.\n\n**Response** The compatible update keeps Spotify enabled and reuses the saved account.\n\n[[spotify#O05|O05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Update from the signed catalog\n\nIn Settings → Plugins, choose Catalogs → Check for updates, then Find plugins → Spotify (experimental). Review access, select the saved account option if offered and choose Update.\n\n**Response** The compatible update keeps Spotify enabled and reuses the saved account.\n\n[[spotify#O05|O05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "O06",
@@ -134,7 +134,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Sign out of this profile\n\n`:spotify logout`\n\nEnd playback with `:stop`. Run `:spotify logout`.\n\n**Response** Honeyamp removes the saved account from this profile. A separate device can still have its own session.\n\n[[spotify#O06|O06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json)"
+      "text": "### Sign out of this profile\n\n`:spotify logout`\n\nRun `:stop`. Under Settings → Plugins → Installed → Spotify (experimental), choose Sign out below Permissions and details.\n\n**Response** Sign in returns to the top of the page. A separate device can still have its own session.\n\n[[spotify#O06|O06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json)"
     },
     {
       "id": "O07",
@@ -143,7 +143,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Recover a sign-in\n\n`:spotify login`\n\nCheck the redirect URI, network permission and access to the system credential store. Retry `:spotify login`.\n\n**Response** After approval, reopen the page that required sign-in.\n\n[[spotify#O07|O07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/main.rs)"
+      "text": "### Recover a sign-in\n\n`:spotify login`\n\nCheck the redirect URI, network access and system credential store. Choose Sign in again on the Spotify page or run `:spotify login`.\n\n**Response** After approval in Settings, choose Open service and reopen the affected page.\n\n[[spotify#O07|O07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/main.rs)"
     },
     {
       "id": "O08",
@@ -152,7 +152,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Select Spotify\n\nChoose Spotify under Settings → Plugins → Installed → Music source.\n\n**Response** The player shows Home, Albums, Artists, Liked songs and Playlists.\n\n◌ The selected source opens its tabs. · [[spotify#O08|O08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+      "text": "### Select Spotify\n\n`Enter`\n\nPress Enter on Open service or click it at the top of the Spotify page.\n\n**Response** Settings closes. The player shows Home, Albums, Artists, Liked songs and Playlists.\n\n◌ Settings closes as the Spotify tabs appear. · [[spotify#O08|O08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
     },
     {
       "id": "O09",
@@ -179,7 +179,7 @@
       "y": 1230,
       "width": 542,
       "height": 430,
-      "text": "### Find music in the catalog\n\n`⌘/Alt+Shift+F · Enter`\n\nClick the magnifying glass, enter a query and press Enter.\n\n**Response** Spotify groups results by track, album, artist and playlist. Open a section for more matches.\n\n[[spotify#O11|O11]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+      "text": "### Find music in the catalog\n\n`⌘/Alt+Shift+F · Enter`\n\nClick the magnifying glass, enter a query and press Enter. Open an artist in the results.\n\n**Response** Spotify groups tracks, albums, artists and playlists. Opening an artist shows releases without starting device playback.\n\n[[spotify#O11|O11]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
     },
     {
       "id": "O12",
@@ -206,7 +206,7 @@
       "y": 1845,
       "width": 542,
       "height": 430,
-      "text": "### Load more items\n\nMove down through the list. If Spotify reports that a page is too large, reduce Page size in Settings → Spotify.\n\n**Response** The plugin requests smaller pages the next time it loads the collection.\n\n[[spotify#O14|O14]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+      "text": "### Load more items\n\nMove down the list. If Spotify reports that a page is too large, reduce Page size in Settings → Plugins → Installed → Spotify (experimental).\n\n**Response** The plugin requests smaller pages the next time it loads the collection.\n\n[[spotify#O14|O14]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
     },
     {
       "id": "O15",
@@ -224,7 +224,7 @@
       "y": 1845,
       "width": 542,
       "height": 430,
-      "text": "### Choose where to play\n\n`:stop`\n\nOpen Settings → Spotify → Playback device. Choose Spotify Connect, librespot or Soloist.\n\n**Response** Honeyamp remembers the device choice for the next playback session.\n\n[[spotify#O16|O16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+      "text": "### Choose where to play\n\n`:stop · Enter · Esc`\n\nIn Settings → Plugins → Installed → Spotify (experimental), open Playback device. Choose Spotify Connect, librespot or Soloist and press Enter.\n\n**Response** The player saves the choice for the next playback session.\n\n[[spotify#O16|O16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
     },
     {
       "id": "O17",
@@ -242,7 +242,7 @@
       "y": 2460,
       "width": 542,
       "height": 430,
-      "text": "### Try a named librespot receiver\n\nFollow the [librespot setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#try-a-named-librespot-receiver). Set librespot device name in Settings → Spotify to match the receiver.\n\n**Response** The plugin sends controls to the named receiver.\n\n[[spotify#O18|O18]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Try a named librespot receiver\n\nFollow the [librespot setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#try-a-named-librespot-receiver). Under Settings → Plugins → Installed → Spotify (experimental), set librespot device name to match the receiver.\n\n**Response** The plugin sends controls to the named receiver.\n\n[[spotify#O18|O18]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "O19",
@@ -251,7 +251,7 @@
       "y": 2460,
       "width": 542,
       "height": 430,
-      "text": "### Set up Soloist\n\nFollow the [Soloist setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). Review the local control warning in Settings → Spotify.\n\n**Response** Enabling I agree to local Soloist control allows the plugin to contact the local player.\n\n[[spotify#O19|O19]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+      "text": "### Set up Soloist\n\nFollow the [Soloist setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). Review the local control warning in Settings → Plugins → Installed → Spotify (experimental).\n\n**Response** Enabling I agree to local Soloist control allows the plugin to contact the local player.\n\n[[spotify#O19|O19]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
     },
     {
       "id": "O20",
@@ -379,7 +379,7 @@
       "fromSide": "bottom",
       "toNode": "O08",
       "toSide": "top",
-      "label": "Approved"
+      "label": "Enter"
     },
     {
       "id": "e-O07-O04",

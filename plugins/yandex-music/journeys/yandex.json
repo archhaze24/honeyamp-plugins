@@ -53,10 +53,10 @@
       "box": [0, 0, 452, 358],
       "color": "5",
       "title": "Allow network access",
-      "trigger": "The user allows network requests.",
-      "state": "Network settings.",
-      "response": "The player lifts the global restriction. Individual plugin permissions still apply.",
-      "check": "Blocking network access prevents requests for new catalog pages.",
+      "trigger": "Turn on Network access in Settings → Network.",
+      "state": "You want to browse or stream Yandex Music.",
+      "response": "The player allows online requests. Individual plugin permissions still apply.",
+      "check": "If the Yandex Music page offers Network access, open it, turn the switch on and press Esc to return.",
       "keys": ":network on",
       "commands": [
         "network"
@@ -70,25 +70,26 @@
       "id": "Y02",
       "box": [640, 0, 452, 358],
       "title": "Connect a plugin catalog",
-      "trigger": "The user connects or refreshes a catalog.",
-      "state": "Plugin settings.",
-      "response": "The button label changes during the request. The package list appears after the response.",
-      "check": "On failure, is network access enabled? The installed package stays in place.",
+      "trigger": "In Settings → Plugins → Find plugins, choose Connect official catalog.",
+      "state": "Network access is on.",
+      "response": "The player checks the signature and lists new plugins and updates.",
+      "check": "If already connected, choose Catalogs → Check for updates and return to Find plugins. A failed refresh leaves installed packages in place.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog",
-      "motion": "Label changes"
+      "motion": "The catalog list replaces Connect official catalog"
     },
     {
       "id": "Y03",
       "box": [1280, 0, 452, 358],
       "title": "Review Yandex Music",
-      "trigger": "The user selects the package in the catalog.",
-      "state": "Plugin catalog.",
-      "response": "The card slides up and shows the author, network access and player event permissions.",
+      "trigger": "Select Yandex Music under Find plugins and choose Download and review.",
+      "state": "The official catalog is connected.",
+      "response": "The review shows the author, account access, radio requests, network hosts and playback events.",
       "check": "Cancel stops installation. A current package installed from a file needs no reinstall.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view.rs#L1022",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L147",
       "clips": [
-        "settings-package.gif"
+        "settings-service-download.gif",
+        "settings-service-review.gif"
       ],
       "demo": true
     },
@@ -97,14 +98,14 @@
       "box": [1920, 0, 452, 358],
       "color": "4",
       "title": "Install Yandex Music",
-      "trigger": "The user waits five seconds and confirms installation.",
-      "state": "Package review.",
-      "response": "The button becomes available. The package appears under Installed after installation.",
-      "check": "If the plugin is disabled, the user enables it under Installed.",
-      "keys": "l → Enter",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog",
+      "trigger": "Leave Allow and enable checked. After five seconds, move from Cancel to Install and press Enter.",
+      "state": "You have reviewed the permissions.",
+      "response": "The Yandex Music page opens with Sign in selected.",
+      "check": "With the box cleared, Enable takes focus. Choose Enable, review the permissions and choose Allow and enable.",
+      "keys": "→ then Enter",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
       "clips": [
-        "settings-install.gif"
+        "settings-service-install.gif"
       ],
       "demo": true
     },
@@ -113,8 +114,8 @@
       "box": [1280, 540, 452, 358],
       "color": "2",
       "title": "Update from a file",
-      "trigger": "The user opens a newer `.hamp` file.",
-      "state": "Installed plugin.",
+      "trigger": "Choose Install from file… at the top of Settings → Plugins. Select a newer `.hamp` file.",
+      "state": "You installed Yandex Music from a file.",
       "response": "The player compares versions, shows permissions and offers an update.",
       "check": "Cancel keeps the current version. If the user installed the plugin from a file, later updates also use files.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account",
@@ -122,7 +123,7 @@
         "plugins"
       ],
       "clips": [
-        "settings-update.gif"
+        "settings-service-update.gif"
       ],
       "demo": true
     },
@@ -131,11 +132,11 @@
       "box": [1920, 540, 452, 358],
       "color": "2",
       "title": "Keep the account signed in",
-      "trigger": "The user reviews an update with a saved account checkbox.",
-      "state": "My Wave radio paused.",
-      "response": "Review audio redirects to *.strm.yandex.net. If the box is empty, press Tab then Space to keep the account.",
-      "check": "With the box checked, Update keeps the plugin enabled. After restart, check that Yandex Music is still selected and signed in. Resume the paused track and check the queue covers.",
-      "keys": "Tab to Update → Enter",
+      "trigger": "Review redirects to *.strm.yandex.net. If the saved account box is empty, press Shift+Tab from Cancel, then Space.",
+      "state": "My Wave is paused. The update offers to keep the saved account.",
+      "response": "Choosing Update with the box checked keeps Yandex Music enabled and signed in.",
+      "check": "After restart, check the selected service, resume the track and check queue covers. Without the option, enable the plugin and sign in again.",
+      "keys": "Shift+Tab · Space · Tab twice · Enter",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account"
     },
     {
@@ -143,14 +144,15 @@
       "box": [2560, 0, 452, 358],
       "color": "5",
       "title": "Select Yandex Music",
-      "trigger": "The user chooses Yandex Music under Music source.",
-      "state": "Installed plugin.",
-      "response": "The tabs change while the current queue keeps playing.",
-      "check": "Public browsing and search work when signed out. Personal pages prompt the user to sign in.",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526",
+      "trigger": "Open Settings → Plugins → Installed → Yandex Music.",
+      "state": "Yandex Music is enabled.",
+      "response": "The plugin page offers Sign in and Open service. If already signed in, Open service comes first.",
+      "check": "Press Enter on Open service to close Settings and switch tabs. Music keeps playing. Stopped playback stays stopped.",
+      "keys": "Enter",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/page.rs#L41",
       "clips": [
-        "svc-source-select.gif"
+        "settings-service-select.gif"
       ],
       "demo": true
     },
@@ -159,29 +161,30 @@
       "box": [2560, -540, 452, 358],
       "color": "6",
       "title": "Choose the start screen",
-      "trigger": "The user selects Home or Albums under Start screen.",
-      "state": "Yandex Music settings.",
-      "response": "The plugin changes the tab order in the source description.",
-      "check": "Switching back to Home puts the home page first.",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
+      "trigger": "On the Yandex Music plugin page, open Start screen. Choose Home or Albums and press Enter.",
+      "state": "Settings → Plugins → Installed → Yandex Music is open.",
+      "response": "The selected tab comes first. Home is the default.",
+      "check": "Reopen the list and move to the other option. Esc keeps the previous choice.",
+      "keys": "Enter · ↑ ↓ · Enter · Esc",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526"
     },
     {
       "id": "yandex-main",
       "box": [2560, 1080, 452, 358],
       "color": "5",
-      "text": "### Yandex Music\n\nThe player opens the selected source.\n\n**Response**　Guests can browse the public catalog. Personal sections depend on sign-in state.\n\n[[service.canvas|Music service]]"
+      "text": "### Yandex Music\n\nChoose Open service to browse as a guest or Sign in for your collection.\n\n**Response**　Open service closes Settings and shows the service tabs without changing playback.\n\n[[service.canvas|Music service]]"
     },
     {
       "id": "Y09",
       "box": [3200, 1080, 452, 358],
       "color": "6",
       "title": "Start sign-in",
-      "trigger": "The user runs login in the palette.",
-      "state": "Service page.",
-      "response": "First use opens the client form. A saved ID brings up a code. Unavailable storage triggers an error.",
-      "check": "The code requires a Yandex client with device authorization. Registration alone grants no music access.",
-      "keys": ":plugin honeyamp.yandex-music login",
+      "trigger": "Choose Sign in at the top of the Yandex Music plugin page.",
+      "state": "Network access is on. The Yandex app supports device codes.",
+      "response": "First use opens the OAuth client form. With a saved ID, a code appears.",
+      "check": "If storage is unavailable, unlock the system credential store and retry. Outside Settings, use `:plugin honeyamp.yandex-music login`.",
+      "keys": "Enter · :plugin honeyamp.yandex-music login",
       "commands": [
         "plugin"
       ],
@@ -191,13 +194,13 @@
       "id": "Y10",
       "box": [3840, 567, 452, 358],
       "title": "Enter the Yandex Client ID",
-      "trigger": "In the OAuth client dialog, the user checks https://oauth.yandex.ru/token, pastes the Yandex app's Client ID into client_id and selects Apply.",
-      "state": "Without a saved Client ID, sign-in opens the OAuth client dialog automatically.",
-      "response": "The player saves the app details in system storage and requests a sign-in code from Yandex.",
-      "check": "The user leaves client_secret blank unless Yandex requires it. Esc cancels sign-in. A save error keeps the form open.",
+      "trigger": "Check https://oauth.yandex.ru/token. Paste the app's Client ID into `client_id` and choose Apply.",
+      "state": "Sign in opened the form because no Client ID is saved.",
+      "response": "honeyamp saves the app details in the system credential store and requests a Yandex code.",
+      "check": "Leave `client_secret` blank unless Yandex requires it. Esc cancels. A failed save keeps the form open.",
       "keys": "Enter on Apply",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
-      "motion": "Sign-in opens the form automatically. It fades in with focus on client_id."
+      "motion": "The form fades in with focus on `client_id`."
     },
     {
       "id": "Y11",
@@ -232,24 +235,24 @@
       "box": [5760, 1080, 452, 358],
       "color": "4",
       "title": "Authorize the app",
-      "trigger": "The user enters the code in the browser and grants access.",
-      "state": "Yandex confirmation page.",
-      "response": "The player shows Signed in when the service confirms access.",
-      "check": "Denying access keeps the personal collection private.",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in"
+      "trigger": "Enter the code in the browser, approve access and return to honeyamp.",
+      "state": "You started sign-in on the plugin page.",
+      "response": "Settings stays open. Signed in appears and Open service takes focus.",
+      "check": "Press Enter to open Yandex Music. No track starts automatically. Denying access leaves the personal collection private.",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin"
     },
     {
       "id": "Y14",
       "box": [4480, 0, 452, 358],
       "color": "2",
       "title": "Cancel sign-in",
-      "trigger": "The user presses Esc before sign-in completes.",
-      "state": "Device code.",
-      "response": "The card fades out and focus returns to the service page.",
-      "check": "Restarting sign-in requests a new code.",
+      "trigger": "Press Esc while the sign-in code is visible.",
+      "state": "You started sign-in on the Yandex Music plugin page.",
+      "response": "The code fades out. Focus returns to Sign in on the plugin page.",
+      "check": "Choose Sign in again to request a new code, or Open service to browse as a guest.",
       "keys": "Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L101",
       "clips": [
         "account-tab.gif"
       ],
@@ -259,33 +262,33 @@
       "id": "yandex-guest",
       "box": [3200, 0, 452, 358],
       "color": "2",
-      "text": "### Guest access\n\nThe user stays signed out.\n\n**Response**　Public collections remain available. Personal sections require sign-in."
+      "text": "### Guest access\n\nChoose Open service below Sign in. Open Public playlists or search the catalog.\n\n**Response**　Public results appear without signing in. Your collection requires an account."
     },
     {
       "id": "Y15",
       "box": [5760, 1620, 452, 358],
       "color": "4",
       "title": "Check the account",
-      "trigger": "The user runs check.",
-      "state": "Account settings.",
-      "response": "The player reports account status without requesting a stream. A previous page error may persist until the user switches tabs.",
-      "check": "A recognized account does not guarantee playback access.",
+      "trigger": "Press Enter on Open service, then run the account check in the player.",
+      "state": "The plugin page shows Signed in.",
+      "response": "The player reports whether Yandex Music recognizes the account without requesting a stream.",
+      "check": "Try a full track to test playback. If Yandex still reports a guest, use public search or ask Yandex about Music access for your app.",
       "keys": ":plugin honeyamp.yandex-music check",
       "commands": [
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L568"
     },
     {
       "id": "Y16",
       "box": [6400, 1080, 452, 358],
       "color": "2",
       "title": "Sign out",
-      "trigger": "Run the command above.",
+      "trigger": "On the Yandex Music plugin page, choose Sign out below Permissions and details.",
       "state": "My Wave is playing.",
       "response": "Playback pauses. The player clears the page and search but keeps the queue and app ID.",
-      "check": "Run :plugin honeyamp.yandex-music login. Switch accounts in the browser. Play checks access again.",
+      "check": "Sign in again and switch accounts in the browser. Play checks access again. Outside Settings, `:plugin honeyamp.yandex-music logout` also signs out.",
       "keys": ":plugin honeyamp.yandex-music logout",
       "commands": [
         "plugin"
@@ -729,7 +732,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1475"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1490"
     },
     {
       "id": "Y24",
@@ -745,7 +748,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1324"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1341"
     },
     {
       "id": "Y33",
@@ -1069,7 +1072,7 @@
     {
       "id": "yandex-clip-settings-update",
       "box": [0, 616, 1056, 724],
-      "clip": "settings-update.gif"
+      "clip": "settings-service-update.gif"
     },
     {
       "id": "yandex-clip-account-device",
@@ -1159,7 +1162,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "5",
-      "label": "Catalog"
+      "label": "Find plugins"
     },
     {
       "id": "e-Y02-Y03",
@@ -1186,7 +1189,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "5",
-      "label": "Source"
+      "label": "Installed"
     },
     {
       "id": "e-Y07-yandex-main",
@@ -1195,7 +1198,7 @@
       "fromSide": "bottom",
       "toSide": "top",
       "color": "5",
-      "label": "Select"
+      "label": "Enabled"
     },
     {
       "id": "e-Y03-Y05",
@@ -1203,7 +1206,7 @@
       "toNode": "Y05",
       "fromSide": "bottom",
       "toSide": "top",
-      "label": "Exists",
+      "label": "File update",
       "color": "2"
     },
     {
@@ -1213,7 +1216,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "2",
-      "label": "Space"
+      "label": "Review"
     },
     {
       "id": "e-Y06-Y07",
@@ -1222,7 +1225,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "5",
-      "label": "Source"
+      "label": "Update"
     },
     {
       "id": "e-Y07-Y08",
@@ -1240,7 +1243,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "6",
-      "label": "login"
+      "label": "Sign in"
     },
     {
       "id": "e-Y09-Y10",
@@ -1285,7 +1288,7 @@
       "fromSide": "bottom",
       "toSide": "top",
       "color": "4",
-      "label": "check"
+      "label": "Open service"
     },
     {
       "id": "e-Y09-Y11",
@@ -1311,7 +1314,7 @@
       "toNode": "yandex-guest",
       "fromSide": "left",
       "toSide": "right",
-      "label": "Catalog",
+      "label": "Guest",
       "color": "2"
     },
     {
@@ -1330,7 +1333,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "2",
-      "label": "Exit"
+      "label": "Sign out"
     },
     {
       "id": "e-Y16-yandex-close",
@@ -1339,7 +1342,7 @@
       "fromSide": "top",
       "toSide": "bottom",
       "color": "2",
-      "label": "login"
+      "label": "Sign in"
     },
     {
       "id": "e-yandex-main-Y52",
@@ -1365,7 +1368,7 @@
       "toNode": "yandex-browse",
       "fromSide": "bottom",
       "toSide": "top",
-      "label": "Open",
+      "label": "Open service",
       "color": "5"
     },
     {

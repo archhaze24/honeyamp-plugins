@@ -2,7 +2,7 @@
 
 [Journeys](https://github.com/archhaze24/honeyamp/blob/main/journeys/README.md) · [Routes](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md) · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md) · [Guide](https://github.com/archhaze24/honeyamp/blob/main/journeys/guide.md)
 
-Install and update Spotify, sign in, browse your library and control Spotify Connect, librespot or Soloist.
+[Setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md) · Install and update Spotify, sign in, browse your library and control Spotify Connect, librespot or Soloist.
 
 [Open the map](spotify.canvas)
 
@@ -10,13 +10,13 @@ Install and update Spotify, sign in, browse your library and control Spotify Con
 
 **Install Spotify**
 
-**Start** The catalog is empty or out of date.
+**Start** Network access is on in Settings → Network.
 
-**Event** Enable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify (experimental).
+**Event** In Settings → Plugins → Find plugins, connect the official catalog and select Spotify (experimental). Review native access. Leave Allow and enable checked and choose Install after five seconds.
 
-**Response** Honeyamp shows the package permissions. Review them before installing and enabling the plugin.
+**Response** The Spotify page opens with Sign in selected.
 
-**Check** The plugin runs native code as your user. Cancel if you do not trust the publisher.
+**Check** Cancel if you do not trust the publisher. If installed without approval, choose Enable, review access and choose Allow and enable.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [network](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#network) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
@@ -38,13 +38,13 @@ Install and update Spotify, sign in, browse your library and control Spotify Con
 
 **Save the Client ID**
 
-**Start** Spotify is enabled.
+**Start** Spotify is enabled and has no saved Client ID.
 
-**Event** Open Settings → Spotify → OAuth client. Paste the Client ID into `client_id`, leave `client_secret` empty and save.
+**Event** Choose Sign in under Settings → Plugins → Installed → Spotify (experimental). Paste the Client ID into `client_id`, leave `client_secret` empty and choose Apply.
 
-**Response** Saving the client settings signs out the previous session.
+**Response** The player saves the ID and opens the browser. Settings stays open.
 
-**Check** Close Settings before starting the browser sign-in.
+**Check** Esc cancels the form. To replace a saved ID, choose OAuth client on the same page. This signs out the previous session.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-browser-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json)
 
@@ -54,13 +54,13 @@ Install and update Spotify, sign in, browse your library and control Spotify Con
 
 `:spotify login`
 
-**Start** The OAuth client is saved.
+**Start** Sign in opened the browser with the saved Client ID.
 
-**Event** Run `:spotify login` and approve access in the browser.
+**Event** Approve Spotify access in the browser and return to the plugin page.
 
-**Response** Honeyamp receives the browser callback and saves the session in the system credential store.
+**Response** The player saves the session in the system credential store. Signed in appears and focus moves to Open service.
 
-**Check** If the short command conflicts with another plugin, run `:plugin honeyamp.spotify login`.
+**Check** The player waits for your choice. Outside Settings, use `:spotify login` or `:plugin honeyamp.spotify login` if the short name conflicts.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
@@ -70,7 +70,7 @@ Install and update Spotify, sign in, browse your library and control Spotify Con
 
 **Start** Spotify is enabled and signed in.
 
-**Event** Check Installed for your version. Choose Sources → Check for updates, then Catalog → Spotify. Leave the option to keep access selected for a compatible update.
+**Event** In Settings → Plugins, choose Catalogs → Check for updates, then Find plugins → Spotify (experimental). Review access, select the saved account option if offered and choose Update.
 
 **Response** The compatible update keeps Spotify enabled and reuses the saved account.
 
@@ -84,13 +84,13 @@ Install and update Spotify, sign in, browse your library and control Spotify Con
 
 `:spotify logout`
 
-**Start** Honeyamp has a saved Spotify session.
+**Start** Spotify is signed in.
 
-**Event** End playback with `:stop`. Run `:spotify logout`.
+**Event** Run `:stop`. Under Settings → Plugins → Installed → Spotify (experimental), choose Sign out below Permissions and details.
 
-**Response** Honeyamp removes the saved account from this profile. A separate device can still have its own session.
+**Response** Sign in returns to the top of the page. A separate device can still have its own session.
 
-**Check** Revoke app access separately in Spotify account settings. To reconnect, run `:spotify login`.
+**Check** Sign out before uninstalling. The command `:spotify logout` also works. Revoke app access separately in Spotify account settings.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin) · [stop](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#stop)
 
@@ -102,9 +102,9 @@ Install and update Spotify, sign in, browse your library and control Spotify Con
 
 **Start** The browser closes early or Spotify refuses a request.
 
-**Event** Check the redirect URI, network permission and access to the system credential store. Retry `:spotify login`.
+**Event** Check the redirect URI, network access and system credential store. Choose Sign in again on the Spotify page or run `:spotify login`.
 
-**Response** After approval, reopen the page that required sign-in.
+**Response** After approval in Settings, choose Open service and reopen the affected page.
 
 **Check** A playlist access error can persist even after sign-in. Check whether you own or edit that playlist.
 
@@ -114,17 +114,19 @@ Install and update Spotify, sign in, browse your library and control Spotify Con
 
 **Select Spotify**
 
-**Start** Spotify is enabled and signed in.
+`Enter`
 
-**Event** Choose Spotify under Settings → Plugins → Installed → Music source.
+**Start** Settings → Plugins → Installed → Spotify (experimental) shows Signed in.
 
-**Response** The player shows Home, Albums, Artists, Liked songs and Playlists.
+**Event** Press Enter on Open service or click it at the top of the Spotify page.
 
-**Check** Switching sources alone leaves playback unchanged. Look for the device queue in the right sidebar during playback.
+**Response** Settings closes. The player shows Home, Albums, Artists, Liked songs and Playlists.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+**Check** Playing music continues. Stopped playback stays stopped. Check the device queue in the right sidebar when you start a track.
 
-Motion without a recording · The selected source opens its tabs.
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+Motion without a recording · Settings closes as the Spotify tabs appear.
 
 ### O09
 
@@ -168,11 +170,11 @@ Motion without a recording · The highlight follows the selected tab.
 
 **Start** You want music outside your library.
 
-**Event** Click the magnifying glass, enter a query and press Enter.
+**Event** Click the magnifying glass, enter a query and press Enter. Open an artist in the results.
 
-**Response** Spotify groups results by track, album, artist and playlist. Open a section for more matches.
+**Response** Spotify groups tracks, albums, artists and playlists. Opening an artist shows releases without starting device playback.
 
-**Check** Esc cancels a pending search. An older response must not replace a newer query.
+**Check** Open a section for more matches. Esc cancels a pending search. An older response must not replace a newer query. The command `:spotify search` opens Spotify's web player.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
 
@@ -212,13 +214,13 @@ Motion without a recording · Each populated section appears as it loads.
 
 **Start** A collection has more than one page.
 
-**Event** Move down through the list. If Spotify reports that a page is too large, reduce Page size in Settings → Spotify.
+**Event** Move down the list. If Spotify reports that a page is too large, reduce Page size in Settings → Plugins → Installed → Spotify (experimental).
 
 **Response** The plugin requests smaller pages the next time it loads the collection.
 
 **Check** Choose a value from 2 to 10. After a rate limit, wait before retrying.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
 
 ### O15
 
@@ -240,17 +242,17 @@ Motion without a recording · Each populated section appears as it loads.
 
 **Choose where to play**
 
-`:stop`
+`:stop · Enter · Esc`
 
-**Start** An album, playlist or track is available.
+**Start** Use `:stop` to end an active device session before switching. Pausing keeps the session active.
 
-**Event** Open Settings → Spotify → Playback device. Choose Spotify Connect, librespot or Soloist.
+**Event** In Settings → Plugins → Installed → Spotify (experimental), open Playback device. Choose Spotify Connect, librespot or Soloist and press Enter.
 
-**Response** Honeyamp remembers the device choice for the next playback session.
+**Response** The player saves the choice for the next playback session.
 
-**Check** Use `:stop` before switching devices. Pausing alone keeps the current session active.
+**Check** Reopen the list, move to another device and press Esc. The saved choice stays selected.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [stop](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#stop) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [stop](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#stop) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
 
 ### O17
 
@@ -272,7 +274,7 @@ Motion without a recording · Each populated section appears as it loads.
 
 **Start** Playback device is librespot.
 
-**Event** Follow the [librespot setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#try-a-named-librespot-receiver). Set librespot device name in Settings → Spotify to match the receiver.
+**Event** Follow the [librespot setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#try-a-named-librespot-receiver). Under Settings → Plugins → Installed → Spotify (experimental), set librespot device name to match the receiver.
 
 **Response** The plugin sends controls to the named receiver.
 
@@ -286,7 +288,7 @@ Motion without a recording · Each populated section appears as it loads.
 
 **Start** Playback device is Soloist.
 
-**Event** Follow the [Soloist setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). Review the local control warning in Settings → Spotify.
+**Event** Follow the [Soloist setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). Review the local control warning in Settings → Plugins → Installed → Spotify (experimental).
 
 **Response** Enabling I agree to local Soloist control allows the plugin to contact the local player.
 

@@ -35,7 +35,7 @@
       "width": 900,
       "height": 268,
       "color": "6",
-      "text": "# Gamepad\n\nConnect a controller, check assignments, browse the library and resume control after interruptions.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[gamepad|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
+      "text": "# Gamepad\n\n[Setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/README.md) · Connect a controller, check assignments, browse the library and resume control after interruptions.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[gamepad|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
     },
     {
       "id": "G01",
@@ -44,7 +44,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Approve Gamepad\n\nSelect Gamepad in Settings → Plugins → Catalog. Choose Allow and enable, then Install.\n\n**Response** Gamepad starts by default and waits quietly for a controller.\n\n[[gamepad#G01|G01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Approve Gamepad\n\nSelect Gamepad in Settings → Plugins → Find plugins. Review access, leave Allow and enable checked and choose Install after five seconds.\n\n**Response** The Gamepad page opens. Gamepad starts and waits for a controller.\n\n[[gamepad#G01|G01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "G02",
@@ -53,7 +53,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Connect a controller\n\nConnect a supported controller. Release the buttons and center both sticks.\n\n**Response** The service picks up the controller without restarting honeyamp.\n\n[[gamepad#G02|G02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+      "text": "### Connect a controller\n\nConnect a supported controller. Release the buttons and center both sticks.\n\n**Response** The service picks up the controller without restarting honeyamp.\n\n[[gamepad#G02|G02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
     },
     {
       "id": "G03",
@@ -89,7 +89,7 @@
       "y": 615,
       "width": 542,
       "height": 430,
-      "text": "### Type into search\n\nAssign Type to X (Square on DualShock 4) in Settings → Gamepad. Close Settings. Hold Back and click the left stick. Release both.\n\n**Response** Search opens. Press X to start typing. Tap B three times within 750 ms to enter r.\n\n[[gamepad#G06|G06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.canvas)"
+      "text": "### Type into search\n\nOpen Settings → Plugins → Installed → Gamepad. Set X to Type and press Enter. Close Settings. Hold Back and click the left stick. Release both.\n\n**Response** Search opens. Press X to start typing. Tap B three times within 750 ms to enter r.\n\n[[gamepad#G06|G06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.canvas)"
     },
     {
       "id": "G07",
@@ -116,7 +116,7 @@
       "y": 1230,
       "width": 542,
       "height": 430,
-      "text": "### Stop and update\n\nUse a keyboard to run `:toggle-gamepad`. Turn off automatic startup in Settings → Gamepad, then install the update.\n\n**Response** Review any new permissions. Updates from Gamepad 0.4.0 keep your startup choice. After upgrading from Gamepad 0.3.1, turn automatic startup off again.\n\n[[gamepad#G09|G09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Stop and update\n\nRun `:toggle-gamepad` on the keyboard. In Settings → Plugins → Installed → Gamepad, turn off Start Gamepad automatically. Review the update and choose Update.\n\n**Response** Updates from 0.4.0 keep your choice. After 0.3.1, turn automatic startup off again.\n\n[[gamepad#G09|G09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     }
   ],
   "edges": [

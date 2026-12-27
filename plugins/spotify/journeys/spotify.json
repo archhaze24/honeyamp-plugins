@@ -1,6 +1,6 @@
 {
   "title": "Spotify",
-  "summary": "Install and update Spotify, sign in, browse your library and control Spotify Connect, librespot or Soloist.",
+  "summary": "[Setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md) · Install and update Spotify, sign in, browse your library and control Spotify Connect, librespot or Soloist.",
   "nodes": [
     {
       "id": "spotify-area-1",
@@ -102,10 +102,10 @@
         430
       ],
       "title": "Install Spotify",
-      "trigger": "Enable network access in Settings. Under Plugins, connect or refresh the official catalog and choose Spotify (experimental).",
-      "state": "The catalog is empty or out of date.",
-      "response": "Honeyamp shows the package permissions. Review them before installing and enabling the plugin.",
-      "check": "The plugin runs native code as your user. Cancel if you do not trust the publisher.",
+      "trigger": "In Settings → Plugins → Find plugins, connect the official catalog and select Spotify (experimental). Review native access. Leave Allow and enable checked and choose Install after five seconds.",
+      "state": "Network access is on in Settings → Network.",
+      "response": "The Spotify page opens with Sign in selected.",
+      "check": "Cancel if you do not trust the publisher. If installed without approval, choose Enable, review access and choose Allow and enable.",
       "commands": [
         "network"
       ],
@@ -140,10 +140,10 @@
         430
       ],
       "title": "Save the Client ID",
-      "trigger": "Open Settings → Spotify → OAuth client. Paste the Client ID into `client_id`, leave `client_secret` empty and save.",
-      "state": "Spotify is enabled.",
-      "response": "Saving the client settings signs out the previous session.",
-      "check": "Close Settings before starting the browser sign-in.",
+      "trigger": "Choose Sign in under Settings → Plugins → Installed → Spotify (experimental). Paste the Client ID into `client_id`, leave `client_secret` empty and choose Apply.",
+      "state": "Spotify is enabled and has no saved Client ID.",
+      "response": "The player saves the ID and opens the browser. Settings stays open.",
+      "check": "Esc cancels the form. To replace a saved ID, choose OAuth client on the same page. This signs out the previous session.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-browser-sign-in",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json"
     },
@@ -156,10 +156,10 @@
         430
       ],
       "title": "Sign in through the browser",
-      "trigger": "Run `:spotify login` and approve access in the browser.",
-      "state": "The OAuth client is saved.",
-      "response": "Honeyamp receives the browser callback and saves the session in the system credential store.",
-      "check": "If the short command conflicts with another plugin, run `:plugin honeyamp.spotify login`.",
+      "trigger": "Approve Spotify access in the browser and return to the plugin page.",
+      "state": "Sign in opened the browser with the saved Client ID.",
+      "response": "The player saves the session in the system credential store. Signed in appears and focus moves to Open service.",
+      "check": "The player waits for your choice. Outside Settings, use `:spotify login` or `:plugin honeyamp.spotify login` if the short name conflicts.",
       "keys": ":spotify login",
       "commands": [
         "plugin"
@@ -179,7 +179,7 @@
         430
       ],
       "title": "Update from the signed catalog",
-      "trigger": "Check Installed for your version. Choose Sources → Check for updates, then Catalog → Spotify. Leave the option to keep access selected for a compatible update.",
+      "trigger": "In Settings → Plugins, choose Catalogs → Check for updates, then Find plugins → Spotify (experimental). Review access, select the saved account option if offered and choose Update.",
       "state": "Spotify is enabled and signed in.",
       "response": "The compatible update keeps Spotify enabled and reuses the saved account.",
       "check": "After restarting, open Liked songs. For an update from 0.5.0, enable Spotify, enter the Client ID and sign in again.",
@@ -198,10 +198,10 @@
         430
       ],
       "title": "Sign out of this profile",
-      "trigger": "End playback with `:stop`. Run `:spotify logout`.",
-      "state": "Honeyamp has a saved Spotify session.",
-      "response": "Honeyamp removes the saved account from this profile. A separate device can still have its own session.",
-      "check": "Revoke app access separately in Spotify account settings. To reconnect, run `:spotify login`.",
+      "trigger": "Run `:stop`. Under Settings → Plugins → Installed → Spotify (experimental), choose Sign out below Permissions and details.",
+      "state": "Spotify is signed in.",
+      "response": "Sign in returns to the top of the page. A separate device can still have its own session.",
+      "check": "Sign out before uninstalling. The command `:spotify logout` also works. Revoke app access separately in Spotify account settings.",
       "keys": ":spotify logout",
       "commands": [
         "plugin",
@@ -219,9 +219,9 @@
         430
       ],
       "title": "Recover a sign-in",
-      "trigger": "Check the redirect URI, network permission and access to the system credential store. Retry `:spotify login`.",
+      "trigger": "Check the redirect URI, network access and system credential store. Choose Sign in again on the Spotify page or run `:spotify login`.",
       "state": "The browser closes early or Spotify refuses a request.",
-      "response": "After approval, reopen the page that required sign-in.",
+      "response": "After approval in Settings, choose Open service and reopen the affected page.",
       "check": "A playlist access error can persist even after sign-in. Check whether you own or edit that playlist.",
       "keys": ":spotify login",
       "commands": [
@@ -239,16 +239,17 @@
         430
       ],
       "title": "Select Spotify",
-      "trigger": "Choose Spotify under Settings → Plugins → Installed → Music source.",
-      "state": "Spotify is enabled and signed in.",
-      "response": "The player shows Home, Albums, Artists, Liked songs and Playlists.",
-      "check": "Switching sources alone leaves playback unchanged. Look for the device queue in the right sidebar during playback.",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
+      "trigger": "Press Enter on Open service or click it at the top of the Spotify page.",
+      "state": "Settings → Plugins → Installed → Spotify (experimental) shows Signed in.",
+      "response": "Settings closes. The player shows Home, Albums, Artists, Liked songs and Playlists.",
+      "check": "Playing music continues. Stopped playback stays stopped. Check the device queue in the right sidebar when you start a track.",
+      "keys": "Enter",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/catalog.rs",
       "see": [
         "service"
       ],
-      "motion": "The selected source opens its tabs."
+      "motion": "Settings closes as the Spotify tabs appear."
     },
     {
       "id": "O09",
@@ -307,10 +308,10 @@
         430
       ],
       "title": "Find music in the catalog",
-      "trigger": "Click the magnifying glass, enter a query and press Enter.",
+      "trigger": "Click the magnifying glass, enter a query and press Enter. Open an artist in the results.",
       "state": "You want music outside your library.",
-      "response": "Spotify groups results by track, album, artist and playlist. Open a section for more matches.",
-      "check": "Esc cancels a pending search. An older response must not replace a newer query.",
+      "response": "Spotify groups tracks, albums, artists and playlists. Opening an artist shows releases without starting device playback.",
+      "check": "Open a section for more matches. Esc cancels a pending search. An older response must not replace a newer query. The command `:spotify search` opens Spotify's web player.",
       "keys": "⌘/Alt+Shift+F · Enter",
       "commands": [
         "search"
@@ -372,11 +373,11 @@
         430
       ],
       "title": "Load more items",
-      "trigger": "Move down through the list. If Spotify reports that a page is too large, reduce Page size in Settings → Spotify.",
+      "trigger": "Move down the list. If Spotify reports that a page is too large, reduce Page size in Settings → Plugins → Installed → Spotify (experimental).",
       "state": "A collection has more than one page.",
       "response": "The plugin requests smaller pages the next time it loads the collection.",
       "check": "Choose a value from 2 to 10. After a rate limit, wait before retrying.",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json",
       "see": [
         "settings"
@@ -411,15 +412,15 @@
         430
       ],
       "title": "Choose where to play",
-      "trigger": "Open Settings → Spotify → Playback device. Choose Spotify Connect, librespot or Soloist.",
-      "state": "An album, playlist or track is available.",
-      "response": "Honeyamp remembers the device choice for the next playback session.",
-      "check": "Use `:stop` before switching devices. Pausing alone keeps the current session active.",
-      "keys": ":stop",
+      "trigger": "In Settings → Plugins → Installed → Spotify (experimental), open Playback device. Choose Spotify Connect, librespot or Soloist and press Enter.",
+      "state": "Use `:stop` to end an active device session before switching. Pausing keeps the session active.",
+      "response": "The player saves the choice for the next playback session.",
+      "check": "Reopen the list, move to another device and press Esc. The saved choice stays selected.",
+      "keys": ":stop · Enter · Esc",
       "commands": [
         "stop"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json",
       "see": [
         "settings"
@@ -453,7 +454,7 @@
         430
       ],
       "title": "Try a named librespot receiver",
-      "trigger": "Follow the [librespot setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#try-a-named-librespot-receiver). Set librespot device name in Settings → Spotify to match the receiver.",
+      "trigger": "Follow the [librespot setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#try-a-named-librespot-receiver). Under Settings → Plugins → Installed → Spotify (experimental), set librespot device name to match the receiver.",
       "state": "Playback device is librespot.",
       "response": "The plugin sends controls to the named receiver.",
       "check": "Exactly one device must match. If songs skip or remain silent despite a moving clock, use Spotify Connect or Soloist.",
@@ -472,7 +473,7 @@
         430
       ],
       "title": "Set up Soloist",
-      "trigger": "Follow the [Soloist setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). Review the local control warning in Settings → Spotify.",
+      "trigger": "Follow the [Soloist setup instructions](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/README.md#use-soloist-on-an-apple-silicon-mac). Review the local control warning in Settings → Plugins → Installed → Spotify (experimental).",
       "state": "Playback device is Soloist.",
       "response": "Enabling I agree to local Soloist control allows the plugin to contact the local player.",
       "check": "Other apps or websites may control the local port without a password. Leave consent off if you do not accept that risk.",
@@ -743,7 +744,7 @@
       "fromSide": "bottom",
       "toNode": "O08",
       "toSide": "top",
-      "label": "Approved"
+      "label": "Enter"
     },
     {
       "id": "e-O07-O04",

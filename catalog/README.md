@@ -1,10 +1,56 @@
 # Official plugin catalog
 
-In honeyamp, turn on network access in **Settings → Network** and choose **Settings → Plugins → Catalog → Connect official catalog**.
-The player checks the catalog signature. Choose a plugin to review its permissions.
-After five seconds, choose **Install**.
-If the plugin is disabled, select it under **Installed** and choose **Allow and enable**.
-See [the player guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog).
+During setup, choose **Music services**, allow network access and choose **Connect catalog**.
+If you already use honeyamp, allow network access in **Settings → Network**, then open
+**Settings → Plugins → Find plugins** and choose **Connect official catalog** if needed.
+honeyamp checks the catalog signature and lists available plugins and updates.
+
+1. Select a [plugin](../README.md#choose-a-plugin) and choose **Download and review**.
+   If you already have a `.hamp` file, choose **Install from file…** at the top of **Plugins** instead.
+2. Check the author and permissions. Native plugins run with your account's file and network access.
+   Leave **Allow and enable** checked to start using the plugin. After five seconds, choose **Install**.
+3. The plugin page opens. If it says **Disabled**, choose **Enable**, review access and choose **Allow and enable**.
+   For [Yandex Music](../plugins/yandex-music#check-a-yandex-music-account) or [Spotify](../plugins/spotify#connect-your-account),
+   choose **Sign in**. After approval, press Enter on **Open service**.
+   This closes Settings and opens the service without starting or interrupting playback.
+   Last.fm uses a [separate login utility](../plugins/lastfm#connect-your-account).
+
+To return to the [plugin page](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin),
+open **Settings → Plugins → Installed** and select the plugin. Check **Permissions and details**
+or change settings there.
+
+## Update an installed plugin
+
+Open **Settings → Plugins → Catalogs** and choose **Check for updates** beside the official catalog.
+Return to **Find plugins** and select the update. If you installed from a file, use
+**Install from file…** with a newer package from the same publisher.
+
+Review any new permissions. To stay signed in, select the saved account option if offered.
+Choose **Update**. If the plugin is disabled, enable it on its page and sign in again if needed.
+To use [another catalog](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog),
+choose **Catalogs → Add catalog…**. Compare all 64 characters of the public key with a copy the publisher sent through another trusted channel.
+
+## Uninstall a plugin
+
+Before removing [Spotify](../plugins/spotify#sign-out), close Settings, type `:stop` in the player and press Enter.
+For Last.fm, [stop sharing and sign out in the terminal](../plugins/lastfm#sign-out-or-clear-the-queue).
+
+Open **Settings → Plugins → Installed** and select the plugin. For Spotify or
+[Yandex Music](../plugins/yandex-music#sign-out), choose **Sign out** if available.
+Choose **Uninstall** at the bottom of the page, then **Uninstall** again to confirm.
+honeyamp removes the package, its previous version, its settings and the plugin data it manages.
+Your music, playlists and listening history stay in place.
+
+Native plugins can also save files outside the player database. Look in the `plugins` folder
+under [honeyamp's data folder](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#where-honeyamp-keeps-its-files).
+On Linux this defaults to `~/.local/share/honeyamp/plugins`, on macOS to
+`~/Library/Application Support/honeyamp/plugins` and on Windows to `%APPDATA%\honeyamp\plugins`.
+
+- Uninstalling Last.fm without signing out leaves its credentials in the system credential store
+  and its queue in `plugin-honeyamp.lastfm/pending.json`.
+- [korg](../plugins/korg#commands) leaves job reports in `plugin-honeyamp.korg`. The separate korg executable stays installed.
+- Gamepad can leave an empty `plugin-honeyamp.gamepad/controller.lock` file. Uninstalling clears your bindings.
+- [Soloist](../plugins/spotify#sign-out) keeps its own key and session outside the honeyamp folder.
 
 ## Publish an update
 

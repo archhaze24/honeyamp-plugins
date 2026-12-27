@@ -13,9 +13,18 @@ Playback continues. Use a keyboard or mouse to approve permissions.
 
 ## Install from the catalog
 
-In Settings → Network, allow network access. In Settings → Plugins → Catalog, connect the official catalog or refresh it under Sources. Select Gamepad, review the permissions, then choose **Allow and enable** and **Install**. The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
+1. Allow network access in **Settings → Network**. Open **Settings → Plugins → Find plugins**.
+   Choose **Connect official catalog** if needed.
+2. Select **Gamepad** and choose **Download and review**. Review the permissions with a keyboard or mouse.
+   Gamepad runs native code with your account's file and network access.
+   Leave **Allow and enable** checked and choose **Install** after five seconds.
+3. The Gamepad page opens. If it says **Disabled**, choose **Enable**, review access and choose **Allow and enable**.
+   To return later, open **Settings → Plugins → Installed → Gamepad**.
 
-For a normal update you can leave Gamepad running. Choose **Check for updates** under Sources, then **Gamepad → Update** in Catalog. Review the permissions with a keyboard or mouse. If Gamepad is disabled afterward, select it under Installed and choose **Allow and enable**. Custom bindings carry over.
+The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
+You can leave Gamepad running during a catalog update. Under **Settings → Plugins**, choose
+**Catalogs → Check for updates**, then **Find plugins → Gamepad**. Review any new permissions
+and choose **Update**. If Gamepad is disabled afterward, repeat step 3. Custom bindings carry over.
 
 ## Build from source
 
@@ -42,12 +51,12 @@ On Windows, use this last command instead.
 ```
 
 If the output file already exists, change the last argument to a new `.hamp` filename.
-In **Settings → Plugins → Installed**, choose **Install from file…** and open the
+Choose **Install from file…** at the top of **Settings → Plugins** and open the
 file you just built, normally `target/gamepad-0.5.1.hamp`. Review the permissions,
-leave **Allow and enable** checked and click **Install**. Only enable builds you
+leave **Allow and enable** checked and click **Install** after five seconds. Only enable builds you
 trust. Native code runs with your account's access.
 
-After a local update, choose **Allow and enable** again. Custom bindings carry over.
+After a local update, choose **Enable** on the Gamepad page, then **Allow and enable**. Custom bindings carry over.
 Upgrading from 0.3.1 turns on automatic startup after approval, even if it was off before.
 
 ## Start and stop
@@ -56,7 +65,7 @@ Gamepad starts when you approve it and each time you open honeyamp.
 It waits for a controller without showing a progress indicator.
 To start or stop it for this session, type `:toggle-gamepad` in the player and press Enter.
 If the suggestion says **Stop Gamepad**, it is already running.
-For manual startup, turn off **Settings → Gamepad → Start Gamepad automatically**.
+For manual startup, open **Settings → Plugins → Installed → Gamepad** and turn off **Start Gamepad automatically**.
 
 To check a binding, stop Gamepad if it is running. Type `:identify-gamepad` and press Enter.
 Keep honeyamp in focus. Release the buttons and triggers and center both sticks.
@@ -66,7 +75,7 @@ For example, **X → Toggle** means X plays or pauses the music.
 Run `:toggle-gamepad` to restore controller input.
 
 If the check times out, follow the message and try again. With a single controller
-connected, set **Settings → Gamepad → Controller number** to 1. Device order can change on reconnect.
+connected, set **Controller number** to 1 on the Gamepad page. Device order can change on reconnect.
 If the player still finds no controller, check whether your operating system detects it.
 Gamepad uses SDL2's [controller mappings](https://github.com/libsdl-org/SDL/blob/release-2.32.10/src/joystick/SDL_gamecontrollerdb.h).
 
@@ -101,12 +110,17 @@ On a DualShock 4, press L1 or R1 to switch library tabs. Hold Share and move
 the right stick up or down to adjust volume. Previous restarts a track unless
 it is near the start.
 
-In **Settings → Gamepad**, change assignments, hold and repeat delays, axis
-threshold and volume or seek steps. Changes apply within about a second.
+In **Settings → Plugins → Installed → Gamepad**, change assignments, hold and repeat delays
+and volume or seek steps. Select a control and press Enter to see the choices.
+Use the arrow keys and press Enter to save or Esc to keep the previous assignment.
+Changes apply within about a second.
+
+**Axis threshold (%)** sets how far you move a stick or press a trigger before it responds.
+The default is 55%. Raise it if small movements trigger actions by mistake.
+
 Hold actions default to Off. If you assign one, a short press sends its tap
 on release. Toggle plays or pauses. Stop ends playback. End stops Gamepad.
 Track skips repeat only if enabled. If a quick tap goes unnoticed, press a little longer.
-Gamepad samples the controls about every 20 ms while the window has focus.
 
 **Previous view** and **Next view** switch library tabs. **Previous tab** and **Tab**
 move focus between the grid and panels. You can also assign a view such as **Artists**
@@ -126,7 +140,7 @@ Use a physical keyboard or your system's on-screen keyboard to enter text.
 While editing, Gamepad blocks shortcuts that would type letters, including
 Play selection (`p`) and Full-screen lyrics (`f`). Use the keyboard for protected fields.
 
-Controller typing is off by default. In **Settings → Gamepad**, assign **Type**
+Controller typing is off by default. In **Settings → Plugins → Installed → Gamepad**, assign **Type**
 to a control. Focus a text field and press that control to start typing.
 Use the D-pad for directions. Tap a button repeatedly to
 cycle its letters. By default, wait 750 ms before the next letter on the same button.

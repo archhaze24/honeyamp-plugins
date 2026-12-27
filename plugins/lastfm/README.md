@@ -1,14 +1,29 @@
 # Last.fm for honeyamp
 
-Share the current track on your Last.fm profile and add plays to your listening history. Sharing starts only when you run the sharing action or enable automatic startup. Native plugins can access your files and network beyond the listed permissions.
+Share the current track on your Last.fm profile and add plays to your listening history.
+Sharing is off by default. The [offline test](#try-it-without-an-account) counts plays without saving
+or sending them. You can try it without a subscription.
 
-Live sharing is experimental. You can [try the offline test](journeys/lastfm.md#z02) without a subscription.
+Live sharing is experimental. The plugin runs native code with your account's file and network access.
 
 ## Install from the catalog
 
-Version 0.1.3 uses a new plugin ID. If you used an earlier version, check `:plugin archhaze.lastfm status`. Let the old plugin send pending plays until the queue is empty. If sharing is running, stop it with `:plugin archhaze.lastfm share`. If you signed in, run `honeyamp-lastfm logout` with the old utility before uninstalling the old plugin. If needed, rebuild the utility from the [0.1.2 source](https://github.com/archhaze24/honeyamp-plugins/archive/780a2e026705249afa69e7701f248a5425052ca9.zip) using the build command below. The new plugin has a separate queue and settings. Sign in again with the new utility.
+If you used a version before 0.1.3, [finish sending your old plays](#switch-from-an-older-plugin) first.
 
-In Settings → Network, allow network access. In Settings → Plugins → Catalog, connect the official catalog or refresh it under Sources. Select Last.fm (experimental), review the permissions, then choose **Allow and enable** and **Install**. The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
+1. Allow network access in **Settings → Network**. Open **Settings → Plugins → Find plugins**.
+   Choose **Connect official catalog** if needed. To refresh it, choose **Catalogs → Check for updates**.
+2. Under **Find plugins**, select **Last.fm (experimental)** and choose **Download and review**. Review the permissions.
+   Leave **Allow and enable** checked and choose **Install** after five seconds.
+3. The Last.fm page opens. If it says **Disabled**, choose **Enable**, review access and choose **Allow and enable**.
+   To return later, open **Settings → Plugins → Installed → Last.fm (experimental)**.
+
+The package supports Windows and Linux on x64 and macOS on Intel and Apple Silicon.
+[Try the offline test](#try-it-without-an-account) or [connect your account](#connect-your-account).
+For later versions, [update from the same source](../../catalog/README.md#update-an-installed-plugin).
+
+## Switch from an older plugin
+
+Version 0.1.3 uses a new plugin ID. Check `:plugin archhaze.lastfm status` and let the old plugin send pending plays until the queue is empty. If sharing is running, stop it with `:plugin archhaze.lastfm share`. If you signed in, run `honeyamp-lastfm logout` with the old utility before uninstalling the old plugin. If needed, rebuild the utility from the [0.1.2 source](https://github.com/archhaze24/honeyamp-plugins/archive/780a2e026705249afa69e7701f248a5425052ca9.zip) using the build command below. The new plugin has a separate queue and settings. Sign in again with the new utility.
 
 ## Build from source
 
@@ -19,7 +34,10 @@ cargo build --locked --release -p honeyamp-lastfm
 cargo run --locked --release -p honeyamp-lastfm --example package-lastfm
 ```
 
-The second command creates `lastfm.hamp`. Rename any previous package before running it. In Settings → Plugins → Installed, choose **Install from file…**, select the package and review its permissions. Leave **Allow and enable** checked and click **Install**.
+The second command creates `lastfm.hamp`. Rename any previous package before running it.
+Choose **Install from file…** at the top of **Settings → Plugins**. Select the package and
+review its permissions. Leave **Allow and enable** checked and choose **Install** after five seconds.
+If a file update leaves Last.fm disabled, choose **Enable** on its page, then **Allow and enable**.
 
 ## Try it without an account
 
@@ -27,11 +45,29 @@ In honeyamp, press `:`, type `plugin honeyamp.lastfm preview` and press Enter. P
 
 ## Connect your account
 
-Last.fm requires an active Pro subscription to create and use API keys. [Register a Last.fm API application](https://www.last.fm/api/account/create). On macOS, unlock Keychain. On Linux, unlock Secret Service and install `/usr/bin/secret-tool` from `libsecret-tools`. Linux requires the standard user session bus.
+Last.fm requires an active Pro subscription to create and use API keys.
+[Register a Last.fm API application](https://www.last.fm/api/account/create). On macOS, unlock Keychain.
 
-Catalog users also need the login utility. Follow the source instructions above through `cargo build`. From the repository root, run `target/release/honeyamp-lastfm login` or `target\release\honeyamp-lastfm.exe login` on Windows. Enter the API key and shared secret at the hidden prompts. Approve access in the browser, then press Enter in the terminal. The plugin stores the credentials and session in the system credential store. Sign in again if Last.fm revokes access.
+On Linux, open a terminal in the same desktop session as honeyamp. Check for the credential tool and the session bus socket.
 
-Enable network access in honeyamp. Run `:plugin honeyamp.lastfm share` to start sharing or repeat it to stop. For future sessions, enable **Start sharing when honeyamp opens** in the plugin settings. Uploads stay off if the player cannot report network access. Terminal login uses its own connection.
+```sh
+test -x /usr/bin/secret-tool && echo "Found secret-tool"
+test -S "/run/user/$(id -u)/bus" && echo "Found session bus socket"
+```
+
+If the first line prints nothing, install `libsecret-tools` on Debian or Ubuntu.
+If the second prints nothing, the plugin cannot reach your desktop keyring at the address it uses.
+Sign in to a desktop session with a D-Bus socket at that path. Unlock the default keyring in your
+desktop's password manager, such as **Passwords and Keys** on GNOME.
+
+Last.fm uses a separate login utility, even with the catalog package. Stop the offline test or sharing first.
+Follow [Build from source](#build-from-source) through `cargo build`. From the repository root, run `target/release/honeyamp-lastfm login` or `target\release\honeyamp-lastfm.exe login` on Windows. Enter the API key and shared secret at the hidden prompts. Approve access in the browser, then press Enter in the terminal. The plugin stores the credentials and session in the system credential store. Sign in again if Last.fm revokes access.
+
+Enable network access in honeyamp. Run `:plugin honeyamp.lastfm share` to start sharing or repeat it to stop.
+For automatic sharing, open **Settings → Plugins → Installed → Last.fm (experimental)** and turn on
+**Start sharing when honeyamp opens**. Sharing starts immediately. It starts again whenever you
+enable the plugin or open honeyamp. Turn the setting off to stop automatic sharing.
+Uploads stay off if the player cannot report network access. Terminal login uses its own connection.
 
 ## What gets sent
 
@@ -39,9 +75,22 @@ The plugin sends the artist, title, album when available and duration to Last.fm
 
 The plugin counts only time the player reports as heard. It skips tracks without a listening counter. Pauses and skipped sections do not count.
 
-While sharing is active, eligible plays go into a private file in the plugin data folder. The file contains unencrypted track details and start times. The plugin retries pending plays in order after network failures, even after restart. A lost acknowledgement can cause a duplicate. Current track updates are never queued. Run `:plugin honeyamp.lastfm status` to check the queue. If the queue already holds 2,000 plays, the next eligible play is lost and sharing stops. Restore network access and run `:plugin honeyamp.lastfm share` to send the saved plays.
+While sharing is active, the plugin saves eligible plays in `plugin-honeyamp.lastfm/pending.json`
+under [honeyamp's plugins folder](../../catalog/README.md#uninstall-a-plugin).
+The file contains unencrypted track details and start times. The plugin retries pending plays in order
+after network failures, even after restart. A lost acknowledgement can cause a duplicate.
+Current track updates are never queued. Run `:plugin honeyamp.lastfm status` to check the queue.
+If the queue already holds 2,000 plays, the next eligible play is lost and sharing stops.
+Restore network access and run `:plugin honeyamp.lastfm share` to send the saved plays.
 
-Stop sharing before running either terminal command.
+## Sign out or clear the queue
+
+Check `:plugin honeyamp.lastfm status` and let pending plays finish if you want to keep them.
+Stop sharing or the offline test. Run one of these commands in the source folder.
+If you deleted it, [build the utility again](#build-from-source) under the same user account.
+On Windows, use `target\release\honeyamp-lastfm.exe` with the same argument.
 
 * `target/release/honeyamp-lastfm clear` discards pending plays and resets the rejection count.
-* `target/release/honeyamp-lastfm logout` also removes the saved credentials. Run it before uninstalling. To revoke access on Last.fm, visit [Connected applications](https://www.last.fm/settings/applications).
+* `target/release/honeyamp-lastfm logout` clears the queue and removes the saved credentials. Run it before [uninstalling](../../catalog/README.md#uninstall-a-plugin). To revoke access on Last.fm, visit [Connected applications](https://www.last.fm/settings/applications).
+
+See the [Last.fm user journeys](journeys/lastfm.md) for counting, network failures and updates.

@@ -81,7 +81,7 @@
       "width": 452,
       "height": 358,
       "color": "5",
-      "text": "### Allow network access\n\n`:network on`\n\nThe user allows network requests.\n\n**Response** The player lifts the global restriction. Individual plugin permissions still apply.\n\n[[yandex#Y01|Y01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+      "text": "### Allow network access\n\n`:network on`\n\nTurn on Network access in Settings → Network.\n\n**Response** The player allows online requests. Individual plugin permissions still apply.\n\n[[yandex#Y01|Y01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
     },
     {
       "id": "Y02",
@@ -90,7 +90,7 @@
       "y": 0,
       "width": 452,
       "height": 358,
-      "text": "### Connect a plugin catalog\n\nThe user connects or refreshes a catalog.\n\n**Response** The button label changes during the request. The package list appears after the response.\n\n◌ Label changes · [[yandex#Y02|Y02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog)"
+      "text": "### Connect a plugin catalog\n\nIn Settings → Plugins → Find plugins, choose Connect official catalog.\n\n**Response** The player checks the signature and lists new plugins and updates.\n\n◌ The catalog list replaces Connect official catalog · [[yandex#Y02|Y02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog)"
     },
     {
       "id": "Y03",
@@ -99,7 +99,7 @@
       "y": 0,
       "width": 452,
       "height": 358,
-      "text": "### Review Yandex Music\n\nThe user selects the package in the catalog.\n\n**Response** The card slides up and shows the author, network access and player event permissions.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/settings-package.gif) · [[yandex#Y03|Y03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view.rs#L1022)"
+      "text": "### Review Yandex Music\n\nSelect Yandex Music under Find plugins and choose Download and review.\n\n**Response** The review shows the author, account access, radio requests, network hosts and playback events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-download.gif) · [[yandex#Y03|Y03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L147)"
     },
     {
       "id": "Y04",
@@ -109,7 +109,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Install Yandex Music\n\n`l → Enter`\n\nThe user waits five seconds and confirms installation.\n\n**Response** The button becomes available. The package appears under Installed after installation.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/settings-install.gif) · [[yandex#Y04|Y04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog)"
+      "text": "### Install Yandex Music\n\n`→ then Enter`\n\nLeave Allow and enable checked. After five seconds, move from Cancel to Install and press Enter.\n\n**Response** The Yandex Music page opens with Sign in selected.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-install.gif) · [[yandex#Y04|Y04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin)"
     },
     {
       "id": "Y05",
@@ -119,7 +119,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Update from a file\n\nThe user opens a newer `.hamp` file.\n\n**Response** The player compares versions, shows permissions and offers an update.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/settings-update.gif) · [[yandex#Y05|Y05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Update from a file\n\nChoose Install from file… at the top of Settings → Plugins. Select a newer `.hamp` file.\n\n**Response** The player compares versions, shows permissions and offers an update.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-update.gif) · [[yandex#Y05|Y05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "Y06",
@@ -129,7 +129,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Keep the account signed in\n\n`Tab to Update → Enter`\n\nThe user reviews an update with a saved account checkbox.\n\n**Response** Review audio redirects to *.strm.yandex.net. If the box is empty, press Tab then Space to keep the account.\n\n[[yandex#Y06|Y06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account)"
+      "text": "### Keep the account signed in\n\n`Shift+Tab · Space · Tab twice · Enter`\n\nReview redirects to *.strm.yandex.net. If the saved account box is empty, press Shift+Tab from Cancel, then Space.\n\n**Response** Choosing Update with the box checked keeps Yandex Music enabled and signed in.\n\n[[yandex#Y06|Y06]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account)"
     },
     {
       "id": "Y07",
@@ -139,7 +139,7 @@
       "width": 452,
       "height": 358,
       "color": "5",
-      "text": "### Select Yandex Music\n\nThe user chooses Yandex Music under Music source.\n\n**Response** The tabs change while the current queue keeps playing.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-source-select.gif) · [[yandex#Y07|Y07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)"
+      "text": "### Select Yandex Music\n\n`Enter`\n\nOpen Settings → Plugins → Installed → Yandex Music.\n\n**Response** The plugin page offers Sign in and Open service. If already signed in, Open service comes first.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-select.gif) · [[yandex#Y07|Y07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/page.rs#L41)"
     },
     {
       "id": "Y08",
@@ -149,7 +149,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Choose the start screen\n\nThe user selects Home or Albums under Start screen.\n\n**Response** The plugin changes the tab order in the source description.\n\n[[yandex#Y08|Y08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)"
+      "text": "### Choose the start screen\n\n`Enter · ↑ ↓ · Enter · Esc`\n\nOn the Yandex Music plugin page, open Start screen. Choose Home or Albums and press Enter.\n\n**Response** The selected tab comes first. Home is the default.\n\n[[yandex#Y08|Y08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)"
     },
     {
       "id": "yandex-main",
@@ -159,7 +159,7 @@
       "width": 452,
       "height": 358,
       "color": "5",
-      "text": "### Yandex Music\n\nThe player opens the selected source.\n\n**Response**　Guests can browse the public catalog. Personal sections depend on sign-in state.\n\n[Music service](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+      "text": "### Yandex Music\n\nChoose Open service to browse as a guest or Sign in for your collection.\n\n**Response**　Open service closes Settings and shows the service tabs without changing playback.\n\n[Music service](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
     },
     {
       "id": "Y09",
@@ -169,7 +169,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Start sign-in\n\n`:plugin honeyamp.yandex-music login`\n\nThe user runs login in the palette.\n\n**Response** First use opens the client form. A saved ID brings up a code. Unavailable storage triggers an error.\n\n[[yandex#Y09|Y09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Start sign-in\n\n`Enter · :plugin honeyamp.yandex-music login`\n\nChoose Sign in at the top of the Yandex Music plugin page.\n\n**Response** First use opens the OAuth client form. With a saved ID, a code appears.\n\n[[yandex#Y09|Y09]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in)"
     },
     {
       "id": "Y10",
@@ -178,7 +178,7 @@
       "y": 567,
       "width": 452,
       "height": 358,
-      "text": "### Enter the Yandex Client ID\n\n`Enter on Apply`\n\nIn the OAuth client dialog, the user checks https://oauth.yandex.ru/token, pastes the Yandex app's Client ID into client_id and selects Apply.\n\n**Response** The player saves the app details in system storage and requests a sign-in code from Yandex.\n\n◌ Sign-in opens the form automatically. It fades in with focus on client_id. · [[yandex#Y10|Y10]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in)"
+      "text": "### Enter the Yandex Client ID\n\n`Enter on Apply`\n\nCheck https://oauth.yandex.ru/token. Paste the app's Client ID into `client_id` and choose Apply.\n\n**Response** honeyamp saves the app details in the system credential store and requests a Yandex code.\n\n◌ The form fades in with focus on `client_id`. · [[yandex#Y10|Y10]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
     },
     {
       "id": "Y11",
@@ -207,7 +207,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Authorize the app\n\nThe user enters the code in the browser and grants access.\n\n**Response** The player shows Signed in when the service confirms access.\n\n[[yandex#Y13|Y13]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Authorize the app\n\nEnter the code in the browser, approve access and return to honeyamp.\n\n**Response** Settings stays open. Signed in appears and Open service takes focus.\n\n[[yandex#Y13|Y13]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
     },
     {
       "id": "Y14",
@@ -217,7 +217,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Cancel sign-in\n\n`Esc`\n\nThe user presses Esc before sign-in completes.\n\n**Response** The card fades out and focus returns to the service page.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/account-tab.gif) · [[yandex#Y14|Y14]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Cancel sign-in\n\n`Esc`\n\nPress Esc while the sign-in code is visible.\n\n**Response** The code fades out. Focus returns to Sign in on the plugin page.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/account-tab.gif) · [[yandex#Y14|Y14]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L101) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
     },
     {
       "id": "yandex-guest",
@@ -227,7 +227,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Guest access\n\nThe user stays signed out.\n\n**Response**　Public collections remain available. Personal sections require sign-in."
+      "text": "### Guest access\n\nChoose Open service below Sign in. Open Public playlists or search the catalog.\n\n**Response**　Public results appear without signing in. Your collection requires an account."
     },
     {
       "id": "Y15",
@@ -237,7 +237,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Check the account\n\n`:plugin honeyamp.yandex-music check`\n\nThe user runs check.\n\n**Response** The player reports account status without requesting a stream. A previous page error may persist until the user switches tabs.\n\n[[yandex#Y15|Y15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Check the account\n\n`:plugin honeyamp.yandex-music check`\n\nPress Enter on Open service, then run the account check in the player.\n\n**Response** The player reports whether Yandex Music recognizes the account without requesting a stream.\n\n[[yandex#Y15|Y15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L568)"
     },
     {
       "id": "Y16",
@@ -247,7 +247,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Sign out\n\n`:plugin honeyamp.yandex-music logout`\n\nRun the command above.\n\n**Response** Playback pauses. The player clears the page and search but keeps the queue and app ID.\n\n[[yandex#Y16|Y16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in)"
+      "text": "### Sign out\n\n`:plugin honeyamp.yandex-music logout`\n\nOn the Yandex Music plugin page, choose Sign out below Permissions and details.\n\n**Response** Playback pauses. The player clears the page and search but keeps the queue and app ID.\n\n[[yandex#Y16|Y16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in)"
     },
     {
       "id": "Y49",
@@ -402,7 +402,7 @@
       "y": 2700,
       "width": 452,
       "height": 358,
-      "text": "### Expand a section\n\n`Shift+A · Esc`\n\nThe user presses Shift+A on a linked section.\n\n**Response** The player opens the full list. Esc returns home.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-show-all.gif) · [[yandex#Y18|Y18]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316)"
+      "text": "### Expand a section\n\n`Shift+A · Esc`\n\nThe user presses Shift+A on a linked section.\n\n**Response** The player opens the full list. Esc returns home.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/16bb8aa4d4b86fb873b270e3c60287f7f65d977e/clips/svc-show-all.gif) · [[yandex#Y18|Y18]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316)"
     },
     {
       "id": "Y43",
@@ -491,7 +491,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse liked tracks\n\n`gf`\n\nThe user types gf.\n\n**Response** The list opens. The first page shows up to 24 tracks.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-rows.gif) · [[yandex#Y21|Y21]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Browse liked tracks\n\n`gf`\n\nThe user types gf.\n\n**Response** The list opens. The first page shows up to 24 tracks.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-rows.gif) · [[yandex#Y21|Y21]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222)"
     },
     {
       "id": "Y22",
@@ -510,7 +510,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse personal playlists\n\n`gs`\n\nThe user types gs.\n\n**Response** The player loads the user's own playlists and liked playlists in two independent groups.\n\n[[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1475)"
+      "text": "### Browse personal playlists\n\n`gs`\n\nThe user types gs.\n\n**Response** The player loads the user's own playlists and liked playlists in two independent groups.\n\n[[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1490)"
     },
     {
       "id": "Y24",
@@ -520,7 +520,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### View listening history\n\n`gh`\n\nThe user types gh.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1324)"
+      "text": "### View listening history\n\n`gh`\n\nThe user types gh.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1341)"
     },
     {
       "id": "Y33",
@@ -776,7 +776,7 @@
       "y": 616,
       "width": 1056,
       "height": 724,
-      "text": "![Echo updates from a file after a countdown of five seconds|897](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/settings-update.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/settings-update.gif)"
+      "text": "![Canceling a file update leaves the earlier version of Yandex Music installed|768](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-update.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3dfb6026819ef6f03b591bd405669fce0c6093fe/clips/settings-service-update.gif)"
     },
     {
       "id": "yandex-clip-account-device",
@@ -886,7 +886,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "5",
-      "label": "Catalog"
+      "label": "Find plugins"
     },
     {
       "id": "e-Y02-Y03",
@@ -913,7 +913,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "5",
-      "label": "Source"
+      "label": "Installed"
     },
     {
       "id": "e-Y07-yandex-main",
@@ -922,7 +922,7 @@
       "fromSide": "bottom",
       "toSide": "top",
       "color": "5",
-      "label": "Select"
+      "label": "Enabled"
     },
     {
       "id": "e-Y03-Y05",
@@ -930,7 +930,7 @@
       "toNode": "Y05",
       "fromSide": "bottom",
       "toSide": "top",
-      "label": "Exists",
+      "label": "File update",
       "color": "2"
     },
     {
@@ -940,7 +940,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "2",
-      "label": "Space"
+      "label": "Review"
     },
     {
       "id": "e-Y06-Y07",
@@ -949,7 +949,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "5",
-      "label": "Source"
+      "label": "Update"
     },
     {
       "id": "e-Y07-Y08",
@@ -967,7 +967,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "6",
-      "label": "login"
+      "label": "Sign in"
     },
     {
       "id": "e-Y09-Y10",
@@ -1012,7 +1012,7 @@
       "fromSide": "bottom",
       "toSide": "top",
       "color": "4",
-      "label": "check"
+      "label": "Open service"
     },
     {
       "id": "e-Y09-Y11",
@@ -1038,7 +1038,7 @@
       "toNode": "yandex-guest",
       "fromSide": "left",
       "toSide": "right",
-      "label": "Catalog",
+      "label": "Guest",
       "color": "2"
     },
     {
@@ -1057,7 +1057,7 @@
       "fromSide": "right",
       "toSide": "left",
       "color": "2",
-      "label": "Exit"
+      "label": "Sign out"
     },
     {
       "id": "e-Y16-yandex-close",
@@ -1066,7 +1066,7 @@
       "fromSide": "top",
       "toSide": "bottom",
       "color": "2",
-      "label": "login"
+      "label": "Sign in"
     },
     {
       "id": "e-yandex-main-Y52",
@@ -1092,7 +1092,7 @@
       "toNode": "yandex-browse",
       "fromSide": "bottom",
       "toSide": "top",
-      "label": "Open",
+      "label": "Open service",
       "color": "5"
     },
     {

@@ -1,6 +1,6 @@
 {
   "title": "korg",
-  "summary": "Preview and resume imports, recover after a restart and fetch synced lyrics for local files.",
+  "summary": "[Setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/README.md) · Preview and resume imports, recover after a restart and fetch synced lyrics for local files.",
   "nodes": [
     {
       "id": "korg-area-1",
@@ -52,10 +52,10 @@
         430
       ],
       "title": "Install korg (experimental)",
-      "state": "You have a trusted korg executable.",
-      "trigger": "Select korg (experimental) in Settings → Plugins → Catalog and choose Download and review.",
-      "response": "The player lists the requested permissions.",
-      "check": "Review native access before installing and enabling korg.",
+      "state": "The official catalog is connected. You have a trusted korg executable.",
+      "trigger": "Select korg (experimental) in Settings → Plugins → Find plugins. Review native access, leave Allow and enable checked and choose Install after five seconds.",
+      "response": "The korg page opens with the settings for the executable and folders.",
+      "check": "If the page says Disabled, choose Enable, review the permissions and choose Allow and enable.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json",
       "see": [
@@ -71,11 +71,12 @@
         430
       ],
       "title": "Choose paths",
-      "state": "Open Settings → korg (experimental).",
-      "trigger": "Press p or click the folder icon to select the executable, Source and Destination.",
-      "response": "The player saves each path. Enter lets you type it.",
+      "state": "korg is installed.",
+      "trigger": "Open Settings → Plugins → Installed → korg (experimental). Press p or click the folder icon for korg executable, Source folder and Destination folder.",
+      "response": "The player saves each selected path. Enter lets you type it.",
       "check": "Cancel keeps the old path. Use separate folders and add Destination to the library.",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings",
+      "keys": "p · Enter · Esc",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json",
       "see": [
         "settings"

@@ -2,7 +2,7 @@
 
 [Journeys](https://github.com/archhaze24/honeyamp/blob/main/journeys/README.md) · [Routes](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md) · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md) · [Guide](https://github.com/archhaze24/honeyamp/blob/main/journeys/guide.md)
 
-Connect a controller, check assignments, browse the library and resume control after interruptions.
+[Setup guide](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/README.md) · Connect a controller, check assignments, browse the library and resume control after interruptions.
 
 [Open the map](gamepad.canvas)
 
@@ -10,13 +10,13 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Approve Gamepad**
 
-**Start** You trust the native package and have a keyboard or mouse available.
+**Start** The official catalog is connected. You trust the native package and have a keyboard or mouse available.
 
-**Event** Select Gamepad in Settings → Plugins → Catalog. Choose Allow and enable, then Install.
+**Event** Select Gamepad in Settings → Plugins → Find plugins. Review access, leave Allow and enable checked and choose Install after five seconds.
 
-**Response** Gamepad starts by default and waits quietly for a controller.
+**Response** The Gamepad page opens. Gamepad starts and waits for a controller.
 
-**Check** The command palette offers Stop Gamepad. Declining approval leaves the service off.
+**Check** The command palette offers Stop Gamepad. If installed without approval, choose Enable on the page, then Allow and enable.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
@@ -30,9 +30,9 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Response** The service picks up the controller without restarting honeyamp.
 
-**Check** If the controls do nothing, leave one device connected and set Controller number to 1.
+**Check** If the controls do nothing, leave one device connected. Set Controller number to 1 in Settings → Plugins → Installed → Gamepad.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/input.rs) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.md)
 
 ### G03
 
@@ -80,15 +80,15 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Type into search**
 
-**Start** The Latin layout is active. Typing is off by default.
+**Start** The Latin layout is active. Typing is off by default. X is Square on DualShock 4.
 
-**Event** Assign Type to X (Square on DualShock 4) in Settings → Gamepad. Close Settings. Hold Back and click the left stick. Release both.
+**Event** Open Settings → Plugins → Installed → Gamepad. Set X to Type and press Enter. Close Settings. Hold Back and click the left stick. Release both.
 
 **Response** Search opens. Press X to start typing. Tap B three times within 750 ms to enter r.
 
-**Check** Click either stick to stop typing. Close search and restore the previous binding for X.
+**Check** Click either stick to stop typing. Close search and restore the previous binding for X. Esc in the choices keeps the current binding.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.md)
 
 ### G07
 
@@ -124,10 +124,10 @@ Connect a controller, check assignments, browse the library and resume control a
 
 **Start** The service is active and you want to start it manually after an update.
 
-**Event** Use a keyboard to run `:toggle-gamepad`. Turn off automatic startup in Settings → Gamepad, then install the update.
+**Event** Run `:toggle-gamepad` on the keyboard. In Settings → Plugins → Installed → Gamepad, turn off Start Gamepad automatically. Review the update and choose Update.
 
-**Response** Review any new permissions. Updates from Gamepad 0.4.0 keep your startup choice. After upgrading from Gamepad 0.3.1, turn automatic startup off again.
+**Response** Updates from 0.4.0 keep your choice. After 0.3.1, turn automatic startup off again.
 
-**Check** Restart honeyamp. The controller stays idle until you type `:toggle-gamepad` on the keyboard.
+**Check** If disabled, choose Enable and approve access. Restart honeyamp. The controller stays idle until you run `:toggle-gamepad`.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#plugin-settings) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
