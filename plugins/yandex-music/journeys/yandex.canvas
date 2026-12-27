@@ -608,7 +608,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Copy a track\n\nPress ⌘/Ctrl+Shift+C on a track in the catalog, search or queue.\n\n**Response** The player prepares a tagged MP3. If prompted, click Copy when ready.\n\n[[yandex#Y54|Y54]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L53)"
+      "text": "### Copy a track\n\nPress ⌘/Ctrl+Shift+C on a track in the catalog, search or queue.\n\n**Response** The player prepares a tagged MP3. If prompted, click Copy when ready.\n\n[[yandex#Y54|Y54]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L58)"
     },
     {
       "id": "Y55",
@@ -618,7 +618,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Save to local library\n\nPress ⌘/Ctrl+Shift+D or choose Save to local library.\n\n**Response** The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.\n\n[[yandex#Y55|Y55]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L186)"
+      "text": "### Save to local library\n\nPress ⌘/Ctrl+Shift+D or choose Save to local library.\n\n**Response** The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.\n\n[[yandex#Y55|Y55]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L192)"
     },
     {
       "id": "Y48",
@@ -850,7 +850,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Save an album or playlist\n\nPress ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.\n\n**Response** The player saves MP3s and rescans. Playlists also appear in Local library.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L425)"
+      "text": "### Save an album or playlist\n\nPress ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.\n\n**Response** The player saves MP3s and rescans. The playlist appears under Local library → Playlists on this computer.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L436)"
     }
   ],
   "edges": [

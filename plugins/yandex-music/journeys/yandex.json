@@ -915,7 +915,7 @@
       "response": "The player prepares a tagged MP3. If prompted, click Copy when ready.",
       "check": "Paste the file into a folder. Escape cancels preparation without interrupting playback.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L53"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L58"
     },
     {
       "id": "Y55",
@@ -923,11 +923,11 @@
       "color": "4",
       "title": "Save to local library",
       "trigger": "Press ⌘/Ctrl+Shift+D or choose Save to local library.",
-      "state": "Online with a full MP3 stream and a music folder.",
+      "state": "Online with a music folder and access to a complete track in MP3 format.",
       "response": "The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.",
-      "check": "Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3.",
+      "check": "Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3. If the drive is missing, reconnect it and try again.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L186"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L192"
     },
     {
       "id": "Y48",
@@ -1124,10 +1124,10 @@
       "title": "Save an album or playlist",
       "state": "Online with a local music folder.",
       "trigger": "Press ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.",
-      "response": "The player saves MP3s and rescans. Playlists also appear in Local library.",
-      "check": "Save again. Identical files are reused. Different contents under the same name stop the save without overwriting.",
+      "response": "The player saves MP3s and rescans. The playlist appears under Local library → Playlists on this computer.",
+      "check": "Save again. Identical files are reused. Different contents under the same name stop the save without overwriting. If a drive goes offline while the album loads, no tracks go to the empty folder left on the computer.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L425"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L436"
     }
   ],
   "edges": [

@@ -905,21 +905,21 @@ Motion without a recording · Heart fills
 
 **Check** Paste the file into a folder. Escape cancels preparation without interrupting playback.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L53)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L58)
 
 ### Y55
 
 **Save to local library**
 
-**Start** Online with a full MP3 stream and a music folder.
+**Start** Online with a music folder and access to a complete track in MP3 format.
 
 **Event** Press ⌘/Ctrl+Shift+D or choose Save to local library.
 
 **Response** The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.
 
-**Check** Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3.
+**Check** Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3. If the drive is missing, reconnect it and try again.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L186)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L192)
 
 ### Y56
 
@@ -943,8 +943,8 @@ Motion without a recording · Heart fills
 
 **Event** Press ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.
 
-**Response** The player saves MP3s and rescans. Playlists also appear in Local library.
+**Response** The player saves MP3s and rescans. The playlist appears under Local library → Playlists on this computer.
 
-**Check** Save again. Identical files are reused. Different contents under the same name stop the save without overwriting.
+**Check** Save again. Identical files are reused. Different contents under the same name stop the save without overwriting. If a drive goes offline while the album loads, no tracks go to the empty folder left on the computer.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L425)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L436)
