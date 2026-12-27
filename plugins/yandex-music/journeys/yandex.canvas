@@ -608,7 +608,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Copy a track\n\nPress ⌘/Ctrl+Shift+C on a track in the catalog, search or queue.\n\n**Response** The player prepares a tagged MP3. If prompted, click Copy when ready.\n\n[[yandex#Y54|Y54]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L58)"
+      "text": "### Copy a track\n\nPress ⌘/Ctrl+Shift+C on a track in the catalog, search or queue.\n\n**Response** If Copy file appears, click it or repeat the shortcut on the same track. The prepared MP3 goes to the clipboard.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/0fe20bfffe33efbb8858078744f95becf6f8495d/clips/svc-copy-track.gif) · [[yandex#Y54|Y54]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L58)"
     },
     {
       "id": "Y55",
@@ -618,7 +618,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Save to local library\n\nPress ⌘/Ctrl+Shift+D or choose Save to local library.\n\n**Response** The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.\n\n[[yandex#Y55|Y55]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L192)"
+      "text": "### Save to local library\n\nPress ⌘/Ctrl+Shift+D or choose Save to local library.\n\n**Response** The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.\n\n[[yandex#Y55|Y55]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L202)"
     },
     {
       "id": "Y48",
@@ -840,7 +840,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Copy an album or playlist\n\nPress ⌘/Ctrl+Shift+C on an album or playlist cover.\n\n**Response** The player skips unavailable tracks. When ready, click Copy if prompted and paste the ZIP into a folder.\n\n[[yandex#Y56|Y56]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L278)"
+      "text": "### Copy an album or playlist\n\nPress ⌘/Ctrl+Shift+C on an album or playlist cover.\n\n**Response** When Copy ZIP appears, click it or repeat the shortcut. Paste into a folder. Skipped counts unavailable tracks, even after copying.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/0fe20bfffe33efbb8858078744f95becf6f8495d/clips/svc-copy-playlist.gif) · [[yandex#Y56|Y56]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L336)"
     },
     {
       "id": "Y57",
@@ -850,7 +850,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Save an album or playlist\n\nPress ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.\n\n**Response** The player saves MP3s and rescans. With playlists enabled, Local library → Playlists shows the list in order, including repeats.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L471)"
+      "text": "### Save an album or playlist\n\nPress ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.\n\n**Response** The player saves MP3s and rescans. With playlists enabled, Local library → Playlists shows the list in order, including repeats.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L534)"
     }
   ],
   "edges": [

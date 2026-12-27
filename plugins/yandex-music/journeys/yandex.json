@@ -912,10 +912,14 @@
       "title": "Copy a track",
       "trigger": "Press ⌘/Ctrl+Shift+C on a track in the catalog, search or queue.",
       "state": "Online with access to the full track.",
-      "response": "The player prepares a tagged MP3. If prompted, click Copy when ready.",
-      "check": "Paste the file into a folder. Escape cancels preparation without interrupting playback.",
+      "response": "If Copy file appears, click it or repeat the shortcut on the same track. The prepared MP3 goes to the clipboard.",
+      "check": "Paste into a folder. A second press during preparation keeps one request in progress. Esc cancels without interrupting playback.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L58"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L58",
+      "clips": [
+        "svc-copy-track.gif"
+      ],
+      "demo": true
     },
     {
       "id": "Y55",
@@ -927,7 +931,7 @@
       "response": "The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.",
       "check": "Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3. If the drive is missing, reconnect it and try again.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L192"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L202"
     },
     {
       "id": "Y48",
@@ -1112,10 +1116,14 @@
       "title": "Copy an album or playlist",
       "state": "Online with playable tracks.",
       "trigger": "Press ⌘/Ctrl+Shift+C on an album or playlist cover.",
-      "response": "The player skips unavailable tracks. When ready, click Copy if prompted and paste the ZIP into a folder.",
-      "check": "Playlist ZIPs include Playlist.m3u8. Press Esc or sign out during preparation. No ZIP reaches the clipboard, even after signing back in.",
+      "response": "When Copy ZIP appears, click it or repeat the shortcut. Paste into a folder. Skipped counts unavailable tracks, even after copying.",
+      "check": "Playlist ZIPs include Playlist.m3u8. Pressing Esc or signing out during preparation cancels the copy. Signing back in won't resume it.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L278"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L336",
+      "clips": [
+        "svc-copy-playlist.gif"
+      ],
+      "demo": true
     },
     {
       "id": "Y57",
@@ -1127,7 +1135,7 @@
       "response": "The player saves MP3s and rescans. With playlists enabled, Local library → Playlists shows the list in order, including repeats.",
       "check": "Save twice. Identical files and lists are reused. Different files under the same name stay intact. A conflicting copy in another folder blocks the playlist. If the drive disconnects, saving stops.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L471"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L534"
     }
   ],
   "edges": [
