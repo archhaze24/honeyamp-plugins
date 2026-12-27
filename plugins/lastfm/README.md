@@ -4,7 +4,8 @@ Share the current track on your Last.fm profile and add plays to your listening 
 Sharing is off by default. The [offline test](#try-it-without-an-account) counts plays without saving
 or sending them.
 
-Live sharing is experimental and requires Last.fm Pro and a [login utility built with Rust](#build-from-source). This native plugin can read and change files and use the network with the same permissions as your computer login.
+Live sharing is experimental and requires Last.fm Pro and a [login utility built with Rust](#build-from-source).
+Last.fm is an **External** plugin. It can change files and use the network with your permissions on this computer.
 
 ## Install from the catalog
 
@@ -13,7 +14,7 @@ Check your installed version under **Settings → Plugins → Installed**. If it
 1. Allow network access in **Settings → Network**. Open **Settings → Plugins → Find plugins**.
    Choose **Connect official catalog** if needed. To refresh it, choose **Catalogs → Check for updates**.
 2. Under **Find plugins**, select **Last.fm (experimental)** and choose **Download and review**. Review the permissions.
-   Leave **Allow and enable** checked and choose **Install** after five seconds.
+   Leave **Allow and enable** checked and choose **Install** after ten seconds.
 3. The Last.fm page opens. If it says **Disabled**, choose **Enable**, review access and choose **Allow and enable**.
    To return later, open **Settings → Plugins → Installed → Last.fm (experimental)**.
 
@@ -27,16 +28,22 @@ The plugin ID changed in 0.1.3. Check `:plugin archhaze.lastfm status` and let t
 
 ## Build from source
 
-[Install Rust](https://rustup.rs/). [Download the source](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/main.zip) on the computer that runs honeyamp and extract it. Open Terminal, type `cd `, drag the extracted folder into Terminal and press Enter. Run these commands.
+[Install Rust](https://rustup.rs/). [Download the source](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/main.zip) on the computer that runs honeyamp and extract it. Open Terminal, type `cd `, drag the extracted folder into Terminal and press Enter. Run this command.
 
 ```sh
 cargo build --locked --release -p honeyamp-lastfm
+```
+
+This builds the login utility. If you installed Last.fm from the catalog, [connect your account](#connect-your-account).
+To install the plugin from a file instead, run the following command.
+
+```sh
 cargo run --locked --release -p honeyamp-lastfm --example package-lastfm
 ```
 
-The second command creates `lastfm.hamp`. Rename any previous package before running it.
+This creates `lastfm.hamp`. Rename any previous package before running it.
 Choose **Install from file…** at the top of **Settings → Plugins**. Select the package and
-review its permissions. Leave **Allow and enable** checked and choose **Install** after five seconds.
+review its permissions. Leave **Allow and enable** checked and choose **Install** after ten seconds.
 If a file update leaves Last.fm disabled, choose **Enable** on its page, then **Allow and enable**.
 
 ## Try it without an account

@@ -10,15 +10,15 @@
 
 **Approve Gamepad**
 
-**Start** The official catalog is connected. You trust the native package and have a keyboard or mouse available.
+**Start** The official catalog is connected. You trust the package and have a keyboard or mouse available.
 
-**Event** Select Gamepad in Settings → Plugins → Find plugins. Review access, leave Allow and enable checked and choose Install after five seconds.
+**Event** Select Gamepad in Settings → Plugins → Find plugins. Choose Download and review. Check the red External warning. Leave Allow and enable checked and choose Install after ten seconds.
 
 **Response** The Gamepad page opens. Gamepad starts and waits for a controller.
 
 **Check** The command palette offers Stop Gamepad. If installed without approval, choose Enable on the page, then Allow and enable.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#check-a-plugin-before-installing) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
 ### G02
 

@@ -7,8 +7,10 @@ honeyamp checks the catalog signature and lists available plugins and updates.
 
 1. Select a [plugin](../README.md#choose-a-plugin) and choose **Download and review**.
    If you already have a `.hamp` file, choose **Install from file…** at the top of **Plugins** instead.
-2. Check the author and permissions. Native plugins run with your account's file and network access.
-   Leave **Allow and enable** checked to start using the plugin. After five seconds, choose **Install**.
+2. Check the author, permissions and [plugin type](../README.md#install-a-plugin).
+   An **External** plugin can change files and use the network with your permissions on this computer.
+   Leave **Allow and enable** checked to start using the plugin. Choose **Install** after five seconds
+   for **Sandboxed** or ten for **External**.
 3. The plugin page opens. If it says **Disabled**, choose **Enable**, review access and choose **Allow and enable**.
    For [Yandex Music](../plugins/yandex-music#check-a-yandex-music-account) or [Spotify](../plugins/spotify#connect-your-account),
    choose **Sign in**. After approval, press Enter on **Open service**.
@@ -25,8 +27,9 @@ Open **Settings → Plugins → Catalogs** and choose **Check for updates** besi
 Return to **Find plugins** and select the update. If you installed from a file, use
 **Install from file…** with a newer package from the same publisher.
 
-Review any new permissions. To stay signed in, select the saved account option if offered.
-Choose **Update**. If the plugin is disabled, enable it on its page and sign in again if needed.
+Review any new permissions. A change to **External** means the new version runs as a separate program.
+To stay signed in, select the saved account option if offered. Choose **Update** when the countdown ends.
+If the plugin is disabled, enable it on its page and sign in again if needed.
 To use [another catalog](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog),
 choose **Catalogs → Add catalog…**. Compare all 64 characters of the public key with a copy the publisher sent through another trusted channel.
 
@@ -41,7 +44,7 @@ Choose **Uninstall** at the bottom of the page, then **Uninstall** again to conf
 honeyamp removes the package, its previous version, its settings and the plugin data it manages.
 Your music, playlists and listening history stay in place.
 
-Native plugins can also save files outside the player database. Look in the `plugins` folder
+External plugins can also save files outside the player database. Look in the `plugins` folder
 under [honeyamp's data folder](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#where-honeyamp-keeps-its-files).
 On Linux this defaults to `~/.local/share/honeyamp/plugins`, on macOS to
 `~/Library/Application Support/honeyamp/plugins` and on Windows to `%APPDATA%\honeyamp\plugins`.
@@ -56,8 +59,8 @@ On Linux this defaults to `~/.local/share/honeyamp/plugins`, on macOS to
 
 A release consists of `plugins.json`, its detached
 Ed25519 signature `plugins.json.sig`, the signed display names and the `.hamp` files under `packages/`.
-LRCLIB, Artist Pictures and Yandex Music use Wasm. Spotify, Last.fm, Gamepad and korg run native code as your user.
-Each native package needs four builds covering Linux x64, Windows x64, Intel Macs and Apple Silicon.
+**Sandboxed** plugins use Wasm modules. **External** plugins use native executables.
+Each External package needs four builds covering Linux x64, Windows x64, Intel Macs and Apple Silicon.
 Before building, bump the version in the changed plugin's `Cargo.toml` and `plugin.json` (`korg.json` for korg).
 Run `cargo check` from the repository root to refresh `Cargo.lock`. Commit the lockfile with the version change. Pushing that commit to `main` starts the builds. The catalog tool reuses published packages with unchanged versions and manifests.
 

@@ -12,13 +12,13 @@
 
 **Start** The official catalog is connected. You have a trusted korg executable.
 
-**Event** Select korg (experimental) in Settings → Plugins → Find plugins. Review native access, leave Allow and enable checked and choose Install after five seconds.
+**Event** Select korg (experimental) in Settings → Plugins → Find plugins. Choose Download and review. Check the red External warning. Leave Allow and enable checked and choose Install after ten seconds.
 
 **Response** The korg page opens with the settings for the executable and folders.
 
 **Check** If the page says Disabled, choose Enable, review the permissions and choose Allow and enable.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#check-a-plugin-before-installing) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
 ### K02
 

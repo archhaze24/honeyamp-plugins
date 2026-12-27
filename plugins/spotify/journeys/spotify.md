@@ -12,13 +12,13 @@
 
 **Start** Network access is on in Settings → Network.
 
-**Event** In Settings → Plugins → Find plugins, connect the official catalog and select Spotify (experimental). Review native access. Leave Allow and enable checked and choose Install after five seconds.
+**Event** In Settings → Plugins → Find plugins, connect the official catalog and select Spotify (experimental). Choose Download and review. Check the red External warning. Leave Allow and enable checked and choose Install after ten seconds.
 
 **Response** The Spotify page opens with Sign in selected.
 
 **Check** Cancel if you do not trust the publisher. If installed without approval, choose Enable, review access and choose Allow and enable.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [network](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#network) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#check-a-plugin-before-installing) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [network](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#network) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
 ### O02
 

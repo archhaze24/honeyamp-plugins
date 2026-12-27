@@ -102,14 +102,14 @@
         430
       ],
       "title": "Install Spotify",
-      "trigger": "In Settings → Plugins → Find plugins, connect the official catalog and select Spotify (experimental). Review native access. Leave Allow and enable checked and choose Install after five seconds.",
+      "trigger": "In Settings → Plugins → Find plugins, connect the official catalog and select Spotify (experimental). Choose Download and review. Check the red External warning. Leave Allow and enable checked and choose Install after ten seconds.",
       "state": "Network access is on in Settings → Network.",
       "response": "The Spotify page opens with Sign in selected.",
       "check": "Cancel if you do not trust the publisher. If installed without approval, choose Enable, review access and choose Allow and enable.",
       "commands": [
         "network"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#check-a-plugin-before-installing",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json",
       "see": [
         "plugins"

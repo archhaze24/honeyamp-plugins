@@ -53,10 +53,10 @@
       ],
       "title": "Install korg (experimental)",
       "state": "The official catalog is connected. You have a trusted korg executable.",
-      "trigger": "Select korg (experimental) in Settings → Plugins → Find plugins. Review native access, leave Allow and enable checked and choose Install after five seconds.",
+      "trigger": "Select korg (experimental) in Settings → Plugins → Find plugins. Choose Download and review. Check the red External warning. Leave Allow and enable checked and choose Install after ten seconds.",
       "response": "The korg page opens with the settings for the executable and folders.",
       "check": "If the page says Disabled, choose Enable, review the permissions and choose Allow and enable.",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#check-a-plugin-before-installing",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json",
       "see": [
         "plugins"

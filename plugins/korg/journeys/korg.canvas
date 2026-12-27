@@ -44,7 +44,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Install korg (experimental)\n\nSelect korg (experimental) in Settings → Plugins → Find plugins. Review native access, leave Allow and enable checked and choose Install after five seconds.\n\n**Response** The korg page opens with the settings for the executable and folders.\n\n[[korg#K01|K01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Install korg (experimental)\n\nSelect korg (experimental) in Settings → Plugins → Find plugins. Choose Download and review. Check the red External warning. Leave Allow and enable checked and choose Install after ten seconds.\n\n**Response** The korg page opens with the settings for the executable and folders.\n\n[[korg#K01|K01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#check-a-plugin-before-installing) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "K02",

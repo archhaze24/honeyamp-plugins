@@ -16,8 +16,14 @@ To refresh the list, open **Catalogs**, choose **Check for updates** and return 
 If you already have a `.hamp` file, choose **Install from file…** at the top of **Plugins**.
 You can install a file offline.
 
-Review the permissions. Leave **Allow and enable** checked to use the plugin right away.
-After five seconds, choose **Install**. The plugin page opens with its settings.
+Check the author, permissions and type beside the version.
+
+- **Sandboxed** plugins run inside honeyamp. The player limits their access. You can install after five seconds.
+- **External** plugins run as separate programs with your permissions on this computer. They can change files and
+  use the network even if honeyamp is offline. Only run plugins you trust. You can install after ten seconds.
+
+You approve the listed permissions together. Leave **Allow and enable** checked to use the plugin right away.
+Choose **Install**. The plugin page opens with its settings.
 You can reopen it under **Installed**. If the plugin is disabled, choose **Enable**,
 review its permissions and choose **Allow and enable**.
 
@@ -32,8 +38,8 @@ review its permissions and choose **Allow and enable**.
 To connect an account, choose **Sign in** on the Yandex Music or Spotify page. After approval,
 press Enter on **Open service** to switch tabs without starting or interrupting playback.
 
-Spotify, Last.fm, Gamepad and korg run native code with your account's file and network access.
-Install only packages you trust. See the catalog guide to [update a plugin](catalog/README.md#update-an-installed-plugin)
+LRCLIB, Artist Pictures and Yandex Music are **Sandboxed**. Spotify, Last.fm, Gamepad and korg are **External**.
+See the catalog guide to [update a plugin](catalog/README.md#update-an-installed-plugin)
 or [sign out and uninstall it](catalog/README.md#uninstall-a-plugin).
 
 ## Build and test

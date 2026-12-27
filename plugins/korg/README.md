@@ -1,6 +1,6 @@
 # korg (experimental) for honeyamp
 
-Import new albums and fetch synced lyrics from the player. This native plugin runs with your account's file and network access. Install only builds and executables you trust.
+Import new albums and fetch synced lyrics from the player. korg is an **External** plugin. It can change files and use the network with your permissions on this computer. Install only builds and executables you trust.
 
 If you used an older version, open **Settings → Plugins → Installed** and select korg.
 Check the ID under **Permissions and details**. For the old ID `korg`, check `:plugin korg status`,
@@ -12,7 +12,7 @@ The player treats `honeyamp.korg` as a separate plugin. Reenter your settings an
 1. Allow network access in **Settings → Network**. Open **Settings → Plugins → Find plugins**.
    Choose **Connect official catalog** if needed. To refresh it, choose **Catalogs → Check for updates**.
 2. Under **Find plugins**, select **korg (experimental)** and choose **Download and review**. Review the permissions.
-   Leave **Allow and enable** checked and choose **Install** after five seconds.
+   Leave **Allow and enable** checked and choose **Install** after ten seconds.
 3. The korg page opens. If it says **Disabled**, choose **Enable**, review access and choose **Allow and enable**.
    [Install the korg executable](#requirements), then [choose your folders](#configure-korg).
 
@@ -44,7 +44,7 @@ cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp-plugins --
 ```
 
 Choose **Install from file…** at the top of **Settings → Plugins**, select the package and review its permissions.
-Leave **Allow and enable** checked and choose **Install** after five seconds.
+Leave **Allow and enable** checked and choose **Install** after ten seconds.
 If an update leaves korg disabled, choose **Enable** on its page, then **Allow and enable**.
 
 ## Configure korg

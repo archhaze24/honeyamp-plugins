@@ -16,8 +16,8 @@ Playback continues. Use a keyboard or mouse to approve permissions.
 1. Allow network access in **Settings → Network**. Open **Settings → Plugins → Find plugins**.
    Choose **Connect official catalog** if needed.
 2. Select **Gamepad** and choose **Download and review**. Review the permissions with a keyboard or mouse.
-   Gamepad runs native code with your account's file and network access.
-   Leave **Allow and enable** checked and choose **Install** after five seconds.
+   Gamepad is an **External** plugin. It can change files and use the network with your permissions on this computer.
+   Leave **Allow and enable** checked and choose **Install** after ten seconds.
 3. The Gamepad page opens. If it says **Disabled**, choose **Enable**, review access and choose **Allow and enable**.
    To return later, open **Settings → Plugins → Installed → Gamepad**.
 
@@ -41,20 +41,19 @@ and start with the `cargo build` line.
 git clone https://github.com/archhaze24/honeyamp-plugins.git
 cd honeyamp-plugins
 cargo build --locked --release -p honeyamp-gamepad --bin honeyamp-gamepad --example pack-gamepad
-target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad-0.5.1.hamp
+target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad-0.5.2.hamp
 ```
 
 On Windows, use this last command instead.
 
 ```powershell
-.\target\release\examples\pack-gamepad.exe .\target\release\honeyamp-gamepad.exe target\gamepad-0.5.1.hamp
+.\target\release\examples\pack-gamepad.exe .\target\release\honeyamp-gamepad.exe target\gamepad-0.5.2.hamp
 ```
 
 If the output file already exists, change the last argument to a new `.hamp` filename.
 Choose **Install from file…** at the top of **Settings → Plugins** and open the
-file you just built, normally `target/gamepad-0.5.1.hamp`. Review the permissions,
-leave **Allow and enable** checked and click **Install** after five seconds. Only enable builds you
-trust. Native code runs with your account's access.
+file you just built, normally `target/gamepad-0.5.2.hamp`. Review the permissions,
+leave **Allow and enable** checked and click **Install** after ten seconds. Only enable builds you trust.
 
 After a local update, choose **Enable** on the Gamepad page, then **Allow and enable**. Custom bindings carry over.
 Upgrading from 0.3.1 turns on automatic startup after approval, even if it was off before.

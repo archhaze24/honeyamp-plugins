@@ -8,16 +8,20 @@ Start with **Spotify Connect** if you use the Spotify app. On an Apple Silicon M
 
 Use a [current development build of honeyamp](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#install)
 on Linux, Windows or macOS. Version 0.4.0 cannot load this package.
-Spotify runs native code with your account's file and network access. Install only builds you trust.
+Spotify is an **External** plugin. It can change files and use the network with your permissions on this computer. Install only builds you trust.
 
 1. Allow network access in **Settings → Network**. Open **Settings → Plugins → Find plugins**
    and choose **Connect official catalog** if needed.
 2. Select **Spotify (experimental)** and choose **Download and review**. Review the permissions, leave **Allow and enable** checked
-   and choose **Install** after five seconds.
+   and choose **Install** after ten seconds.
 3. The Spotify page opens. If it says **Disabled**, choose **Enable**, review access and choose **Allow and enable**.
    To return later, open **Settings → Plugins → Installed → Spotify (experimental)**.
 
 ## Connect your account
+
+The plugin [requests permission](https://developer.spotify.com/personal/documentation/web-api/concepts/scopes)
+to read your library, private and collaborative playlists, follows, top artists and tracks, and recently played tracks.
+It can also see and control playback on your Spotify devices.
 
 1. Use Spotify Premium and your own [personal Web API app](https://developer.spotify.com/dashboard). Choose **Create app**, select **Web API** if asked, enter a name and a description, add exactly `http://127.0.0.1:43687/callback` under **Redirect URIs** and save. Open the saved app in the dashboard and copy **Client ID** from **Basic Information**.
 2. Choose **Sign in** at the top of the [Spotify page](#install-spotify). The first time,
@@ -126,6 +130,6 @@ cargo run --locked -p honeyamp-spotify --example spotify-pack -- personal target
 ```
 
 Choose **Install from file…** at the top of **Settings → Plugins** and select `spotify.hamp`.
-Review the permissions, leave **Allow and enable** checked and choose **Install** after five seconds.
+Review the permissions, leave **Allow and enable** checked and choose **Install** after ten seconds.
 If the plugin is disabled, choose **Enable** on its page, then **Allow and enable**.
 [Connect your account](#connect-your-account) to use Spotify.

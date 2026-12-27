@@ -10,7 +10,9 @@ Full tracks and My Wave have been tested with Yandex Plus.
 Searches, catalog IDs and account requests go to `api.music.yandex.net`.
 The player loads covers from `avatars.yandex.net`. Audio requests use `api.music.yandex.net`,
 `storage.mds.yandex.net` or `mds.storage.yandex.net`. Yandex can redirect audio to a server
-under `strm.yandex.net`.
+under `strm.yandex.net`. honeyamp doesn't forward cookies or authorization headers on these redirects.
+Guest browsing sends no playback reports. After sign-in, My Wave reports when you start,
+finish or skip a station track and how long you listened.
 
 Thanks to [Plastinka](https://github.com/welcomeforalone/plastinka-yamusic-rust)
 for examples of how Yandex Music handles device sign-in, collections, audio formats and radio sessions.
@@ -23,7 +25,8 @@ You can skip music folder setup for streaming.
 
 1. If setup is complete, allow network access in **Settings → Network**. Open **Settings → Plugins → Find plugins**
    and choose **Connect official catalog** if needed.
-2. Select **Yandex Music** and choose **Download and review**. Review network access, account permissions, radio requests and playback events.
+2. Select **Yandex Music** and choose **Download and review**. Check for **Sandboxed** beside the version.
+   Review network access, account permissions, radio requests and playback events.
    Leave **Allow and enable** checked and choose **Install** after five seconds.
 3. The Yandex Music page opens. If it says **Disabled**, choose **Enable**, review access and choose **Allow and enable**.
    To return later, open **Settings → Plugins → Installed → Yandex Music**.
@@ -74,7 +77,8 @@ Otherwise, you need your own Yandex app with Music access and support for
 The plugin cannot grant that access. If step 5 still reports a guest account,
 ask Yandex whether it can enable Music for your app, or [browse as a guest](#browse-the-catalog).
 
-1. Open your app in [Yandex OAuth](https://oauth.yandex.ru/). Copy its Client ID.
+1. Open your app in [Yandex OAuth](https://oauth.yandex.ru/). Check its permissions and copy its Client ID.
+   The plugin uses your app's permissions. It doesn't request a separate list when you sign in.
    This ID tells Yandex which app is requesting access.
 2. Under **Settings → Plugins → Installed → Yandex Music**, choose **Sign in** at the top.
    If asked, paste your app's Client ID into `client_id`.

@@ -83,10 +83,10 @@
       "title": "Review Yandex Music",
       "trigger": "Select Yandex Music under Find plugins and choose Download and review.",
       "state": "The official catalog is connected.",
-      "response": "The review shows the author, account access, radio requests, network hosts and playback events.",
+      "response": "Sandboxed appears next to the version. The review shows the author, account access, radio requests, network hosts and playback events.",
       "check": "Cancel stops installation. A current package installed from a file needs no reinstall.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L140",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L162",
       "clips": [
         "settings-service-download.gif",
         "settings-service-review.gif"
@@ -116,7 +116,7 @@
       "title": "Update from a file",
       "trigger": "Choose Install from file… at the top of Settings → Plugins. Select a newer `.hamp` file.",
       "state": "You installed Yandex Music from a file.",
-      "response": "The player compares versions, shows permissions and offers an update.",
+      "response": "The player compares versions and shows permissions. You can confirm the Sandboxed update after five seconds.",
       "check": "Cancel keeps the current version. If the user installed the plugin from a file, later updates also use files.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account",
       "see": [
@@ -749,7 +749,7 @@
         "back"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1355"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1384"
     },
     {
       "id": "Y33",

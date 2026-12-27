@@ -89,7 +89,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Install Spotify\n\nIn Settings → Plugins → Find plugins, connect the official catalog and select Spotify (experimental). Review native access. Leave Allow and enable checked and choose Install after five seconds.\n\n**Response** The Spotify page opens with Sign in selected.\n\n[[spotify#O01|O01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Install Spotify\n\nIn Settings → Plugins → Find plugins, connect the official catalog and select Spotify (experimental). Choose Download and review. Check the red External warning. Leave Allow and enable checked and choose Install after ten seconds.\n\n**Response** The Spotify page opens with Sign in selected.\n\n[[spotify#O01|O01]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#check-a-plugin-before-installing) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/plugin.json) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "O02",

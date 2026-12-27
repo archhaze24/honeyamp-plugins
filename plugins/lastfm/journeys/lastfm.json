@@ -22,10 +22,10 @@
       ],
       "title": "Install Last.fm",
       "state": "The official catalog is connected.",
-      "trigger": "Select Last.fm (experimental) in Settings → Plugins → Find plugins. Review native access, leave Allow and enable checked and choose Install after five seconds.",
+      "trigger": "Select Last.fm (experimental) in Settings → Plugins → Find plugins. Choose Download and review. Check the red External warning. Leave Allow and enable checked and choose Install after ten seconds.",
       "response": "The Last.fm page opens. Sharing is off by default.",
       "check": "Cancel leaves the plugin list unchanged. If installed without approval, choose Enable on the page, then Allow and enable.",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#package-format-and-approval",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#check-a-plugin-before-installing",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/plugin.json",
       "see": [
         "plugins"
