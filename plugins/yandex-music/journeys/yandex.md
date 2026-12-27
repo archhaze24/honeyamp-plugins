@@ -163,15 +163,15 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Start** Sign in opened the form because no Client ID is saved.
 
-**Event** Check https://oauth.yandex.ru/token. Paste the app's Client ID into `client_id` and choose Apply.
+**Event** Check that the form shows https://oauth.yandex.ru/token. Enter your app's Client ID in `client_id` and choose Apply.
 
 **Response** honeyamp saves the app details in the system credential store and requests a Yandex code.
 
-**Check** Leave `client_secret` blank unless Yandex requires it. Esc cancels. A failed save keeps the form open.
+**Check** Leave `client_secret` blank unless Yandex tells you to use it for this app. Esc cancels. On a database error, press Enter to retry with the same details.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
-Motion without a recording · The form fades in with focus on `client_id`.
+- Demo · [Retry Apply after a database error without retyping the sample Yandex Client ID](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/yandex-client-id.gif)
 
 ### Y11
 
@@ -179,17 +179,17 @@ Motion without a recording · The form fades in with focus on `client_id`.
 
 `Enter · Copy`
 
-**Start** Device code.
+**Start** Yandex Music shows a sign-in code.
 
-**Event** The user presses Enter on Copy.
+**Event** Press Enter on Copy.
 
-**Response** The code goes to the clipboard. The outline moves to Open, the background turns yellow and the hint changes immediately.
+**Response** The code goes to the clipboard. The outline moves to Open in browser and the button turns yellow.
 
-**Check** The user returns to Copy to copy the code again.
+**Check** Press Left to return to Copy. Tab moves to Open in browser and then Cancel. Shift+Tab moves back.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L138) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L138) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
-- Demo · [A sample device code is copied and Open lights up before cancellation](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/account-device.gif)
+- Demo · [Copy a sample Yandex code, move between buttons with Tab and Shift+Tab, then press Esc to cancel](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif)
 
 ### Y12
 
@@ -203,9 +203,9 @@ Motion without a recording · The form fades in with focus on `client_id`.
 
 **Response** The default browser opens the Yandex confirmation page. The player waits for a response.
 
-**Check** The user verifies the address and app name in the browser and restarts sign-in if the code expires.
+**Check** Check https://oauth.yandex.ru/device and the app name before approving. If the code expires, choose Sign in again.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
 ### Y13
 
@@ -233,11 +233,11 @@ Motion without a recording · The form fades in with focus on `client_id`.
 
 **Response** The code fades out. Focus returns to Sign in on the plugin page.
 
-**Check** Choose Sign in again to request a new code, or Open service to browse as a guest.
+**Check** Press Enter to request another code, or choose Open service to browse as a guest. With reduced motion the code disappears immediately.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
-- Demo · [Tab and Shift+Tab move between buttons in a simulated login and Esc cancels](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/account-tab.gif)
+- Demo · [Copy a sample Yandex code, move between buttons with Tab and Shift+Tab, then press Esc to cancel](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif)
 
 ### Y15
 
@@ -253,7 +253,7 @@ Motion without a recording · The form fades in with focus on `client_id`.
 
 **Check** Try a full track to test playback. If Yandex still reports a guest, use public search or ask Yandex about Music access for your app.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 ### Y16
 
@@ -269,7 +269,7 @@ Motion without a recording · The form fades in with focus on `client_id`.
 
 **Check** Sign in again and switch accounts in the browser. Play checks access again. Outside Settings, `:plugin honeyamp.yandex-music logout` also signs out.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#trouble-signing-out) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 ### Y17
 

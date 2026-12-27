@@ -178,7 +178,7 @@
       "y": 567,
       "width": 452,
       "height": 358,
-      "text": "### Enter the Yandex Client ID\n\n`Enter on Apply`\n\nCheck https://oauth.yandex.ru/token. Paste the app's Client ID into `client_id` and choose Apply.\n\n**Response** honeyamp saves the app details in the system credential store and requests a Yandex code.\n\n◌ The form fades in with focus on `client_id`. · [[yandex#Y10|Y10]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Enter the Yandex Client ID\n\n`Enter on Apply`\n\nCheck that the form shows https://oauth.yandex.ru/token. Enter your app's Client ID in `client_id` and choose Apply.\n\n**Response** honeyamp saves the app details in the system credential store and requests a Yandex code.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/yandex-client-id.gif) · [[yandex#Y10|Y10]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
     },
     {
       "id": "Y11",
@@ -188,7 +188,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Copy the code\n\n`Enter · Copy`\n\nThe user presses Enter on Copy.\n\n**Response** The code goes to the clipboard. The outline moves to Open, the background turns yellow and the hint changes immediately.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/account-device.gif) · [[yandex#Y11|Y11]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L138) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Copy the code\n\n`Enter · Copy`\n\nPress Enter on Copy.\n\n**Response** The code goes to the clipboard. The outline moves to Open in browser and the button turns yellow.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif) · [[yandex#Y11|Y11]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L138) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
     },
     {
       "id": "Y12",
@@ -197,7 +197,7 @@
       "y": 1080,
       "width": 452,
       "height": 358,
-      "text": "### Open the browser\n\n`Enter · Open`\n\nThe user presses Enter again.\n\n**Response** The default browser opens the Yandex confirmation page. The player waits for a response.\n\n[[yandex#Y12|Y12]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Open the browser\n\n`Enter · Open`\n\nThe user presses Enter again.\n\n**Response** The default browser opens the Yandex confirmation page. The player waits for a response.\n\n[[yandex#Y12|Y12]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
     },
     {
       "id": "Y13",
@@ -217,7 +217,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Cancel sign-in\n\n`Esc`\n\nPress Esc while the sign-in code is visible.\n\n**Response** The code fades out. Focus returns to Sign in on the plugin page.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/account-tab.gif) · [[yandex#Y14|Y14]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Cancel sign-in\n\n`Esc`\n\nPress Esc while the sign-in code is visible.\n\n**Response** The code fades out. Focus returns to Sign in on the plugin page.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif) · [[yandex#Y14|Y14]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
     },
     {
       "id": "yandex-guest",
@@ -237,7 +237,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Check the account\n\n`:plugin honeyamp.yandex-music check`\n\nPress Enter on Open service, then run the account check in the player.\n\n**Response** The player reports whether Yandex Music recognizes the account without requesting a stream.\n\n[[yandex#Y15|Y15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)"
+      "text": "### Check the account\n\n`:plugin honeyamp.yandex-music check`\n\nPress Enter on Open service, then run the account check in the player.\n\n**Response** The player reports whether Yandex Music recognizes the account without requesting a stream.\n\n[[yandex#Y15|Y15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)"
     },
     {
       "id": "Y16",
@@ -247,7 +247,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Sign out\n\n`:plugin honeyamp.yandex-music logout`\n\nOn the Yandex Music plugin page, choose Sign out below Permissions and details.\n\n**Response** Playback pauses. The player clears the page and search but keeps the queue and app ID.\n\n[[yandex#Y16|Y16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in)"
+      "text": "### Sign out\n\n`:plugin honeyamp.yandex-music logout`\n\nOn the Yandex Music plugin page, choose Sign out below Permissions and details.\n\n**Response** Playback pauses. The player clears the page and search but keeps the queue and app ID.\n\n[[yandex#Y16|Y16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#trouble-signing-out)"
     },
     {
       "id": "Y49",
@@ -784,8 +784,8 @@
       "x": 5120,
       "y": 16,
       "width": 1082,
-      "height": 853,
-      "text": "![A sample device code is copied and Open lights up before cancellation|952](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/account-device.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/account-device.gif)"
+      "height": 754,
+      "text": "![Copy a sample Yandex code, move between buttons with Tab and Shift+Tab, then press Esc to cancel|939](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif)"
     },
     {
       "id": "yandex-clip-svc-station-light",

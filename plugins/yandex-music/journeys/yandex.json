@@ -194,28 +194,31 @@
       "id": "Y10",
       "box": [3840, 567, 452, 358],
       "title": "Enter the Yandex Client ID",
-      "trigger": "Check https://oauth.yandex.ru/token. Paste the app's Client ID into `client_id` and choose Apply.",
+      "trigger": "Check that the form shows https://oauth.yandex.ru/token. Enter your app's Client ID in `client_id` and choose Apply.",
       "state": "Sign in opened the form because no Client ID is saved.",
       "response": "honeyamp saves the app details in the system credential store and requests a Yandex code.",
-      "check": "Leave `client_secret` blank unless Yandex requires it. Esc cancels. A failed save keeps the form open.",
+      "check": "Leave `client_secret` blank unless Yandex tells you to use it for this app. Esc cancels. On a database error, press Enter to retry with the same details.",
       "keys": "Enter on Apply",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
-      "motion": "The form fades in with focus on `client_id`."
+      "clips": [
+        "yandex-client-id.gif"
+      ],
+      "demo": true
     },
     {
       "id": "Y11",
       "box": [4480, 1080, 452, 358],
       "color": "6",
       "title": "Copy the code",
-      "trigger": "The user presses Enter on Copy.",
-      "state": "Device code.",
-      "response": "The code goes to the clipboard. The outline moves to Open, the background turns yellow and the hint changes immediately.",
-      "check": "The user returns to Copy to copy the code again.",
+      "trigger": "Press Enter on Copy.",
+      "state": "Yandex Music shows a sign-in code.",
+      "response": "The code goes to the clipboard. The outline moves to Open in browser and the button turns yellow.",
+      "check": "Press Left to return to Copy. Tab moves to Open in browser and then Cancel. Shift+Tab moves back.",
       "keys": "Enter · Copy",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
       "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L138",
       "clips": [
-        "account-device.gif"
+        "account-tab.gif"
       ],
       "demo": true
     },
@@ -226,9 +229,9 @@
       "trigger": "The user presses Enter again.",
       "state": "Copied code.",
       "response": "The default browser opens the Yandex confirmation page. The player waits for a response.",
-      "check": "The user verifies the address and app name in the browser and restarts sign-in if the code expires.",
+      "check": "Check https://oauth.yandex.ru/device and the app name before approving. If the code expires, choose Sign in again.",
       "keys": "Enter · Open",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in"
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in"
     },
     {
       "id": "Y13",
@@ -249,9 +252,9 @@
       "trigger": "Press Esc while the sign-in code is visible.",
       "state": "You started sign-in on the Yandex Music plugin page.",
       "response": "The code fades out. Focus returns to Sign in on the plugin page.",
-      "check": "Choose Sign in again to request a new code, or Open service to browse as a guest.",
+      "check": "Press Enter to request another code, or choose Open service to browse as a guest. With reduced motion the code disappears immediately.",
       "keys": "Esc",
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
       "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346",
       "clips": [
         "account-tab.gif"
@@ -277,7 +280,7 @@
       "commands": [
         "plugin"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526"
     },
     {
@@ -293,7 +296,7 @@
       "commands": [
         "plugin"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in"
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#trouble-signing-out"
     },
     {
       "id": "Y49",
@@ -1081,8 +1084,8 @@
     },
     {
       "id": "yandex-clip-account-device",
-      "box": [5120, 16, 1082, 853],
-      "clip": "account-device.gif"
+      "box": [5120, 16, 1082, 754],
+      "clip": "account-tab.gif"
     },
     {
       "id": "yandex-clip-svc-station-light",
