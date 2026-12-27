@@ -393,7 +393,7 @@
       "width": 452,
       "height": 358,
       "color": "5",
-      "text": "### Open Home\n\n`go`\n\nThe user types go.\n\n**Response** My Wave, recommendations and available collection sections fade in.\n\n◌ Sections appear · [[yandex#Y17|Y17]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Open Home\n\n`go`\n\nType go to open Home.\n\n**Response** My Wave appears with recommendations and collection sections. Recently played fades in below My Wave when the page loads.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/332953c89ae96d3819fae1a6ff7c450cf4906dd7/clips/svc-recent-tracks.gif) · [[yandex#Y17|Y17]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "Y18",
@@ -481,7 +481,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse liked artists\n\n`gr`\n\nThe user types gr.\n\n**Response** The player shows a grid of artists in the collection.\n\n[[yandex#Y20|Y20]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L5)"
+      "text": "### Browse liked artists\n\n`gr · Enter · Shift+Enter · p`\n\nType gr to open Artists. Select an artist with the arrows and press Shift+Enter or p, or right-click and choose Play artist.\n\n**Response** Up to ten popular tracks replace the queue. The grid of liked artists stays open.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/332953c89ae96d3819fae1a6ff7c450cf4906dd7/clips/svc-artist-quick.gif) · [[yandex#Y20|Y20]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L5)"
     },
     {
       "id": "Y21",
@@ -510,7 +510,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse personal playlists\n\n`gs`\n\nThe user types gs.\n\n**Response** The player loads the user's own playlists and liked playlists in two independent groups.\n\n[[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1564)"
+      "text": "### Browse personal playlists\n\n`gs`\n\nThe user types gs.\n\n**Response** The player loads the user's own playlists and liked playlists in two independent groups.\n\n[[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1573)"
     },
     {
       "id": "Y24",

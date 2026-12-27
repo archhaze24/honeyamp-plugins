@@ -132,8 +132,13 @@ To revoke the app's access to your Yandex account, remove the app under [Data ac
   Type a name and press Enter. Search groups tracks, artists, albums and playlists.
   Press Shift+A in a section marked **Show All** to see more results. To search only one type, try
   `track:piano`, `artist:piano`, `album:piano` or `playlist:piano`.
-- Open an artist to browse popular tracks, albums, guest appearances and similar artists.
-  Choose **Show All** beside **Popular tracks** for the full track list.
+- Click **Artists** or press `gr` to see artists you like. You can also find any artist in the catalog.
+  Right-click an artist in either view and choose **Play artist**. With the keyboard, select the artist
+  with the arrow keys and press Shift+Enter or `p`. Up to ten popular tracks replace the queue
+  and the first starts immediately. You stay on the same page.
+  Press Enter to open the profile instead. Use **Play** there to start the popular tracks
+  or choose **Show All** beside **Popular tracks** for the full track list.
+  The profile also shows albums, guest appearances and similar artists.
 - Use `j` and `k` to move and Esc to go back. Right-click a track and choose **Open** to see
   similar tracks, artists and albums.
 - To open a single page, search for an ID such as `track:60847681` or paste a `https://music.yandex.ru/` link

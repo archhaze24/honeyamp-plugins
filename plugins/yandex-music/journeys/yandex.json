@@ -405,7 +405,7 @@
       "trigger": "The user clicks the magnifying glass and submits a query.",
       "state": "Service page.",
       "response": "Results appear in groups for tracks, albums, artists and playlists.",
-      "check": "Empty groups stay hidden. Esc returns to the previous page.",
+      "check": "Empty groups stay hidden. Select an artist in the results and press Shift+Enter to play popular tracks. Esc returns to the previous page.",
       "keys": "⌘/Alt+Shift+F → Enter",
       "commands": [
         "search"
@@ -523,17 +523,21 @@
       "box": [4480, 2160, 452, 358],
       "color": "5",
       "title": "Open Home",
-      "trigger": "The user types go.",
+      "trigger": "Type go to open Home.",
       "state": "Service page.",
-      "response": "My Wave, recommendations and available collection sections fade in.",
-      "check": "Empty sections stay hidden. Account access requires sign-in.",
+      "response": "My Wave appears with recommendations and collection sections. Recently played fades in below My Wave when the page loads.",
+      "check": "Try a slow connection and an empty history. Empty sections stay hidden. Sign in to see your collection.",
       "keys": "go",
       "commands": [
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316",
-      "motion": "Sections appear"
+      "motion": "Recent tracks fade in once, even if the covers arrive later.",
+      "clips": [
+        "svc-recent-tracks.gif"
+      ],
+      "demo": true
     },
     {
       "id": "Y18",
@@ -671,16 +675,24 @@
       "box": [1920, 3240, 452, 358],
       "color": "6",
       "title": "Browse liked artists",
-      "trigger": "The user types gr.",
+      "trigger": "Type gr to open Artists. Select an artist with the arrows and press Shift+Enter or p, or right-click and choose Play artist.",
       "state": "Service page.",
-      "response": "The player shows a grid of artists in the collection.",
-      "check": "Selecting an artist opens the profile. Esc returns to the grid.",
-      "keys": "gr",
+      "response": "Up to ten popular tracks replace the queue. The grid of liked artists stays open.",
+      "check": "Enter opens the artist profile. Esc returns to the grid. An artist with no playable songs leaves the queue unchanged.",
+      "keys": "gr · Enter · Shift+Enter · p",
       "commands": [
-        "view"
+        "view",
+        "activate",
+        "play-selection",
+        "play-album",
+        "context-menu"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L5"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L5",
+      "clips": [
+        "svc-artist-quick.gif"
+      ],
+      "demo": true
     },
     {
       "id": "Y21",
@@ -735,7 +747,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1564"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1573"
     },
     {
       "id": "Y24",

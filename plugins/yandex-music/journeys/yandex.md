@@ -279,15 +279,15 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Start** Service page.
 
-**Event** The user types go.
+**Event** Type go to open Home.
 
-**Response** My Wave, recommendations and available collection sections fade in.
+**Response** My Wave appears with recommendations and collection sections. Recently played fades in below My Wave when the page loads.
 
-**Check** Empty sections stay hidden. Account access requires sign-in.
+**Check** Try a slow connection and an empty history. Empty sections stay hidden. Sign in to see your collection.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
-Motion without a recording · Sections appear
+- Demo · [Four recent tracks fade in below My Wave when Home loads](https://raw.githubusercontent.com/archhaze24/honeyamp-media/332953c89ae96d3819fae1a6ff7c450cf4906dd7/clips/svc-recent-tracks.gif)
 
 ### Y18
 
@@ -329,17 +329,19 @@ Motion without a recording · Sections appear
 
 **Browse liked artists**
 
-`gr`
+`gr · Enter · Shift+Enter · p`
 
 **Start** Service page.
 
-**Event** The user types gr.
+**Event** Type gr to open Artists. Select an artist with the arrows and press Shift+Enter or p, or right-click and choose Play artist.
 
-**Response** The player shows a grid of artists in the collection.
+**Response** Up to ten popular tracks replace the queue. The grid of liked artists stays open.
 
-**Check** Selecting an artist opens the profile. Esc returns to the grid.
+**Check** Enter opens the artist profile. Esc returns to the grid. An artist with no playable songs leaves the queue unchanged.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L5) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L5) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate) · [play-selection](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-selection) · [play-album](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-album) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu)
+
+- Demo · [Play artist starts Sky song 03 and queues Sky song 01 without leaving Artists](https://raw.githubusercontent.com/archhaze24/honeyamp-media/332953c89ae96d3819fae1a6ff7c450cf4906dd7/clips/svc-artist-quick.gif)
 
 ### Y21
 
@@ -391,7 +393,7 @@ Motion without a recording · Sections appear
 
 **Check** A personal playlist requires its owner's account.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1564) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1573) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y24
 
@@ -469,7 +471,7 @@ Motion without a recording · Sections appear
 
 **Response** Results appear in groups for tracks, albums, artists and playlists.
 
-**Check** Empty groups stay hidden. Esc returns to the previous page.
+**Check** Empty groups stay hidden. Select an artist in the results and press Shift+Enter to play popular tracks. Esc returns to the previous page.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/discovery.rs#L27) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
