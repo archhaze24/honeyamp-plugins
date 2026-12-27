@@ -252,7 +252,7 @@
       "check": "Choose Sign in again to request a new code, or Open service to browse as a guest.",
       "keys": "Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L101",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346",
       "clips": [
         "account-tab.gif"
       ],
@@ -278,7 +278,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#configuring-a-plugin-for-device-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L568"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526"
     },
     {
       "id": "Y16",
@@ -309,7 +309,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L755",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L767",
       "clips": [
         "relay-signin.gif"
       ],
@@ -500,10 +500,10 @@
       "box": [1280, 3240, 452, 358],
       "color": "2",
       "title": "Remove a like",
-      "trigger": "The user presses L on a liked item.",
+      "trigger": "Press L on a liked item.",
       "state": "Liked item.",
       "response": "The heart's fill fades after the service confirms the change.",
-      "check": "If search offers only Like, the user removes the like in the corresponding collection section.",
+      "check": "If search only offers Like, open the saved item with gf for tracks, ga for albums or gs for playlists.",
       "keys": "L",
       "commands": [
         "like"
@@ -732,23 +732,24 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1490"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1555"
     },
     {
       "id": "Y24",
       "box": [3840, 2700, 452, 358],
       "color": "6",
       "title": "View listening history",
-      "trigger": "The user types gh.",
+      "trigger": "Press gh after streaming a track.",
       "state": "Service page.",
       "response": "The player opens recent listening history for the current service.",
-      "check": "Back restores the previous page. Check that recent tracks update without flashing the Home grid.",
-      "keys": "gh",
+      "check": "A rejected play request adds no track. Press gb to return to the previous page.",
+      "keys": "gh · gb",
       "commands": [
-        "view"
+        "view",
+        "back"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1341"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1355"
     },
     {
       "id": "Y33",
@@ -786,16 +787,16 @@
       "box": [1280, 4860, 452, 358],
       "color": "5",
       "title": "View a track",
-      "trigger": "The user presses l on an item.",
+      "trigger": "Press l on a track.",
       "state": "Full list.",
-      "response": "The header and sections appear together with up to 75 release rows and 10 similar tracks. The header uses a larger cover than the rows.",
-      "check": "The player searches the first eight release pages for the track and loads similar music separately.",
-      "keys": "l · Right click",
+      "response": "The track page shows up to 75 tracks from the same album and up to 10 similar tracks.",
+      "check": "If the like check fails, the heart at the top and the heart beside the same track keep the last known state.",
+      "keys": "l",
       "commands": [
         "move",
         "open"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/discovery.rs#L154",
       "see": [
         "service"
@@ -835,7 +836,7 @@
         "like"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/likes.rs#L15",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/likes.rs#L49",
       "clips": [
         "svc-like.gif"
       ],
@@ -878,7 +879,7 @@
         "open"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L170",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L192",
       "see": [
         "playback"
       ],
@@ -942,7 +943,7 @@
         "activate"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L221"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L247"
     },
     {
       "id": "Y50",
@@ -1049,7 +1050,7 @@
         "show-window"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L2991",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3039",
       "see": [
         "window"
       ],
