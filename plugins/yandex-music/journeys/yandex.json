@@ -1115,7 +1115,7 @@
       "response": "The player skips unavailable tracks. When ready, click Copy if prompted and paste the ZIP into a folder.",
       "check": "Playlist ZIPs include Playlist.m3u8. Press Esc or sign out during preparation. No ZIP reaches the clipboard, even after signing back in.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L243"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L278"
     },
     {
       "id": "Y57",
@@ -1124,10 +1124,10 @@
       "title": "Save an album or playlist",
       "state": "Online with a local music folder.",
       "trigger": "Press ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.",
-      "response": "The player saves MP3s and rescans. The playlist appears under Local library → Playlists on this computer.",
-      "check": "Save again. Identical files are reused. Different contents under the same name stop the save without overwriting. If a drive goes offline while the album loads, no tracks go to the empty folder left on the computer.",
+      "response": "The player saves MP3s and rescans. With playlists enabled, Local library → Playlists shows the list in order, including repeats.",
+      "check": "Save twice. Identical files and lists are reused. Different files under the same name stay intact. A conflicting copy in another folder blocks the playlist. If the drive disconnects, saving stops.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L436"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L471"
     }
   ],
   "edges": [

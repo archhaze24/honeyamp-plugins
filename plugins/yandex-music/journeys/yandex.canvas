@@ -840,7 +840,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Copy an album or playlist\n\nPress ⌘/Ctrl+Shift+C on an album or playlist cover.\n\n**Response** The player skips unavailable tracks. When ready, click Copy if prompted and paste the ZIP into a folder.\n\n[[yandex#Y56|Y56]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L243)"
+      "text": "### Copy an album or playlist\n\nPress ⌘/Ctrl+Shift+C on an album or playlist cover.\n\n**Response** The player skips unavailable tracks. When ready, click Copy if prompted and paste the ZIP into a folder.\n\n[[yandex#Y56|Y56]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L278)"
     },
     {
       "id": "Y57",
@@ -850,7 +850,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Save an album or playlist\n\nPress ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.\n\n**Response** The player saves MP3s and rescans. The playlist appears under Local library → Playlists on this computer.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L436)"
+      "text": "### Save an album or playlist\n\nPress ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.\n\n**Response** The player saves MP3s and rescans. With playlists enabled, Local library → Playlists shows the list in order, including repeats.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L471)"
     }
   ],
   "edges": [

@@ -933,7 +933,7 @@ Motion without a recording · Heart fills
 
 **Check** Playlist ZIPs include Playlist.m3u8. Press Esc or sign out during preparation. No ZIP reaches the clipboard, even after signing back in.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L243)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L278)
 
 ### Y57
 
@@ -943,8 +943,8 @@ Motion without a recording · Heart fills
 
 **Event** Press ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.
 
-**Response** The player saves MP3s and rescans. The playlist appears under Local library → Playlists on this computer.
+**Response** The player saves MP3s and rescans. With playlists enabled, Local library → Playlists shows the list in order, including repeats.
 
-**Check** Save again. Identical files are reused. Different contents under the same name stop the save without overwriting. If a drive goes offline while the album loads, no tracks go to the empty folder left on the computer.
+**Check** Save twice. Identical files and lists are reused. Different files under the same name stay intact. A conflicting copy in another folder blocks the playlist. If the drive disconnects, saving stops.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L436)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L471)
