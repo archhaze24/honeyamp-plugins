@@ -393,7 +393,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** On error, press F5 while the notification is visible. If you miss it, switch tabs and come back. Enter retries only on an empty page.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1641) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1646) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 - Demo · [Liked playlists appear below your own without moving the selected cover](https://raw.githubusercontent.com/archhaze24/honeyamp-media/1369e60b08889c683a682c487255686d208037d0/clips/svc-playlist-groups.gif)
 - Demo · [My playlists waits for liked playlists when you have none of your own](https://raw.githubusercontent.com/archhaze24/honeyamp-media/1369e60b08889c683a682c487255686d208037d0/clips/svc-liked-playlists.gif)
