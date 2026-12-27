@@ -391,7 +391,7 @@ Motion without a recording · Sections appear
 
 **Check** A personal playlist requires its owner's account.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1555) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1564) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y24
 
@@ -407,7 +407,7 @@ Motion without a recording · Sections appear
 
 **Check** A rejected play request adds no track. Press gb to return to the previous page.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1384) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [back](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#back)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1401) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [back](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#back)
 
 ### Y25
 
@@ -889,7 +889,7 @@ Motion without a recording · Heart fills
 
 **Check** Restoration depends on the previous session, source version and start tab. An explicit navigation command takes priority.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3039) · [close-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#close-window) · [show-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#show-window) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.md) · [Route 14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3041) · [close-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#close-window) · [show-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#show-window) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.md) · [Route 14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)
 
 - Demo · [The window closes and reopens on Orbit. The local track keeps playing.](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif)
 
