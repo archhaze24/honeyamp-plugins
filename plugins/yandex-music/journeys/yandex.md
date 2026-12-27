@@ -50,7 +50,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Cancel stops installation. A current package installed from a file needs no reinstall.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L162)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L193)
 
 - Demo · [Download and review opens the signed Yandex Music package](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-download.gif)
 - Demo · [The Yandex Music permissions scroll while Allow and enable stays in view](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-review.gif)
@@ -71,7 +71,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin)
 
-- Demo · [Installing Yandex Music leaves Sign in selected on its page](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-install.gif)
+- Demo · [Installing Yandex Music leaves Sign in selected on its page](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-install.gif)
 
 ### Y05
 
@@ -87,7 +87,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
-- Demo · [Canceling a file update leaves the earlier version of Yandex Music installed](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-update.gif)
+- Demo · [Canceling a file update leaves the earlier version of Yandex Music installed](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-update.gif)
 
 ### Y06
 
@@ -121,7 +121,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/page.rs#L41)
 
-- Demo · [The Installed list opens the Yandex Music page and the focus moves to Open service](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-select.gif)
+- Demo · [The Installed list opens the Yandex Music page and the focus moves to Open service](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-select.gif)
 
 ### Y08
 

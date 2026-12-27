@@ -99,7 +99,7 @@
       "y": 0,
       "width": 452,
       "height": 358,
-      "text": "### Review Yandex Music\n\nSelect Yandex Music under Find plugins and choose Download and review.\n\n**Response** Sandboxed appears next to the version. The review shows the author, account access, radio requests, network hosts and playback events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-download.gif) · [[yandex#Y03|Y03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L162)"
+      "text": "### Review Yandex Music\n\nSelect Yandex Music under Find plugins and choose Download and review.\n\n**Response** Sandboxed appears next to the version. The review shows the author, account access, radio requests, network hosts and playback events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-download.gif) · [[yandex#Y03|Y03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L193)"
     },
     {
       "id": "Y04",
@@ -109,7 +109,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Install Yandex Music\n\n`→ then Enter`\n\nLeave Allow and enable checked. After five seconds, move from Cancel to Install and press Enter.\n\n**Response** The Yandex Music page opens with Sign in selected.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-install.gif) · [[yandex#Y04|Y04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin)"
+      "text": "### Install Yandex Music\n\n`→ then Enter`\n\nLeave Allow and enable checked. After five seconds, move from Cancel to Install and press Enter.\n\n**Response** The Yandex Music page opens with Sign in selected.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-install.gif) · [[yandex#Y04|Y04]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin)"
     },
     {
       "id": "Y05",
@@ -119,7 +119,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Update from a file\n\nChoose Install from file… at the top of Settings → Plugins. Select a newer `.hamp` file.\n\n**Response** The player compares versions and shows permissions. You can confirm the Sandboxed update after five seconds.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-update.gif) · [[yandex#Y05|Y05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Update from a file\n\nChoose Install from file… at the top of Settings → Plugins. Select a newer `.hamp` file.\n\n**Response** The player compares versions and shows permissions. You can confirm the Sandboxed update after five seconds.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-update.gif) · [[yandex#Y05|Y05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "Y06",
@@ -139,7 +139,7 @@
       "width": 452,
       "height": 358,
       "color": "5",
-      "text": "### Select Yandex Music\n\n`Enter`\n\nOpen Settings → Plugins → Installed → Yandex Music.\n\n**Response** The plugin page offers Sign in and Open service. If already signed in, Open service comes first.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-select.gif) · [[yandex#Y07|Y07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/page.rs#L41)"
+      "text": "### Select Yandex Music\n\n`Enter`\n\nOpen Settings → Plugins → Installed → Yandex Music.\n\n**Response** The plugin page offers Sign in and Open service. If already signed in, Open service comes first.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-select.gif) · [[yandex#Y07|Y07]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/page.rs#L41)"
     },
     {
       "id": "Y08",
@@ -776,7 +776,7 @@
       "y": 616,
       "width": 1056,
       "height": 724,
-      "text": "![Canceling a file update leaves the earlier version of Yandex Music installed|768](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-update.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-update.gif)"
+      "text": "![Canceling a file update leaves the earlier version of Yandex Music installed|768](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-update.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-update.gif)"
     },
     {
       "id": "yandex-clip-account-device",
