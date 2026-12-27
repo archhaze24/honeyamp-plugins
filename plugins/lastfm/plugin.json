@@ -2,7 +2,7 @@
   "api": 1,
   "id": "honeyamp.lastfm",
   "name": "Last.fm (experimental)",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
@@ -29,8 +29,8 @@
   },
   "settings": {
     "startup": {
-      "label": "Start sharing when honeyamp opens",
-      "description": "Start Last.fm automatically and send pending plays.",
+      "label": "Share automatically",
+      "description": "Start sharing now, when you enable the plugin and when honeyamp opens. This includes pending plays.",
       "default": false,
       "kind": {"type":"bool"}
     }

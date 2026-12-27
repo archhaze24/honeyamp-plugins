@@ -39,6 +39,9 @@ jobs:
         with:
           targets: ${{ matrix.target }}
       - run: cargo build --locked --release --target ${{ matrix.target }} --bins -p honeyamp-gamepad -p honeyamp-korg -p honeyamp-lastfm
+      - name: Test Last.fm queue and service lock on Windows
+        if: runner.os == 'Windows'
+        run: cargo test --locked --release --target ${{ matrix.target }} -p honeyamp-lastfm --bin honeyamp-lastfm queue::tests
       - uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.target }}

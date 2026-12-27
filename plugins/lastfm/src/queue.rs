@@ -11,8 +11,13 @@ const LIMIT: usize = 2000;
 
 pub fn lock(dir: &Path) -> Result<File, String> {
     fs::create_dir_all(dir).map_err(|_| ERROR)?;
-    let file = File::options().create(true).append(true).open(dir.join("service.lock")).map_err(|_| ERROR)?;
-    file.try_lock().map_err(|_| "Stop the Last.fm service first.")?;
+    // Windows cannot lock an append-only handle.
+    let file =
+        File::options().create(true).truncate(false).write(true).open(dir.join("service.lock")).map_err(|_| ERROR)?;
+    file.try_lock().map_err(|err| match err {
+        fs::TryLockError::WouldBlock => "Stop the Last.fm service first.",
+        fs::TryLockError::Error(_) => ERROR,
+    })?;
     Ok(file)
 }
 
@@ -23,6 +28,9 @@ pub struct Queue {
     owner: String,
     pub pending: VecDeque<Listen>,
     pub ignored: u64,
+    // Keep this after acknowledgement. Restarting sharing does not start a new listen.
+    #[serde(default)]
+    last_play: Option<(String, u64)>,
 }
 
 impl Queue {
@@ -52,7 +60,7 @@ impl Queue {
         let mut queue: Self = match File::open(&path) {
             Ok(f) => serde_json::from_reader(f).map_err(|_| "Damaged Last.fm queue. Back it up or run clear.")?,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                return Ok(Self { path, owner, pending: VecDeque::new(), ignored: 0 });
+                return Ok(Self { path, owner, pending: VecDeque::new(), ignored: 0, last_play: None });
             }
             Err(_) => return Err(ERROR.into()),
         };
@@ -62,17 +70,24 @@ impl Queue {
             }
             queue.owner = owner;
             queue.ignored = 0;
+            queue.last_play = None;
         }
         queue.path = path;
         Ok(queue)
     }
 
-    pub fn push(&mut self, listen: Listen) -> Result<(), String> {
+    pub fn push(&mut self, session: &str, play_id: u64, listen: Listen) -> Result<bool, String> {
+        let play = (session.to_owned(), play_id);
+        if self.last_play.as_ref() == Some(&play) {
+            return Ok(false);
+        }
         if self.pending.len() >= LIMIT {
             return Err("Last.fm queue full. Reconnect or run clear.".into());
         }
         self.pending.push_back(listen);
-        self.save()
+        self.last_play = Some(play);
+        self.save()?;
+        Ok(true)
     }
 
     pub fn finish(&mut self, ignored: bool) -> Result<(), String> {
@@ -96,6 +111,23 @@ impl Queue {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_service_can_hold_the_queue_until_it_stops() {
+        let dir = tempfile::tempdir().unwrap();
+        let lease = lock(dir.path()).unwrap();
+        assert_eq!(lock(dir.path()).unwrap_err(), "Stop the Last.fm service first.");
+        drop(lease);
+        assert!(lock(dir.path()).is_ok());
+    }
+
+    fn listen(timestamp: u64) -> Listen {
+        Listen {
+            track: crate::listen::Track { artist: "A".into(), title: "B".into(), album: None, duration_ms: 60000 },
+            timestamp,
+        }
+    }
+
     #[test]
     fn survives_restart_in_order_and_isolates_accounts() {
         let dir = tempfile::tempdir().unwrap();
@@ -103,12 +135,8 @@ mod tests {
         let _lock = lock(dir).unwrap();
         assert!(lock(dir).is_err());
         let mut q = Queue::open(dir, "User").unwrap();
-        for timestamp in [10, 20] {
-            q.push(Listen {
-                track: crate::listen::Track { artist: "A".into(), title: "B".into(), album: None, duration_ms: 60000 },
-                timestamp,
-            })
-            .unwrap();
+        for id in [1, 2] {
+            assert!(q.push("player", id, listen(id * 10)).unwrap());
         }
         drop(q);
         assert!(Queue::open(dir, "other").is_err());
@@ -119,5 +147,40 @@ mod tests {
         assert_eq!((q.pending[0].timestamp, q.ignored), (20, 1));
         Queue::clear(dir).unwrap();
         assert!(Queue::open(dir, "other").unwrap().pending.is_empty());
+    }
+
+    #[test]
+    fn restarting_sharing_keeps_the_last_play_even_after_acknowledgement() {
+        let dir = tempfile::tempdir().unwrap();
+        let open = |user| Queue::open(dir.path(), user).unwrap();
+        assert!(open("User").push("first", 1, listen(10)).unwrap());
+        let mut q = open("user");
+        assert!(!q.push("first", 1, listen(20)).unwrap());
+        assert_eq!(q.pending.len(), 1);
+        assert_eq!(q.pending[0].timestamp, 10);
+        q.finish(false).unwrap();
+        let mut q = open("User");
+        assert!(!q.push("first", 1, listen(30)).unwrap());
+        assert!(q.pending.is_empty());
+        assert!(q.push("first", 2, listen(40)).unwrap());
+        q.finish(true).unwrap();
+        assert!(!open("User").push("first", 2, listen(50)).unwrap());
+        assert!(open("other").push("first", 2, listen(60)).unwrap());
+    }
+
+    #[test]
+    fn old_queue_keeps_its_order_and_a_new_player_can_reuse_play_ids() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = Queue::path(dir.path());
+        let old = serde_json::json!({
+            "owner":fingerprint(b"user"), "pending":[listen(10)], "ignored":2
+        });
+        fs::write(path, old.to_string()).unwrap();
+        let mut q = Queue::open(dir.path(), "User").unwrap();
+        assert!(q.push("first", 1, listen(20)).unwrap());
+        let mut q = Queue::open(dir.path(), "user").unwrap();
+        assert!(q.push("second", 1, listen(30)).unwrap());
+        assert_eq!(q.ignored, 2);
+        assert_eq!(q.pending, [listen(10), listen(20), listen(30)]);
     }
 }

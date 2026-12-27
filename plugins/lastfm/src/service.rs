@@ -60,21 +60,28 @@ impl Uploads {
     }
 }
 
-#[test]
-fn offline_and_expired_sessions_retain_the_original_play() {
-    use crate::listen::{Listen, Track};
-    let dir = tempfile::tempdir().unwrap();
-    let mut queue = Queue::open(dir.path(), "listener").unwrap();
-    let track = Track { title: "Example".into(), artist: "Test".into(), album: None, duration_ms: 90000 };
-    queue.push(Listen { track: track.clone(), timestamp: 123 }).unwrap();
-    let now = Instant::now();
+const NO_SESSION: &str = "Sharing stopped. Turn off Share automatically before restarting honeyamp to stay offline.";
+
+#[cfg(test)]
+fn offline_uploads(dir: &Path) -> Uploads {
+    let queue = Queue::open(dir, "listener").unwrap();
     let account = Arc::new(Session {
         key: String::new(),
         secret: String::new(),
         session: String::new(),
         name: "listener".into(),
     });
-    let mut uploads = Uploads { account, queue, flight: None, retry: now, delay: 15 };
+    Uploads { account, queue, flight: None, retry: Instant::now(), delay: 15 }
+}
+
+#[test]
+fn offline_and_expired_sessions_retain_the_original_play() {
+    use crate::listen::{Listen, Track};
+    let dir = tempfile::tempdir().unwrap();
+    let mut uploads = offline_uploads(dir.path());
+    let track = Track { title: "Example".into(), artist: "Test".into(), album: None, duration_ms: 90000 };
+    uploads.queue.push("player", 1, Listen { track: track.clone(), timestamp: 123 }).unwrap();
+    let now = Instant::now();
     uploads.poll(now, false, Some(track)).unwrap();
     assert!(uploads.flight.is_none());
     uploads.complete(true, Outcome::Retry(120), now).unwrap();
@@ -96,6 +103,7 @@ pub struct Service {
     network: Option<bool>,
     online: bool,
     preview: bool,
+    player_session: Option<String>,
     loading: Option<JoinHandle<Result<Uploads, String>>>,
     uploads: Option<Uploads>,
 }
@@ -128,6 +136,11 @@ impl Service {
                 }
             }
             "action.tick" => {}
+            "resume" if p["state"] == "events.read" => {
+                let session = p["result"]["session"].as_str().filter(|s| !s.is_empty()).ok_or(NO_SESSION)?;
+                self.player_session = Some(session.to_owned());
+                return Ok(call("player.state"));
+            }
             "resume" if p["state"] == "player.state" => return self.sample(&p["result"]),
             _ => return Err("Unknown Last.fm request.".into()),
         }
@@ -140,7 +153,8 @@ impl Service {
         }
         self.network = p["context"]["network_allowed"].as_bool();
         self.online = self.network == Some(true);
-        Ok(call("player.state"))
+        // The player can reuse play IDs after a restart. Read its session once per sharing service.
+        Ok(call(if self.uploads.is_some() && self.player_session.is_none() { "events.read" } else { "player.state" }))
     }
 
     fn sample(&mut self, state: &Value) -> Result<Value, String> {
@@ -149,11 +163,14 @@ impl Service {
         let epoch = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_err(|_| "Check the system clock.")?;
         let events = self.tracker.sample(state, gap, epoch.as_secs());
         self.starts += u64::from(events.now.is_some());
-        self.eligible += u64::from(events.scrobble.is_some());
+        if let Some((id, listen)) = events.scrobble {
+            let counted = match &mut self.uploads {
+                Some(u) => u.queue.push(self.player_session.as_deref().ok_or(NO_SESSION)?, id, listen)?,
+                None => true,
+            };
+            self.eligible += u64::from(counted);
+        }
         let message = if let Some(u) = &mut self.uploads {
-            if let Some(listen) = events.scrobble {
-                u.queue.push(listen)?;
-            }
             u.poll(now, self.online, events.now)?;
             let mode = match (self.online, self.network) {
                 (false, None) => "Uploads off on this player",
@@ -167,4 +184,30 @@ impl Service {
         };
         Ok(json!({"next_ms":500,"progress":{"done":self.eligible,"message":message}}))
     }
+}
+
+#[test]
+fn sharing_uses_one_player_session_and_counts_each_play_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let run = |session: &str, heard: u64| {
+        let mut service = Service { uploads: Some(offline_uploads(dir.path())), ..Default::default() };
+        let mut request = |method: &str, params| service.handle(Request { method: method.into(), params }).unwrap();
+        let offline = json!({"context":{"network_allowed":false}});
+        assert_eq!(request("action.tick", offline.clone()), call("events.read"));
+        let events = json!({"state":"events.read","result":{"session":session}});
+        assert_eq!(request("resume", events), call("player.state"));
+        let state = |ms| {
+            json!({"state":"player.state","result":{
+                "playback":"playing","play_id":1,"played_ms":ms,
+                "current":{"entry_id":1,"artist":"Test","title":"Example","duration_ms":40000}
+            }})
+        };
+        assert_eq!(request("resume", state(heard))["progress"]["done"], 0);
+        assert_eq!(request("action.tick", offline), call("player.state"));
+        request("resume", state(heard + 20000))["progress"]["done"].clone()
+    };
+    assert_eq!(run("first", 0), 1);
+    assert_eq!(run("first", 20000), 0);
+    assert_eq!(run("second", 0), 1);
+    assert_eq!(offline_uploads(dir.path()).queue.pending.len(), 2);
 }

@@ -19,7 +19,7 @@ pub struct Listen {
 #[derive(Default)]
 pub struct Events {
     pub now: Option<Track>,
-    pub scrobble: Option<Listen>,
+    pub scrobble: Option<(u64, Listen)>,
 }
 
 struct Play {
@@ -79,7 +79,7 @@ impl Tracker {
         let duration = play.listen.track.duration_ms;
         if !play.sent && duration > 30_000 && play.elapsed >= duration.div_ceil(2).min(240_000) {
             play.sent = true;
-            events.scrobble = Some(play.listen.clone());
+            events.scrobble = Some((id, play.listen.clone()));
         }
         events
     }
@@ -111,7 +111,7 @@ mod tests {
                 s["position_ms"] = json!(0);
                 let e = t.sample(&s, 500, 1020);
                 assert!(e.now.is_none());
-                assert_eq!(e.scrobble.map(|l| l.timestamp), (duration > 30000).then_some(1000));
+                assert_eq!(e.scrobble.map(|(play, l)| (play, l.timestamp)), (duration > 30000).then_some((id, 1000)));
                 assert!(t.sample(&s, 500, 1030).scrobble.is_none());
             }
         }

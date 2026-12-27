@@ -58,11 +58,11 @@
 
 **Start** You signed in and allowed network access.
 
-**Event** Run the sharing command or turn on Start sharing when honeyamp opens in Settings → Plugins → Installed → Last.fm (experimental).
+**Event** Run the sharing command or turn on Share automatically in Settings → Plugins → Installed → Last.fm (experimental).
 
 **Response** Sharing starts immediately. With automatic sharing on, it also starts when you enable the plugin or open honeyamp.
 
-**Check** Last.fm receives the current song. For tracks longer than 30 seconds, it counts a play after half the track or four minutes, whichever comes first. Repeat the command to stop.
+**Check** Last.fm receives the current song. For tracks longer than 30 seconds, it counts a play after half the track or four minutes, whichever comes first. Repeat the command to stop until the next automatic start.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/service.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
 
@@ -74,9 +74,9 @@
 
 **Event** Start an external player, then return to the local song.
 
-**Response** The plugin skips external playback and keeps the local play ID.
+**Response** The plugin skips playback on other devices.
 
-**Check** Returning to the same listen cannot send it twice. A new play has a new ID.
+**Check** Resuming the local song keeps a single queue entry. Starting it again creates a new play.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/listen.rs) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
 
@@ -88,9 +88,9 @@
 
 **Start** Sharing is active.
 
-**Event** Run `:network off`, play a song, then restart sharing.
+**Event** Run `:network off` and play a song past the threshold. Stop and restart sharing during that song.
 
-**Response** Eligible plays remain in the queue. Run `:network on` to send them in order.
+**Response** The same play stays in the queue once, even after seeking back. Run `:network on` to send pending plays in order.
 
 **Check** The queue belongs to the account that created it. A lost reply can cause a duplicate.
 
@@ -102,12 +102,12 @@
 
 `:plugin honeyamp.lastfm share`
 
-**Start** The service is running.
+**Start** Check the version in Settings → Plugins → Installed.
 
-**Event** Before 0.1.3, follow the [migration steps](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/README.md#switch-from-an-older-plugin). Otherwise stop sharing. Use Catalogs → Check for updates, then Find plugins → Last.fm (experimental).
+**Event** For versions older than 0.1.3, follow the [migration steps](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/README.md#switch-from-an-older-plugin). Otherwise turn off Share automatically and stop any manual sharing. Use Catalogs → Check for updates, then Find plugins → Last.fm (experimental).
 
 **Response** Choose Update. If the page says Disabled, choose Enable, then Allow and enable.
 
-**Check** Check automatic sharing. Before uninstalling, stop sharing and run the login utility with logout. This clears pending plays and saved credentials.
+**Check** Before uninstalling, run the login utility with logout to clear pending plays and saved credentials.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/lastfm/src/main.rs) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
