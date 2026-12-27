@@ -30,7 +30,7 @@
 
 **Event** Open Settings → Plugins → Installed → korg (experimental). Press p or click the folder icon for korg executable, Source folder and Destination folder.
 
-**Response** The player saves each selected path. Enter lets you type it.
+**Response** The player saves each selected path. Enter lets you type it. On Windows the default path points to korg.exe.
 
 **Check** Cancel keeps the old path. Use separate folders and add Destination to the library.
 
@@ -44,9 +44,9 @@
 
 **Event** Run `:plugin honeyamp.korg doctor`.
 
-**Response** korg checks its tools.
+**Response** korg reports any missing tools or presets.
 
-**Check** Install opusenc for encoding and ffmpeg if you plan to overwrite source FLACs. Leave cover and ReplayGain updates off without rsgain.
+**Check** Install opusenc for encoding. Check FFmpeg separately before overwriting source FLACs. Leave cover and ReplayGain updates off without rsgain.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)
 
@@ -60,7 +60,7 @@
 
 **Response** korg counts pending imports. With source FLAC conversion enabled, it also counts files to overwrite, even in albums already imported.
 
-**Check** Check both counts even if no albums are pending. Neither folder should change.
+**Check** Preview leaves both folders intact. A later import can replace covers, lyrics and booklets in Destination even with no pending albums.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs) · [Files and history](https://github.com/archhaze24/honeyamp/blob/main/journeys/files.md)
 

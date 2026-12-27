@@ -42,6 +42,9 @@ jobs:
       - name: Test Last.fm queue and service lock on Windows
         if: runner.os == 'Windows'
         run: cargo test --locked --release --target ${{ matrix.target }} -p honeyamp-lastfm --bin honeyamp-lastfm queue::tests
+      - name: Test korg paths and background processes on Windows
+        if: runner.os == 'Windows'
+        run: cargo test --locked --release --target ${{ matrix.target }} -p honeyamp-korg --bin honeyamp-korg -- background_child_uses_pipes_without_a_visible_console cargo_install_works_with_the_default_path
       - uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.target }}

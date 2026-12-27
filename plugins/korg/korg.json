@@ -2,7 +2,7 @@
   "api": 1,
   "id": "honeyamp.korg",
   "name": "korg (experimental)",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "author": "archhaze24",
   "runtime": "native",
   "license": "GPL-3.0-or-later",
@@ -79,7 +79,7 @@
     },
     "source": {
       "label": "Source folder",
-      "description": "Tagged FLAC and MP3 input. Use an absolute path or ~/.",
+      "description": "Tagged FLAC and MP3 input. Use an absolute path or start it with ~/",
       "default": "",
       "kind": {
         "type": "string",
@@ -127,7 +127,7 @@
     },
     "full": {
       "label": "Update covers and ReplayGain",
-      "description": "Also process covers and gain tags across both libraries. Requires rsgain and the opus preset.",
+      "description": "Can rename, resize or re-encode original artwork. Updates volume tags in both libraries. Requires rsgain and the opus preset.",
       "default": false,
       "kind": {
         "type": "bool"

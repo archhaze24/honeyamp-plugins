@@ -69,6 +69,18 @@ fn configured(home: &Path) -> Settings {
 }
 
 #[test]
+fn cargo_install_works_with_the_default_path() {
+    let dir = tempdir().unwrap();
+    let bin = dir.path().join(".cargo/bin");
+    fs::create_dir_all(&bin).unwrap();
+    let exe = bin.join(if cfg!(windows) { "korg.exe" } else { "korg" });
+    fs::write(&exe, []).unwrap();
+    let config = defaults();
+    let command = config.command(dir.path(), dir.path(), "doctor", &Value::Null).unwrap();
+    assert_eq!(command.get_program(), exe.as_os_str());
+}
+
+#[test]
 fn preview_and_import_never_enable_bulk_lyrics() {
     let dir = tempdir().unwrap();
     let mut config = configured(dir.path());

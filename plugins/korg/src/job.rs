@@ -30,16 +30,23 @@ fn pending(progress: Value) -> Value {
     json!({"progress":progress,"next_ms":120})
 }
 
+fn spawn_background(command: &mut Command) -> io::Result<Child> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command.stderr(Stdio::null()).spawn()
+}
+
 impl Client {
     pub fn start(task: Task) -> Result<Self, String> {
         let mut line = serde_json::to_vec(&task).map_err(|e| e.to_string())?;
         line.push(b'\n');
-        let mut child = Command::new(std::env::current_exe().map_err(|e| e.to_string())?)
-            .arg("--worker")
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()
+        let mut worker = Command::new(std::env::current_exe().map_err(|e| e.to_string())?);
+        let mut child = spawn_background(worker.arg("--worker").stdin(Stdio::piped()).stdout(Stdio::piped()))
             .map_err(|e| format!("Cannot start korg worker: {e}"))?;
         child.stdin.as_mut().unwrap().write_all(&line).map_err(|e| e.to_string())?;
         Ok(Self { child, dir: task.dir })
@@ -230,7 +237,7 @@ impl Run<'_> {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         if t.action == "lyrics" {
             if !t.config.online {
-                return Err("Turn on 'Allow korg lyrics requests' in Settings → korg (experimental).".into());
+                return Err("Turn on 'Allow korg lyrics requests' in the korg plugin settings.".into());
             }
             let paths = selected(&t.selection)?;
             let mut saved = 0;
@@ -276,11 +283,7 @@ impl Run<'_> {
             return Err("Cancelled.".into());
         }
         let old = read_status(dir).unwrap_or_default()["id"].take();
-        let mut child = cmd
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
+        let mut child = spawn_background(cmd.stdin(Stdio::null()).stdout(Stdio::null()))
             .map_err(|e| format!("Cannot start korg: {e}"))?;
         let mut last = Value::Null;
         let started = Instant::now();
@@ -425,6 +428,50 @@ fn tags(path: &Path) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn background_child_uses_pipes_without_a_visible_console() {
+        use std::ffi::c_void;
+
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn GetConsoleWindow() -> *mut c_void;
+        }
+        #[link(name = "user32")]
+        unsafe extern "system" {
+            fn IsWindowVisible(window: *mut c_void) -> i32;
+        }
+
+        const PARENT: &str = "HONEYAMP_KORG_TEST_PARENT_CONSOLE";
+        // SAFETY: GetConsoleWindow returns a borrowed handle or null.
+        let window = unsafe { GetConsoleWindow() };
+        if let Ok(parent) = std::env::var(PARENT) {
+            if !window.is_null() {
+                // A terminal can already have a hidden window.
+                assert_ne!(format!("{window:p}"), parent);
+                // SAFETY: The handle belongs to this process's console.
+                assert_eq!(unsafe { IsWindowVisible(window) }, 0);
+            }
+            let mut input = Vec::new();
+            io::stdin().read_to_end(&mut input).unwrap();
+            assert_eq!(input, b"task");
+            return;
+        }
+
+        let mut command = Command::new(std::env::current_exe().unwrap());
+        command
+            .args(["--exact", "job::tests::background_child_uses_pipes_without_a_visible_console"])
+            .env(PARENT, format!("{window:p}"))
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped());
+        let mut child = spawn_background(&mut command).unwrap();
+        assert!(child.stderr.is_none());
+        child.stdin.take().unwrap().write_all(b"task").unwrap();
+        let output = child.wait_with_output().unwrap();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+        assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+    }
 
     #[test]
     fn preview_counts_source_flacs_even_without_pending_albums() {

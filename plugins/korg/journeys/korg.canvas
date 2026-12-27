@@ -53,7 +53,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Choose paths\n\n`p · Enter · Esc`\n\nOpen Settings → Plugins → Installed → korg (experimental). Press p or click the folder icon for korg executable, Source folder and Destination folder.\n\n**Response** The player saves each selected path. Enter lets you type it.\n\n[[korg#K02|K02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
+      "text": "### Choose paths\n\n`p · Enter · Esc`\n\nOpen Settings → Plugins → Installed → korg (experimental). Press p or click the folder icon for korg executable, Source folder and Destination folder.\n\n**Response** The player saves each selected path. Enter lets you type it. On Windows the default path points to korg.exe.\n\n[[korg#K02|K02]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/korg.json) · [Settings](https://github.com/archhaze24/honeyamp/blob/main/journeys/settings.canvas)"
     },
     {
       "id": "K03",
@@ -62,7 +62,7 @@
       "y": 0,
       "width": 542,
       "height": 430,
-      "text": "### Check tools\n\nRun `:plugin honeyamp.korg doctor`.\n\n**Response** korg checks its tools.\n\n[[korg#K03|K03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
+      "text": "### Check tools\n\nRun `:plugin honeyamp.korg doctor`.\n\n**Response** korg reports any missing tools or presets.\n\n[[korg#K03|K03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs)"
     },
     {
       "id": "K04",

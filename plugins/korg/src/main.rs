@@ -26,7 +26,7 @@ struct Settings {
 fn path(home: &Path, raw: &str, name: &str) -> Result<PathBuf, String> {
     let p = raw.strip_prefix("~/").map_or_else(|| PathBuf::from(raw), |s| home.join(s));
     if !p.is_absolute() || p.components().any(|c| c == std::path::Component::ParentDir) {
-        return Err(format!("Set {name} in Settings → korg (experimental). Use an absolute path or ~/."));
+        return Err(format!("Set {name} in the korg plugin settings. Use an absolute path or start it with ~/"));
     }
     Ok(p)
 }
@@ -36,7 +36,7 @@ impl Settings {
         if self.home.is_empty() {
             return std::env::home_dir()
                 .filter(|p| p.is_absolute())
-                .ok_or("Set Home folder in Settings → korg (experimental).".into());
+                .ok_or("Set Home folder in the korg plugin settings.".into());
         }
         let home = PathBuf::from(&self.home);
         if !home.is_absolute() || !home.is_dir() {
@@ -46,9 +46,12 @@ impl Settings {
     }
 
     fn command(&self, home: &Path, dir: &Path, action: &str, track: &Value) -> Result<Command, String> {
-        let binary = path(home, &self.binary, "korg executable")?;
+        // The manifest is shared by all platforms. Only adapt the Cargo default.
+        let executable =
+            if cfg!(windows) && self.binary == "~/.cargo/bin/korg" { "~/.cargo/bin/korg.exe" } else { &self.binary };
+        let binary = path(home, executable, "korg executable")?;
         if !binary.is_file() {
-            return Err("korg executable missing. Check Settings → korg (experimental).".into());
+            return Err("korg executable missing. Check the path in the korg plugin settings.".into());
         }
         let mut cmd = Command::new(&binary);
         cmd.env_clear().env("HOME", home).env("TMPDIR", dir);
@@ -95,7 +98,7 @@ impl Settings {
             }
             "track" | "album" | "lyrics" => {
                 if !self.online {
-                    return Err("Turn on 'Allow korg lyrics requests' in Settings → korg (experimental).".into());
+                    return Err("Turn on 'Allow korg lyrics requests' in the korg plugin settings.".into());
                 }
                 if track["source"] != "local" {
                     return Err("Play a local track first.".into());

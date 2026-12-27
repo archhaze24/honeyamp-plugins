@@ -73,7 +73,7 @@
       "title": "Choose paths",
       "state": "korg is installed.",
       "trigger": "Open Settings → Plugins → Installed → korg (experimental). Press p or click the folder icon for korg executable, Source folder and Destination folder.",
-      "response": "The player saves each selected path. Enter lets you type it.",
+      "response": "The player saves each selected path. Enter lets you type it. On Windows the default path points to korg.exe.",
       "check": "Cancel keeps the old path. Use separate folders and add Destination to the library.",
       "keys": "p · Enter · Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
@@ -93,8 +93,8 @@
       "title": "Check tools",
       "state": "The executable path is set.",
       "trigger": "Run `:plugin honeyamp.korg doctor`.",
-      "response": "korg checks its tools.",
-      "check": "Install opusenc for encoding and ffmpeg if you plan to overwrite source FLACs. Leave cover and ReplayGain updates off without rsgain.",
+      "response": "korg reports any missing tools or presets.",
+      "check": "Install opusenc for encoding. Check FFmpeg separately before overwriting source FLACs. Leave cover and ReplayGain updates off without rsgain.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs"
     },
@@ -110,7 +110,7 @@
       "state": "Source contains album folders. For conversion, back up Source and enable Overwrite source FLACs at 16-bit/44.1 kHz before preview.",
       "trigger": "Run `:plugin honeyamp.korg preview`.",
       "response": "korg counts pending imports. With source FLAC conversion enabled, it also counts files to overwrite, even in albums already imported.",
-      "check": "Check both counts even if no albums are pending. Neither folder should change.",
+      "check": "Preview leaves both folders intact. A later import can replace covers, lyrics and booklets in Destination even with no pending albums.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#jobs-and-services",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/korg/src/job.rs",
       "see": [

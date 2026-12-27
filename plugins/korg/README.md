@@ -21,13 +21,22 @@ For later versions, [update from the same source](../../catalog/README.md#update
 
 ## Requirements
 
-Install [`opusenc` (opus-tools)](https://opus-codec.org/downloads/) for encoding. On a Mac with Homebrew, `brew install rust opus-tools` provides Rust, Cargo and the encoder. For optional cover cleanup and playback volume tags, install rsgain 3.1 or later and its `opus` preset as described in the korg README under `opus.ini`. On Windows, put `opusenc.exe` and any optional tools beside `korg.exe` and select that executable on the [korg page](#configure-korg). On macOS and Linux, tools must be in a standard Homebrew bin directory, /usr/local/bin, /usr/bin or /bin.
+Install the korg executable separately, even if you installed the plugin from the catalog. [Install Rust and Cargo](https://rustup.rs/), then run `cargo install --locked --git https://github.com/archhaze24/korg.git --force`. In PowerShell on Windows or Terminal on macOS and Linux, run these checks.
 
-Install the korg executable separately, even if you installed the plugin from the catalog. [Install Rust and Cargo](https://rustup.rs/), then run `cargo install --locked --git https://github.com/archhaze24/korg.git --force`. Check `~/.cargo/bin/korg --help` for `--machine-v1` and `~/.cargo/bin/korg fetch --help` for `--file`. On Windows the default path is `%USERPROFILE%\.cargo\bin\korg.exe`.
+```sh
+korg --help
+korg fetch --help
+```
+
+Look for `--machine-v1` in the first result and `--file` in the second. The plugin needs the first for imports and the second for lyrics on selected tracks. If the shell cannot find korg, reopen it after installing Cargo. On Windows, Cargo installs `korg.exe` under `.cargo\bin` in your user folder by default.
+
+Install [`opusenc` (opus-tools)](https://opus-codec.org/downloads/) for encoding. On a Mac with Homebrew, `brew install rust opus-tools` provides Rust, Cargo and the encoder. For optional cover cleanup and playback volume tags, install rsgain 3.1 or later and its `opus` preset as described in the [korg requirements](https://github.com/archhaze24/korg#requirements). On Windows, choose **Windows** under **opus-tools** on the download page. Extract `opusenc.exe` and any accompanying DLLs beside `korg.exe`. Put optional tools there too. On macOS and Linux, tools must be in a standard Homebrew bin directory, /usr/local/bin, /usr/bin or /bin.
 
 ## Build the plugin from source
 
-Extract the [plugin source](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/main.zip) as `honeyamp-plugins` and the [player source](https://github.com/archhaze24/honeyamp/archive/6dd3dc17a78b3624ef8ddb64b17c15e107579f3a.zip) as a folder named `honeyamp` alongside `honeyamp-plugins`. From the honeyamp-plugins root, run
+Already installed the plugin from the catalog? [Configure korg](#configure-korg) next.
+
+Extract the [plugin source](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/main.zip) as `honeyamp-plugins` and the [player source](https://github.com/archhaze24/honeyamp/archive/6dd3dc17a78b3624ef8ddb64b17c15e107579f3a.zip) as a folder named `honeyamp` alongside `honeyamp-plugins`. On Windows, append `.exe` to `target/release/honeyamp-korg` in the second command. From the honeyamp-plugins root, run
 
 ```sh
 cargo build --locked --release -p honeyamp-korg
@@ -41,31 +50,40 @@ If an update leaves korg disabled, choose **Enable** on its page, then **Allow a
 ## Configure korg
 
 Open **Settings → Plugins → Installed → korg (experimental)**. Leave **korg executable** at
-`~/.cargo/bin/korg` if installed with Cargo. Otherwise select the executable. Click the folder icon
-or press `p` on a path setting to browse. Press Enter to type a path. Absolute paths and `~/` work.
+`~/.cargo/bin/korg` if you installed it with Cargo. On Windows the plugin adds `.exe` to this default path. Otherwise select the executable. Click the folder icon
+or press `p` on a path setting to browse. Press Enter to type a path. Use a full path such as `C:\Music\Source`. A leading `~/` starts in your user folder.
 
 Choose separate existing folders for **Source folder** and **Destination folder**.
-Use the parent of your FLAC or MP3 album folders as Source. For a first import, put just one album folder under that parent. Include title, artist and album tags for lyrics. Destination receives Opus, copied MP3s and assets. Add it via **⋯ → Add music folder…**. Leave **Home folder** empty for normal use.
+Use the parent of your FLAC or MP3 album folders as Source. For a first import, put just one album folder under that parent. Include title, artist and album tags for lyrics. Keep your FLAC originals. korg creates smaller, lossy Opus files in Destination and copies MP3s, covers, booklets and local lyric files there. Close Settings and choose **⋯ → Add music folder…** in the main window to add Destination. Leave **Home folder** empty for normal use.
 
 ### Convert source FLACs to CD quality
 
 **Overwrite source FLACs at 16-bit/44.1 kHz** is off by default. Back up Source before enabling it. Every import then permanently replaces eligible FLACs throughout Source, even in albums you already imported. Cancellation leaves completed conversions in place.
 
-Install FFmpeg (`brew install ffmpeg` on macOS). Check that `~/.cargo/bin/korg run --help` lists `--cd-quality`, substituting the executable selected in Settings. Enable the setting and run `:plugin honeyamp.korg preview`. Check the FLAC count even if no albums are pending. Run `:plugin honeyamp.korg run` to apply the changes. Turn the setting off to prevent future conversions.
+Install FFmpeg (`brew install ffmpeg` on macOS). The plugin's tools check skips FFmpeg. On Windows, open PowerShell in the folder containing `korg.exe` and check `./ffmpeg.exe -version`. Check that `korg run --help` lists `--cd-quality`, substituting the executable selected in Settings. Enable the setting and run `:plugin honeyamp.korg preview`. Check the FLAC count even if no albums are pending. Run `:plugin honeyamp.korg run` to apply the changes. Turn the setting off to prevent future conversions.
 
 korg skips FLACs already at CD quality and any file below 16 bits or 44.1 kHz. Conversion leaves existing Opus files in place.
 
-To see each candidate, run `~/.cargo/bin/korg run --cd-quality --skip covers,lyrics,gain --dry-run -v -s ~/Music/flac -d ~/Music/opus` with your Source and Destination paths. Look for `Would replace`. If you enabled cover and ReplayGain updates, use `--skip lyrics` instead.
+To see which originals would change, substitute your full folder paths below and keep the quotes.
+If you enabled cover and ReplayGain updates, use `--skip lyrics` instead. Check each `Would replace` line before importing.
+
+```sh
+korg run --cd-quality --skip covers,lyrics,gain --dry-run -v -s "SOURCE" -d "DESTINATION"
+```
+
+In PowerShell, if you chose a different executable, replace the first `korg` with its full path, for example `& "C:\Music Tools\korg.exe"`.
 
 ## Commands
 
-Type `:` and search for korg, or enter the full command. Start with a preview.
+Close Settings. In the main window, type `:` and search for korg, or enter the full command. Start with a preview.
+
+A preview with zero pending albums can still mean changes to `cover.jpg`, `booklet.pdf` and `.lrc` files in Destination. To list planned copies for a standard import, run `korg encode --dry-run -v -s "SOURCE" -d "DESTINATION"` in your terminal. Substitute the two folder paths. Check the lines starting with `copy` and back up any copies you edited in Destination.
 
 | Command | Result |
 | --- | --- |
 | `:plugin honeyamp.korg doctor` | Check the executable and tools. Without rsgain or its preset, leave **Update covers and ReplayGain** off. |
 | `:plugin honeyamp.korg preview` | Count pending albums and tracks without writing music. |
-| `:plugin honeyamp.korg run` | Encode new albums, resume unfinished ones and sync covers, booklets and local lyric files. Assets can change in existing albums. **Update covers and ReplayGain** can rename, resize or re-encode source artwork and writes volume tags across both libraries. |
+| `:plugin honeyamp.korg run` | Encode new albums, resume unfinished ones and sync covers, booklets and local lyric files. With both optional updates off, Source stays untouched. Matching covers, booklets and lyrics in Destination can be replaced even in existing albums. **Update covers and ReplayGain** can rename, resize or re-encode source artwork and writes volume tags across both libraries. |
 | `:plugin honeyamp.korg status` | Show current progress or the last result. |
 | `:plugin honeyamp.korg cancel` | Stop at the next checkpoint. Current tools or requests may finish first. Completed changes stay in place. |
 | `:plugin honeyamp.korg track` | Fetch missing synced lyrics beside the playing local track. |
@@ -76,7 +94,7 @@ Click the indicator or repeat the running action to cancel. Quitting honeyamp or
 requests cancellation. Wait for the current operation to finish, then run the import again to resume.
 Successful imports refresh the library. If an album is missing, try `:rescan-library`.
 
-After a crash, check `:plugin honeyamp.korg status` in the player. If korg is still running, wait or use `:plugin honeyamp.korg cancel`. After cancellation, resume with `:plugin honeyamp.korg run`. The player uses the [configured folders](#configure-korg) and never requests a full ReplayGain rescan.
+After a crash, check `:plugin honeyamp.korg status` in the player. If korg is still running, wait or use `:plugin honeyamp.korg cancel`.
 
 In `plugin-honeyamp.korg` under [honeyamp's plugins folder](../../catalog/README.md#uninstall-a-plugin),
 the plugin saves its last result in `job.json`. The separate korg executable writes `machine/status.json`.

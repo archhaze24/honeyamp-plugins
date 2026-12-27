@@ -110,6 +110,18 @@ fn cd_quality_previews_and_converts_an_already_imported_album() {
     };
     assert_eq!(job("run", false)["rescan"], true);
     let opus = fs::read(&output).unwrap();
+    // A zero album count does not stop korg copying changed sidecars.
+    let source_booklet = root.join("source/Album/booklet.pdf");
+    let dest_booklet = root.join("dest/Album/booklet.pdf");
+    fs::write(&source_booklet, b"source").unwrap();
+    fs::write(&dest_booklet, b"destination").unwrap();
+    let preview = job("preview", false);
+    assert!(preview["message"].as_str().unwrap().contains("Albums: 0"), "{preview}");
+    assert_eq!(fs::read(&dest_booklet).unwrap(), b"destination");
+    assert_eq!(job("run", false)["rescan"], true);
+    assert_eq!(fs::read(&dest_booklet).unwrap(), b"source");
+    assert_eq!(fs::read(&source_booklet).unwrap(), b"source");
+    assert_eq!(fs::read(&track).unwrap(), original);
     let preview = job("preview", true);
     let message = preview["message"].as_str().unwrap();
     assert!(message.contains("Source FLACs to convert: 1"), "{preview}");
