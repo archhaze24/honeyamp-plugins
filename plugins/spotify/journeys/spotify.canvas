@@ -323,7 +323,7 @@
       "y": 3690,
       "width": 542,
       "height": 430,
-      "text": "### Control playback\n\n`Space · Esc`\n\nPress Space to pause or resume. Skip a track, or hover over the progress bar and drag to seek.\n\n**Response** The time label previews the target. Releasing the pointer sends the seek to the receiver when duration is known.\n\n◌ The progress fill stays inside the rounded bar. · [[spotify#O27|O27]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#the-seek-bar-and-the-spectrum) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Lyrics and Now Playing](https://github.com/archhaze24/honeyamp/blob/main/journeys/lyrics.canvas)"
+      "text": "### Control playback\n\n`Space · [ · ] · w · e · Esc`\n\nPress Space to pause or resume. Skip a track, or hover over the progress bar and drag to seek.\n\n**Response** The time label previews the target. Releasing the pointer sends the seek to the receiver when duration is known.\n\n◌ The progress fill stays inside the rounded bar. · [[spotify#O27|O27]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#playback-on-another-device) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Lyrics and Now Playing](https://github.com/archhaze24/honeyamp/blob/main/journeys/lyrics.canvas)"
     },
     {
       "id": "O28",
@@ -332,7 +332,7 @@
       "y": 4305,
       "width": 542,
       "height": 430,
-      "text": "### Change order or volume\n\n`s · R`\n\nClick Shuffle or Repeat. Drag the volume slider or click the speaker.\n\n**Response** Shuffle toggles track order. Repeat cycles through all tracks, one track and off. Mute restores the last audible level when clicked again.\n\n◌ The mode icons and slider follow device reports. · [[spotify#O28|O28]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Change order or volume\n\n`s · R`\n\nClick Shuffle or Repeat. Drag the volume slider or click the speaker.\n\n**Response** Shuffle toggles track order. Repeat cycles through all tracks, one track and off. Mute restores the last audible level when clicked again.\n\n◌ The mode icons and slider follow device reports. · [[spotify#O28|O28]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#playback-on-another-device) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     },
     {
       "id": "O29",
@@ -341,7 +341,7 @@
       "y": 4305,
       "width": 542,
       "height": 430,
-      "text": "### Stop and return to local playback\n\n`:stop`\n\nClick Stop on the player bar or run `:stop`.\n\n**Response** Honeyamp pauses the device, ends control and restores the paused local queue. A Soloist process started for this session exits.\n\n[[spotify#O29|O29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
+      "text": "### Stop and return to local playback\n\n`,x · :stop · ×`\n\nClick × in the playback bar, press `,x` or run `:stop`.\n\n**Response** Honeyamp pauses the device, ends control and restores the paused local queue. A Soloist process started for this session exits.\n\n[[spotify#O29|O29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#playback-on-another-device) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas)"
     }
   ],
   "edges": [

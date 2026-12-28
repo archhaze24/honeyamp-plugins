@@ -644,13 +644,15 @@
       "trigger": "Press Space to pause or resume. Skip a track, or hover over the progress bar and drag to seek.",
       "state": "The player bar shows the device track.",
       "response": "The time label previews the target. Releasing the pointer sends the seek to the receiver when duration is known.",
-      "check": "Esc cancels a drag. Confirm the new position on the receiver. Enable LRCLIB for lyrics lookup.",
-      "keys": "Space · Esc",
+      "check": "Esc cancels a drag. When the device omits duration, `?` then `w` explains why seeking is unavailable. Enable LRCLIB for lyrics lookup.",
+      "keys": "Space · [ · ] · w · e · Esc",
       "commands": [
         "play-pause",
+        "next",
+        "previous",
         "seek"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#the-seek-bar-and-the-spectrum",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#playback-on-another-device",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs",
       "see": [
         "lyrics"
@@ -669,7 +671,7 @@
       "trigger": "Click Shuffle or Repeat. Drag the volume slider or click the speaker.",
       "state": "The receiver reports its available controls.",
       "response": "Shuffle toggles track order. Repeat cycles through all tracks, one track and off. Mute restores the last audible level when clicked again.",
-      "check": "Unavailable controls stay hidden. If the device was muted on connection, unmuting starts at 25%. Check that local settings stay unchanged.",
+      "check": "Missing controls stay hidden. Check `:repeat ` for supported modes and `:volume` for a reported value. Unmuting a device that connected muted starts at 25%.",
       "keys": "s · R",
       "commands": [
         "shuffle",
@@ -677,7 +679,7 @@
         "volume",
         "mute"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#playback-on-another-device",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs",
       "see": [
         "playback"
@@ -693,15 +695,15 @@
         430
       ],
       "title": "Stop and return to local playback",
-      "trigger": "Click Stop on the player bar or run `:stop`.",
+      "trigger": "Click × in the playback bar, press `,x` or run `:stop`.",
       "state": "The device has control.",
       "response": "Honeyamp pauses the device, ends control and restores the paused local queue. A Soloist process started for this session exits.",
       "check": "Check that a manually started receiver stays open. Resume local playback explicitly or choose another receiver.",
-      "keys": ":stop",
+      "keys": ",x · :stop · ×",
       "commands": [
         "stop"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#playback-on-another-device",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs",
       "see": [
         "playback"

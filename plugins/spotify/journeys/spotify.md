@@ -406,7 +406,7 @@ Motion without a recording · The player bar changes to the device track.
 
 **Control playback**
 
-`Space · Esc`
+`Space · [ · ] · w · e · Esc`
 
 **Start** The player bar shows the device track.
 
@@ -414,9 +414,9 @@ Motion without a recording · The player bar changes to the device track.
 
 **Response** The time label previews the target. Releasing the pointer sends the seek to the receiver when duration is known.
 
-**Check** Esc cancels a drag. Confirm the new position on the receiver. Enable LRCLIB for lyrics lookup.
+**Check** Esc cancels a drag. When the device omits duration, `?` then `w` explains why seeking is unavailable. Enable LRCLIB for lyrics lookup.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#the-seek-bar-and-the-spectrum) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [play-pause](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-pause) · [seek](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#seek) · [Lyrics and Now Playing](https://github.com/archhaze24/honeyamp/blob/main/journeys/lyrics.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#playback-on-another-device) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [play-pause](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-pause) · [next](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#next) · [previous](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#previous) · [seek](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#seek) · [Lyrics and Now Playing](https://github.com/archhaze24/honeyamp/blob/main/journeys/lyrics.md)
 
 Motion without a recording · The progress fill stays inside the rounded bar.
 
@@ -432,9 +432,9 @@ Motion without a recording · The progress fill stays inside the rounded bar.
 
 **Response** Shuffle toggles track order. Repeat cycles through all tracks, one track and off. Mute restores the last audible level when clicked again.
 
-**Check** Unavailable controls stay hidden. If the device was muted on connection, unmuting starts at 25%. Check that local settings stay unchanged.
+**Check** Missing controls stay hidden. Check `:repeat ` for supported modes and `:volume` for a reported value. Unmuting a device that connected muted starts at 25%.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [shuffle](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#shuffle) · [repeat](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#repeat) · [volume](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#volume) · [mute](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#mute) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#playback-on-another-device) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/device.rs) · [shuffle](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#shuffle) · [repeat](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#repeat) · [volume](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#volume) · [mute](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#mute) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
 
 Motion without a recording · The mode icons and slider follow device reports.
 
@@ -442,14 +442,14 @@ Motion without a recording · The mode icons and slider follow device reports.
 
 **Stop and return to local playback**
 
-`:stop`
+`,x · :stop · ×`
 
 **Start** The device has control.
 
-**Event** Click Stop on the player bar or run `:stop`.
+**Event** Click × in the playback bar, press `,x` or run `:stop`.
 
 **Response** Honeyamp pauses the device, ends control and restores the paused local queue. A Soloist process started for this session exits.
 
 **Check** Check that a manually started receiver stays open. Resume local playback explicitly or choose another receiver.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#external-playback) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [stop](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#stop) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/playback.md#playback-on-another-device) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/spotify/src/soloist.rs) · [stop](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#stop) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md)
