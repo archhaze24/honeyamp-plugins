@@ -421,7 +421,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Start My Wave\n\n`Enter · Play`\n\nThe user presses Enter on the station.\n\n**Response** The player requests the first track. The background moves and Play changes to Pause.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif) · [[yandex#Y43|Y43]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L153) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Start My Wave\n\n`Enter · Play`\n\nThe user presses Enter on the station.\n\n**Response** The player requests the first track. The background moves and Play changes to Pause.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif) · [[yandex#Y43|Y43]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "Y44",
@@ -440,7 +440,7 @@
       "y": 2160,
       "width": 452,
       "height": 358,
-      "text": "### Advance to another track\n\n`]`\n\nA song ends or the user skips it.\n\n**Response** The player changes tracks. The service receives listening, skip and completion events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/bar-change.gif) · [[yandex#Y45|Y45]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L153) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Advance to another track\n\n`]`\n\nA song ends or the user skips it.\n\n**Response** The player changes tracks. The service receives listening, skip and completion events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/bar-change.gif) · [[yandex#Y45|Y45]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "Y46",
@@ -450,7 +450,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Extend the queue\n\nPlay either of the last two tracks.\n\n**Response** Playback requests more tracks. Releasing the reply adds them to the queue.\n\n[[yandex#Y46|Y46]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L196) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Extend the queue\n\nPlay either of the last two tracks.\n\n**Response** The player queues more tracks. It discards replies received during a pause and requests the same batch on resume.\n\n[[yandex#Y46|Y46]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L196) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "Y47",

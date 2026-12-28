@@ -335,9 +335,48 @@ fn wave_refill_keeps_only_playback_fields_during_revision_retry() {
     let save = continuation(&retry, json!({"revision":3,"value":value}), Value::Null).unwrap();
     assert_eq!(save["$call"]["params"]["if_revision"], 3);
     let page = continuation(&save, json!({"revision":4}), Value::Null).unwrap();
+    // A repeat of the same cursor must not send another request to the station.
+    let cached = json!({"revision":4,"value":save["$call"]["params"]["value"]});
+    assert_eq!(continuation(&read, cached, Value::Null).unwrap(), page);
     assert_eq!(array(&page["items"]).len(), 5);
     assert_eq!(page["items"][0]["stream"]["title"], "Sky");
     assert!(page["items"][0]["stream"].get("artist_id").is_none());
+}
+
+#[test]
+fn wave_repeats_a_pending_refill_until_its_first_track_starts() {
+    // The player can pause after the guest saved a refill but before it could append it.
+    let start = wave::next(&json!("start:wave")).unwrap();
+    let save = api(
+        &start,
+        json!({"radioSessionId":"test","batchId":"b1",
+        "sequence":[{"track":song(9)},{"track":song(9)},{"track":song(10)}]}),
+    )
+    .unwrap();
+    let cache = |call: &Value, rev| json!({"value":call["$call"]["params"]["value"],"revision":rev});
+    let first = continuation(&save, json!({"revision":1}), Value::Null).unwrap();
+    let read = wave::next(&first["next_cursor"]).unwrap();
+    let refill = continuation(&read, cache(&save, 1), Value::Null).unwrap();
+    let page = continuation(&refill, json!({"revision":2}), Value::Null).unwrap();
+    assert_eq!(array(&page["items"]).len(), 2);
+    // Two calls can read the same revision if the listener resumes before the first reply arrives.
+    let raced = continuation(&refill, Value::Null, json!({"code":"stale_revision"})).unwrap();
+    assert_eq!(continuation(&raced, cache(&refill, 2), Value::Null).unwrap(), page);
+    // Keep distinct occurrences of track 9. Starting the preceding copy doesn't acknowledge the refill.
+    let started = |context: &Value| {
+        wave::event(&json!({"id":"track:9","entry":1,"play_id":1,
+        "kind":"started","at_ms":1000,"played_ms":0,"event_context":context}))
+        .unwrap()
+    };
+    let previous = continuation(&started(&first["items"][0]["event_context"]), cache(&refill, 2), Value::Null).unwrap();
+    assert_eq!(continuation(&read, cache(&previous, 3), Value::Null).unwrap(), page);
+    let stale = wave::next(&json!("wave_other_1")).unwrap();
+    assert!(continuation(&stale, cache(&previous, 3), Value::Null).is_err());
+    let played = continuation(&started(&page["items"][0]["event_context"]), cache(&previous, 3), Value::Null).unwrap();
+    assert!(continuation(&read, cache(&played, 4), Value::Null).is_err());
+    let next = wave::next(&page["next_cursor"]).unwrap();
+    let request = continuation(&next, cache(&played, 4), Value::Null).unwrap();
+    assert_eq!(request["$call"]["params"]["path"], "/rotor/session/test/tracks");
 }
 
 #[test]

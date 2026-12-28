@@ -574,7 +574,7 @@
         "activate"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L153",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159",
       "see": [
         "playback"
       ],
@@ -616,7 +616,7 @@
         "next"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L153",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159",
       "clips": [
         "bar-change.gif"
       ],
@@ -628,9 +628,9 @@
       "color": "4",
       "title": "Extend the queue",
       "trigger": "Play either of the last two tracks.",
-      "state": "My Wave with the next batch held on the server.",
-      "response": "Playback requests more tracks. Releasing the reply adds them to the queue.",
-      "check": "Repeat, then pause, sign out or replace the last track before releasing the reply. The old station adds nothing.",
+      "state": "My Wave is playing.",
+      "response": "The player queues more tracks. It discards replies received during a pause and requests the same batch on resume.",
+      "check": "Hold the next reply. Pause, release the reply and resume. Expect one batch. Signing out or replacing the last track cancels the request.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
       "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L196",
       "see": [

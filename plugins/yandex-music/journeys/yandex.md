@@ -732,7 +732,7 @@ Motion without a recording · Heart fills
 
 **Check** The user restarts the station after the session expires. The station itself cannot enter the queue.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L153) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 - Demo · [A local track drives the station background and icon in a test build](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif)
 
@@ -768,7 +768,7 @@ Motion without a recording · Heart fills
 
 **Check** Does the service receive only one final event per item?
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L153) · [next](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#next) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159) · [next](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#next) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 - Demo · [Playback advances to the next track and then another album](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/bar-change.gif)
 
@@ -776,13 +776,13 @@ Motion without a recording · Heart fills
 
 **Extend the queue**
 
-**Start** My Wave with the next batch held on the server.
+**Start** My Wave is playing.
 
 **Event** Play either of the last two tracks.
 
-**Response** Playback requests more tracks. Releasing the reply adds them to the queue.
+**Response** The player queues more tracks. It discards replies received during a pause and requests the same batch on resume.
 
-**Check** Repeat, then pause, sign out or replace the last track before releasing the reply. The old station adds nothing.
+**Check** Hold the next reply. Pause, release the reply and resume. Expect one batch. Signing out or replacing the last track cancels the request.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L196) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 

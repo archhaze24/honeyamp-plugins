@@ -18,6 +18,10 @@ struct Wave {
     page: u64,
     history: VecDeque<(String, Entry)>,
     pending: Vec<Value>,
+    // A pause can discard a reply after storage.set advanced the cursor.
+    // Keep just that refill until it starts playing or another one replaces it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    refill: Option<(String, Value)>,
 }
 
 fn call(mut req: Value, state: Value) -> Reply {
@@ -96,9 +100,11 @@ impl Wave {
             return Err(EMPTY.into());
         }
         let items = if first { vec![self.pending.remove(0)] } else { std::mem::take(&mut self.pending) };
+        let requested = (!first).then(|| self.cursor());
         self.page += 1;
         let more = !self.pending.is_empty() || !self.session.ended();
         let reply = json!({"items":items,"next_cursor":more.then(||self.cursor())});
+        self.refill = requested.map(|cursor| (cursor, reply.clone()));
         save(self, revision, json!({"reply":reply,"retry":retry}))
     }
 }
@@ -167,7 +173,8 @@ pub fn resume(v: &Value) -> Reply {
             let data = batch_data(result)?;
             let (session, entries) = Session::open(&data).map_err(playback::message)?;
             let generation = format!("{:x}", md5::compute(data["radioSessionId"].as_str().ok_or(EXPIRED)?));
-            let mut wave = Wave { session, generation, page: 0, history: VecDeque::new(), pending: Vec::new() };
+            let mut wave =
+                Wave { session, generation, page: 0, history: VecDeque::new(), pending: Vec::new(), refill: None };
             wave.batch(&data, entries);
             if wave.pending.is_empty() && !wave.session.ended() {
                 return call(
@@ -200,9 +207,19 @@ pub fn resume(v: &Value) -> Reply {
                     return Ok(Value::Null);
                 };
                 let Ok(calls) = wave.session.playback(entry, p) else { return Ok(Value::Null) };
+                if let Some((_, page)) = &wave.refill
+                    && array(&page["items"]).iter().any(|row| row["event_context"] == p["event_context"])
+                {
+                    wave.refill = None;
+                }
                 // The calls own their payloads. A terminal occurrence cannot emit another event.
                 wave.history.retain(|(_, entry)| !entry.done());
                 return save(wave, revision, json!({"calls":calls,"retry":retry}));
+            }
+            if let Some((cursor, page)) = wave.refill.take()
+                && state["cursor"] == cursor
+            {
+                return Ok(page);
             }
             if state["cursor"] != wave.cursor() {
                 return Err(EXPIRED.into());
