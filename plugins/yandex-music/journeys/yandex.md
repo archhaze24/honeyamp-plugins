@@ -460,7 +460,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L42) · [search-popup](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search-popup)
 
-- Demo · [Esc closes search in a separate window](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-external-popup.gif)
+- Demo · [Search a sample service for Three and press Esc to return to the previous app](https://raw.githubusercontent.com/archhaze24/honeyamp-media/065d9866f9abacb6db0f82708c966b6c4f796f8d/clips/svc-external-popup.gif)
 
 ### Y28
 

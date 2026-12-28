@@ -297,7 +297,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Search from the desktop\n\n`⌥+Space / Ctrl+Alt+Space`\n\nThe user opens desktop search and types a query.\n\n**Response** Saved names match without accents and in either Russian or US keyboard layout. Catalog results arrive in batches.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-external-popup.gif) · [[yandex#Y27|Y27]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L42)"
+      "text": "### Search from the desktop\n\n`⌥+Space / Ctrl+Alt+Space`\n\nThe user opens desktop search and types a query.\n\n**Response** Saved names match without accents and in either Russian or US keyboard layout. Catalog results arrive in batches.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/065d9866f9abacb6db0f82708c966b6c4f796f8d/clips/svc-external-popup.gif) · [[yandex#Y27|Y27]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L42)"
     },
     {
       "id": "Y25",
@@ -821,7 +821,7 @@
       "y": 1917,
       "width": 934,
       "height": 729,
-      "text": "![Esc closes search in a separate window|878](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-external-popup.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-external-popup.gif)"
+      "text": "![Search a sample service for Three and press Esc to return to the previous app|878](https://raw.githubusercontent.com/archhaze24/honeyamp-media/065d9866f9abacb6db0f82708c966b6c4f796f8d/clips/svc-external-popup.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/065d9866f9abacb6db0f82708c966b6c4f796f8d/clips/svc-external-popup.gif)"
     },
     {
       "id": "yandex-clip-svc-like",
