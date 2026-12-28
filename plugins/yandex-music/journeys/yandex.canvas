@@ -510,7 +510,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse personal playlists\n\n`gs · F5`\n\nPress g then s to open My playlists.\n\n**Response** Your playlists appear first. Liked playlists fade in below. With no playlists of your own, the loading ring stays until the second group loads. Two empty groups show No results.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/1369e60b08889c683a682c487255686d208037d0/clips/svc-playlist-groups.gif) · [[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1646)"
+      "text": "### Browse personal playlists\n\n`gs · F5`\n\nPress g then s to open My playlists.\n\n**Response** Your playlists appear first. Liked playlists fade in below. With no playlists of your own, the loading ring stays until the second group loads. Two empty groups show No results.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/1369e60b08889c683a682c487255686d208037d0/clips/svc-playlist-groups.gif) · [[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1653)"
     },
     {
       "id": "Y24",
@@ -520,7 +520,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### View listening history\n\n`gh · gb`\n\nPress gh after streaming a track.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1473)"
+      "text": "### View listening history\n\n`gh · gb`\n\nPress gh after streaming a track.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1515)"
     },
     {
       "id": "Y33",
@@ -748,7 +748,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Restore Home\n\n`⌘/Ctrl+W · Show window`\n\nThe user closes the window on Home and reopens it from the Dock.\n\n**Response** The player restores Home. The local Albums tab leaves the service selection intact.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif) · [[yandex#Y53|Y53]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3075) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
+      "text": "### Restore Home\n\n`⌘/Ctrl+W · Show window`\n\nThe user closes the window on Home and reopens it from the Dock.\n\n**Response** The player restores Home. The local Albums tab leaves the service selection intact.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif) · [[yandex#Y53|Y53]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3083) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
     },
     {
       "id": "yandex-motion",
