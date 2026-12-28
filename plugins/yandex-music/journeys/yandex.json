@@ -1156,7 +1156,7 @@
       "response": "The player saves MP3s and rescans. With playlists enabled, Local library → Playlists shows the list in order, including repeats.",
       "check": "Save twice. Identical files and lists are reused. Different files under the same name stay intact. A conflicting copy in another folder blocks the playlist. If the drive disconnects, saving stops.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L534"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L542"
     }
   ],
   "edges": [

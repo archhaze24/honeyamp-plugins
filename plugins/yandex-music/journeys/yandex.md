@@ -956,4 +956,4 @@ Motion without a recording · Heart fills
 
 **Check** Save twice. Identical files and lists are reused. Different files under the same name stay intact. A conflicting copy in another folder blocks the playlist. If the drive disconnects, saving stops.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L534)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L542)

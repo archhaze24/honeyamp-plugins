@@ -850,7 +850,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Save an album or playlist\n\nPress ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.\n\n**Response** The player saves MP3s and rescans. With playlists enabled, Local library → Playlists shows the list in order, including repeats.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L534)"
+      "text": "### Save an album or playlist\n\nPress ⌘/Ctrl+Shift+D on an album or playlist. Choose a folder if prompted.\n\n**Response** The player saves MP3s and rescans. With playlists enabled, Local library → Playlists shows the list in order, including repeats.\n\n[[yandex#Y57|Y57]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L542)"
     }
   ],
   "edges": [
