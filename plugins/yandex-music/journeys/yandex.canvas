@@ -119,7 +119,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Update from a file\n\nChoose Install from file… at the top of Settings → Plugins. Select a newer `.hamp` file.\n\n**Response** The player compares versions and shows permissions. You can confirm the Sandboxed update after five seconds.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-update.gif) · [[yandex#Y05|Y05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
+      "text": "### Update from a file\n\nChoose Install from file… at the top of Settings → Plugins. Select a newer `.hamp` file.\n\n**Response** The player compares versions and shows permissions. You can confirm the Sandboxed update after five seconds.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/f3ea5acf53db46ec934f9011d548687d26eba8c9/clips/settings-service-update.gif) · [[yandex#Y05|Y05]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.canvas)"
     },
     {
       "id": "Y06",
@@ -776,7 +776,7 @@
       "y": 616,
       "width": 1056,
       "height": 724,
-      "text": "![Canceling a file update leaves the earlier version of Yandex Music installed|768](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-update.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-update.gif)"
+      "text": "![Canceling a file update leaves the earlier version of Yandex Music installed|768](https://raw.githubusercontent.com/archhaze24/honeyamp-media/f3ea5acf53db46ec934f9011d548687d26eba8c9/clips/settings-service-update.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/f3ea5acf53db46ec934f9011d548687d26eba8c9/clips/settings-service-update.gif)"
     },
     {
       "id": "yandex-clip-account-device",

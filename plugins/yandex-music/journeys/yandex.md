@@ -83,11 +83,11 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Response** The player compares versions and shows permissions. You can confirm the Sandboxed update after five seconds.
 
-**Check** Cancel keeps the current version. For file updates, check Enable the update to keep the plugin on. Otherwise, enable it after updating and sign in again if needed.
+**Check** Cancel keeps the current version. Check Enable the update to keep the plugin on with any saved sign-in. If the box is missing or unchecked, Update disables the plugin and clears its saved sign-in.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
-- Demo · [Canceling a file update leaves the earlier version of Yandex Music installed](https://raw.githubusercontent.com/archhaze24/honeyamp-media/552b0fd11d80c4b44d7cb8b80c3fbe5410d9b4cb/clips/settings-service-update.gif)
+- Demo · [Canceling a file update leaves the earlier version of Yandex Music installed](https://raw.githubusercontent.com/archhaze24/honeyamp-media/f3ea5acf53db46ec934f9011d548687d26eba8c9/clips/settings-service-update.gif)
 
 ### Y06
 

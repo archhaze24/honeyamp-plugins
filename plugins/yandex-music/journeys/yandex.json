@@ -117,7 +117,7 @@
       "trigger": "Choose Install from file… at the top of Settings → Plugins. Select a newer `.hamp` file.",
       "state": "You installed Yandex Music from a file.",
       "response": "The player compares versions and shows permissions. You can confirm the Sandboxed update after five seconds.",
-      "check": "Cancel keeps the current version. For file updates, check Enable the update to keep the plugin on. Otherwise, enable it after updating and sign in again if needed.",
+      "check": "Cancel keeps the current version. Check Enable the update to keep the plugin on with any saved sign-in. If the box is missing or unchecked, Update disables the plugin and clears its saved sign-in.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account",
       "see": [
         "plugins"
