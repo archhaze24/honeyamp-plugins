@@ -43,6 +43,11 @@
       "group": "7   Playback"
     },
     {
+      "id": "yandex-area-8",
+      "box": [5725, 3752, 1162, 954],
+      "group": "8   Edit your playlists"
+    },
+    {
       "id": "yandex",
       "box": [-238, -767, 900, 270],
       "color": "6",
@@ -167,7 +172,7 @@
       "check": "Reopen the list and move to the other option. Esc keeps the previous choice.",
       "keys": "Enter · ↑ ↓ · Enter · Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L527"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L545"
     },
     {
       "id": "yandex-main",
@@ -281,7 +286,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L527"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L545"
     },
     {
       "id": "Y16",
@@ -312,7 +317,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L823",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L901",
       "clips": [
         "relay-signin.gif"
       ],
@@ -427,7 +432,7 @@
       "check": "Esc restores mixed results.",
       "keys": "Shift+A",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L195",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L213",
       "clips": [
         "svc-categories.gif"
       ],
@@ -446,7 +451,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L341"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L359"
     },
     {
       "id": "Y31",
@@ -461,7 +466,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L287"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L305"
     },
     {
       "id": "Y32",
@@ -748,7 +753,7 @@
         "view"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1653",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1726",
       "clips": [
         "svc-playlist-groups.gif",
         "svc-liked-playlists.gif"
@@ -770,7 +775,7 @@
         "back"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1681"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1737"
     },
     {
       "id": "Y33",
@@ -1157,6 +1162,56 @@
       "check": "Save twice. Identical files and lists are reused. Different files under the same name stay intact. A conflicting copy in another folder blocks the playlist. If the drive disconnects, saving stops.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music",
       "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L609"
+    },
+    {
+      "id": "Y58",
+      "box": [5760, 3780, 452, 358],
+      "color": "4",
+      "title": "Add to a Yandex Music playlist",
+      "trigger": "On a track press Shift+M. Choose Add to Yandex Music playlist… and pick one of your playlists.",
+      "state": "Signed in with a playlist you created.",
+      "response": "The plugin appends one copy. Liked and generated playlists stay out of the picker.",
+      "check": "Try Esc, then add once. Open My playlists with gs. Check the last entry and the track count.",
+      "keys": "Shift+M · Enter · Esc",
+      "commands": [
+        "context-menu"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L154",
+      "clips": [
+        "svc-playlist-add.gif"
+      ],
+      "demo": true
+    },
+    {
+      "id": "Y59",
+      "box": [6400, 3780, 452, 358],
+      "color": "3",
+      "title": "Remove a specific copy",
+      "trigger": "Open one of your playlists. On the second copy of a track, press Shift+M and choose Remove from this playlist….",
+      "state": "Two copies on different pages.",
+      "response": "After confirmation, only the selected entry disappears. If the account or playlist changed, the plugin refuses the edit.",
+      "check": "Check the first copy. If the reply was lost, run `:sync` and reopen the list before trying again. The plugin never repeats the write.",
+      "keys": "Shift+M · Esc · → · Enter",
+      "commands": [
+        "context-menu"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L233",
+      "clips": [
+        "svc-playlist-remove.gif"
+      ],
+      "demo": true
+    },
+    {
+      "id": "yandex-clip-svc-playlist-add",
+      "box": [5760, 4320, 452, 358],
+      "clip": "svc-playlist-add.gif"
+    },
+    {
+      "id": "yandex-clip-svc-playlist-remove",
+      "box": [6400, 4320, 452, 358],
+      "clip": "svc-playlist-remove.gif"
     }
   ],
   "edges": [
@@ -2036,6 +2091,42 @@
       "toNode": "yandex-clip-svc-like",
       "toSide": "top",
       "label": "Heart",
+      "color": "6",
+      "toEnd": "none"
+    },
+    {
+      "id": "e-yandex-after-Y58",
+      "fromNode": "yandex-after",
+      "toNode": "Y58",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Shift+M",
+      "color": "4"
+    },
+    {
+      "id": "e-Y58-Y59",
+      "fromNode": "Y58",
+      "toNode": "Y59",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "gs",
+      "color": "3"
+    },
+    {
+      "id": "yandex-clip-svc-playlist-add-link",
+      "fromNode": "Y58",
+      "fromSide": "bottom",
+      "toNode": "yandex-clip-svc-playlist-add",
+      "toSide": "top",
+      "color": "6",
+      "toEnd": "none"
+    },
+    {
+      "id": "yandex-clip-svc-playlist-remove-link",
+      "fromNode": "Y59",
+      "fromSide": "bottom",
+      "toNode": "yandex-clip-svc-playlist-remove",
+      "toSide": "top",
       "color": "6",
       "toEnd": "none"
     }

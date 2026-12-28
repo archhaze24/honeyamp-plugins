@@ -137,7 +137,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Reopen the list and move to the other option. Esc keeps the previous choice.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L527)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L545)
 
 ### Y09
 
@@ -253,7 +253,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Try a full track to test playback. If Yandex still reports a guest, use public search or ask Yandex about Music access for your app.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L527) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L545) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 ### Y16
 
@@ -393,7 +393,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** On error, press F5 while the notification is visible. If you miss it, switch tabs and come back. Enter retries only on an empty page.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1653) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1726) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 - Demo · [Liked playlists appear below your own without moving the selected cover](https://raw.githubusercontent.com/archhaze24/honeyamp-media/a4f72f015e64d7cc8f8e0a8e65b0d39dca5dbaee/clips/svc-playlist-groups.gif)
 - Demo · [My playlists waits for liked playlists when you have none of your own](https://raw.githubusercontent.com/archhaze24/honeyamp-media/a4f72f015e64d7cc8f8e0a8e65b0d39dca5dbaee/clips/svc-liked-playlists.gif)
@@ -412,7 +412,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** A rejected play request adds no track. Press gb to return to the previous page.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1681) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [back](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#back)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1737) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [back](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#back)
 
 ### Y25
 
@@ -494,7 +494,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Esc restores mixed results.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L195)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L213)
 
 - Demo · [The same query switches between track and album results](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif)
 
@@ -512,7 +512,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** The service rejects empty queries and queries longer than 512 characters.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L341) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L359) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y31
 
@@ -528,7 +528,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Short links are unsupported. Playlists require numeric owner and playlist IDs.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L287) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L305) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y32
 
@@ -830,7 +830,7 @@ Motion without a recording · Heart fills
 
 **Check** What does the personal page show after access returns and the user sends a fresh request?
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L823) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L901) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 - Demo · [Replay asks the listener to sign in while the local track keeps playing](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/relay-signin.gif)
 
@@ -957,3 +957,39 @@ Motion without a recording · Heart fills
 **Check** Save twice. Identical files and lists are reused. Different files under the same name stay intact. A conflicting copy in another folder blocks the playlist. If the drive disconnects, saving stops.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L609)
+
+### Y58
+
+**Add to a Yandex Music playlist**
+
+`Shift+M · Enter · Esc`
+
+**Start** Signed in with a playlist you created.
+
+**Event** On a track press Shift+M. Choose Add to Yandex Music playlist… and pick one of your playlists.
+
+**Response** The plugin appends one copy. Liked and generated playlists stay out of the picker.
+
+**Check** Try Esc, then add once. Open My playlists with gs. Check the last entry and the track count.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L154) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu)
+
+- Demo · [Choose a service playlist on the next page](https://raw.githubusercontent.com/archhaze24/honeyamp-media/fb8f62381a78df6090f33e5119d87ca525d3f1d3/clips/svc-playlist-add.gif)
+
+### Y59
+
+**Remove a specific copy**
+
+`Shift+M · Esc · → · Enter`
+
+**Start** Two copies on different pages.
+
+**Event** Open one of your playlists. On the second copy of a track, press Shift+M and choose Remove from this playlist….
+
+**Response** After confirmation, only the selected entry disappears. If the account or playlist changed, the plugin refuses the edit.
+
+**Check** Check the first copy. If the reply was lost, run `:sync` and reopen the list before trying again. The plugin never repeats the write.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L233) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu)
+
+- Demo · [Remove the second copy of a track from a service playlist](https://raw.githubusercontent.com/archhaze24/honeyamp-media/fb8f62381a78df6090f33e5119d87ca525d3f1d3/clips/svc-playlist-remove.gif)

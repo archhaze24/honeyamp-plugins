@@ -442,6 +442,84 @@ fn shared_links_never_forward_parameters() {
 }
 
 #[test]
+fn playlist_edits_use_the_signed_in_owner_and_the_original_position() {
+    let entry = json!({"track":song(9),"id":9,"albumId":21});
+    let list = json!({"tracks":[entry,null,entry],"title":"Night","uid":42,"kind":9,"revision":7,
+        "trackCount":27,"pager":{"page":1,"perPage":24,"total":27}});
+    let account = json!({"account":{"uid":42}});
+    let open = |params: Value, uid: u64| {
+        let start = call("detail", params).unwrap();
+        let reply = api(&start, list.clone()).unwrap();
+        if reply["$call"].is_null() {
+            return reply;
+        }
+        let likes = api(&reply, json!({"account":{"uid":uid}})).unwrap();
+        continuation(&likes, Value::Null, json!({"code":"unavailable"})).unwrap()
+    };
+    let mut params = json!({"id":"personal:42:9","cursor":"1","locale":"en","likes":true,"item_actions":true});
+    let old = open(params.clone(), 42);
+    assert!(old["items"][0].get("playlist_edit").is_none());
+    params["playlist_edits"] = json!(true);
+    let own = open(params.clone(), 42);
+    assert!(own.get("$playlist").is_none());
+    let row = &own["items"][2];
+    assert_eq!(row["album_id"], "album:21");
+    assert_eq!(own["items"][0]["playlist_edit"]["remove"]["entry"], "7:24");
+    assert!(own["items"][1].get("playlist_edit").is_none());
+    assert_eq!(
+        row["playlist_edit"],
+        json!({"add":true,"remove":{"playlist":"personal:42:9","title":"Night","entry":"7:26"}})
+    );
+    assert_eq!(open(params.clone(), 8)["items"][0]["playlist_edit"], json!({"add":true}));
+    params["likes"] = json!(false);
+    assert!(open(params, 42)["items"][0].get("playlist_edit").is_none());
+    let remove = &row["playlist_edit"]["remove"];
+    let mut item = row.clone();
+    item.as_object_mut().unwrap().remove("playlist_edit");
+    let edit = call(
+        "playlist_edit",
+        json!({"op":"remove","selection":item,"playlist":remove["playlist"],"entry":remove["entry"]}),
+    )
+    .unwrap();
+    let reread = api(&edit, account).unwrap();
+    assert_eq!(reread["$call"]["params"]["path"], "/users/42/playlists/9?page=1&page-size=24");
+    let submit = api(&reread, list.clone()).unwrap();
+    assert_eq!(submit["$call"]["params"]["method"], "POST");
+    assert_eq!(submit["$call"]["params"]["form"]["revision"], "7");
+    let diff: Value = serde_json::from_str(submit["$call"]["params"]["form"]["diff"].as_str().unwrap()).unwrap();
+    assert_eq!(diff, json!([{"op":"delete","from":26,"to":27}]));
+    assert_eq!(
+        continuation(&submit, Value::Null, json!({"code":"timeout"})).unwrap(),
+        json!({"ok":false,"error":"uncertain"})
+    );
+    let mut changed = list;
+    changed["revision"] = json!(8);
+    assert_eq!(api(&reread, changed).unwrap(), json!({"ok":false,"error":"changed"}));
+}
+
+#[test]
+fn search_can_offer_an_authenticated_picker_without_a_playlist_context() {
+    let start = call(
+        "search",
+        json!({"query":"Sky","likes":true,"item_actions":true,"playlist_edits":true,"cache_reads":true}),
+    )
+    .unwrap();
+    let account = json!({"account":{"uid":42}});
+    let status = api(&start, json!({"tracks":{"total":1,"results":[song(8)]}})).unwrap();
+    let likes = api(&status, account.clone()).unwrap();
+    let page = api(&likes, json!({"tracks":[]})).unwrap();
+    let mut item = page["items"][0].clone();
+    assert_eq!(item.as_object_mut().unwrap().remove("playlist_edit"), Some(json!({"add":true})));
+    let pick = call("playlist_choices", json!({"selection":item,"locale":"en"})).unwrap();
+    assert_eq!(pick["$call"]["params"], json!({"path":"/account/status"}));
+    let lists = api(&pick, account).unwrap();
+    assert!(lists["$call"]["params"].get("cache_read").is_none());
+    let choices =
+        api(&lists, json!([{"uid":42,"kind":4,"title":"Jazz"},{"uid":5,"kind":4,"title":"Followed"}])).unwrap();
+    assert_eq!(choices["items"], json!([{"id":"personal:42:4","title":"Jazz"}]));
+}
+
+#[test]
 fn playlist_keeps_order_and_missing_entries() {
     let r = detail("playlist:42:9", 0).unwrap();
     let t = json!({"track":{"title":"First","id":9,"available":false}});

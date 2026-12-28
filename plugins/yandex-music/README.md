@@ -127,6 +127,17 @@ To revoke the app's access to your Yandex account, remove the app under [Data ac
   completions and listening time to Yandex Music. If the session expires, start My Wave again.
 - Very large collections may fail to load if Yandex returns more than 512 KiB of track information at once.
 
+## Edit your playlists
+
+With honeyamp 0.5.0 or later, [sign in](#check-a-yandex-music-account) and select a track.
+Press Shift+M or right-click it, choose **Add to Yandex Music playlist…** and select a playlist.
+Press Enter to add the track. The list shows playlists you created. Press `P` for a local playlist.
+
+To remove a track, open **My playlists** and open your playlist. Select the copy you want to remove,
+press Shift+M and choose **Remove from this playlist…**. Check the name and choose **Remove**.
+If the list changed or Yandex Music didn't confirm the edit, run `:sync`.
+Reopen the list and check whether the edit went through before trying again.
+
 ## Browse the catalog
 
 - Open **Public playlists** or press `g` then `u` for a selection of public playlists. Scroll down for more.

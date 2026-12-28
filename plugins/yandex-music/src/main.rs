@@ -10,6 +10,7 @@ mod library;
 mod likes;
 mod locale;
 mod playback;
+mod playlist_edit;
 mod playlists;
 mod wave;
 
@@ -19,6 +20,16 @@ const SIZE: u64 = 24;
 const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 
 fn handle(request: Request) -> Reply {
+    let v = &request.params;
+    if request.method == "interface.call"
+        && v["interface"] == "honeyamp.music-source"
+        && let Some(method @ ("playlist_choices" | "playlist_edit")) = v["method"].as_str()
+    {
+        return playlist_edit::start(method, &v["params"]);
+    }
+    if request.method == "resume" && v["state"]["op"] == "playlist_edit" {
+        return playlist_edit::resume(v);
+    }
     let flags = if request.method == "resume" { &request.params["state"] } else { &request.params["params"] };
     let cache_reads = flags["cache_reads"] == true;
     let capabilities = ["queue_metadata", "release_metadata", "download_metadata", "queue_ids", "known_liked"]
@@ -76,6 +87,7 @@ fn respond(request: Request) -> Reply {
     let known_liked = flags["known_liked"] == true;
     let action_labels = flags["action_labels"] == true && display == Some("ru");
     let likes = flags["likes"] == true && item_actions;
+    let playlist_edits = likes && flags["playlist_edits"] == true;
     let liked_collection = flags["liked_collection"] == true;
     let liked_sections = flags["liked_sections"] == true;
     let details = flags["stream_details"] == true;
@@ -126,6 +138,9 @@ fn respond(request: Request) -> Reply {
         }
         if likes {
             state["likes"] = json!(true);
+        }
+        if playlist_edits {
+            state["playlist_edits"] = json!(true);
         }
         if action_labels {
             state["action_labels"] = json!(true);
@@ -186,6 +201,9 @@ fn respond(request: Request) -> Reply {
                 return likes::streams(reply, metadata_ids.unwrap_or_default());
             }
         } else if likes && reply["items"].is_array() {
+            if playlist_edits {
+                playlist_edit::offer_add(&mut reply);
+            }
             return likes::catalog(reply);
         }
     }
@@ -712,10 +730,23 @@ fn resume(state: &Value, result: &Value) -> Reply {
             .unwrap_or_else(|| json!({"id":format!("missing:{page}:{i}"),"kind":"track","title":"Unavailable"}));
         if op == "record" && item["play"] == true {
             album_track(&mut item, r, v, state);
+        } else if op == "list"
+            && state["playlist_edits"] == true
+            && item["play"] == true
+            && let Some(album) = number(&v["tracks"][i]["albumId"])
+            && !album.starts_with('0')
+        {
+            item["album_id"] = json!(format!("album:{album}"));
         }
         items.push(item);
     }
     let mut reply = search_page(state, kind, items, more, page)?;
+    if op == "list"
+        && state["playlist_edits"] == true
+        && let Some(context) = playlist_edit::list_context(v, arg, page)
+    {
+        reply["$playlist"] = context;
+    }
     if op == "record" && page == 0 && state["subject"] == true && !label(&v["title"]).is_empty() {
         let mut heading = json!({"title":item_title("album",v)});
         let mut parts = array(&v["artists"]).iter().map(|a| label(&a["name"])).collect::<Vec<_>>();

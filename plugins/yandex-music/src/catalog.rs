@@ -55,7 +55,28 @@ struct Artist {
 
 #[derive(Deserialize, Serialize)]
 struct Entry {
+    #[serde(rename = "albumId")]
+    album_id: Option<Value>,
     track: Option<Item>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Playlist {
+    uid: Option<Value>,
+    owner: Option<Value>,
+    kind: Option<Value>,
+    revision: Option<Value>,
+    title: Option<String>,
+    track_count: Option<Value>,
+    available: Option<Value>,
+    is_generated: Option<Value>,
+    generated_playlist_type: Option<Value>,
+    made_for: Option<Value>,
+    made_for_user: Option<Value>,
+    artist_playlist_type: Option<Value>,
+    pager: Option<Value>,
+    tracks: Option<Vec<Option<Entry>>>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -99,7 +120,7 @@ fn select<T: serde::de::DeserializeOwned + Serialize>(text: &str) -> serde_json:
 
 pub fn parse(op: &str, text: &str) -> serde_json::Result<Value> {
     match op {
-        "list" => select::<Page<Entry>>(text),
+        "list" => select::<Playlist>(text),
         "record" | "songs" | "records" => select::<Page<Item>>(text),
         "artists" | "related" => {
             let body: Envelope<Related> = serde_json::from_str(text)?;

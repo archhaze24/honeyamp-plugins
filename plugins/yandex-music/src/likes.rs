@@ -22,7 +22,8 @@ fn start(page: Value, ids: Value, kinds: Vec<&str>) -> Reply {
     request(account_status(), state)
 }
 
-pub fn catalog(page: Value) -> Reply {
+pub fn catalog(mut page: Value) -> Reply {
+    let list = page.as_object_mut().and_then(|v| v.remove("$playlist"));
     let rows = array(&page["items"]).iter().chain(page.get("subject"));
     let mut kinds = Vec::new();
     for row in rows {
@@ -35,7 +36,13 @@ pub fn catalog(page: Value) -> Reply {
             kinds.push(kind);
         }
     }
-    start(page, Value::Null, kinds)
+    let mut reply = start(page, Value::Null, kinds)?;
+    if let Some(list) = list
+        && reply["$call"].is_object()
+    {
+        reply["$call"]["state"]["playlist"] = list;
+    }
+    Ok(reply)
 }
 
 pub fn streams(mut page: Value, ids: Value) -> Reply {
@@ -121,6 +128,11 @@ pub fn resume(mut input: Value) -> Reply {
     } else {
         let Ok(data) = response(&input["result"]) else { return Ok(state["page"].take()) };
         let Ok(account) = Account::parse(&data) else { return Ok(state["page"].take()) };
+        // Use the existing membership lookup to prove ownership. An item in
+        // My playlists may also be someone else's followed playlist.
+        if let Some(list) = state.as_object_mut().and_then(|v| v.remove("playlist")) {
+            playlist_edit::offer_remove(&mut state["page"], &list, account.uid());
+        }
         state["uid"] = json!(account.uid());
         account
     };
