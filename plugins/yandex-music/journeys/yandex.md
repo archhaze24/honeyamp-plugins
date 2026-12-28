@@ -904,13 +904,13 @@ Motion without a recording · Heart fills
 
 **Start** Online with access to the full track.
 
-**Event** Press ⌘/Ctrl+Shift+C on a track in the catalog, search or queue.
+**Event** Press ⌘/Ctrl+Shift+C on a track in the catalog, search, queue or a local playlist.
 
 **Response** If Copy file appears, click it or repeat the shortcut on the same track. The prepared MP3 goes to the clipboard.
 
 **Check** Paste into a folder. A second press during preparation keeps one request in progress. Esc cancels without interrupting playback.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L58)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L59)
 
 - Demo · [Once Copy file appears, repeating the shortcut copies the prepared MP3.](https://raw.githubusercontent.com/archhaze24/honeyamp-media/0fe20bfffe33efbb8858078744f95becf6f8495d/clips/svc-copy-track.gif)
 
@@ -920,13 +920,13 @@ Motion without a recording · Heart fills
 
 **Start** Online with a music folder and access to a complete track in MP3 format.
 
-**Event** Press ⌘/Ctrl+Shift+D or choose Save to local library.
+**Event** Press ⌘/Ctrl+Shift+D or choose Save to local library on a track, including in a local playlist.
 
 **Response** The player groups MP3s under Yandex Music by album artist and release. Check genre, disc and track tags.
 
 **Check** Repeat the save. The existing file stays intact. A failed transfer leaves no partial MP3. If the drive is missing, reconnect it and try again.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L202)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/remote.rs#L209)
 
 ### Y56
 
@@ -940,7 +940,7 @@ Motion without a recording · Heart fills
 
 **Check** Playlist ZIPs include Playlist.m3u8. Pressing Esc or signing out during preparation cancels the copy. Signing back in won't resume it.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L336)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L385)
 
 - Demo · [The playlist ZIP is ready. The confirmation still counts one skipped track.](https://raw.githubusercontent.com/archhaze24/honeyamp-media/0fe20bfffe33efbb8858078744f95becf6f8495d/clips/svc-copy-playlist.gif)
 
@@ -956,4 +956,4 @@ Motion without a recording · Heart fills
 
 **Check** Save twice. Identical files and lists are reused. Different files under the same name stay intact. A conflicting copy in another folder blocks the playlist. If the drive disconnects, saving stops.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L542)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/library.md#yandex-music) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/file_share/collection.rs#L591)
