@@ -741,7 +741,7 @@
       "title": "Browse personal playlists",
       "trigger": "Press g then s to open My playlists.",
       "state": "Signed in to Yandex Music.",
-      "response": "Your playlists appear first. Liked playlists fade in below. With no playlists of your own, the loading ring stays until the second group loads. Two empty groups show No results.",
+      "response": "Your playlists appear first. Liked playlists fade in below. With no playlists of your own, the player waits for the second group. Two empty groups show No results.",
       "check": "On error, press F5 while the notification is visible. If you miss it, switch tabs and come back. Enter retries only on an empty page.",
       "keys": "gs · F5",
       "commands": [
@@ -770,7 +770,7 @@
         "back"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1609"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1681"
     },
     {
       "id": "Y33",

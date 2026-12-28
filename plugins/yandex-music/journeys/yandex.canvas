@@ -510,7 +510,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse personal playlists\n\n`gs · F5`\n\nPress g then s to open My playlists.\n\n**Response** Your playlists appear first. Liked playlists fade in below. With no playlists of your own, the loading ring stays until the second group loads. Two empty groups show No results.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/1369e60b08889c683a682c487255686d208037d0/clips/svc-playlist-groups.gif) · [[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1653)"
+      "text": "### Browse personal playlists\n\n`gs · F5`\n\nPress g then s to open My playlists.\n\n**Response** Your playlists appear first. Liked playlists fade in below. With no playlists of your own, the player waits for the second group. Two empty groups show No results.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/a4f72f015e64d7cc8f8e0a8e65b0d39dca5dbaee/clips/svc-playlist-groups.gif) · [[yandex#Y23|Y23]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1653)"
     },
     {
       "id": "Y24",
@@ -520,7 +520,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### View listening history\n\n`gh · gb`\n\nPress gh after streaming a track.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1609)"
+      "text": "### View listening history\n\n`gh · gb`\n\nPress gh after streaming a track.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1681)"
     },
     {
       "id": "Y33",

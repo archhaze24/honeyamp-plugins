@@ -389,14 +389,14 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Event** Press g then s to open My playlists.
 
-**Response** Your playlists appear first. Liked playlists fade in below. With no playlists of your own, the loading ring stays until the second group loads. Two empty groups show No results.
+**Response** Your playlists appear first. Liked playlists fade in below. With no playlists of your own, the player waits for the second group. Two empty groups show No results.
 
 **Check** On error, press F5 while the notification is visible. If you miss it, switch tabs and come back. Enter retries only on an empty page.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/native.rs#L1653) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
-- Demo · [Liked playlists appear below your own without moving the selected cover](https://raw.githubusercontent.com/archhaze24/honeyamp-media/1369e60b08889c683a682c487255686d208037d0/clips/svc-playlist-groups.gif)
-- Demo · [My playlists waits for liked playlists when you have none of your own](https://raw.githubusercontent.com/archhaze24/honeyamp-media/1369e60b08889c683a682c487255686d208037d0/clips/svc-liked-playlists.gif)
+- Demo · [Liked playlists appear below your own without moving the selected cover](https://raw.githubusercontent.com/archhaze24/honeyamp-media/a4f72f015e64d7cc8f8e0a8e65b0d39dca5dbaee/clips/svc-playlist-groups.gif)
+- Demo · [My playlists waits for liked playlists when you have none of your own](https://raw.githubusercontent.com/archhaze24/honeyamp-media/a4f72f015e64d7cc8f8e0a8e65b0d39dca5dbaee/clips/svc-liked-playlists.gif)
 
 ### Y24
 
@@ -412,7 +412,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** A rejected play request adds no track. Press gb to return to the previous page.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1609) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [back](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#back)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1681) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [back](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#back)
 
 ### Y25
 
