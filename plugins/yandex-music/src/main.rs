@@ -10,6 +10,7 @@ mod library;
 mod likes;
 mod locale;
 mod playback;
+mod playlists;
 mod wave;
 
 type Reply = Result<Value, String>;
@@ -245,13 +246,18 @@ fn dispatch(request: Request) -> Reply {
         Value::String(s) => Some(s.as_str()),
         _ => return Err("Invalid cursor".into()),
     };
-    let page = page_index(cursor, u32::MAX)?;
     let tab = p["tab"].as_str().unwrap_or_default();
+    if method == "browse" && tab == "picks" {
+        return playlists::request("414787002", cursor, Some(tab));
+    }
+    if method == "search" {
+        return search_request(p, cursor);
+    }
+    let page = page_index(cursor, u32::MAX)?;
     match method {
         "describe" => Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"describe"}}})),
         "browse" if tab == "home" || tab.starts_with("library-") => library::browse(tab, page),
         "detail" if id.starts_with("tab:library-") => library::browse(&id[4..], page),
-        "browse" if tab == "picks" => cache::first(playlists("414787002", page)?, "picks", page),
         "browse" if matches!(tab, "albums" | "artists" | "chart" | "saved") && page == 0 => {
             Ok(json!({"$call":{"method":"settings.get","params":{},"state":{"op":"start"}}}))
         }
@@ -274,40 +280,42 @@ fn dispatch(request: Request) -> Reply {
             Ok(request)
         }
         "detail" => detail(id, page),
-        "search" => {
-            let query = p["query"].as_str().unwrap_or_default().trim();
-            if matches!(query, "collection:" | "collection:shelves") && p["links"] == true {
-                return library::collection(page, query == "collection:shelves");
-            }
-            if query.contains("://") {
-                let path = query.strip_prefix("https://music.yandex.ru/").ok_or("Expected a Yandex Music link")?;
-                let clean = path.split(['?', '#']).next().unwrap_or_default().trim_end_matches('/');
-                let id = match clean.split('/').collect::<Vec<_>>().as_slice() {
-                    ["album", a, "track", t] if digits(a) && digits(t) && p["release_metadata"] == true => {
-                        format!("track:{t}:album:{a}")
-                    }
-                    ["album", a, "track", t] if digits(a) => format!("track:{t}"),
-                    [kind @ ("album" | "artist" | "track"), n] => format!("{kind}:{n}"),
-                    ["users", u, "playlists", k] => format!("playlist:{u}:{k}"),
-                    ["users", u, "playlists"] => return playlists(u, page),
-                    _ => return Err("Unsupported Yandex Music link".into()),
-                };
-                return detail(&id, page);
-            }
-            if public_id(query) {
-                return detail(query, page);
-            }
-            if let Some(uid) = query.strip_prefix("playlists:") {
-                return playlists(uid.trim(), page);
-            }
-            let (kind, term) = query
-                .split_once(':')
-                .filter(|(k, _)| TYPES.contains(k))
-                .unwrap_or((if p["links"] == true { "all" } else { "track" }, query));
-            search(kind, term.trim(), page)
-        }
         _ => Err("Unknown catalog request".into()),
     }
+}
+
+fn search_request(p: &Value, cursor: Option<&str>) -> Reply {
+    let query = p["query"].as_str().unwrap_or_default().trim();
+    if query.contains("://") {
+        let path = query.strip_prefix("https://music.yandex.ru/").ok_or("Expected a Yandex Music link")?;
+        let clean = path.split(['?', '#']).next().unwrap_or_default().trim_end_matches('/');
+        let id = match clean.split('/').collect::<Vec<_>>().as_slice() {
+            ["album", a, "track", t] if digits(a) && digits(t) && p["release_metadata"] == true => {
+                format!("track:{t}:album:{a}")
+            }
+            ["album", a, "track", t] if digits(a) => format!("track:{t}"),
+            [kind @ ("album" | "artist" | "track"), n] => format!("{kind}:{n}"),
+            ["users", u, "playlists", k] => format!("playlist:{u}:{k}"),
+            ["users", u, "playlists"] => return playlists::request(u, cursor, None),
+            _ => return Err("Unsupported Yandex Music link".into()),
+        };
+        return detail(&id, page_index(cursor, u32::MAX)?);
+    }
+    if let Some(uid) = query.strip_prefix("playlists:") {
+        return playlists::request(uid.trim(), cursor, None);
+    }
+    let page = page_index(cursor, u32::MAX)?;
+    if matches!(query, "collection:" | "collection:shelves") && p["links"] == true {
+        return library::collection(page, query == "collection:shelves");
+    }
+    if public_id(query) {
+        return detail(query, page);
+    }
+    let (kind, term) = query
+        .split_once(':')
+        .filter(|(k, _)| TYPES.contains(k))
+        .unwrap_or((if p["links"] == true { "all" } else { "track" }, query));
+    search(kind, term.trim(), page)
 }
 
 fn digits(s: &str) -> bool {
@@ -348,13 +356,6 @@ fn search(kind: &str, term: &str, page: u32) -> Reply {
         }
     }
     get(format!("/search?type={kind}&text={encoded}&page={page}&page-size={SIZE}"), kind, page, term)
-}
-
-fn playlists(uid: &str, page: u32) -> Reply {
-    if !digits(uid) {
-        return Err("Use a numeric user ID for public playlists.".into());
-    }
-    get(format!("/users/{uid}/playlists/list?page={page}&page-size=18"), "public", page, uid)
 }
 
 fn detail(id: &str, page: u32) -> Reply {
@@ -616,14 +617,7 @@ fn resume(state: &Value, result: &Value) -> Reply {
         return finish(vec![json!({"id":arg,"kind":"collection","title":title,"subtitle":"Guest access"})], false, 0);
     }
     if op == "public" {
-        let rows = v.as_array().ok_or("Missing public playlists")?;
-        let items = rows
-            .iter()
-            .filter(|x| x["visibility"] == "public" && number(&x["uid"]).as_deref() == Some(arg))
-            .filter_map(|x| row("playlist", x))
-            .take(18)
-            .collect();
-        return grid(items, rows.len() == 18, page);
+        return playlists::page(state, v, arg, page);
     }
     if op == "all" {
         return discovery::mixed(v, arg);

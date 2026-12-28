@@ -83,7 +83,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Response** The player compares versions and shows permissions. You can confirm the Sandboxed update after five seconds.
 
-**Check** Cancel keeps the current version. If the user installed the plugin from a file, later updates also use files.
+**Check** Cancel keeps the current version. For file updates, check Enable the update to keep the plugin on. Otherwise, enable it after updating and sign in again if needed.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account) · [Plugins](https://github.com/archhaze24/honeyamp/blob/main/journeys/plugins.md)
 
@@ -137,7 +137,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Reopen the list and move to the other option. Esc keeps the previous choice.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L527)
 
 ### Y09
 
@@ -253,7 +253,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Try a full track to test playback. If Yandex still reports a guest, use public search or ask Yandex about Music access for your app.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L527) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 ### Y16
 
@@ -422,13 +422,13 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Start** Service page.
 
-**Event** The user types gu.
+**Event** Press `gu`.
 
-**Response** A playlist grid opens. The player saves the first nonempty page. Open a playlist with more than 24 tracks.
+**Response** A grid opens. The plugin saves the first page. Scroll down to load more playlists.
 
-**Check** No sign-in is required. A network failure may bring up a saved copy.
+**Check** No sign-in required. Check for repeated cards as the next page loads. Open a playlist with more than 24 tracks.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlists.rs#L32) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
 ### Y26
 
@@ -494,7 +494,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Esc restores mixed results.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L195)
 
 - Demo · [The same query switches between track and album results](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif)
 
@@ -512,7 +512,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** The service rejects empty queries and queries longer than 512 characters.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L333) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L341) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y31
 
@@ -528,7 +528,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Short links are unsupported. Playlists require numeric owner and playlist IDs.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L287) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y32
 
@@ -540,11 +540,11 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Event** The user types `playlists:` followed by a numeric profile ID.
 
-**Response** The service returns the selected user's public playlists.
+**Response** The grid lists public playlists. Scroll down for more. A playlist on both pages appears once. Different playlists can share a name.
 
-**Check** Without Data Saver, all pages load automatically. Press End once in the track list. The last track should be selected. With Data Saver, scrolling loads more rows. Use gs for private playlists.
+**Check** Open a playlist. With Data Saver off, all tracks load automatically. Press End to reach the last one. With Data Saver on, scroll to load more. Use `gs` for private playlists.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlists.rs#L9) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y33
 
@@ -830,7 +830,7 @@ Motion without a recording · Heart fills
 
 **Check** What does the personal page show after access returns and the user sends a fresh request?
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L767) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L823) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 - Demo · [Replay asks the listener to sign in while the local track keeps playing](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/relay-signin.gif)
 

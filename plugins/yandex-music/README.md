@@ -19,7 +19,7 @@ for examples of how Yandex Music handles device sign-in, collections, audio form
 
 ## Install from the catalog
 
-Before installing beta.25, update to the latest [honeyamp development build](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md).
+Before installing the plugin, update to the latest [honeyamp development build](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md).
 During setup you can choose **Music services**, allow network access and choose **Connect catalog**.
 You can skip music folder setup for streaming.
 
@@ -37,14 +37,19 @@ or [search the catalog](#browse-the-catalog). For your collection and full track
 
 ## Update Yandex Music
 
-Open **Settings → Plugins → Catalogs** and choose **Check for updates**.
-Select **Yandex Music** under **Find plugins**. If you installed from a file, use
-**Install from file…** with a newer package instead. A catalog update cannot replace a file installation.
+Check your version in **Settings → Plugins → Installed → Yandex Music**. Update from the same source.
 
-When upgrading from beta.19, enable the new package and sign in again. Have your app ID ready.
-For updates from beta.21 or later, review **Follow audio redirects to \*.strm.yandex.net**
-and select the saved account checkbox before clicking **Update** to stay signed in.
-If the checkbox is missing or unchecked, review the new permissions, enable the plugin after updating and sign in again.
+- **From a file**. In [packages](../../catalog/packages), open the `honeyamp.yandex-music-` file
+  with the latest version and use the download button, or [build it yourself](#build-and-install-from-a-file).
+  Choose **Settings → Plugins → Install from file…** and select the new `.hamp` file.
+- **From the catalog**. Open **Settings → Plugins → Catalogs**, choose **Check for updates**
+  and select **Yandex Music** under **Find plugins**.
+
+Review the permissions. To keep the plugin enabled, check **Enable the update** above **Update**.
+This also lets the new version use your saved account, if any. For file updates, the box starts unchecked.
+If the box is missing or unchecked, choose **Enable** after updating and sign in again if needed.
+To browse as a guest, [sign out](#sign-out) if needed. On the Yandex Music page, choose
+**Open service** below **Sign in**. You can [search the entire catalog](#browse-the-catalog) as a guest.
 
 ## Build and install from a file
 
@@ -66,7 +71,7 @@ Choose **Install from file…** at the top of **Settings → Plugins** and selec
 For a first installation, review the permissions, leave **Allow and enable** checked
 and choose **Install** after five seconds. On the Yandex Music page, choose **Open service** to browse
 or **Sign in** for your collection.
-For an [update](#update-yandex-music), review the saved account option. Versions beta.21 through beta.25 use the same sign-in settings.
+For an [update](#update-yandex-music), check whether the plugin will stay enabled and keep your sign-in.
 
 ## Check a Yandex Music account
 
@@ -124,11 +129,11 @@ To revoke the app's access to your Yandex account, remove the app under [Data ac
 
 ## Browse the catalog
 
-- Open **Public playlists** to browse the grid. If the network goes down, you can still see
-  a saved copy of the first page without images or navigation.
+- Open **Public playlists** or press `g` then `u` for a selection of public playlists. Scroll down for more.
+  If the connection drops, you may see a saved copy of the first page without images or navigation.
 - Press Option+Space on macOS or Ctrl+Alt+Space on Windows and Linux to open a search window that checks your collection first.
 - Press `/` in a list such as **Liked tracks** to filter it as you type. Press Tab to switch to the full catalog.
-- Press Command+Shift+F on macOS or Alt+Shift+F on Windows and Linux to search the full catalog.
+- Press Command+Shift+F on macOS or Alt+Shift+F on Windows and Linux to open **Entire catalog**.
   Type a name and press Enter. Search groups tracks, artists, albums and playlists.
   Press Shift+A in a section marked **Show All** to see more results. To search only one type, try
   `track:piano`, `artist:piano`, `album:piano` or `playlist:piano`.
@@ -143,8 +148,11 @@ To revoke the app's access to your Yandex account, remove the app under [Data ac
   similar tracks, artists and albums.
 - To open a single page, search for an ID such as `track:60847681` or paste a `https://music.yandex.ru/` link
   to an artist, album, track or playlist with numeric user and playlist IDs.
-  Search for `playlists:414787002` to see public playlists by numeric user ID.
-  For private playlists, use **My playlists**. Short links are unsupported.
+  The plugin can't open short links directly.
+- To find someone's public playlists, look for a number after `/users/` in a shared playlist link.
+  For `/users/414787002/playlists/…`, enter `playlists:414787002` in **Entire catalog** and press Enter.
+  If you have a short link, open it in a browser and check the full address.
+  The plugin can't look up a user by name. For your private playlists, open **My playlists**.
 
 ## Track files
 

@@ -496,7 +496,13 @@ fn cache_is_bounded_and_only_for_discovery() {
     let save = continuation(&req, json!({"status":200,"text":data.to_string()}), Value::Null).unwrap();
     assert_eq!(save["$call"]["method"], "storage.set");
     let live = continuation(&save, Value::Null, json!({"code":"quota_exceeded"})).unwrap();
-    assert_eq!(live["next_cursor"], "1");
+    assert_eq!(array(&live["items"]).len(), 1);
+    let next = call("browse", json!({"tab":"picks","cursor":live["next_cursor"]})).unwrap();
+    assert_eq!(next["$call"]["state"]["page"], 1);
+    assert!(next["$call"]["state"]["cache"].is_null());
+    let last = response(next, data["result"].clone());
+    assert_eq!(last["items"], json!([]));
+    assert!(last["next_cursor"].is_null());
     let fallback = continuation(&req, Value::Null, json!({"code":"host_error"})).unwrap();
     assert_eq!(fallback["$call"]["method"], "storage.get");
     let copy = continuation(&fallback, json!({"value":live}), Value::Null).unwrap();
@@ -545,6 +551,56 @@ fn artwork_uses_only_public_music_images() {
     let t = json!({"track":{"id":7,"title":"Sky","coverUri":"invalid","albums":[{"id":1,"coverUri":uri}]}});
     let page = response(request, json!({"tracks":[t],"pager":{"total":1}}));
     assert!(page["items"][0]["artwork"].is_string());
+}
+
+fn playlist_batch(ids: impl IntoIterator<Item = u64>) -> Value {
+    Value::Array(
+        ids.into_iter().map(|kind| json!({"uid":42,"kind":kind,"title":"Mix","visibility":"public"})).collect(),
+    )
+}
+
+#[test]
+fn public_playlists_keep_the_first_occurrence_across_pages() {
+    let first = call("search", json!({"query":"playlists:42"})).unwrap();
+    let first = response(first, playlist_batch(1..=18));
+    assert_eq!(array(&first["items"]).len(), 18);
+    let next =
+        call("search", json!({"query":"https://music.yandex.ru/users/42/playlists","cursor":first["next_cursor"]}))
+            .unwrap();
+    assert_eq!(next["$call"]["params"]["path"], "/users/42/playlists/list?page=1&page-size=18");
+    let second = response(next, playlist_batch([19, 20, 18, 17].into_iter().chain(21..=34)));
+    assert_eq!(array(&second["items"]).len(), 16);
+    for (i, item) in array(&second["items"]).iter().enumerate() {
+        assert_eq!(item["id"], format!("playlist:42:{}", 19 + i));
+    }
+    let last = call("search", json!({"query":"playlists:42","cursor":second["next_cursor"]})).unwrap();
+    assert_eq!(last["$call"]["params"]["path"], "/users/42/playlists/list?page=2&page-size=18");
+    let last = response(last, playlist_batch([33, 35, 35, 36, 34]));
+    assert_eq!(array(&last["items"]).len(), 2);
+    assert_eq!(last["items"][0]["id"], "playlist:42:35");
+    assert_eq!(last["items"][1]["id"], "playlist:42:36");
+    assert!(last["next_cursor"].is_null());
+}
+
+#[test]
+fn public_cursor_is_bounded_and_only_valid_for_its_owner() {
+    let mut cursor = Value::Null;
+    let mut ids = (0..100).map(|i| u64::MAX - i);
+    for page in 0..5 {
+        let request = call("search", json!({"query":"playlists:42","cursor":cursor})).unwrap();
+        assert_eq!(request["$call"]["state"]["page"], page);
+        let reply = response(request, playlist_batch(ids.by_ref().take(18)));
+        cursor = reply["next_cursor"].clone();
+        assert!(cursor.as_str().unwrap().len() <= 1024);
+    }
+    for query in ["playlists:43", "track:42", "playlist:42:1", "artist:Test"] {
+        assert!(call("search", json!({"query":query,"cursor":cursor})).is_err());
+    }
+    for bad in ["[0,42,[1]]", "[1,42,[]]", "[1,42,[-1]]", "[2,42,[3]]ignored", "[4294967296,42,[1]]"] {
+        assert!(call("search", json!({"query":"playlists:42","cursor":bad})).is_err());
+    }
+    let old = call("search", json!({"query":"playlists:42","cursor":"4294967295"})).unwrap();
+    assert!(response(old, playlist_batch(0..18))["next_cursor"].is_null());
 }
 
 #[test]

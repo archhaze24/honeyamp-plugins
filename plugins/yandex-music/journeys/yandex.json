@@ -117,7 +117,7 @@
       "trigger": "Choose Install from file… at the top of Settings → Plugins. Select a newer `.hamp` file.",
       "state": "You installed Yandex Music from a file.",
       "response": "The player compares versions and shows permissions. You can confirm the Sandboxed update after five seconds.",
-      "check": "Cancel keeps the current version. If the user installed the plugin from a file, later updates also use files.",
+      "check": "Cancel keeps the current version. For file updates, check Enable the update to keep the plugin on. Otherwise, enable it after updating and sign in again if needed.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#updating-a-plugin-with-a-saved-account",
       "see": [
         "plugins"
@@ -167,7 +167,7 @@
       "check": "Reopen the list and move to the other option. Esc keeps the previous choice.",
       "keys": "Enter · ↑ ↓ · Enter · Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L527"
     },
     {
       "id": "yandex-main",
@@ -281,7 +281,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L527"
     },
     {
       "id": "Y16",
@@ -312,7 +312,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L767",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L823",
       "clips": [
         "relay-signin.gif"
       ],
@@ -371,16 +371,16 @@
       "box": [640, 1620, 452, 358],
       "color": "6",
       "title": "Browse public playlists",
-      "trigger": "The user types gu.",
+      "trigger": "Press `gu`.",
       "state": "Service page.",
-      "response": "A playlist grid opens. The player saves the first nonempty page. Open a playlist with more than 24 tracks.",
-      "check": "No sign-in is required. A network failure may bring up a saved copy.",
+      "response": "A grid opens. The plugin saves the first page. Scroll down to load more playlists.",
+      "check": "No sign-in required. Check for repeated cards as the next page loads. Open a playlist with more than 24 tracks.",
       "keys": "gu",
       "commands": [
         "view"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194"
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlists.rs#L32"
     },
     {
       "id": "Y26",
@@ -427,7 +427,7 @@
       "check": "Esc restores mixed results.",
       "keys": "Shift+A",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L195",
       "clips": [
         "svc-categories.gif"
       ],
@@ -445,8 +445,8 @@
       "commands": [
         "search"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L333"
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L341"
     },
     {
       "id": "Y31",
@@ -460,8 +460,8 @@
       "commands": [
         "search"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194"
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L287"
     },
     {
       "id": "Y32",
@@ -469,14 +469,14 @@
       "title": "Find a user's playlists",
       "trigger": "The user types `playlists:` followed by a numeric profile ID.",
       "state": "Catalog search.",
-      "response": "The service returns the selected user's public playlists.",
-      "check": "Without Data Saver, all pages load automatically. Press End once in the track list. The last track should be selected. With Data Saver, scrolling loads more rows. Use gs for private playlists.",
+      "response": "The grid lists public playlists. Scroll down for more. A playlist on both pages appears once. Different playlists can share a name.",
+      "check": "Open a playlist. With Data Saver off, all tracks load automatically. Press End to reach the last one. With Data Saver on, scroll to load more. Use `gs` for private playlists.",
       "keys": "playlists:ID → Enter",
       "commands": [
         "search"
       ],
-      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194"
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlists.rs#L9"
     },
     {
       "id": "Y36",

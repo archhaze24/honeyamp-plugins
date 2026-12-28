@@ -149,7 +149,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Choose the start screen\n\n`Enter · ↑ ↓ · Enter · Esc`\n\nOn the Yandex Music plugin page, open Start screen. Choose Home or Albums and press Enter.\n\n**Response** The selected tab comes first. Home is the default.\n\n[[yandex#Y08|Y08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)"
+      "text": "### Choose the start screen\n\n`Enter · ↑ ↓ · Enter · Esc`\n\nOn the Yandex Music plugin page, open Start screen. Choose Home or Albums and press Enter.\n\n**Response** The selected tab comes first. Home is the default.\n\n[[yandex#Y08|Y08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L527)"
     },
     {
       "id": "yandex-main",
@@ -237,7 +237,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Check the account\n\n`:plugin honeyamp.yandex-music check`\n\nPress Enter on Open service, then run the account check in the player.\n\n**Response** The player reports whether Yandex Music recognizes the account without requesting a stream.\n\n[[yandex#Y15|Y15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L526)"
+      "text": "### Check the account\n\n`:plugin honeyamp.yandex-music check`\n\nPress Enter on Open service, then run the account check in the player.\n\n**Response** The player reports whether Yandex Music recognizes the account without requesting a stream.\n\n[[yandex#Y15|Y15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L527)"
     },
     {
       "id": "Y16",
@@ -257,7 +257,7 @@
       "width": 452,
       "height": 358,
       "color": "1",
-      "text": "### Handle an expired session\n\n`Enter`\n\nThe service requires a new sign-in on a personal page.\n\n**Response** Sign in appears and public search still works. Enter may leave the personal list unchanged.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/relay-signin.gif) · [[yandex#Y49|Y49]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L767)"
+      "text": "### Handle an expired session\n\n`Enter`\n\nThe service requires a new sign-in on a personal page.\n\n**Response** Sign in appears and public search still works. Enter may leave the personal list unchanged.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/relay-signin.gif) · [[yandex#Y49|Y49]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L823)"
     },
     {
       "id": "Y52",
@@ -307,7 +307,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse public playlists\n\n`gu`\n\nThe user types gu.\n\n**Response** A playlist grid opens. The player saves the first nonempty page. Open a playlist with more than 24 tracks.\n\n[[yandex#Y25|Y25]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194)"
+      "text": "### Browse public playlists\n\n`gu`\n\nPress `gu`.\n\n**Response** A grid opens. The plugin saves the first page. Scroll down to load more playlists.\n\n[[yandex#Y25|Y25]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlists.rs#L32)"
     },
     {
       "id": "Y26",
@@ -336,7 +336,7 @@
       "y": 3240,
       "width": 452,
       "height": 358,
-      "text": "### Expand a category\n\n`Shift+A`\n\nThe user chooses Show All for a result group.\n\n**Response** The player shows one result type and retains the original query.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif) · [[yandex#Y29|Y29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194)"
+      "text": "### Expand a category\n\n`Shift+A`\n\nThe user chooses Show All for a result group.\n\n**Response** The player shows one result type and retains the original query.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif) · [[yandex#Y29|Y29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L195)"
     },
     {
       "id": "Y30",
@@ -345,7 +345,7 @@
       "y": 3370,
       "width": 452,
       "height": 358,
-      "text": "### Limit the result type\n\n`track: · artist: · album: · playlist:`\n\nThe user enters a prefix such as `track:piano`.\n\n**Response** The service searches only the requested item type.\n\n[[yandex#Y30|Y30]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L333)"
+      "text": "### Limit the result type\n\n`track: · artist: · album: · playlist:`\n\nThe user enters a prefix such as `track:piano`.\n\n**Response** The service searches only the requested item type.\n\n[[yandex#Y30|Y30]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L341)"
     },
     {
       "id": "Y31",
@@ -354,7 +354,7 @@
       "y": 3780,
       "width": 452,
       "height": 358,
-      "text": "### Open a direct link\n\n`track:ID`\n\nThe user pastes a Yandex link or types `track:` followed by a number.\n\n**Response** The player opens the item. An album ID selects a specific release.\n\n[[yandex#Y31|Y31]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194)"
+      "text": "### Open a direct link\n\n`track:ID`\n\nThe user pastes a Yandex link or types `track:` followed by a number.\n\n**Response** The player opens the item. An album ID selects a specific release.\n\n[[yandex#Y31|Y31]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L287)"
     },
     {
       "id": "Y32",
@@ -363,7 +363,7 @@
       "y": 2662,
       "width": 452,
       "height": 358,
-      "text": "### Find a user's playlists\n\n`playlists:ID → Enter`\n\nThe user types `playlists:` followed by a numeric profile ID.\n\n**Response** The service returns the selected user's public playlists.\n\n[[yandex#Y32|Y32]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L194)"
+      "text": "### Find a user's playlists\n\n`playlists:ID → Enter`\n\nThe user types `playlists:` followed by a numeric profile ID.\n\n**Response** The grid lists public playlists. Scroll down for more. A playlist on both pages appears once. Different playlists can share a name.\n\n[[yandex#Y32|Y32]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlists.rs#L9)"
     },
     {
       "id": "Y36",
