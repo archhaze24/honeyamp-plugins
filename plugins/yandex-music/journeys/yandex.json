@@ -632,7 +632,7 @@
       "response": "The player queues more tracks. It discards replies received during a pause and requests the same batch on resume.",
       "check": "Hold the next reply. Pause, release the reply and resume. Expect one batch. Signing out or replacing the last track cancels the request.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L196",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L205",
       "see": [
         "queue"
       ]
@@ -647,7 +647,7 @@
       "response": "The player retries up to three times after 2, 5 and 15 seconds, honoring longer server delays.",
       "check": "Automatic retries stop if the delay exceeds 300 seconds or authorization fails.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L286"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L295"
     },
     {
       "id": "yandex-saved",
@@ -1080,7 +1080,7 @@
         "show-window"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3097",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3106",
       "see": [
         "window"
       ],
