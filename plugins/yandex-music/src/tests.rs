@@ -537,6 +537,31 @@ fn playlist_edits_use_the_signed_in_owner_and_the_original_position() {
 }
 
 #[test]
+fn owner_can_remove_the_only_unavailable_track_without_a_like_lookup() {
+    let params = json!({"id":"personal:42:9","likes":true,"item_actions":true,"playlist_edits":true});
+    let start = call("detail", params).unwrap();
+    let mut track = song(9);
+    track["available"] = json!(false);
+    let mut list = json!({"tracks":[null,{"id":9,"track":track}],"title":"Night","uid":42,"kind":9,
+        "revision":7,"trackCount":2,"pager":{"page":0,"perPage":24,"total":2}});
+    let request = api(&start, list.clone()).unwrap();
+    assert!(request["$call"].is_object());
+    let result = api(&request, json!({"account":{"uid":42}})).unwrap();
+    assert!(result.get("$call").is_none());
+    assert!(result["items"][0].get("playlist_edit").is_none());
+    assert_eq!(
+        result["items"][1]["playlist_edit"],
+        json!({"remove":{"playlist":"personal:42:9","title":"Night","entry":"7:1"}})
+    );
+    let other = api(&request, json!({"account":{"uid":8}})).unwrap();
+    assert!(other["items"][1].get("playlist_edit").is_none());
+    let failed = continuation(&request, Value::Null, json!({"code":"unavailable"})).unwrap();
+    assert!(failed["items"][1].get("playlist_edit").is_none());
+    list["tracks"][1] = Value::Null;
+    assert!(api(&start, list).unwrap().get("$call").is_none());
+}
+
+#[test]
 fn search_can_offer_an_authenticated_picker_without_a_playlist_context() {
     let start = call(
         "search",
@@ -1395,6 +1420,27 @@ fn liked_queue_index_reuses_the_first_page_lookup() {
     assert_eq!(array(&first["items"]).len(), 20);
     assert_eq!(first["queue_ids"][124], "track:125");
     assert_eq!(first["liked_collection"], true);
+    assert!(first.get("playlist_add_for_queue_ids").is_none());
+}
+
+#[test]
+fn liked_tracks_only_offer_add_for_indexed_ids_when_the_player_supports_it() {
+    let mut params = json!({"tab":"library-tracks","likes":true,"item_actions":true,"queue_ids":true,
+        "liked_collection":true,"playlist_edits":true});
+    let open = |params: Value| {
+        let query = call("browse", params).unwrap();
+        let likes = api(&query, json!({"account":{"uid":42}})).unwrap();
+        let rows = (1..=25).map(|id| json!({"id":id})).collect::<Vec<_>>();
+        let tracks = api(&likes, json!({"library":{"uid":42,"tracks":rows}})).unwrap();
+        api(&tracks, json!([song(1)])).unwrap()
+    };
+    assert!(open(params.clone()).get("playlist_add_for_queue_ids").is_none());
+    params["playlist_add_for_queue_ids"] = json!(true);
+    let first = open(params.clone());
+    assert_eq!(first["queue_ids"][24], "track:25");
+    assert_eq!(first["playlist_add_for_queue_ids"], true);
+    params["playlist_edits"] = json!(false);
+    assert!(open(params).get("playlist_add_for_queue_ids").is_none());
 }
 
 #[test]

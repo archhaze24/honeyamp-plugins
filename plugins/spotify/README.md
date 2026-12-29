@@ -6,8 +6,8 @@ Start with **Spotify Connect** if you use the Spotify app. On an Apple Silicon M
 
 ## Install Spotify
 
-Use a [current development build of honeyamp](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#install)
-on Linux, Windows or macOS. Version 0.4.0 cannot load this package.
+Use [honeyamp 0.5.0 or later](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#install)
+or a current development build on Linux, Windows or macOS.
 Spotify is an **External** plugin. It can change files and use the network with your permissions on this computer. Install only builds you trust.
 
 1. Allow network access in **Settings → Network**. Open **Settings → Plugins → Find plugins**

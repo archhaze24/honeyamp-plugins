@@ -9,7 +9,8 @@ open the plugin you want. Choose **Enable**, review its permissions and choose *
 
 ## Install a plugin
 
-Use a [current development build of honeyamp](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#install).
+Use [honeyamp 0.5.0 or later](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#install).
+Until 0.5.0 ships, use a current development build.
 With network access on, open **Settings → Plugins → Find plugins**.
 Choose **Connect official catalog** if needed, then select a plugin to download and review.
 To refresh the list, open **Catalogs**, choose **Check for updates** and return to **Find plugins**.
@@ -29,14 +30,16 @@ review its permissions and choose **Allow and enable**.
 
 ## Choose a plugin
 
-- [Yandex Music](plugins/yandex-music) lets you search and browse public playlists as a guest. Your collection, full tracks and My Wave require sign-in with a [Yandex app that has Music access](plugins/yandex-music#check-a-yandex-music-account).
-- [Spotify (experimental)](plugins/spotify) lets you browse your library and control a playback device. You need Premium and a [personal Spotify app](plugins/spotify#connect-your-account).
+- [Yandex Music](plugins/yandex-music) lets you search and browse public playlists as a guest. For your collection, full tracks and My Wave, Yandex must grant your app [Music access](plugins/yandex-music#check-a-yandex-music-account). Registering an app alone doesn't give you access.
+- [Spotify (experimental)](plugins/spotify) lets you browse your library and control a Spotify Connect device. On an Apple Silicon Mac, you can also use Spotify's separate [Soloist player](plugins/spotify#use-soloist-on-an-apple-silicon-mac). You need Premium and an [app registered in the Spotify developer dashboard](plugins/spotify#connect-your-account).
 - [Last.fm (experimental)](plugins/lastfm) shares plays with Last.fm using your personal API credentials and a Pro subscription. To sign in or out, you need to [build the login utility with Rust](plugins/lastfm#build-from-source). Its [offline test](plugins/lastfm#try-it-without-an-account) counts plays without saving or sending them.
 - [Gamepad](plugins/gamepad) lets you control the player with a game controller.
 - [korg (experimental)](plugins/korg) imports albums and fetches lyrics. Install the korg executable separately.
 
 To connect an account, choose **Sign in** on the Yandex Music or Spotify page. After approval,
 press Enter on **Open service** to switch tabs without starting or interrupting playback.
+Press Enter on a track to play it. Each service has its own queue. To resume your local queue,
+type `:source`, choose **Local library** and run `:resume-library`.
 
 LRCLIB, Artist Pictures and Yandex Music are **Sandboxed**. Spotify, Last.fm, Gamepad and korg are **External**.
 See the catalog guide to [update a plugin](catalog/README.md#update-an-installed-plugin)

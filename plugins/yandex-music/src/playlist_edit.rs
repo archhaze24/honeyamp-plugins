@@ -66,9 +66,13 @@ pub(super) fn editable_kind(playlist: &Value, uid: u64) -> Option<u64> {
     number(&playlist["kind"]).filter(|&n| n != 0 && n != FAVORITES)
 }
 
+pub(super) fn can_identify_track(item: &Value) -> bool {
+    item["kind"] == "track" && playback::track_id(&item["id"]).is_ok()
+}
+
 pub(super) fn offer_add(page: &mut Value) {
     fn offer(item: &mut Value) {
-        if item["kind"] == "track" && playback::track_id(&item["id"]).is_ok() {
+        if can_identify_track(item) {
             item["playlist_edit"] = json!({"add":true});
         }
     }
@@ -104,7 +108,7 @@ pub(super) fn offer_remove(page: &mut Value, list: &Value, uid: u64) {
     }
     let (Some(revision), Some(start)) = (number(&list["revision"]), number(&list["start"])) else { return };
     for (offset, item) in page["items"].as_array_mut().into_iter().flatten().enumerate() {
-        if item["kind"] == "track" && playback::track_id(&item["id"]).is_ok() {
+        if can_identify_track(item) {
             let Some(index) = start.checked_add(offset as u64) else { break };
             item["playlist_edit"]["remove"] = json!({
                 "playlist":list["id"], "title":list["title"], "entry":format!("{revision}:{index}")

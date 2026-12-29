@@ -88,6 +88,7 @@ fn respond(request: Request) -> Reply {
     let action_labels = flags["action_labels"] == true && display == Some("ru");
     let likes = flags["likes"] == true && item_actions;
     let playlist_edits = likes && flags["playlist_edits"] == true;
+    let add_by_id = playlist_edits && flags["playlist_add_for_queue_ids"] == true;
     let liked_collection = flags["liked_collection"] == true;
     let liked_sections = flags["liked_sections"] == true;
     let details = flags["stream_details"] == true;
@@ -141,6 +142,9 @@ fn respond(request: Request) -> Reply {
         }
         if playlist_edits {
             state["playlist_edits"] = json!(true);
+            if add_by_id {
+                state["playlist_add_for_queue_ids"] = json!(true);
+            }
         }
         if action_labels {
             state["action_labels"] = json!(true);
@@ -203,6 +207,9 @@ fn respond(request: Request) -> Reply {
         } else if likes && reply["items"].is_array() {
             if playlist_edits {
                 playlist_edit::offer_add(&mut reply);
+                if add_by_id && !array(&reply["queue_ids"]).is_empty() {
+                    reply["playlist_add_for_queue_ids"] = json!(true);
+                }
             }
             return likes::catalog(reply);
         }

@@ -19,7 +19,9 @@ for examples of how Yandex Music handles device sign-in, collections, audio form
 
 ## Install from the catalog
 
-Before installing the plugin, update to the latest [honeyamp development build](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md).
+Use [honeyamp 0.5.0 or later](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#install)
+or a current development build.
+For your collection and full tracks, first [check whether Yandex has granted your app Music access](#check-a-yandex-music-account).
 During setup you can choose **Music services**, allow network access and choose **Connect catalog**.
 You can skip music folder setup for streaming.
 
@@ -32,8 +34,7 @@ You can skip music folder setup for streaming.
    To return later, open **Settings → Plugins → Installed → Yandex Music**.
 
 To browse as a guest, choose **Open service** below **Sign in**. Open **Public playlists**
-or [search the catalog](#browse-the-catalog). For your collection and full tracks,
-[sign in](#check-a-yandex-music-account) on the Yandex Music page.
+or [search the catalog](#browse-the-catalog).
 
 ## Update Yandex Music
 

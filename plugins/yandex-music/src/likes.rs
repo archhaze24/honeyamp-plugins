@@ -12,13 +12,16 @@ fn request(mut call: Value, state: Value) -> Reply {
     Ok(reply)
 }
 
-fn start(page: Value, ids: Value, kinds: Vec<&str>) -> Reply {
-    if kinds.is_empty() || serde_json::to_vec(&page).map_or(true, |v| v.len() > 96 * 1024) {
+fn start(page: Value, ids: Value, kinds: Vec<&str>, list: Option<Value>) -> Reply {
+    if (kinds.is_empty() && list.is_none()) || serde_json::to_vec(&page).map_or(true, |v| v.len() > 96 * 1024) {
         return Ok(page);
     }
     let mut state = json!({"op":"likes","kinds":kinds});
     state["page"] = page;
     state["ids"] = ids;
+    if let Some(list) = list {
+        state["playlist"] = list;
+    }
     request(account_status(), state)
 }
 
@@ -36,13 +39,10 @@ pub fn catalog(mut page: Value) -> Reply {
             kinds.push(kind);
         }
     }
-    let mut reply = start(page, Value::Null, kinds)?;
-    if let Some(list) = list
-        && reply["$call"].is_object()
-    {
-        reply["$call"]["state"]["playlist"] = list;
-    }
-    Ok(reply)
+    // A playlist can contain only unavailable tracks. Ownership still matters
+    // for removal even when there are no likes to look up.
+    let list = list.filter(|_| array(&page["items"]).iter().any(playlist_edit::can_identify_track));
+    start(page, Value::Null, kinds, list)
 }
 
 pub fn streams(mut page: Value, ids: Value) -> Reply {
@@ -55,7 +55,7 @@ pub fn streams(mut page: Value, ids: Value) -> Reply {
     if !any {
         return Ok(page);
     }
-    start(page, ids, vec!["track"])
+    start(page, ids, vec!["track"], None)
 }
 
 fn shelf(kind: &str) -> Option<Shelf> {

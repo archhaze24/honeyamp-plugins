@@ -2,7 +2,8 @@
 
 Browse your library and control playback in honeyamp.
 After installing Gamepad, [check a gamepad control](#start-and-stop) to test your model.
-honeyamp 0.4.0 and earlier have no plugin support. For a compatible player, build the latest `main` for
+Install [honeyamp 0.5.0 or later](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#install)
+or build the latest `main` for
 [Windows](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#building-on-windows),
 [macOS](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#building-on-macos) or
 [Linux](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#building-on-linux).
