@@ -10,7 +10,6 @@ open the plugin you want. Choose **Enable**, review its permissions and choose *
 ## Install a plugin
 
 Use [honeyamp 0.5.0 or later](https://github.com/archhaze24/honeyamp/blob/main/docs/getting-started.md#install).
-Until 0.5.0 ships, use a current development build.
 With network access on, open **Settings → Plugins → Find plugins**.
 Choose **Connect official catalog** if needed, then select a plugin to download and review.
 To refresh the list, open **Catalogs**, choose **Check for updates** and return to **Find plugins**.
