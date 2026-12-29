@@ -88,14 +88,8 @@ pub(super) fn offer_add(page: &mut Value) {
 pub(super) fn list_context(list: &Value, id: &str, page: u64) -> Option<Value> {
     let (uid, kind) = pair(id.strip_prefix("personal:")?)?;
     let title = label(&list["title"]);
-    let pager = &list["pager"];
-    let start = page.checked_mul(SIZE)?;
-    if title.is_empty()
-        || editable_kind(list, uid) != Some(kind)
-        || (page > 0 || !pager["page"].is_null()) && number(&pager["page"]) != Some(page)
-        || !pager["perPage"].is_null() && number(&pager["perPage"]) != Some(SIZE)
-        || start.checked_add(array(&list["tracks"]).len() as u64)? > count(list)?
-    {
+    let start = page_start(list, page)?;
+    if title.is_empty() || editable_kind(list, uid) != Some(kind) {
         return None;
     }
     let revision = number(&list["revision"])?;
@@ -216,11 +210,9 @@ impl Edit {
 
     // Positions include unavailable rows. Never search for the first matching ID.
     fn matches(&self, list: &Value, index: u64) -> bool {
-        let pager = &list["pager"];
         let row = &list["tracks"][(index % SIZE) as usize];
         let track = &row["track"];
-        if (index >= SIZE || !pager["page"].is_null()) && number(&pager["page"]) != Some(index / SIZE)
-            || (!pager["perPage"].is_null() && number(&pager["perPage"]) != Some(SIZE))
+        if page_start(list, index / SIZE).is_none()
             || (!row["id"].is_null() && number(&row["id"]) != Some(self.track))
             || (!track["id"].is_null() && number(&track["id"]) != Some(self.track))
             || (row["id"].is_null() && track["id"].is_null())
@@ -260,13 +252,42 @@ impl Edit {
 }
 
 fn count(list: &Value) -> Option<u64> {
-    let total = &list["pager"]["total"];
-    let count = &list["trackCount"];
-    let n = number(if count.is_null() { total } else { count })?;
-    if (!total.is_null() && number(total) != Some(n)) || u32::try_from(n).is_err() {
+    let pager = &list["pager"];
+    let reported = &list["trackCount"];
+    let total = number(if pager["total"].is_null() { reported } else { &pager["total"] })?;
+    u32::try_from(total).ok()?;
+    // On paged reads trackCount can describe just this page. A change reply
+    // without a pager reports the size of the whole playlist instead.
+    if !reported.is_null() && number(reported)? != total {
+        let start = number(&pager["page"])?.checked_mul(SIZE)?;
+        let rows = list["tracks"].as_array()?.len() as u64;
+        if number(&pager["perPage"])? != SIZE
+            || number(reported)? != rows
+            || rows != total.checked_sub(start)?.min(SIZE)
+        {
+            return None;
+        }
+    }
+    Some(total)
+}
+
+fn page_start(list: &Value, page: u64) -> Option<u64> {
+    let total = count(list)?;
+    let pager = &list["pager"];
+    let start = page.checked_mul(SIZE)?;
+    if (page > 0 || !pager["page"].is_null()) && number(&pager["page"]) != Some(page)
+        || start.checked_add(array(&list["tracks"]).len() as u64)? > total
+    {
         return None;
     }
-    Some(n)
+    // A one-page response can cap perPage at the playlist length.
+    if !pager["perPage"].is_null() {
+        let size = number(&pager["perPage"])?;
+        if size != SIZE && !(page == 0 && size == total && total < SIZE) {
+            return None;
+        }
+    }
+    Some(start)
 }
 
 impl Change {
@@ -425,6 +446,42 @@ mod tests {
         assert_eq!(api(&verify, after.clone()), json!({"ok":true}));
         after["tracks"][0]["id"] = json!(7);
         assert_eq!(api(&verify, after), json!({"ok":false,"error":"uncertain"}));
+    }
+
+    #[test]
+    fn append_uses_the_total_across_pages_and_verifies_the_last_page() {
+        let detail = login(&edit("add", "track:8:album:6", Value::Null));
+        let mut first = json!({"uid":42,"kind":9,"revision":7,"trackCount":24,
+            "pager":{"total":30,"perPage":24,"page":0},"tracks":vec![Value::Null;24]});
+        let post = api(&detail, first.clone());
+        assert_eq!(diff(&post)[0]["at"], 30);
+        let verify = resume(&json!({"state":post["$call"]["state"],"error":{"code":"response_too_large"}})).unwrap();
+        assert_eq!(verify["$call"]["params"]["path"], "/users/42/playlists/9?page=1&page-size=24");
+        let mut last = json!({"uid":42,"kind":9,"revision":8,"trackCount":7,
+            "pager":{"total":31,"perPage":24,"page":1},"tracks":vec![Value::Null;7]});
+        last["tracks"][6] = json!({"id":"8","track":{"id":8,"albums":[{"id":6}]}});
+        assert_eq!(api(&verify, last), json!({"ok":true}));
+        first["trackCount"] = json!(23);
+        assert_eq!(api(&detail, first.clone())["error"], "unavailable");
+        first["tracks"].as_array_mut().unwrap().pop();
+        assert_eq!(api(&detail, first)["error"], "unavailable");
+    }
+
+    #[test]
+    fn removal_accepts_a_short_single_page_and_uses_global_offsets_on_later_pages() {
+        for (total, size, page, rows, position) in [(3, 3, 0, 3, 1), (30, 24, 1, 6, 29)] {
+            let mut list = json!({"uid":42,"kind":9,"revision":7,"title":"Mix","trackCount":rows,
+                "pager":{"total":total,"perPage":size,"page":page},"tracks":vec![Value::Null;rows]});
+            list["tracks"][position % 24] = json!({"id":8,"track":{"id":"8","albums":[{"id":6}]}});
+            let ctx = list_context(&list, "personal:42:9", page).unwrap();
+            assert_eq!(ctx["start"], page * SIZE);
+            let detail = login(&edit("remove", "track:8:album:6", json!(format!("7:{position}"))));
+            let post = api(&detail, list.clone());
+            assert_eq!(diff(&post), json!([{"op":"delete","from":position,"to":position+1}]));
+            list["pager"]["perPage"] = json!(2);
+            assert!(list_context(&list, "personal:42:9", page).is_none());
+            assert!(api(&detail, list).get("$call").is_none());
+        }
     }
 
     #[test]

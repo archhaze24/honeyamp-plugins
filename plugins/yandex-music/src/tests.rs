@@ -977,10 +977,12 @@ fn discovery_capabilities_are_negotiated() {
     for supported in [false, true] {
         let req = call(
             "describe",
-            json!({"links":true,"roles":supported,"collection_query":supported,"release_separator":supported}),
+            json!({"links":true,"roles":supported,"collection_query":supported,"release_separator":supported,
+                "playlist_add_for_recent":supported}),
         )
         .unwrap();
         let desc = continuation(&req, json!({}), Value::Null).unwrap();
+        assert_eq!(desc["playlist_add_for_recent"].as_bool(), supported.then_some(true));
         assert_eq!(desc["release_separator"].as_str(), supported.then_some(":"));
         assert_eq!(desc["collection_query"].as_str(), supported.then_some("collection:"));
         assert_eq!(desc["roles"]["favorites"].as_str(), supported.then_some("library-tracks"));

@@ -98,6 +98,7 @@ fn respond(request: Request) -> Reply {
     let collection_tracks = flags["collection_tracks"] == true;
     let shelves = flags["shelves"] == true;
     let roles = flags["roles"] == true;
+    let add_recent = flags["playlist_add_for_recent"] == true;
     let release_separator = flags["release_separator"] == true;
     let collection = flags["collection"].clone();
     let metadata_ids = (details && item_actions && flags["op"] == "audio:tracks").then(|| flags["ids"].clone());
@@ -132,6 +133,9 @@ fn respond(request: Request) -> Reply {
             state["liked_sections"] = json!(true);
         }
         if state["op"] == "describe" {
+            if add_recent {
+                state["playlist_add_for_recent"] = json!(true);
+            }
             state["collection_query"] = json!(collection_query);
             state["collection_tracks"] = json!(collection_tracks);
             state["roles"] = json!(roles);
@@ -560,6 +564,9 @@ fn resume(state: &Value, result: &Value) -> Reply {
             {"id":"library-tracks","title":"Liked tracks"},{"id":"library-artists","title":"Artists"},
             {"id":"library-owned","title":"My playlists"},{"id":"library-playlists","title":"Liked playlists"},
             {"id":"picks","title":"Public playlists"}]});
+        if state["playlist_add_for_recent"] == true {
+            descriptor["playlist_add_for_recent"] = json!(true);
+        }
         if state["links"] == true {
             descriptor["tabs"].as_array_mut().unwrap().retain(|t| t["id"] != "library-playlists");
         }

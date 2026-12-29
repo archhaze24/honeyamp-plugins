@@ -130,14 +130,25 @@ To revoke the app's access to your Yandex account, remove the app under [Data ac
 
 ## Edit your playlists
 
-With honeyamp 0.5.0 or later, [sign in](#check-a-yandex-music-account) and select a track.
-Press Shift+M or right-click it, choose **Add to Yandex Music playlist…** and select a playlist.
-Press Enter to add the track. The list shows playlists you created. Press `P` for a local playlist.
+Use honeyamp 0.5.0 or later and [update the plugin](#update-yandex-music) to 0.6.0-beta.30 or later.
+[Sign in](#check-a-yandex-music-account) and right-click a track in **Liked tracks** or press Shift+M.
+
+- In 0.5.0, choose **Add to playlist…**. Shift+P opens the same Yandex Music picker.
+- If you see **Add to Yandex Music playlist…**, choose that instead. On those older development
+  builds, Shift+P only saves to a playlist on this computer.
+
+Select a playlist you created and press Enter to add the track. Use **Load more playlists** for the next page.
+Press Esc to cancel.
+If the list is empty, create a playlist in the Yandex Music app or on its website, then reopen the picker.
+Liked and generated playlists don't appear here.
 
 To remove a track, open **My playlists** and open your playlist. Select the copy you want to remove,
 press Shift+M and choose **Remove from this playlist…**. Check the name and choose **Remove**.
-If the list changed or Yandex Music didn't confirm the edit, run `:sync`.
+If the list changed or Yandex Music didn't confirm the edit, run `:sync` to refresh your collection.
 Reopen the list and check whether the edit went through before trying again.
+
+To find playlists saved on this computer after updating, type `:source`,
+choose **Local library** and press `gs`.
 
 ## Browse the catalog
 

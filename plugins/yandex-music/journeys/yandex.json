@@ -726,11 +726,12 @@
       "trigger": "The user types part of a title in the filter field.",
       "state": "Liked tracks.",
       "response": "Matches from loaded likes appear first. After a restart the filter can reuse saved titles in the current order. New matches fade in as the list loads.",
-      "check": "On a saved match, Shift+M offers adding to a playlist only after the account confirms the list. Shift+Enter plays the selection. Esc clears the filter. Tab sends its text to catalog search.",
-      "keys": "/ · ↑ ↓ · Enter · Shift+Enter · Tab · Esc",
+      "check": "On a saved match, wait for the likes to sync. Check for Add to playlist… in the track menu. Shift+Enter plays the selection. Esc clears the filter. Tab sends its text to catalog search.",
+      "keys": "/ · ↑ ↓ · Enter · Shift+Enter · Shift+P · Tab · Esc",
       "commands": [
         "filter",
-        "play-selection"
+        "play-selection",
+        "add-to-playlist"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter",
       "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L260",
@@ -1168,16 +1169,17 @@
       "box": [5760, 3780, 452, 358],
       "color": "4",
       "title": "Add to a Yandex Music playlist",
-      "trigger": "On a track press Shift+M. Choose Add to Yandex Music playlist… and pick one of your playlists.",
+      "trigger": "On a track press Shift+P, or press Shift+M and choose Add to playlist…. Select a playlist and press Enter.",
       "state": "Signed in with a playlist you created.",
-      "response": "The plugin appends one copy. Liked and generated playlists stay out of the picker.",
-      "check": "Try Esc, then add once. Open My playlists with gs. Check the last entry and track count. Repeat from a saved match in Liked tracks after restarting.",
-      "keys": "Shift+M · Enter · Esc",
+      "response": "Yandex Music appends one copy. The picker omits local, liked and generated playlists.",
+      "check": "Esc cancels. Add from Liked tracks to a list with 30 tracks. Press gs, open the list and check track 31. Recently played keeps the action on Home and in the full list after a restart.",
+      "keys": "Shift+P · Shift+M · Enter · Esc",
       "commands": [
+        "add-to-playlist",
         "context-menu"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L158",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L152",
       "clips": [
         "svc-playlist-add.gif"
       ],
@@ -1191,13 +1193,13 @@
       "trigger": "Open one of your playlists. On the second copy of a track, press Shift+M and choose Remove from this playlist….",
       "state": "Two copies on different pages.",
       "response": "After confirmation, only the selected entry disappears. If the account or playlist changed, the plugin refuses the edit.",
-      "check": "Check the first copy. Also try a playlist with one unavailable track. You can still remove it. If the reply was lost, run `:sync` and reopen before trying again. The plugin never repeats the write.",
+      "check": "Check the first copy. Also remove a single track and an unavailable entry. If the reply was lost, run `:sync` and reopen before retrying. The plugin never repeats the write.",
       "keys": "Shift+M · Esc · → · Enter",
       "commands": [
         "context-menu"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L237",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L229",
       "clips": [
         "svc-playlist-remove.gif"
       ],
@@ -2100,7 +2102,7 @@
       "toNode": "Y58",
       "fromSide": "right",
       "toSide": "left",
-      "label": "Shift+M",
+      "label": "Shift+P",
       "color": "4"
     },
     {

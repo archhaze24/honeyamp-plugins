@@ -365,7 +365,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Filter liked tracks**
 
-`/ · ↑ ↓ · Enter · Shift+Enter · Tab · Esc`
+`/ · ↑ ↓ · Enter · Shift+Enter · Shift+P · Tab · Esc`
 
 **Start** Liked tracks.
 
@@ -373,9 +373,9 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Response** Matches from loaded likes appear first. After a restart the filter can reuse saved titles in the current order. New matches fade in as the list loads.
 
-**Check** On a saved match, Shift+M offers adding to a playlist only after the account confirms the list. Shift+Enter plays the selection. Esc clears the filter. Tab sends its text to catalog search.
+**Check** On a saved match, wait for the likes to sync. Check for Add to playlist… in the track menu. Shift+Enter plays the selection. Esc clears the filter. Tab sends its text to catalog search.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L260) · [filter](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#filter) · [play-selection](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-selection)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L260) · [filter](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#filter) · [play-selection](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-selection) · [add-to-playlist](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#add-to-playlist)
 
 - Demo · [Matches fade in as the list loads. Down selects a track and Esc clears the filter.](https://raw.githubusercontent.com/archhaze24/honeyamp-media/830f3640c50bc27f74a40e4fe25ea1903d3ffde1/clips/svc-filter.gif)
 
@@ -962,19 +962,19 @@ Motion without a recording · Heart fills
 
 **Add to a Yandex Music playlist**
 
-`Shift+M · Enter · Esc`
+`Shift+P · Shift+M · Enter · Esc`
 
 **Start** Signed in with a playlist you created.
 
-**Event** On a track press Shift+M. Choose Add to Yandex Music playlist… and pick one of your playlists.
+**Event** On a track press Shift+P, or press Shift+M and choose Add to playlist…. Select a playlist and press Enter.
 
-**Response** The plugin appends one copy. Liked and generated playlists stay out of the picker.
+**Response** Yandex Music appends one copy. The picker omits local, liked and generated playlists.
 
-**Check** Try Esc, then add once. Open My playlists with gs. Check the last entry and track count. Repeat from a saved match in Liked tracks after restarting.
+**Check** Esc cancels. Add from Liked tracks to a list with 30 tracks. Press gs, open the list and check track 31. Recently played keeps the action on Home and in the full list after a restart.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L158) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L152) · [add-to-playlist](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#add-to-playlist) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu)
 
-- Demo · [Choose a service playlist on the next page](https://raw.githubusercontent.com/archhaze24/honeyamp-media/fb8f62381a78df6090f33e5119d87ca525d3f1d3/clips/svc-playlist-add.gif)
+- Demo · [Choose a service playlist on the next page](https://raw.githubusercontent.com/archhaze24/honeyamp-media/06b42074d18a7f76357eb1886c0ead96e806be87/clips/svc-playlist-add.gif)
 
 ### Y59
 
@@ -988,8 +988,8 @@ Motion without a recording · Heart fills
 
 **Response** After confirmation, only the selected entry disappears. If the account or playlist changed, the plugin refuses the edit.
 
-**Check** Check the first copy. Also try a playlist with one unavailable track. You can still remove it. If the reply was lost, run `:sync` and reopen before trying again. The plugin never repeats the write.
+**Check** Check the first copy. Also remove a single track and an unavailable entry. If the reply was lost, run `:sync` and reopen before retrying. The plugin never repeats the write.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L237) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L229) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu)
 
-- Demo · [Remove the second copy of a track from a service playlist](https://raw.githubusercontent.com/archhaze24/honeyamp-media/fb8f62381a78df6090f33e5119d87ca525d3f1d3/clips/svc-playlist-remove.gif)
+- Demo · [Remove the second copy of a track from a service playlist](https://raw.githubusercontent.com/archhaze24/honeyamp-media/06b42074d18a7f76357eb1886c0ead96e806be87/clips/svc-playlist-remove.gif)
