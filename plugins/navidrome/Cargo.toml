@@ -10,10 +10,10 @@ publish = false
 mp3 = []
 
 [dependencies]
-honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "83bb4347baf2ecdf77565b057d54cbddc0664b71" }
+honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "11a924436bf91e2facea47889288b2d6f6966709" }
 honeyamp-streaming-common = { path = "../../libs/honeyamp-streaming-common" }
 serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
-honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "83bb4347baf2ecdf77565b057d54cbddc0664b71" }
+honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "11a924436bf91e2facea47889288b2d6f6966709" }
