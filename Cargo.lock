@@ -316,7 +316,7 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-apple-musickit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "honeyamp-plugin-sdk",
  "honeyamp-plugins",

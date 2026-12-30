@@ -19,6 +19,7 @@ private struct UnavailableSong: Error {
 private final class Session {
     private let player = ApplicationMusicPlayer.shared
     private var songs: [Song] = []
+    private var ready = false
     private var acquired = false
     private var started = false
 
@@ -27,9 +28,8 @@ private final class Session {
         exit(0)
     }
 
-    private func prepare(_ ids: [String]) async throws {
-        guard songs.isEmpty, (1...25).contains(ids.count), Set(ids).count == ids.count,
-              ids.allSatisfy({ UInt64($0) != nil }) else { throw Failure.catalog }
+    private func prepare() async throws {
+        guard !ready else { throw Failure.setup }
         if MusicAuthorization.currentStatus == .notDetermined {
             NSApp.activate()
         }
@@ -37,23 +37,32 @@ private final class Session {
         do {
             let subscription = try await MusicSubscription.current
             guard subscription.canPlayCatalogContent else { throw Failure.subscription }
-            let request = MusicCatalogResourceRequest<Song>(
-                matching: \.id, memberOf: ids.map { MusicItemID($0) }
-            )
-            let response = try await request.response()
-            // Catalog ordering and availability can differ from the selected storefront.
-            songs = try ids.map { id in
-                guard let song = response.items.first(where: { $0.id.rawValue == id }),
-                      song.playParameters != nil else { throw UnavailableSong(id: id) }
-                return song
-            }
-        } catch let song as UnavailableSong {
-            throw song
+            ready = true
         } catch let failure as Failure {
             throw failure
         } catch {
             throw Failure.setup
         }
+    }
+
+    private func lookup(_ ids: [String]) async throws -> [Song] {
+        guard (1...100).contains(ids.count), Set(ids).count == ids.count,
+              ids.allSatisfy({ UInt64($0) != nil }) else { throw Failure.catalog }
+        var selection: [Song] = []
+        for start in stride(from: 0, to: ids.count, by: 25) {
+            let batch = ids[start..<min(start + 25, ids.count)]
+            let request = MusicCatalogResourceRequest<Song>(
+                matching: \.id, memberOf: batch.map { MusicItemID($0) }
+            )
+            let response = try await request.response()
+            // Catalog ordering and availability can differ from the selected storefront.
+            for id in batch {
+                guard let song = response.items.first(where: { $0.id.rawValue == id }),
+                      song.playParameters != nil else { throw UnavailableSong(id: id) }
+                selection.append(song)
+            }
+        }
+        return selection
     }
 
     private func report(_ song: Song) -> [String: Any] {
@@ -72,20 +81,34 @@ private final class Session {
 
     func handle(_ input: Command) async throws -> [String: Any] {
         if input.command == "prepare" {
-            try await prepare(input.ids ?? [])
-            guard let first = songs.first else { throw Failure.catalog }
-            return report(first)
+            try await prepare()
+            return ["idle": true]
         }
         guard MusicAuthorization.currentStatus == .authorized else { throw Failure.authorization }
         if input.command == "acquired" {
-            guard !acquired, !songs.isEmpty else { throw Failure.playback }
+            guard ready, !acquired else { throw Failure.playback }
             acquired = true
-            player.queue = ApplicationMusicPlayer.Queue(for: songs)
-            player.state.repeatMode = MusicPlayer.RepeatMode.none
-            player.state.shuffleMode = .off
-            try await player.prepareToPlay()
+            return ["idle": true]
+        }
+        guard acquired else { throw Failure.playback }
+        if input.command == "load" || input.command == "append" {
+            let selection = try await lookup(input.ids ?? [])
+            if input.command == "append" && !songs.isEmpty {
+                guard selection.count == 1, songs.count < 100,
+                      !songs.contains(where: { $0.id == selection[0].id }) else { throw Failure.catalog }
+                try await player.queue.insert(selection[0], position: .tail)
+                songs.append(selection[0])
+            } else {
+                if !songs.isEmpty { player.stop() }
+                started = false
+                songs = selection
+                player.queue = ApplicationMusicPlayer.Queue(for: songs)
+                player.state.repeatMode = MusicPlayer.RepeatMode.none
+                player.state.shuffleMode = .off
+                try await player.prepareToPlay()
+            }
         } else {
-            guard acquired else { throw Failure.playback }
+            if songs.isEmpty && input.command == "status" { return ["idle": true] }
             switch input.command {
             case "play":
                 try await player.play()
