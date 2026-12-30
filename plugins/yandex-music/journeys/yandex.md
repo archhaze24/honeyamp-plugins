@@ -293,11 +293,11 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Expand a section**
 
-`Shift+A · Esc`
+`A · Esc`
 
 **Start** Service home.
 
-**Event** The user presses Shift+A on a linked section.
+**Event** The user presses A on a linked section.
 
 **Response** The player opens the full list. Esc returns home.
 
@@ -305,7 +305,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316)
 
-- Demo · [Shift+A opens all the top tracks and Esc returns to the section](https://raw.githubusercontent.com/archhaze24/honeyamp-media/16bb8aa4d4b86fb873b270e3c60287f7f65d977e/clips/svc-show-all.gif)
+- Demo · [A opens all the top tracks and Esc returns to the section](https://raw.githubusercontent.com/archhaze24/honeyamp-media/16bb8aa4d4b86fb873b270e3c60287f7f65d977e/clips/svc-show-all.gif)
 
 ### Y19
 
@@ -323,7 +323,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L5) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
-- Demo · [The album mark stays visible as focus moves to another cover](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-grid-focus.gif)
+- Demo · [The liked album keeps its heart as focus moves to another cover](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-grid-focus.gif)
 
 ### Y20
 
@@ -365,7 +365,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Filter liked tracks**
 
-`/ · ↑ ↓ · Enter · Shift+Enter · Shift+P · Tab · Esc`
+`/ · ↑ ↓ · Enter · Shift+Enter · P · Tab · Esc`
 
 **Start** Liked tracks.
 
@@ -484,7 +484,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Expand a category**
 
-`Shift+A`
+`A`
 
 **Start** Catalog results.
 
@@ -582,17 +582,17 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **View a track**
 
-`l`
+`o`
 
 **Start** Full list.
 
-**Event** Press l on a track.
+**Event** Press o on a track. The l key moves right when another column is available.
 
 **Response** The track page shows up to 75 tracks from the same album and up to 10 similar tracks.
 
 **Check** If the like check fails, the heart at the top and the heart beside the same track keep the last known state.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/discovery.rs#L154) · [move](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#move) · [open](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#open) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/discovery.rs#L154) · [open-folder](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#open-folder) · [move](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#move) · [open](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#open) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
 
 - Demo · [The list returns and the third track reopens](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-track.gif)
 
@@ -962,11 +962,11 @@ Motion without a recording · Heart fills
 
 **Add to a Yandex Music playlist**
 
-`Shift+P · Shift+M · Enter · Esc`
+`P · M · Enter · Esc`
 
 **Start** Signed in with a playlist you created.
 
-**Event** On a track press Shift+P, or press Shift+M and choose Add to playlist…. Select a playlist and press Enter.
+**Event** On a track press P, or press M and choose Add to playlist…. Select a playlist and press Enter.
 
 **Response** Yandex Music appends one copy. The picker omits local, liked and generated playlists.
 
@@ -980,11 +980,11 @@ Motion without a recording · Heart fills
 
 **Remove a specific copy**
 
-`Shift+M · Esc · → · Enter`
+`M · Esc · → · Enter`
 
 **Start** Two copies on different pages.
 
-**Event** Open one of your playlists. On the second copy of a track, press Shift+M and choose Remove from this playlist….
+**Event** Open one of your playlists. On the second copy of a track, press M and choose Remove from this playlist….
 
 **Response** After confirmation, only the selected entry disappears. If the account or playlist changed, the plugin refuses the edit.
 
@@ -998,13 +998,13 @@ Motion without a recording · Heart fills
 
 **Start My Wave from a track**
 
-`Shift+W · Ctrl+Shift+Enter`
+`W · Ctrl+Shift+Enter`
 
 **Start** Yandex Music is online.
 
-**Event** Select a track in an album, playlist or queue and press Shift+W. In search use Ctrl+Shift+Enter.
+**Event** Press W on a track. In the queue, clear marks with Esc first. In the search popup, press Ctrl+Shift+Enter.
 
-**Response** My Wave uses the chosen song. If it is already playing, the next recommendation follows it.
+**Response** Yandex Music chooses the first song. If you picked the current track, recommendations follow it.
 
 **Check** Pause and start the station. Look for a new track after the paused one. Resume without a restart. My Wave on Home still starts the personal station.
 

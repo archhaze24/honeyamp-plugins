@@ -435,7 +435,7 @@
       "state": "Catalog results.",
       "response": "The player shows one result type and retains the original query.",
       "check": "Esc restores mixed results.",
-      "keys": "Shift+A",
+      "keys": "A",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L235",
       "clips": [
@@ -553,11 +553,11 @@
       "id": "Y18",
       "box": [4480, 2700, 452, 358],
       "title": "Expand a section",
-      "trigger": "The user presses Shift+A on a linked section.",
+      "trigger": "The user presses A on a linked section.",
       "state": "Service home.",
       "response": "The player opens the full list. Esc returns home.",
       "check": "Sections without a link have no button.",
-      "keys": "Shift+A · Esc",
+      "keys": "A · Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316",
       "clips": [
@@ -732,7 +732,7 @@
       "state": "Liked tracks.",
       "response": "Matches from loaded likes appear first. After a restart the filter can reuse saved titles in the current order. New matches fade in as the list loads.",
       "check": "On a saved match, wait for the likes to sync. Check for Add to playlist… in the track menu. Shift+Enter plays the selection. Esc clears the filter. Tab sends its text to catalog search.",
-      "keys": "/ · ↑ ↓ · Enter · Shift+Enter · Shift+P · Tab · Esc",
+      "keys": "/ · ↑ ↓ · Enter · Shift+Enter · P · Tab · Esc",
       "commands": [
         "filter",
         "play-selection",
@@ -819,12 +819,13 @@
       "box": [1280, 4860, 452, 358],
       "color": "5",
       "title": "View a track",
-      "trigger": "Press l on a track.",
+      "trigger": "Press o on a track. The l key moves right when another column is available.",
       "state": "Full list.",
       "response": "The track page shows up to 75 tracks from the same album and up to 10 similar tracks.",
       "check": "If the like check fails, the heart at the top and the heart beside the same track keep the last known state.",
-      "keys": "l",
+      "keys": "o",
       "commands": [
+        "open-folder",
         "move",
         "open"
       ],
@@ -1174,11 +1175,11 @@
       "box": [5760, 3780, 452, 358],
       "color": "4",
       "title": "Add to a Yandex Music playlist",
-      "trigger": "On a track press Shift+P, or press Shift+M and choose Add to playlist…. Select a playlist and press Enter.",
+      "trigger": "On a track press P, or press M and choose Add to playlist…. Select a playlist and press Enter.",
       "state": "Signed in with a playlist you created.",
       "response": "Yandex Music appends one copy. The picker omits local, liked and generated playlists.",
       "check": "Esc cancels. Add from Liked tracks to a list with 30 tracks. Press gs, open the list and check track 31. Recently played keeps the action on Home and in the full list after a restart.",
-      "keys": "Shift+P · Shift+M · Enter · Esc",
+      "keys": "P · M · Enter · Esc",
       "commands": [
         "add-to-playlist",
         "context-menu"
@@ -1195,11 +1196,11 @@
       "box": [6400, 3780, 452, 358],
       "color": "3",
       "title": "Remove a specific copy",
-      "trigger": "Open one of your playlists. On the second copy of a track, press Shift+M and choose Remove from this playlist….",
+      "trigger": "Open one of your playlists. On the second copy of a track, press M and choose Remove from this playlist….",
       "state": "Two copies on different pages.",
       "response": "After confirmation, only the selected entry disappears. If the account or playlist changed, the plugin refuses the edit.",
       "check": "Check the first copy. Also remove a single track and an unavailable entry. If the reply was lost, run `:sync` and reopen before retrying. The plugin never repeats the write.",
-      "keys": "Shift+M · Esc · → · Enter",
+      "keys": "M · Esc · → · Enter",
       "commands": [
         "context-menu"
       ],
@@ -1225,11 +1226,11 @@
       "box": [7040, 2160, 452, 358],
       "color": "5",
       "title": "Start My Wave from a track",
-      "trigger": "Select a track in an album, playlist or queue and press Shift+W. In search use Ctrl+Shift+Enter.",
+      "trigger": "Press W on a track. In the queue, clear marks with Esc first. In the search popup, press Ctrl+Shift+Enter.",
       "state": "Yandex Music is online.",
-      "response": "My Wave uses the chosen song. If it is already playing, the next recommendation follows it.",
+      "response": "Yandex Music chooses the first song. If you picked the current track, recommendations follow it.",
       "check": "Pause and start the station. Look for a new track after the paused one. Resume without a restart. My Wave on Home still starts the personal station.",
-      "keys": "Shift+W · Ctrl+Shift+Enter",
+      "keys": "W · Ctrl+Shift+Enter",
       "commands": [
         "track-wave"
       ],
@@ -1685,7 +1686,7 @@
       "fromSide": "bottom",
       "toSide": "top",
       "color": "5",
-      "label": "Shift+A"
+      "label": "A"
     },
     {
       "id": "e-Y29-yandex-choice",
@@ -2277,7 +2278,7 @@
       "toNode": "Y58",
       "fromSide": "right",
       "toSide": "left",
-      "label": "Shift+P",
+      "label": "P",
       "color": "4"
     },
     {

@@ -129,12 +129,17 @@ To revoke the app's access to your Yandex account, remove the app under [Data ac
   like, open **Liked tracks**, **Albums** or **Artists** and remove the like there.
   For playlists, scroll to **Liked playlists** under **My playlists**.
 - For personal recommendations, select **My Wave** on **Home** and press Enter.
-- For recommendations based on one song, select the track and press Shift+W or run `:track-wave`.
-  In search, press Ctrl+Shift+Enter. You can also right-click a track or the playing title and
-  choose **Start track radio**. These controls need plugin 0.6.0-beta.31 or later and
-  [honeyamp 11a9244](https://github.com/archhaze24/honeyamp/commit/11a924436bf91e2facea47889288b2d6f6966709) or later.
-  If you choose the current track, it keeps its position even on pause. If Yandex Music
-  declines the request, your queue stays intact.
+- To start **My Wave** from a track, select the song and press `W` or run `:track-wave`.
+  In the queue, clear any marks with Esc before choosing a track.
+  After filtering a list with `/`, press Enter to leave the field, select a track and press `W`.
+  In **Entire catalog**, press `W` on the track, including after **Show All**.
+  In the [search popup](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md), use Ctrl+Shift+Enter.
+  You can also right-click a track or the playing title and choose **Start track radio**.
+  Use plugin 0.6.0-beta.31 or later with honeyamp 0.6.0 or later.
+  On a development build, check for **Start track radio** in a playable track's menu while online.
+  Yandex Music chooses the first song. It can start with the one you picked.
+  If you picked the current track, it keeps its position even on pause, and recommendations follow it.
+  If Yandex Music declines the request, your queue stays intact.
 - Both stations send starts, skips, completions and listening time to Yandex Music.
   If the session expires, start the station again.
 - Very large collections may fail to load if Yandex returns more than 512 KiB of track information at once.
@@ -169,11 +174,11 @@ If you see **Unavailable offline**, reconnect and press F5 to check your account
 ## Edit your playlists
 
 Use honeyamp 0.5.0 or later and [update the plugin](#update-yandex-music) to 0.6.0-beta.30 or later.
-[Sign in](#check-a-yandex-music-account) and right-click a track in **Liked tracks** or press Shift+M.
+[Sign in](#check-a-yandex-music-account) and right-click a track in **Liked tracks** or press `M`.
 
-- In 0.5.0, choose **Add to playlist…**. Shift+P opens the same Yandex Music picker.
+- In 0.5.0, choose **Add to playlist…**. `P` opens the same Yandex Music picker.
 - If you see **Add to Yandex Music playlist…**, choose that instead. On those older development
-  builds, Shift+P only saves to a playlist on this computer.
+  builds, `P` only saves to a playlist on this computer.
 
 Select a playlist you created and press Enter to add the track. Use **Load more playlists** for the next page.
 Press Esc to cancel.
@@ -181,7 +186,7 @@ If the list is empty, create a playlist in the Yandex Music app or on its websit
 Liked and generated playlists don't appear here.
 
 To remove a track, open **My playlists** and open your playlist. Select the copy you want to remove,
-press Shift+M and choose **Remove from this playlist…**. Check the name and choose **Remove**.
+press `M` and choose **Remove from this playlist…**. Check the name and choose **Remove**.
 If the list changed or Yandex Music didn't confirm the edit, run `:sync` to refresh your collection.
 Reopen the list and check whether the edit went through before trying again.
 
@@ -196,7 +201,7 @@ choose **Local library** and press `gs`.
 - Press `/` in a list such as **Liked tracks** to filter it as you type. Press Tab to switch to the full catalog.
 - Press Command+Shift+F on macOS or Alt+Shift+F on Windows and Linux to open **Entire catalog**.
   Type a name and press Enter. Search groups tracks, artists, albums and playlists.
-  Press Shift+A in a section marked **Show All** to see more results. To search only one type, try
+  Press `A` in a section marked **Show All** to see more results. To search only one type, try
   `track:piano`, `artist:piano`, `album:piano` or `playlist:piano`.
 - Click **Artists** or press `gr` to see artists you like. You can also find any artist in the catalog.
   Right-click an artist in either view and choose **Play artist**. With the keyboard, select the artist

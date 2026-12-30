@@ -354,7 +354,7 @@
       "y": 3240,
       "width": 452,
       "height": 358,
-      "text": "### Expand a category\n\n`Shift+A`\n\nThe user chooses Show All for a result group.\n\n**Response** The player shows one result type and retains the original query.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif) · [[yandex#Y29|Y29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L235)"
+      "text": "### Expand a category\n\n`A`\n\nThe user chooses Show All for a result group.\n\n**Response** The player shows one result type and retains the original query.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif) · [[yandex#Y29|Y29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L235)"
     },
     {
       "id": "Y30",
@@ -420,7 +420,7 @@
       "y": 2700,
       "width": 452,
       "height": 358,
-      "text": "### Expand a section\n\n`Shift+A · Esc`\n\nThe user presses Shift+A on a linked section.\n\n**Response** The player opens the full list. Esc returns home.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/16bb8aa4d4b86fb873b270e3c60287f7f65d977e/clips/svc-show-all.gif) · [[yandex#Y18|Y18]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316)"
+      "text": "### Expand a section\n\n`A · Esc`\n\nThe user presses A on a linked section.\n\n**Response** The player opens the full list. Esc returns home.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/16bb8aa4d4b86fb873b270e3c60287f7f65d977e/clips/svc-show-all.gif) · [[yandex#Y18|Y18]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L316)"
     },
     {
       "id": "Y43",
@@ -518,7 +518,7 @@
       "y": 4320,
       "width": 452,
       "height": 358,
-      "text": "### Filter liked tracks\n\n`/ · ↑ ↓ · Enter · Shift+Enter · Shift+P · Tab · Esc`\n\nThe user types part of a title in the filter field.\n\n**Response** Matches from loaded likes appear first. After a restart the filter can reuse saved titles in the current order. New matches fade in as the list loads.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/830f3640c50bc27f74a40e4fe25ea1903d3ffde1/clips/svc-filter.gif) · [[yandex#Y22|Y22]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L260)"
+      "text": "### Filter liked tracks\n\n`/ · ↑ ↓ · Enter · Shift+Enter · P · Tab · Esc`\n\nThe user types part of a title in the filter field.\n\n**Response** Matches from loaded likes appear first. After a restart the filter can reuse saved titles in the current order. New matches fade in as the list loads.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/830f3640c50bc27f74a40e4fe25ea1903d3ffde1/clips/svc-filter.gif) · [[yandex#Y22|Y22]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L260)"
     },
     {
       "id": "Y23",
@@ -566,7 +566,7 @@
       "width": 452,
       "height": 358,
       "color": "5",
-      "text": "### View a track\n\n`l`\n\nPress l on a track.\n\n**Response** The track page shows up to 75 tracks from the same album and up to 10 similar tracks.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-track.gif) · [[yandex#Y35|Y35]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/discovery.rs#L154) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+      "text": "### View a track\n\n`o`\n\nPress o on a track. The l key moves right when another column is available.\n\n**Response** The track page shows up to 75 tracks from the same album and up to 10 similar tracks.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-track.gif) · [[yandex#Y35|Y35]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/discovery.rs#L154) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
     },
     {
       "id": "Y38",
@@ -878,7 +878,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Add to a Yandex Music playlist\n\n`Shift+P · Shift+M · Enter · Esc`\n\nOn a track press Shift+P, or press Shift+M and choose Add to playlist…. Select a playlist and press Enter.\n\n**Response** Yandex Music appends one copy. The picker omits local, liked and generated playlists.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/06b42074d18a7f76357eb1886c0ead96e806be87/clips/svc-playlist-add.gif) · [[yandex#Y58|Y58]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L152)"
+      "text": "### Add to a Yandex Music playlist\n\n`P · M · Enter · Esc`\n\nOn a track press P, or press M and choose Add to playlist…. Select a playlist and press Enter.\n\n**Response** Yandex Music appends one copy. The picker omits local, liked and generated playlists.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/06b42074d18a7f76357eb1886c0ead96e806be87/clips/svc-playlist-add.gif) · [[yandex#Y58|Y58]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L152)"
     },
     {
       "id": "Y59",
@@ -888,7 +888,7 @@
       "width": 452,
       "height": 358,
       "color": "3",
-      "text": "### Remove a specific copy\n\n`Shift+M · Esc · → · Enter`\n\nOpen one of your playlists. On the second copy of a track, press Shift+M and choose Remove from this playlist….\n\n**Response** After confirmation, only the selected entry disappears. If the account or playlist changed, the plugin refuses the edit.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/06b42074d18a7f76357eb1886c0ead96e806be87/clips/svc-playlist-remove.gif) · [[yandex#Y59|Y59]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L229)"
+      "text": "### Remove a specific copy\n\n`M · Esc · → · Enter`\n\nOpen one of your playlists. On the second copy of a track, press M and choose Remove from this playlist….\n\n**Response** After confirmation, only the selected entry disappears. If the account or playlist changed, the plugin refuses the edit.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/06b42074d18a7f76357eb1886c0ead96e806be87/clips/svc-playlist-remove.gif) · [[yandex#Y59|Y59]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L229)"
     },
     {
       "id": "yandex-clip-svc-playlist-add",
@@ -916,7 +916,7 @@
       "width": 452,
       "height": 358,
       "color": "5",
-      "text": "### Start My Wave from a track\n\n`Shift+W · Ctrl+Shift+Enter`\n\nSelect a track in an album, playlist or queue and press Shift+W. In search use Ctrl+Shift+Enter.\n\n**Response** My Wave uses the chosen song. If it is already playing, the next recommendation follows it.\n\n◌ Start from the playing title and watch the queue refill. · [[yandex#Y60|Y60]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#track-radio) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L60) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Start My Wave from a track\n\n`W · Ctrl+Shift+Enter`\n\nPress W on a track. In the queue, clear marks with Esc first. In the search popup, press Ctrl+Shift+Enter.\n\n**Response** Yandex Music chooses the first song. If you picked the current track, recommendations follow it.\n\n◌ Start from the playing title and watch the queue refill. · [[yandex#Y60|Y60]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#track-radio) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L60) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "Y61",
@@ -1317,7 +1317,7 @@
       "fromSide": "bottom",
       "toSide": "top",
       "color": "5",
-      "label": "Shift+A"
+      "label": "A"
     },
     {
       "id": "e-Y29-yandex-choice",
@@ -1909,7 +1909,7 @@
       "toNode": "Y58",
       "fromSide": "right",
       "toSide": "left",
-      "label": "Shift+P",
+      "label": "P",
       "color": "4"
     },
     {
