@@ -1,0 +1,20 @@
+[package]
+name = "honeyamp-youtube-music"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "youtube-music"
+path = "src/main.rs"
+
+[dependencies]
+honeyamp-plugin-sdk.workspace = true
+provider-support.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+honeyamp-plugins.workspace = true

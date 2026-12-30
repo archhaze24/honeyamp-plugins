@@ -1,0 +1,25 @@
+{
+  "api": 1,
+  "id": "honeyamp.youtube-music",
+  "name": "YouTube Music",
+  "author": "archhaze24",
+  "author_link": "https://github.com/archhaze24",
+  "version": "0.1.0",
+  "runtime": "wasm",
+  "license": "GPL-3.0-or-later",
+  "repository": "https://github.com/archhaze24/honeyamp-plugins",
+  "permissions": [{"open_url":"music.youtube.com"}],
+  "provides": {"honeyamp.music-source":"1.3.0"},
+  "actions": {
+    "open": {
+      "label": "Open in YouTube Music",
+      "description": "Open this page in your browser. Playback in honeyamp continues.",
+      "targets": ["item"]
+    },
+    "bookmark": {
+      "label": "Save or remove bookmark",
+      "description": "Keep this link or search on this computer, or remove it from Bookmarks.",
+      "targets": ["item"]
+    }
+  }
+}

@@ -586,6 +586,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "honeyamp-youtube-music"
+version = "0.1.0"
+dependencies = [
+ "honeyamp-plugin-sdk",
+ "honeyamp-plugins",
+ "provider-support",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "http"
 version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
