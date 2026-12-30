@@ -272,6 +272,49 @@ fn start_plays_groups_and_rename_never_requests_a_random_album() {
     assert_eq!(hints["shift+enter"], "start");
     assert_eq!(hints["f2"], "y");
     assert!(hints["r"].is_null());
+    assert!(hints["editing"]["shift+enter"].is_null());
+    assert!(hints["editing"]["f2"].is_null());
+}
+
+#[test]
+fn a_field_can_use_a_later_binding_when_the_first_one_is_blocked() {
+    let mut s = defaults();
+    s["lb"] = json!("Shortcut 1");
+    s["shortcut-1"] = json!("shift+enter");
+    s["rb"] = json!("Shortcut 2");
+    s["shortcut-2"] = json!("alt+f10 shift+w");
+    let hints = actions::hints(&s, "xbox");
+    assert_eq!(hints["shift+enter"], "start");
+    assert_eq!(hints["editing"]["shift+enter"], "lb");
+    assert_eq!(hints["alt+f10 shift+w"], "rb");
+    assert!(hints["editing"]["alt+f10 shift+w"].is_null());
+    assert!(hints["editing"]["space"].is_null());
+    assert_eq!(hints["editing"]["up"], "up");
+    assert_eq!(hints["editing"]["play-pause"], "x");
+
+    let mut controls = Controls::default();
+    controls.focus(&json!({"editing":true,"focus_id":42}));
+    controls.sample(&s, 0, &Levels::new(), false);
+    let send = controls.sample(&s, 25, &press("lb", 100), false).unwrap();
+    assert_eq!(send["$call"]["params"], json!({"key":"enter","shift":true}));
+    controls.sample(&s, 50, &Levels::new(), false);
+    assert!(controls.sample(&s, 75, &press("rb", 100), false).is_none());
+    assert!(controls.keys.is_empty());
+}
+
+#[test]
+fn older_players_receive_only_the_current_buttons() {
+    let hints = actions::hints(&defaults(), "ps");
+    let field = actions::active_hints(&hints, &json!({"editing":true}));
+    let grid = actions::active_hints(&hints, &json!({"editing":false}));
+    for map in [&grid, &field] {
+        assert!(map.get("editing").is_none());
+        assert_eq!(map["layout"], "ps");
+        assert_eq!(map["enter"], "a");
+    }
+    assert!(field.get("shift+enter").is_none());
+    assert_eq!(grid["shift+enter"], "start");
+    assert_eq!(actions::active_hints(&hints, &json!({"controller_field_hints":true})), hints);
 }
 
 #[test]

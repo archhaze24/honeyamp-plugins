@@ -445,7 +445,7 @@ dependencies = [
 
 [[package]]
 name = "honeyamp-gamepad"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "honeyamp-plugin-sdk",
  "honeyamp-plugins",

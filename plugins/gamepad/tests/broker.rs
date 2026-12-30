@@ -127,9 +127,17 @@ fn installed_service_sends_hints_only_when_the_host_supports_them() {
     registry.approve(id, package.digest()).unwrap();
     let mut service = registry.resident(id, package.digest(), "listen").unwrap();
     let mut context = json!({"focused":true,"data_dir":profile.path()});
-    for (index, key) in ["", "", "a", "", "x", "", "a"].iter().enumerate() {
+    let frames = ["", "", "a", "", "x", "", "a", "", "a", "", "a", "", "start", "", "x"];
+    for (index, key) in frames.iter().enumerate() {
         if index == 4 {
             context["controller_hints"] = json!(true);
+        }
+        if index == 7 {
+            context["editing"] = json!(true);
+            context["focus_id"] = json!(42);
+        }
+        if index == 9 {
+            context["controller_field_hints"] = json!(true);
         }
         let frame = if key.is_empty() { json!({}) } else { json!({(*key):100}) };
         std::fs::write(profile.path().join("virtual.json"), frame.to_string()).unwrap();
@@ -138,11 +146,20 @@ fn installed_service_sends_hints_only_when_the_host_supports_them() {
             std::thread::sleep(Duration::from_millis(50));
         }
     }
-    assert_eq!(hints.0.len(), 3);
+    assert_eq!(hints.0.len(), 6);
     assert!(hints.0[0].is_null());
     assert_eq!(hints.0[1]["play-pause"], "x");
     assert_eq!(hints.0[1]["enter"], "a");
     assert_eq!(hints.0[1], hints.0[2]);
+    assert!(hints.0[1].get("editing").is_none());
+    assert_eq!(hints.0[1]["shift+enter"], "start");
+    assert_eq!(hints.0[3]["enter"], "a");
+    assert!(hints.0[3].get("shift+enter").is_none());
+    // input.key and playback.command carry the same map for players with field hints.
+    assert_eq!(hints.0[4], hints.0[5]);
+    assert_eq!(hints.0[4]["shift+enter"], "start");
+    assert_eq!(hints.0[4]["editing"]["enter"], "a");
+    assert!(hints.0[4]["editing"].get("shift+enter").is_none());
 }
 
 #[cfg(feature = "virtual-controller")]

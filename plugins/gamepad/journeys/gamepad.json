@@ -150,7 +150,7 @@
       "trigger": "Open Settings → Plugins → Installed → Gamepad. Set X to Type and press Enter. Close Settings. Hold Back and click the left stick. Release both.",
       "state": "The Latin layout is active. Typing is off by default. X is Square on DualShock 4.",
       "response": "Search opens. Press X to start typing. Tap B three times within 750 ms to enter r.",
-      "check": "Click either stick to stop typing. With search still focused, Start must leave the queue alone. Close search and restore X. Esc in the choices keeps the current binding.",
+      "check": "Click either stick to stop typing. Start must leave the queue alone. Assign Shift+Enter to LB with Shortcut 1. In search, check that the hint shows LB and the button queues the selected track. Restore X, Left bumper and Shortcut 1. Esc cancels a choice.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
       "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs",
       "see": [

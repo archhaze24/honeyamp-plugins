@@ -86,7 +86,7 @@
 
 **Response** Search opens. Press X to start typing. Tap B three times within 750 ms to enter r.
 
-**Check** Click either stick to stop typing. With search still focused, Start must leave the queue alone. Close search and restore X. Esc in the choices keeps the current binding.
+**Check** Click either stick to stop typing. Start must leave the queue alone. Assign Shift+Enter to LB with Shortcut 1. In search, check that the hint shows LB and the button queues the selected track. Restore X, Left bumper and Shortcut 1. Esc cancels a choice.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/gamepad/src/actions.rs) · [Search and commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/search.md)
 

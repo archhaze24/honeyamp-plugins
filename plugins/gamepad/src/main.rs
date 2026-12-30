@@ -70,20 +70,8 @@ impl Controls {
         } else if let Some(command) = actions::transport(&action, s) {
             return Some(call("playback.command", json!({"command":command}), json!("transport")));
         } else {
-            // Shift+Enter would enqueue the search result while typing.
-            if self.field.is_some() && matches!(action.as_str(), "Play selection" | "Rename") {
-                return None;
-            }
             let keys = actions::keys(&action, s);
-            // Reject the whole sequence before a printable prefix can reach a field.
-            if self.field.is_some()
-                && keys.iter().any(|key| {
-                    key["control"] != true
-                        && key["platform"] != true
-                        && key["alt"] != true
-                        && key["key"].as_str().is_some_and(|k| k == "space" || k.chars().count() == 1)
-                })
-            {
+            if self.field.is_some() && !actions::allowed_in_field(&action, &keys) {
                 return None;
             }
             self.keys = keys;
@@ -197,7 +185,7 @@ impl Service {
                     if self.hints["layout"] != self.device.layout {
                         self.hints = actions::hints(&self.settings, self.device.layout);
                     }
-                    reply["$call"]["params"]["controller"] = self.hints.clone();
+                    reply["$call"]["params"]["controller"] = actions::active_hints(&self.hints, context);
                 }
                 return Ok(reply);
             }

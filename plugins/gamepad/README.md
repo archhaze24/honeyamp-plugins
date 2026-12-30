@@ -44,18 +44,18 @@ and start with the `cargo build` line.
 git clone https://github.com/archhaze24/honeyamp-plugins.git
 cd honeyamp-plugins
 cargo build --locked --release -p honeyamp-gamepad --bin honeyamp-gamepad --example pack-gamepad
-target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad-0.5.2.hamp
+target/release/examples/pack-gamepad target/release/honeyamp-gamepad target/gamepad-0.5.3.hamp
 ```
 
 On Windows, use this last command instead.
 
 ```powershell
-.\target\release\examples\pack-gamepad.exe .\target\release\honeyamp-gamepad.exe target\gamepad-0.5.2.hamp
+.\target\release\examples\pack-gamepad.exe .\target\release\honeyamp-gamepad.exe target\gamepad-0.5.3.hamp
 ```
 
 If the output file already exists, change the last argument to a new `.hamp` filename.
 Choose **Install from file…** at the top of **Settings → Plugins** and open the
-file you just built, normally `target/gamepad-0.5.2.hamp`. Review the permissions. Only enable builds you trust.
+file you just built, normally `target/gamepad-0.5.3.hamp`. Review the permissions. Only enable builds you trust.
 
 - **First install**. For [manual startup](#start-and-stop), uncheck **Allow and enable**.
   Click **Install** after ten seconds.
@@ -74,7 +74,6 @@ If the suggestion says **Stop Gamepad**, it is already running.
 For manual startup, open **Settings → Plugins → Installed → Gamepad** and turn off **Start Gamepad automatically**.
 
 On Gamepad 0.3.1, use `:plugin honeyamp.gamepad listen` to start or stop it.
-Updating from 0.3.1 resets automatic startup to on. Turn it off after **Update** and before **Enable**.
 If you've already enabled Gamepad, turning it off also stops the current session.
 Updates from Gamepad 0.4.0 or later keep your choice.
 
@@ -152,6 +151,18 @@ Hold Back and click the left stick for search or the right stick for a filter.
 Use a physical keyboard or your system's on-screen keyboard to enter text.
 While editing, Gamepad blocks Play selection, Rename and shortcuts that would type text, such as
 Full-screen lyrics (`f`). Use the keyboard for private fields such as sign-in details.
+
+To add a search result to the queue, open **Settings → Plugins → Installed → Gamepad**.
+Note your current **Left bumper** and **Shortcut 1** settings so you can restore them.
+Set **Left bumper** to **Shortcut 1** and enter `shift+enter` in the **Shortcut 1** field.
+This replaces **Previous view** everywhere. Outside search, the button now acts
+like Start and can replace your queue.
+
+Open search. If you typed with the controller, click either stick to leave typing
+mode first. While you type, the left bumper erases text. Select a track with the
+D-pad. In honeyamp 0.6.0 or later, the hint shows LB on Xbox and L1 on DualShock 4.
+Press that button to add the track to the queue. Older players may need another
+button press to refresh the hints.
 
 Controller typing is off by default. In **Settings → Plugins → Installed → Gamepad**, assign **Type**
 to a control. Focus a text field and press that control to start typing.

@@ -116,13 +116,25 @@ pub fn keys(action: &str, settings: &Value) -> VecDeque<Value> {
     binding(action, settings).and_then(shortcut).unwrap_or_default()
 }
 
-fn hint_name(action: &str, settings: &Value) -> Option<String> {
+/// Check the entire sequence before sending or advertising its first key.
+/// An explicit Shift+Enter shortcut can still add a search result to the queue.
+pub fn allowed_in_field(action: &str, keys: &VecDeque<Value>) -> bool {
+    !matches!(action, "Play selection" | "Rename")
+        && !keys.iter().any(|key| {
+            key["control"] != true
+                && key["platform"] != true
+                && key["alt"] != true
+                && key["key"].as_str().is_some_and(|k| k == "space" || k.chars().count() == 1)
+        })
+}
+
+fn hint_name(action: &str, settings: &Value, keys: &VecDeque<Value>) -> Option<String> {
     if !matches!(action, "Shortcut 1" | "Shortcut 2") {
         return binding(action, settings).map(str::to_owned).or_else(|| transport(action, settings));
     }
     // Match the player's modifier order even if the user wrote shift+ctrl instead.
     let mut name = String::new();
-    for key in keys(action, settings) {
+    for key in keys {
         if !name.is_empty() {
             name.push(' ');
         }
@@ -137,19 +149,39 @@ fn hint_name(action: &str, settings: &Value) -> Option<String> {
 }
 
 pub fn hints(settings: &Value, layout: &str) -> Value {
-    let mut hints = json!({"layout":layout});
+    let mut hints = json!({"layout":layout, "editing":{}});
     for prefix in ["", "with-", "hold-"] {
         for key in crate::input::controls() {
             let control = format!("{prefix}{key}");
             let Some(action) = settings[&control].as_str() else { continue };
-            if let Some(name) = hint_name(action, settings)
-                && hints.get(&name).is_none()
-            {
-                hints[name] = json!(control);
+            let keys = keys(action, settings);
+            let Some(name) = hint_name(action, settings, &keys) else { continue };
+            if hints.get(&name).is_none() {
+                hints[&name] = json!(control);
+            }
+            if hints["editing"].get(&name).is_none() && allowed_in_field(action, &keys) {
+                hints["editing"][name] = json!(control);
             }
         }
     }
     hints
+}
+
+/// Older players display one set of bindings until the next press.
+pub fn active_hints(hints: &Value, context: &Value) -> Value {
+    if context["controller_field_hints"] == true {
+        return hints.clone();
+    }
+    if context["editing"] == true {
+        let mut editing = hints["editing"].clone();
+        editing["layout"] = hints["layout"].clone();
+        return editing;
+    }
+    let mut general = hints.clone();
+    if let Some(map) = general.as_object_mut() {
+        map.remove("editing");
+    }
+    general
 }
 
 #[derive(Default)]
