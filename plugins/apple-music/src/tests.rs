@@ -100,6 +100,8 @@ fn bookmark_round_trip_checks_revision_and_preserves_id() {
     let params = &save["$call"]["params"];
     assert_eq!(params["if_revision"], 0);
     assert_eq!(params["value"][0]["open"], true);
+    let conflict = json!({"state":save["$call"]["state"],"error":{"code":"stale_revision"}});
+    assert_eq!(invoke("resume", conflict).unwrap_err(), "Bookmarks changed. Try again.");
     let remove = resume(&call, json!({"revision":1,"value":params["value"]})).unwrap();
     assert_eq!(remove["$call"]["params"]["value"], json!([]));
     assert_eq!(remove["$call"]["params"]["if_revision"], 1);
@@ -107,8 +109,21 @@ fn bookmark_round_trip_checks_revision_and_preserves_id() {
 }
 
 #[test]
+fn chart_positions_follow_the_feed_only_when_the_host_supports_rank() {
+    let body = json!({"feed":{"entry":[
+        {"id":{"attributes":{"im:id":"0"}}},
+        {"id":{"attributes":{"im:id":"12"}},"im:name":{"label":"Album"}}]}});
+    for rank in [false, true] {
+        let request = catalog::start(&json!("browse"), &json!({"tab":"topalbums","rank":rank}), "FR").unwrap();
+        let page = resume(&request, json!({"text":body.to_string()})).unwrap();
+        assert_eq!(page["items"][0]["id"], "fr:album:12");
+        assert_eq!(page["items"][0]["rank"].as_u64(), rank.then_some(2));
+    }
+}
+
+#[test]
 fn manifest_is_catalog_only() {
     let manifest: Value = serde_json::from_str(include_str!("../plugin.json")).unwrap();
-    assert_eq!(manifest["provides"], json!({"honeyamp.music-source":"1.0.0"}));
+    assert_eq!(manifest["provides"], json!({"honeyamp.music-source":"1.3.0"}));
     assert_eq!(manifest["permissions"], json!([{"network":"itunes.apple.com"},{"open_url":"music.apple.com"}]));
 }

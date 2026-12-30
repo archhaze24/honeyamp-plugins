@@ -6,7 +6,8 @@ pub fn load(state: Value) -> Reply {
 
 pub fn finish(state: &Value, result: &Value) -> Reply {
     if state["op"] == "write" {
-        return Ok(json!({"message":if state["removed"]==true {"Bookmark removed."} else {"Bookmark saved."}}));
+        return Ok(json!({"refresh_tabs":["bookmarks"],
+            "message":if state["removed"]==true {"Bookmark removed."} else {"Bookmark saved."}}));
     }
     let mut items = match &result["value"] {
         Value::Null => Vec::new(),

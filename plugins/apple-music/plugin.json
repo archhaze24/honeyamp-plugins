@@ -4,12 +4,12 @@
   "name": "Apple Music",
   "author": "archhaze24",
   "author_link": "https://github.com/archhaze24",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "runtime": "wasm",
   "license": "GPL-3.0-or-later",
   "repository": "https://github.com/archhaze24/honeyamp-plugins",
   "permissions": [{"network":"itunes.apple.com"}, {"open_url":"music.apple.com"}],
-  "provides": {"honeyamp.music-source":"1.0.0"},
+  "provides": {"honeyamp.music-source":"1.3.0"},
   "actions": {
     "open": {
       "label": "Open in Apple Music",

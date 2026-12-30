@@ -11,15 +11,15 @@ fn country(code: &str) -> Result<String, String> {
     Ok(code.to_ascii_lowercase())
 }
 
-fn number(s: &str) -> Result<u64, String> {
+pub fn number(s: &str) -> Result<u64, String> {
     s.parse::<u64>().ok().filter(|n| *n > 0 && n.to_string() == s).ok_or_else(|| INVALID.into())
 }
 
 #[derive(Debug, PartialEq)]
 pub struct Item {
     store: String,
-    kind: &'static str,
-    id: u64,
+    pub kind: &'static str,
+    pub id: u64,
 }
 
 impl Item {
@@ -63,7 +63,7 @@ impl Item {
         format!("https://music.apple.com/{}/{}/{}", self.store, self.kind, self.id)
     }
 
-    fn key(&self) -> String {
+    pub fn key(&self) -> String {
         format!("{}:{}:{}", self.store, self.kind, self.id)
     }
 
@@ -115,7 +115,9 @@ pub fn start(method: &Value, p: &Value, code: &str) -> Reply {
             Some(tab @ ("topsongs" | "topalbums")) => tab,
             _ => return Err("Unknown chart.".into()),
         };
-        return get(format!("/{store}/rss/{chart}/limit=25/json"), &store, chart, None, offset);
+        let mut call = get(format!("/{store}/rss/{chart}/limit=25/json"), &store, chart, None, offset)?;
+        call["$call"]["state"]["rank"] = json!(p["rank"] == true);
+        return Ok(call);
     }
     let query = p["query"].as_str().unwrap_or_default().trim();
     if query.contains("://") {
@@ -199,7 +201,7 @@ fn related(store: &str, kind: &str, v: &Value, rows: &mut Vec<Value>) {
     }
 }
 
-pub fn finish(s: &Value, result: &Value) -> Reply {
+pub fn rows(s: &Value, result: &Value) -> Result<Vec<Value>, String> {
     match result["status"].as_u64() {
         Some(429) => return Err("Apple has limited requests. Try again later.".into()),
         Some(200) | None => (),
@@ -209,13 +211,16 @@ pub fn finish(s: &Value, result: &Value) -> Reply {
         .map_err(|_| "Invalid catalog response.")?;
     let store = s["store"].as_str().ok_or(INVALID)?;
     let kind = s["kind"].as_str().ok_or(INVALID)?;
-    let start = s["offset"].as_u64().unwrap_or_default() as usize;
     let mut rows = Vec::new();
     if matches!(kind, "topsongs" | "topalbums") {
         let ty = if kind == "topsongs" { "song" } else { "album" };
-        for v in body["feed"]["entry"].as_array().ok_or("Chart unavailable in this storefront.")? {
+        let entries = body["feed"]["entry"].as_array().ok_or("Chart unavailable in this storefront.")?;
+        for (index, v) in entries.iter().enumerate() {
             let Some(id) = v["id"]["attributes"]["im:id"].as_str().and_then(|x| number(x).ok()) else { continue };
-            if let Some(item) = row(store, ty, id, clean(&v["im:name"]["label"]), clean(&v["im:artist"]["label"])) {
+            if let Some(mut item) = row(store, ty, id, clean(&v["im:name"]["label"]), clean(&v["im:artist"]["label"])) {
+                if s["rank"] == true {
+                    item["rank"] = json!(index + 1);
+                }
                 rows.push(item);
             }
         }
@@ -242,6 +247,12 @@ pub fn finish(s: &Value, result: &Value) -> Reply {
             rows.extend(results.iter().filter_map(|v| record(store, kind, v)));
         }
     }
+    Ok(rows)
+}
+
+pub fn finish(s: &Value, result: &Value) -> Reply {
+    let rows = rows(s, result)?;
+    let start = s["offset"].as_u64().unwrap_or_default() as usize;
     let more = rows.len() > start + PAGE;
     let items = rows.into_iter().skip(start).take(PAGE).collect::<Vec<_>>();
     let mut page = json!({"items":items});
