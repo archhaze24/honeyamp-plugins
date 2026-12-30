@@ -8,9 +8,10 @@ use std::collections::VecDeque;
 
 const EXPIRED: &str = "My Wave expired. Start it again.";
 const EMPTY: &str = "My Wave returned no playable tracks.";
+const SLOTS: u64 = 4;
 
-// Wasm instances are short lived. Keep one bounded station in cache, with
-// opaque occurrence IDs in the player. Never persist media URLs or credentials.
+// Wasm instances are short lived. Keep recent stations in separate cache slots
+// so the previous track can report its final event after the next station opens.
 #[derive(Deserialize, Serialize)]
 struct Wave {
     session: Session,
@@ -30,13 +31,42 @@ fn call(mut req: Value, state: Value) -> Reply {
     Ok(json!({"$call":req}))
 }
 
+fn get(key: &str, state: Value) -> Reply {
+    call(json!({"method":"storage.get","params":{"area":"cache","key":key}}), state)
+}
+
+fn slot(number: u64) -> String {
+    format!("wave-{}", number % SLOTS)
+}
+
+fn sequence(generation: &str) -> Option<u64> {
+    generation.strip_prefix('g')?.split_once('-')?.0.parse().ok()
+}
+
+fn key(generation: &str) -> String {
+    // Older versions used the session digest alone and a single cache key.
+    sequence(generation).map_or_else(|| "wave".into(), slot)
+}
+
 fn load(state: Value) -> Reply {
-    call(json!({"method":"storage.get","params":{"area":"cache","key":"wave"}}), state)
+    let token = state["cursor"].as_str().or_else(|| state["event"]["event_context"].as_str()).ok_or(EXPIRED)?;
+    get(&key(token.split('_').nth(1).ok_or(EXPIRED)?), state)
+}
+
+fn reserve(seed: Value) -> Reply {
+    get("wave-sequence", json!({"op":"wave:reserve","seed":seed}))
+}
+
+pub fn start(params: &Value) -> Reply {
+    let id = &params["track_id"];
+    let track = playback::track_id(id)?.parse::<u64>().map_err(|_| "Invalid Yandex Music track")?;
+    let skip = params["skip_seed"].as_bool().ok_or("Invalid radio request")?;
+    reserve(json!({"track":track,"id":id,"skip":skip}))
 }
 
 pub fn next(cursor: &Value) -> Reply {
     if cursor == "start:wave" {
-        return call(rotor::start(None), json!({"op":"wave:open"}));
+        return reserve(Value::Null);
     }
     if !cursor.as_str().is_some_and(|s| s.starts_with("wave_")) {
         return Err(EXPIRED.into());
@@ -54,10 +84,7 @@ pub fn event(p: &Value) -> Reply {
 }
 
 fn save(wave: Wave, revision: &Value, mut state: Value) -> Reply {
-    let mut params = json!({"area":"cache","key":"wave","value":wave});
-    if !revision.is_null() {
-        params["if_revision"] = revision.clone();
-    }
+    let params = json!({"area":"cache","key":key(&wave.generation),"value":wave,"if_revision":revision});
     state["op"] = json!("wave:saved");
     call(json!({"method":"storage.set","params":params}), state)
 }
@@ -74,18 +101,22 @@ impl Wave {
         format!("wave_{}_{}", self.generation, self.page)
     }
 
-    fn batch(&mut self, data: &Value, entries: Vec<Entry>) {
-        for (i, entry) in entries.into_iter().enumerate() {
-            let Some(stream) = array(&data["sequence"])
-                .iter()
-                .map(|r| &r["track"])
-                .find(|t| number(&t["id"]).as_deref() == Some(&entry.track.to_string()) && t["available"] == true)
-                .and_then(playback::stream)
-            else {
-                continue;
-            };
+    fn batch(&mut self, data: &Value, entries: Vec<Entry>, seed: &Value) {
+        for (i, mut entry) in entries.into_iter().enumerate() {
+            let mut track = std::borrow::Cow::Borrowed(&data["sequence"][entry.index]["track"]);
+            if self.pending.is_empty() && seed["track"] == entry.track {
+                if seed["skip"] == true {
+                    continue;
+                }
+                if let Ok((_, Some(album))) = playback::track_parts(&seed["id"])
+                    && playback::select_release(track.to_mut(), album)
+                {
+                    entry.release = album.parse().ok();
+                }
+            }
+            let Some(stream) = playback::stream(&track) else { continue };
             let context = format!("ym_{}_{}_{}", self.generation, self.page, i);
-            self.pending.push(json!({"id":format!("track:{}",entry.track),"stream":stream,"event_context":context}));
+            self.pending.push(json!({"id":entry.item_id(),"stream":stream,"event_context":context}));
             self.history.push_back((context, entry));
             // Keep a full 20-track response plus the tail playing during prefetch.
             // Serializing longer histories on every refill exhausts Wasm fuel.
@@ -161,6 +192,9 @@ pub fn resume(v: &Value) -> Reply {
     let result = &v["result"];
     let op = state["op"].as_str().ok_or(EXPIRED)?;
     if v["error"].is_object() {
+        if v["error"]["code"] == "stale_revision" && op == "wave:reserved" && state["retried"] != true {
+            return get("wave-sequence", json!({"op":"wave:reserve","seed":state["seed"],"retried":true}));
+        }
         if v["error"]["code"] == "stale_revision" && state["retry"].is_object() {
             let mut retry = state["retry"].clone();
             retry["retried"] = json!(true);
@@ -169,27 +203,59 @@ pub fn resume(v: &Value) -> Reply {
         return Err("Could not update My Wave.".into());
     }
     match op {
+        // Reserve in request order. Read the slot revision before contacting
+        // Rotor. A delayed reply cannot overwrite a station that reused it.
+        "wave:reserve" => {
+            let number = result["value"].as_u64().unwrap_or(0).checked_add(1).ok_or(EXPIRED)?;
+            call(
+                json!({"method":"storage.set","params":{"area":"cache","key":"wave-sequence",
+                    "if_revision":result["revision"],"value":number}}),
+                json!({"op":"wave:reserved","number":number,"seed":state["seed"],"retried":state["retried"]}),
+            )
+        }
+        "wave:reserved" => {
+            let number = state["number"].as_u64().ok_or(EXPIRED)?;
+            get(&slot(number), json!({"op":"wave:slot","number":number,"seed":state["seed"]}))
+        }
+        "wave:slot" => {
+            let number = state["number"].as_u64().ok_or(EXPIRED)?;
+            if result["value"]["generation"].as_str().and_then(sequence).is_some_and(|n| n >= number) {
+                return Err(EXPIRED.into());
+            }
+            let seed = &state["seed"];
+            let track = if seed.is_null() { None } else { Some(seed["track"].as_u64().ok_or(EXPIRED)?) };
+            call(
+                rotor::start(track),
+                json!({"op":"wave:open","number":number,"seed":seed,"revision":result["revision"]}),
+            )
+        }
         "wave:open" => {
             let data = batch_data(result)?;
+            if let Some(track) = state["seed"]["track"].as_u64()
+                && data["wave"]["stationId"] != format!("track:{track}")
+            {
+                return Err("Yandex Music did not start a station for this track.".into());
+            }
             let (session, entries) = Session::open(&data).map_err(playback::message)?;
-            let generation = format!("{:x}", md5::compute(data["radioSessionId"].as_str().ok_or(EXPIRED)?));
+            let number = state["number"].as_u64().ok_or(EXPIRED)?;
+            let generation = format!("g{number}-{:x}", md5::compute(data["radioSessionId"].as_str().ok_or(EXPIRED)?));
             let mut wave =
                 Wave { session, generation, page: 0, history: VecDeque::new(), pending: Vec::new(), refill: None };
-            wave.batch(&data, entries);
+            wave.batch(&data, entries, &state["seed"]);
             if wave.pending.is_empty() && !wave.session.ended() {
                 return call(
                     wave.session.next_request().map_err(playback::message)?,
-                    json!({"op":"wave:initial","wave":wave}),
+                    json!({"op":"wave:initial","wave":wave,"seed":state["seed"],"revision":state["revision"]}),
                 );
             }
-            wave.emit(true, &Value::Null, Value::Null)
+            wave.emit(true, &state["revision"], Value::Null)
         }
         "wave:initial" => {
             let mut wave: Wave = serde_json::from_value(state["wave"].clone()).map_err(|_| EXPIRED)?;
             let data = batch_data(result)?;
             let entries = wave.session.accept(&data).map_err(playback::message)?;
-            wave.batch(&data, entries);
-            wave.emit(true, &Value::Null, Value::Null)
+            wave.batch(&data, entries, &state["seed"]);
+            wave.emit(true, &state["revision"], Value::Null)
         }
         "wave:received" => {
             let data = compact_batch(batch_data(result)?);
@@ -226,7 +292,7 @@ pub fn resume(v: &Value) -> Reply {
             }
             if let Some(data) = state.get("batch") {
                 let entries = wave.session.accept(data).map_err(playback::message)?;
-                wave.batch(data, entries);
+                wave.batch(data, entries, &Value::Null);
             } else if wave.pending.is_empty() {
                 return call(
                     wave.session.next_request().map_err(playback::message)?,

@@ -29,7 +29,7 @@
     },
     {
       "id": "yandex-area-5",
-      "box": [4445, 2132, 2442, 954],
+      "box": [4445, 2132, 3082, 954],
       "group": "5   My Wave"
     },
     {
@@ -172,7 +172,7 @@
       "check": "Reopen the list and move to the other option. Esc keeps the previous choice.",
       "keys": "Enter · ↑ ↓ · Enter · Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L552"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L569"
     },
     {
       "id": "yandex-main",
@@ -286,7 +286,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L552"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L611"
     },
     {
       "id": "Y16",
@@ -432,7 +432,7 @@
       "check": "Esc restores mixed results.",
       "keys": "Shift+A",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L220",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L228",
       "clips": [
         "svc-categories.gif"
       ],
@@ -451,7 +451,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L366"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L378"
     },
     {
       "id": "Y31",
@@ -466,7 +466,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L312"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L324"
     },
     {
       "id": "Y32",
@@ -574,7 +574,7 @@
         "activate"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L67",
       "see": [
         "playback"
       ],
@@ -616,7 +616,7 @@
         "next"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L264",
       "clips": [
         "bar-change.gif"
       ],
@@ -1214,6 +1214,27 @@
       "id": "yandex-clip-svc-playlist-remove",
       "box": [6400, 4320, 452, 358],
       "clip": "svc-playlist-remove.gif"
+    },
+    {
+      "id": "Y60",
+      "box": [7040, 2160, 452, 358],
+      "color": "5",
+      "title": "Start My Wave from a track",
+      "trigger": "Select a track in an album, playlist or queue and press Shift+W. In search use Ctrl+Shift+Enter.",
+      "state": "Yandex Music is online.",
+      "response": "My Wave uses the chosen song. If it is already playing, the next recommendation follows it.",
+      "check": "Pause and start the station. Look for a new track after the paused one. Resume without a restart. My Wave on Home still starts the personal station.",
+      "keys": "Shift+W · Ctrl+Shift+Enter",
+      "commands": [
+        "track-wave"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#track-radio",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L60",
+      "see": [
+        "service",
+        "queue"
+      ],
+      "motion": "Start from the playing title and watch the queue refill."
     }
   ],
   "edges": [
@@ -2131,6 +2152,15 @@
       "toSide": "top",
       "color": "6",
       "toEnd": "none"
+    },
+    {
+      "id": "e-Y60-Y46",
+      "fromNode": "Y60",
+      "toNode": "Y46",
+      "fromSide": "left",
+      "toSide": "right",
+      "color": "4",
+      "label": "Refill"
     }
   ]
 }

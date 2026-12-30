@@ -137,7 +137,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Reopen the list and move to the other option. Esc keeps the previous choice.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L552)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L569)
 
 ### Y09
 
@@ -253,7 +253,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Try a full track to test playback. If Yandex still reports a guest, use public search or ask Yandex about Music access for your app.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L552) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L611) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 ### Y16
 
@@ -494,7 +494,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Esc restores mixed results.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L220)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L228)
 
 - Demo · [The same query switches between track and album results](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif)
 
@@ -512,7 +512,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** The service rejects empty queries and queries longer than 512 characters.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L366) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L378) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y31
 
@@ -528,7 +528,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Short links are unsupported. Playlists require numeric owner and playlist IDs.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L312) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L324) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y32
 
@@ -732,7 +732,7 @@ Motion without a recording · Heart fills
 
 **Check** The user restarts the station after the session expires. The station itself cannot enter the queue.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L67) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 - Demo · [A local track drives the station background and icon in a test build](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif)
 
@@ -768,7 +768,7 @@ Motion without a recording · Heart fills
 
 **Check** Does the service receive only one final event per item?
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159) · [next](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#next) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L264) · [next](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#next) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 - Demo · [Playback advances to the next track and then another album](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/bar-change.gif)
 
@@ -993,3 +993,21 @@ Motion without a recording · Heart fills
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#edit-a-playlist-in-a-music-service) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlist_edit.rs#L229) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu)
 
 - Demo · [Remove the second copy of a track from a service playlist](https://raw.githubusercontent.com/archhaze24/honeyamp-media/06b42074d18a7f76357eb1886c0ead96e806be87/clips/svc-playlist-remove.gif)
+
+### Y60
+
+**Start My Wave from a track**
+
+`Shift+W · Ctrl+Shift+Enter`
+
+**Start** Yandex Music is online.
+
+**Event** Select a track in an album, playlist or queue and press Shift+W. In search use Ctrl+Shift+Enter.
+
+**Response** My Wave uses the chosen song. If it is already playing, the next recommendation follows it.
+
+**Check** Pause and start the station. Look for a new track after the paused one. Resume without a restart. My Wave on Home still starts the personal station.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#track-radio) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L60) · [track-wave](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#track-wave) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+
+Motion without a recording · Start from the playing title and watch the queue refill.

@@ -99,6 +99,7 @@ fn respond(request: Request) -> Reply {
     let shelves = flags["shelves"] == true;
     let roles = flags["roles"] == true;
     let add_recent = flags["playlist_add_for_recent"] == true;
+    let track_radio = flags["track_radio"] == true;
     let release_separator = flags["release_separator"] == true;
     let collection = flags["collection"].clone();
     let metadata_ids = (details && item_actions && flags["op"] == "audio:tracks").then(|| flags["ids"].clone());
@@ -133,6 +134,9 @@ fn respond(request: Request) -> Reply {
             state["liked_sections"] = json!(true);
         }
         if state["op"] == "describe" {
+            if track_radio {
+                state["track_radio"] = json!(true);
+            }
             if add_recent {
                 state["playlist_add_for_recent"] = json!(true);
             }
@@ -258,8 +262,12 @@ fn dispatch(request: Request) -> Reply {
     }
     let method = v["method"].as_str().ok_or("Missing method")?;
     let id = p["id"].as_str().unwrap_or_default();
-    if v["interface"] == "honeyamp.radio" && method == "next" {
-        return wave::next(&p["cursor"]);
+    if v["interface"] == "honeyamp.radio" {
+        return match method {
+            "start" => wave::start(p),
+            "next" => wave::next(&p["cursor"]),
+            _ => Err("Unknown radio request".into()),
+        };
     }
     if v["interface"] == "honeyamp.playback-events" && method == "event" {
         return wave::event(p);
@@ -564,6 +572,8 @@ fn resume(state: &Value, result: &Value) -> Reply {
             {"id":"library-tracks","title":"Liked tracks"},{"id":"library-artists","title":"Artists"},
             {"id":"library-owned","title":"My playlists"},{"id":"library-playlists","title":"Liked playlists"},
             {"id":"picks","title":"Public playlists"}]});
+
+        honeyamp_plugin_sdk::source::track_radio(state, &mut descriptor);
         if state["playlist_add_for_recent"] == true {
             descriptor["playlist_add_for_recent"] = json!(true);
         }

@@ -34,13 +34,25 @@ pub struct Entry {
     session: String,
     batch: String,
     from: Option<String>,
+    // Keep repeated tracks tied to their own metadata until the batch is buffered.
+    #[serde(skip)]
+    pub index: usize,
     pub track: u64,
     pub album: Option<u64>,
+    // The requested release can differ from Rotor's first album. Feedback must
+    // match the exact ID returned to the player, then use Rotor's numeric ID.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub release: Option<u64>,
     state: State,
     playback: Option<(u64, u64)>,
 }
 
 impl Entry {
+    pub fn item_id(&self) -> String {
+        let track = self.track;
+        self.release.map_or_else(|| format!("track:{track}"), |album| format!("track:{track}:album:{album}"))
+    }
+
     pub fn done(&self) -> bool {
         self.state == State::Done
     }
@@ -121,7 +133,7 @@ impl Session {
         self.batch = batch.into();
         self.ended = result["terminated"] == true;
         let mut entries = Vec::new();
-        for row in rows {
+        for (index, row) in rows.iter().enumerate() {
             let item = &row["track"];
             if row.get("type").is_some_and(|kind| kind != "track") || item["available"] != true {
                 continue;
@@ -136,8 +148,10 @@ impl Session {
                 session: self.session.clone(),
                 batch: batch.into(),
                 from: self.from.clone(),
+                index,
                 track,
                 album,
+                release: None,
                 state: State::Pending,
                 playback: None,
             });
@@ -148,7 +162,7 @@ impl Session {
     /// The caller must look up this occurrence by its in-memory event context.
     /// Ignore seeks and pauses. A decoder error is not a skip.
     pub fn playback(&mut self, entry: &mut Entry, params: &Value) -> Result<Vec<Value>> {
-        if entry.session != self.session || params["id"] != format!("track:{}", entry.track) {
+        if entry.session != self.session || params["id"] != entry.item_id() {
             return Err(Error::Invalid);
         }
         let number = |name: &str| params[name].as_u64().ok_or(Error::Invalid);

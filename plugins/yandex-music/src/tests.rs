@@ -316,7 +316,7 @@ fn menu_changes_only_after_a_confirmed_like() {
 #[test]
 fn wave_refill_keeps_only_playback_fields_during_revision_retry() {
     let first = api(
-        &wave::next(&json!("start:wave")).unwrap(),
+        &WaveCache::default().open("start:wave"),
         json!({"radioSessionId":"test","batchId":"b1","sequence":[{"track":song(9)}]}),
     )
     .unwrap();
@@ -346,7 +346,7 @@ fn wave_refill_keeps_only_playback_fields_during_revision_retry() {
 #[test]
 fn wave_repeats_a_pending_refill_until_its_first_track_starts() {
     // The player can pause after the guest saved a refill but before it could append it.
-    let start = wave::next(&json!("start:wave")).unwrap();
+    let start = WaveCache::default().open("start:wave");
     let save = api(
         &start,
         json!({"radioSessionId":"test","batchId":"b1",
@@ -381,7 +381,7 @@ fn wave_repeats_a_pending_refill_until_its_first_track_starts() {
 
 #[test]
 fn wave_buffers_first_batch_and_sends_only_real_playback_events() {
-    let start = wave::next(&json!("start:wave")).unwrap();
+    let start = WaveCache::default().open("start:wave");
     let save =
         api(&start, json!({"radioSessionId":"test","batchId":"b1","sequence":[{"track":song(9)},{"track":song(9)}]}))
             .unwrap();
@@ -942,7 +942,7 @@ fn wave_bounds_history_when_the_player_prefetches_without_events() {
         })
         .unwrap()
     };
-    let start = request("start:wave");
+    let start = WaveCache::default().drive(request("start:wave")).unwrap();
     let mut save =
         api(&start, json!({"radioSessionId":"test","batchId":"first","sequence":[{"track":track}]})).unwrap();
     for index in 1..=12 {
@@ -1459,4 +1459,271 @@ fn liked_albums_use_server_pages_and_compact_membership() {
     let albums = honeyamp_yandex_music::Shelf::Albums;
     assert_eq!(account.request(albums)["params"]["path"], "/users/42/likes/albums");
     assert_eq!(account.page(albums, &json!([{"id":21}]), 0).unwrap().items, vec![Some("album:21".into())]);
+}
+
+#[derive(Default)]
+struct WaveCache {
+    rows: std::collections::BTreeMap<String, Value>,
+    revision: u64,
+}
+
+impl WaveCache {
+    fn step(&mut self, request: &Value) -> Reply {
+        let call = &request["$call"];
+        let params = &call["params"];
+        assert_eq!(params["area"], "cache");
+        let key = params["key"].as_str().unwrap();
+        let row = self.rows.get(key).cloned().unwrap_or(json!({"value":null,"revision":0}));
+        if call["method"] == "storage.get" {
+            return continuation(request, row, Value::Null);
+        }
+        assert_eq!(call["method"], "storage.set");
+        if params["if_revision"] != row["revision"] {
+            return continuation(request, Value::Null, json!({"code":"stale_revision"}));
+        }
+        self.revision += 1;
+        self.rows.insert(key.into(), json!({"value":params["value"],"revision":self.revision}));
+        continuation(request, json!({"revision":self.revision}), Value::Null)
+    }
+
+    fn drive(&mut self, mut request: Value) -> Reply {
+        for _ in 0..16 {
+            if !matches!(request["$call"]["method"].as_str(), Some("storage.get" | "storage.set")) {
+                return Ok(request);
+            }
+            request = self.step(&request)?;
+        }
+        panic!("Too many storage requests");
+    }
+
+    fn open(&mut self, cursor: &str) -> Value {
+        self.drive(wave::next(&json!(cursor)).unwrap()).unwrap()
+    }
+
+    fn start(&mut self, track: &str, skip: bool) -> Value {
+        self.drive(track_radio(json!({"track_id":track,"skip_seed":skip,"stream_details":true})).unwrap()).unwrap()
+    }
+}
+
+fn track_radio(params: Value) -> Reply {
+    handle(Request {
+        method: "interface.call".into(),
+        params: json!({"interface":"honeyamp.radio","method":"start","params":params}),
+    })
+}
+
+fn wave_batch(session: &str, batch: &str, tracks: &[u64]) -> Value {
+    let rows = tracks.iter().map(|&id| json!({"track":song(id)})).collect::<Vec<_>>();
+    json!({"radioSessionId":session,"batchId":batch,"sequence":rows})
+}
+
+fn station_batch(track: u64, session: &str, batch: &str, tracks: &[u64]) -> Value {
+    let mut result = wave_batch(session, batch, tracks);
+    result["wave"] = json!({"stationId":format!("track:{track}")});
+    result
+}
+
+#[test]
+fn track_radio_rejects_a_general_missing_or_different_station() {
+    let mut cache = WaveCache::default();
+    let request = cache.start("track:9:album:42", false);
+    let mut missing = wave_batch("test", "first", &[9]);
+    assert!(api(&request, missing.clone()).is_err());
+    missing["wave"] = json!({"stationId":"user:onyourwave"});
+    assert!(api(&request, missing).is_err());
+    assert!(api(&request, station_batch(10, "test", "first", &[9])).is_err());
+    // The chosen track does not have to appear among the recommendations.
+    assert!(api(&request, station_batch(9, "test", "first", &[10])).is_ok());
+}
+
+#[test]
+fn track_radio_requires_explicit_host_support_and_a_valid_track() {
+    for flags in [
+        json!({}),
+        json!({"track_radio":false}),
+        json!({"track_radio":1}),
+        json!({"locale":"ru","roles":true,"track_radio":true}),
+    ] {
+        let settings = call("describe", flags.clone()).unwrap();
+        let desc = continuation(&settings, json!({"start":"library-albums"}), Value::Null).unwrap();
+        assert_eq!(desc["tabs"][0]["id"], "library-albums");
+        assert_eq!(desc.get("track_radio"), (flags["track_radio"] == true).then_some(&Value::Bool(true)));
+    }
+    for id in [
+        "track:0",
+        "track:01",
+        "track:18446744073709551616",
+        "track:7:album:0",
+        "track:7:album:18446744073709551616",
+        "track:7:album:4:album:5",
+        "track:7/path",
+        "track:7x",
+        "album:7",
+        "start:wave",
+    ] {
+        assert!(track_radio(json!({"track_id":id,"skip_seed":false})).is_err());
+    }
+    assert!(track_radio(json!({"track_id":12,"skip_seed":false})).is_err());
+    assert!(track_radio(json!({"track_id":"track:12","skip_seed":"yes"})).is_err());
+    let mut cache = WaveCache::default();
+    for (id, seed) in [("track:18446744073709551615", "track:18446744073709551615"), ("track:8:album:7", "track:8")] {
+        let request = cache.start(id, false);
+        assert_eq!(request["$call"]["params"]["path"], "/rotor/session/new");
+        assert_eq!(request["$call"]["params"]["body"]["seeds"], json!([seed]));
+    }
+    assert_eq!(cache.open("start:wave")["$call"]["params"]["body"]["seeds"], json!(["user:onyourwave"]));
+}
+
+#[test]
+fn track_radio_keeps_the_requested_edition_only_when_rotor_lists_it() {
+    let mut cache = WaveCache::default();
+    let start = track_radio(json!({"track_id":"track:9:album:42","skip_seed":false,
+        "stream_details":true,"item_actions":true,"cache_reads":true}))
+    .unwrap();
+    let request = cache.drive(start).unwrap();
+    let mut first = station_batch(9, "test", "first", &[9, 9]);
+    first["sequence"][0]["track"]["albums"] = json!([{"id":7,"title":"Sea"},{"id":42,"title":"Lake"}]);
+    let status = cache.drive(api(&request, first).unwrap()).unwrap();
+    assert_eq!(status["$call"]["params"]["cache_read"], true);
+    let likes = api(&status, json!({"account":{"uid":17}})).unwrap();
+    let page = api(&likes, json!({"library":{"uid":17,"tracks":[{"id":9}]}})).unwrap();
+    assert_eq!(array(&page["items"]).len(), 1);
+    let row = &page["items"][0];
+    assert_eq!(row["id"], "track:9:album:42");
+    assert_eq!(row["stream"]["album"], "Lake");
+    assert_eq!(row["stream"]["album_id"], "album:42");
+    assert_eq!(row["stream"]["liked"], true);
+    assert!(row["stream"].get("url").is_none());
+    let second = cache.open(page["next_cursor"].as_str().unwrap());
+    assert_eq!(second["items"][0]["id"], "track:9");
+    assert_eq!(second["items"][0]["stream"]["album"], "Sea");
+    for (track, expected) in [(9, "track:9"), (10, "track:10")] {
+        let request = cache.start("track:9:album:42", false);
+        let mut batch = station_batch(9, "another", "first", &[track]);
+        batch["terminated"] = json!(true);
+        let page = cache.drive(api(&request, batch).unwrap()).unwrap();
+        assert_eq!(page["items"][0]["id"], expected);
+        assert!(page["next_cursor"].is_null());
+    }
+}
+
+#[test]
+fn track_radio_skips_the_playing_seed_until_the_first_other_playable_track() {
+    let mut cache = WaveCache::default();
+    let request = cache.start("track:9:album:42", true);
+    let initial = api(&request, station_batch(9, "test", "one", &[9, 9])).unwrap();
+    assert_eq!(initial["$call"]["params"]["path"], "/rotor/session/test/tracks");
+    assert_eq!(initial["$call"]["params"]["body"]["feedbacks"], json!([]));
+    let mut batch = wave_batch("test", "two", &[9, 10, 9, 11, 9]);
+    batch["sequence"][1]["track"]["durationMs"] = json!(0);
+    batch["sequence"][2]["track"]["albums"][0]["id"] = json!(42);
+    let store = api(&initial, batch).unwrap();
+    assert_eq!(array(&store["$call"]["params"]["value"]["history"]).len(), 2);
+    let page = cache.drive(store).unwrap();
+    assert_eq!(array(&page["items"]).len(), 1);
+    assert_eq!(page["items"][0]["id"], "track:11");
+    let next = cache.open(page["next_cursor"].as_str().unwrap());
+    assert_eq!(next["items"][0]["id"], "track:9");
+    let fetch = cache.open(next["next_cursor"].as_str().unwrap());
+    assert_eq!(fetch["$call"]["params"]["path"], "/rotor/session/test/tracks");
+    let refill = cache.drive(api(&fetch, wave_batch("test", "three", &[9, 12])).unwrap()).unwrap();
+    assert_eq!(array(&refill["items"]).len(), 2);
+    assert_eq!(refill["items"][0]["id"], "track:9");
+}
+
+#[test]
+fn failed_track_radio_never_replaces_the_previous_wave_or_opens_a_general_station() {
+    let mut cache = WaveCache::default();
+    let home = cache.open("start:wave");
+    let page = cache.drive(api(&home, wave_batch("home", "first", &[1])).unwrap()).unwrap();
+    let request = cache.start("track:2", true);
+    for status in [401, 403, 429, 503] {
+        assert!(continuation(&request, json!({"status":status}), Value::Null).is_err());
+    }
+    assert!(continuation(&request, Value::Null, json!({"code":"host_error"})).is_err());
+    assert!(api(&request, json!({"unknownSession":true})).is_err());
+    let mut empty = station_batch(2, "empty", "last", &[2]);
+    empty["terminated"] = json!(true);
+    assert!(api(&request, empty).is_err());
+    let follow = api(&request, station_batch(2, "empty", "one", &[])).unwrap();
+    assert_eq!(follow["$call"]["params"]["path"], "/rotor/session/empty/tracks");
+    assert!(api(&follow, wave_batch("empty", "two", &[])).is_err());
+    assert!(api(&follow, wave_batch("other", "two", &[3])).is_err());
+    let refill = cache.open(page["next_cursor"].as_str().unwrap());
+    assert_eq!(refill["$call"]["params"]["path"], "/rotor/session/home/tracks");
+}
+
+#[test]
+fn late_open_initial_and_refill_cannot_replace_a_newer_station_in_a_reused_slot() {
+    let mut cache = WaveCache::default();
+    let open = cache.start("track:1", false);
+    let initial = api(&cache.start("track:2", true), station_batch(2, "two", "first", &[2])).unwrap();
+    let home = cache.open("start:wave");
+    let page = cache.drive(api(&home, wave_batch("home", "first", &[3])).unwrap()).unwrap();
+    let refill = cache.open(page["next_cursor"].as_str().unwrap());
+    let reload = api(&refill, wave_batch("home", "second", &[4])).unwrap();
+    let save = cache.step(&reload).unwrap();
+    let mut latest = Value::Null;
+    for id in 4..=7 {
+        let request = cache.start(&format!("track:{id}"), false);
+        latest = cache.drive(api(&request, station_batch(id, &format!("s{id}"), "first", &[id])).unwrap()).unwrap();
+    }
+    assert_eq!(cache.rows.len(), 5);
+    assert!(cache.drive(api(&open, station_batch(1, "one", "first", &[1])).unwrap()).is_err());
+    assert!(cache.drive(api(&initial, wave_batch("two", "second", &[8])).unwrap()).is_err());
+    assert!(cache.drive(reload).is_err());
+    assert!(cache.drive(save).is_err());
+    let next = cache.open(latest["next_cursor"].as_str().unwrap());
+    assert_eq!(next["$call"]["params"]["path"], "/rotor/session/s7/tracks");
+}
+
+#[test]
+fn concurrent_stations_keep_independent_feedback_for_the_same_track() {
+    let mut cache = WaveCache::default();
+    let begin = track_radio(json!({"track_id":"track:9:album:7","skip_seed":false})).unwrap();
+    let reserve = cache.step(&begin).unwrap();
+    let other = cache.start("track:8", false);
+    let first = cache.drive(reserve).unwrap();
+    assert_eq!(first["$call"]["params"]["body"]["seeds"], json!(["track:9"]));
+    let b = cache.drive(api(&other, station_batch(8, "b", "two", &[9])).unwrap()).unwrap();
+    let a = cache.drive(api(&first, station_batch(9, "a", "one", &[9])).unwrap()).unwrap();
+    let event = |page: &Value, kind: &str| {
+        let row = &page["items"][0];
+        wave::event(&json!({"event_context":row["event_context"],"id":row["id"],"entry":1,
+            "kind":kind,"at_ms":1000,"play_id":2,"played_ms":1234}))
+        .unwrap()
+    };
+    assert!(cache.drive(event(&a, "finished")).unwrap().is_null());
+    for (page, session, batch) in [(&a, "a", "one"), (&b, "b", "two")] {
+        let radio = cache.drive(event(page, "started")).unwrap();
+        assert_eq!(radio["$call"]["params"]["path"], format!("/rotor/session/{session}/feedback"));
+        assert_eq!(radio["$call"]["params"]["body"]["event"]["type"], "radioStarted");
+        let track = continuation(&radio, json!({"status":200}), Value::Null).unwrap();
+        assert_eq!(track["$call"]["params"]["body"]["event"]["trackId"], "9");
+        assert_eq!(track["$call"]["params"]["body"]["batchId"], batch);
+        assert!(cache.drive(event(page, "started")).unwrap().is_null());
+    }
+    for (page, kind, expected) in [(&a, "skipped", "skip"), (&b, "finished", "trackFinished")] {
+        let end = cache.drive(event(page, kind)).unwrap();
+        assert_eq!(end["$call"]["params"]["body"]["event"]["type"], expected);
+        assert!(cache.drive(event(page, kind)).unwrap().is_null());
+    }
+}
+
+#[test]
+fn legacy_wave_cursor_and_feedback_still_use_the_original_cache_key() {
+    let mut cache = WaveCache::default();
+    let request = cache.open("start:wave");
+    let mut save = api(&request, wave_batch("legacy", "first", &[1])).unwrap();
+    let mut station = save["$call"]["params"]["value"].take();
+    let digest = format!("{:x}", md5::compute("legacy"));
+    let context = format!("ym_{digest}_0_0");
+    station["generation"] = json!(digest);
+    station["history"][0][0] = json!(context);
+    cache.rows.insert("wave".into(), json!({"value":station,"revision":1}));
+    let event = wave::event(&json!({"event_context":context,"id":"track:1","entry":1,
+        "kind":"started","at_ms":1000,"play_id":2,"played_ms":1234}))
+    .unwrap();
+    assert_eq!(cache.drive(event).unwrap()["$call"]["params"]["path"], "/rotor/session/legacy/feedback");
+    assert_eq!(cache.open(&format!("wave_{digest}_1"))["$call"]["params"]["path"], "/rotor/session/legacy/tracks");
 }

@@ -124,8 +124,15 @@ To revoke the app's access to your Yandex account, remove the app under [Data ac
   in search results and choose **Like** or **Remove like**. If only **Like** appears for something you already
   like, open **Liked tracks**, **Albums** or **Artists** and remove the like there.
   For playlists, scroll to **Liked playlists** under **My playlists**.
-- Open **Home**, select **My Wave** and press Enter. For this station, the plugin sends starts, skips,
-  completions and listening time to Yandex Music. If the session expires, start My Wave again.
+- For personal recommendations, select **My Wave** on **Home** and press Enter.
+- For recommendations based on one song, select the track and press Shift+W or run `:track-wave`.
+  In search, press Ctrl+Shift+Enter. You can also right-click a track or the playing title and
+  choose **Start track radio**. These controls need plugin 0.6.0-beta.31 or later and
+  [honeyamp 11a9244](https://github.com/archhaze24/honeyamp/commit/11a924436bf91e2facea47889288b2d6f6966709) or later.
+  If you choose the current track, it keeps its position even on pause. If Yandex Music
+  declines the request, your queue stays intact.
+- Both stations send starts, skips, completions and listening time to Yandex Music.
+  If the session expires, start the station again.
 - Very large collections may fail to load if Yandex returns more than 512 KiB of track information at once.
 
 ## Edit your playlists

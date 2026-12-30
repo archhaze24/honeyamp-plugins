@@ -41,7 +41,7 @@
       "type": "group",
       "x": 4445,
       "y": 2132,
-      "width": 2442,
+      "width": 3082,
       "height": 954,
       "label": "5   My Wave"
     },
@@ -158,7 +158,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Choose the start screen\n\n`Enter · ↑ ↓ · Enter · Esc`\n\nOn the Yandex Music plugin page, open Start screen. Choose Home or Albums and press Enter.\n\n**Response** The selected tab comes first. Home is the default.\n\n[[yandex#Y08|Y08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L552)"
+      "text": "### Choose the start screen\n\n`Enter · ↑ ↓ · Enter · Esc`\n\nOn the Yandex Music plugin page, open Start screen. Choose Home or Albums and press Enter.\n\n**Response** The selected tab comes first. Home is the default.\n\n[[yandex#Y08|Y08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L569)"
     },
     {
       "id": "yandex-main",
@@ -246,7 +246,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Check the account\n\n`:plugin honeyamp.yandex-music check`\n\nPress Enter on Open service, then run the account check in the player.\n\n**Response** The player reports whether Yandex Music recognizes the account without requesting a stream.\n\n[[yandex#Y15|Y15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L552)"
+      "text": "### Check the account\n\n`:plugin honeyamp.yandex-music check`\n\nPress Enter on Open service, then run the account check in the player.\n\n**Response** The player reports whether Yandex Music recognizes the account without requesting a stream.\n\n[[yandex#Y15|Y15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L611)"
     },
     {
       "id": "Y16",
@@ -345,7 +345,7 @@
       "y": 3240,
       "width": 452,
       "height": 358,
-      "text": "### Expand a category\n\n`Shift+A`\n\nThe user chooses Show All for a result group.\n\n**Response** The player shows one result type and retains the original query.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif) · [[yandex#Y29|Y29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L220)"
+      "text": "### Expand a category\n\n`Shift+A`\n\nThe user chooses Show All for a result group.\n\n**Response** The player shows one result type and retains the original query.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif) · [[yandex#Y29|Y29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L228)"
     },
     {
       "id": "Y30",
@@ -354,7 +354,7 @@
       "y": 3370,
       "width": 452,
       "height": 358,
-      "text": "### Limit the result type\n\n`track: · artist: · album: · playlist:`\n\nThe user enters a prefix such as `track:piano`.\n\n**Response** The service searches only the requested item type.\n\n[[yandex#Y30|Y30]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L366)"
+      "text": "### Limit the result type\n\n`track: · artist: · album: · playlist:`\n\nThe user enters a prefix such as `track:piano`.\n\n**Response** The service searches only the requested item type.\n\n[[yandex#Y30|Y30]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L378)"
     },
     {
       "id": "Y31",
@@ -363,7 +363,7 @@
       "y": 3780,
       "width": 452,
       "height": 358,
-      "text": "### Open a direct link\n\n`track:ID`\n\nThe user pastes a Yandex link or types `track:` followed by a number.\n\n**Response** The player opens the item. An album ID selects a specific release.\n\n[[yandex#Y31|Y31]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L312)"
+      "text": "### Open a direct link\n\n`track:ID`\n\nThe user pastes a Yandex link or types `track:` followed by a number.\n\n**Response** The player opens the item. An album ID selects a specific release.\n\n[[yandex#Y31|Y31]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L324)"
     },
     {
       "id": "Y32",
@@ -421,7 +421,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Start My Wave\n\n`Enter · Play`\n\nThe user presses Enter on the station.\n\n**Response** The player requests the first track. The background moves and Play changes to Pause.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif) · [[yandex#Y43|Y43]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Start My Wave\n\n`Enter · Play`\n\nThe user presses Enter on the station.\n\n**Response** The player requests the first track. The background moves and Play changes to Pause.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif) · [[yandex#Y43|Y43]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L67) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "Y44",
@@ -440,7 +440,7 @@
       "y": 2160,
       "width": 452,
       "height": 358,
-      "text": "### Advance to another track\n\n`]`\n\nA song ends or the user skips it.\n\n**Response** The player changes tracks. The service receives listening, skip and completion events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/bar-change.gif) · [[yandex#Y45|Y45]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L159) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Advance to another track\n\n`]`\n\nA song ends or the user skips it.\n\n**Response** The player changes tracks. The service receives listening, skip and completion events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/bar-change.gif) · [[yandex#Y45|Y45]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L264) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "Y46",
@@ -898,6 +898,16 @@
       "width": 452,
       "height": 358,
       "text": "![Remove the second copy of a track from a service playlist|279](https://raw.githubusercontent.com/archhaze24/honeyamp-media/06b42074d18a7f76357eb1886c0ead96e806be87/clips/svc-playlist-remove.gif)\n\n[View GIF](https://raw.githubusercontent.com/archhaze24/honeyamp-media/06b42074d18a7f76357eb1886c0ead96e806be87/clips/svc-playlist-remove.gif)"
+    },
+    {
+      "id": "Y60",
+      "type": "text",
+      "x": 7040,
+      "y": 2160,
+      "width": 452,
+      "height": 358,
+      "color": "5",
+      "text": "### Start My Wave from a track\n\n`Shift+W · Ctrl+Shift+Enter`\n\nSelect a track in an album, playlist or queue and press Shift+W. In search use Ctrl+Shift+Enter.\n\n**Response** My Wave uses the chosen song. If it is already playing, the next recommendation follows it.\n\n◌ Start from the playing title and watch the queue refill. · [[yandex#Y60|Y60]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#track-radio) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L60) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     }
   ],
   "edges": [
@@ -1815,6 +1825,15 @@
       "toSide": "top",
       "color": "6",
       "toEnd": "none"
+    },
+    {
+      "id": "e-Y60-Y46",
+      "fromNode": "Y60",
+      "toNode": "Y46",
+      "fromSide": "left",
+      "toSide": "right",
+      "color": "4",
+      "label": "Refill"
     }
   ]
 }
