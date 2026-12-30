@@ -14,6 +14,6 @@ path = "src/main.rs"
 md5 = "0.8"
 quick-xml = { version = "0.41", features = ["serialize"] }
 honeyamp-streaming-common = { git = "https://github.com/archhaze24/honeyamp-plugins", rev = "41babd5755d1b5efb34400e621a9bcf80bdff2dd" }
-honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "9e458d498883eb53f996b202288fac3b585c567e" }
+honeyamp-plugin-sdk.workspace = true
 serde.workspace = true
 serde_json.workspace = true

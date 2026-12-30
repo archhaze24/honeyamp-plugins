@@ -8,11 +8,11 @@ publish = false
 
 [dev-dependencies]
 tempfile = "3"
-honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "6dd3dc17a78b3624ef8ddb64b17c15e107579f3a" }
+honeyamp-plugins.workspace = true
 
 [dependencies]
 tungstenite = "0.29"
-honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "6dd3dc17a78b3624ef8ddb64b17c15e107579f3a" }
+honeyamp-plugin-sdk.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 base64 = "0.22"

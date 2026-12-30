@@ -9,9 +9,9 @@ repository = "https://github.com/archhaze24/honeyamp-plugins"
 
 [workspace.dependencies]
 provider-support = { path = "support" }
-honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "6dd3dc17a78b3624ef8ddb64b17c15e107579f3a" }
-honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "c97b87dd34a16e81d6a5a64dd93b6899d356ba6d" }
-honeyamp-lrc = { git = "https://github.com/archhaze24/honeyamp", rev = "c97b87dd34a16e81d6a5a64dd93b6899d356ba6d" }
+honeyamp-plugins = { git = "https://github.com/archhaze24/honeyamp", rev = "11a924436bf91e2facea47889288b2d6f6966709" }
+honeyamp-plugin-sdk = { git = "https://github.com/archhaze24/honeyamp", rev = "11a924436bf91e2facea47889288b2d6f6966709" }
+honeyamp-lrc = { git = "https://github.com/archhaze24/honeyamp", rev = "11a924436bf91e2facea47889288b2d6f6966709" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 unicode-normalization = "0.1"
