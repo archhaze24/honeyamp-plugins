@@ -19,6 +19,6 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
       - run: cargo test --workspace --locked
-      - run: cargo build --locked --release --bins -p honeyamp-lrclib -p honeyamp-artist-pictures --target wasm32-unknown-unknown
+      - run: cargo build --locked --release --bins -p honeyamp-lrclib -p honeyamp-artist-pictures -p honeyamp-yandex-music --target wasm32-unknown-unknown
       - name: Verify the published catalog and archives
         run: cargo run --locked -p honeyamp-catalog -- verify catalog 975cb2ca45282d3d923ab014e822fd32094095cd104d0eee3410f05cd2f9915f
