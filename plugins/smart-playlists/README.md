@@ -4,7 +4,13 @@ Create playlists from rules in honeyamp's **Playlists** tab. They update when yo
 
 ## Build and install
 
-Use [Rust stable](https://rustup.rs/) and the [matching honeyamp source](https://github.com/archhaze24/honeyamp/tree/18f6a53878f4125d6914e3293f1565c694628fd6) in `../honeyamp`. Install the [player build prerequisites](https://github.com/archhaze24/honeyamp/blob/18f6a53878f4125d6914e3293f1565c694628fd6/docs/getting-started.md#building-on-macos) for your system and quit honeyamp. Before starting the new player, copy the entire [data folder](https://github.com/archhaze24/honeyamp/blob/18f6a53878f4125d6914e3293f1565c694628fd6/docs/getting-started.md#where-honeyamp-keeps-its-files), including `plugins.sqlite` and `user-data.sqlite`. The player upgrades the database. Returning to the old player requires restoring the backup. From the root of honeyamp-plugins, run these commands with Cargo's default output directory and an unused package filename. The last command starts the player.
+Check the Smart Playlists version in **Settings → Plugins → Installed**. If it is 0.1.x, open **Settings → Smart Playlists** in the old player and copy the numbered **Filter** fields before upgrading. Keep Smart Playlists 0.2.x installed. Uninstalling deletes its stored rules.
+
+Install [Rust stable](https://rustup.rs/) and the [player build prerequisites](https://github.com/archhaze24/honeyamp/blob/11a924436bf91e2facea47889288b2d6f6966709/docs/getting-started.md#install) for your system. Extract the [Smart Playlists source](https://github.com/archhaze24/honeyamp-plugins/archive/refs/heads/feat/smart-playlists.zip) and the [matching player source](https://github.com/archhaze24/honeyamp/archive/11a924436bf91e2facea47889288b2d6f6966709.zip) into the same parent folder. Rename the player folder `honeyamp`.
+
+Quit honeyamp. Back up the entire [data folder](https://github.com/archhaze24/honeyamp/blob/11a924436bf91e2facea47889288b2d6f6966709/docs/getting-started.md#where-honeyamp-keeps-its-files), including `plugins.sqlite` and `user-data.sqlite`. The player upgrades the database. Returning to the old player requires restoring the backup.
+
+Open a terminal in the extracted plugin folder, next to `Cargo.toml`. These commands assume Cargo builds into `target/`. If `smart-playlists.hamp` already exists, choose another name for the output and install that file. The last command starts the player.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -13,9 +19,7 @@ cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp-plugins --
 cargo run --locked --manifest-path ../honeyamp/Cargo.toml -p honeyamp --bin honeyamp --features runtime-shaders
 ```
 
-If you use 0.2.x, keep it installed. Uninstalling deletes its stored rules. If you use 0.1.x, copy your filters first.
-
-In **Settings → Plugins → Installed**, choose **Install from file…**, select `smart-playlists.hamp` and review the permissions. Choose **Install** for a new installation or **Update** for an upgrade. If **Update** is missing on an upgrade, cancel and check that you opened the same profile. Click **Enable** and **Allow and enable**. On the **Installed** tab, set the **Smart playlists** dropdown to `smart.playlists`.
+In **Settings → Plugins → Installed**, choose **Install from file…**, select `smart-playlists.hamp` and review the permissions. Choose **Install** for a new installation or **Update** for an upgrade. If **Update** is missing, cancel and keep the installed copy. Check its version under **Installed**. Only open a newer package with the same plugin ID. If the plugin is disabled, choose **Enable** and confirm **Allow and enable**. On the **Installed** tab, set the **Smart playlists** dropdown to `smart.playlists`.
 
 ## Upgrade existing playlists
 
@@ -50,4 +54,4 @@ If the plugin cannot read a saved rule, keep the original playlist. The track li
 
 Each playlist can hold up to 10,000 entries including manual tracks. The player stops each update after 30 seconds. Each rule can use 512 KiB. All Smart Playlists rules share 4 MiB and a limit of 1,024 playlists.
 
-The rule stores the conditions, settings and IDs of matched and excluded tracks. If it is too large, keep the original playlist and create a smaller one. In **Settings → Smart Playlists**, leave **Apply settings to existing playlists** off. Set **Match limit on save** to a positive number below the current match count. Check the order and play history filter, then preview the new playlist before saving. Only the first matches in the selected order go into the new playlist. Manual additions have no separate label. Compare both playlists and add any missing tracks you want. If even a small rule fails, check whether you have reached the shared limits.
+The rule stores the conditions, settings and IDs of matched and excluded tracks. If it is too large, keep the original playlist and create a smaller one. In **Settings → Smart Playlists**, leave **Apply settings to existing playlists** off. Set **Match limit on save** to a positive number below the current match count. Check the order and play history filter, then preview the new playlist before saving. Only the first matches in the selected order go into the new playlist. Manual additions have no separate label. Compare both playlists and add any missing tracks you want. If even a small rule fails, the shared limits may be full.
