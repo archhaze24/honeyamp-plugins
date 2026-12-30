@@ -9,6 +9,7 @@ mod genres;
 mod library;
 mod likes;
 mod locale;
+mod offline;
 mod playback;
 mod playlist_edit;
 mod playlists;
@@ -21,6 +22,12 @@ const TYPES: [&str; 4] = ["track", "artist", "album", "playlist"];
 
 fn handle(request: Request) -> Reply {
     let v = &request.params;
+    if request.method == "interface.call" && v["interface"] == "honeyamp.offline" {
+        return offline::request(v);
+    }
+    if request.method == "resume" && v["state"]["op"] == "offline:access" {
+        return offline::resume(v);
+    }
     if request.method == "interface.call"
         && v["interface"] == "honeyamp.music-source"
         && let Some(method @ ("playlist_choices" | "playlist_edit")) = v["method"].as_str()

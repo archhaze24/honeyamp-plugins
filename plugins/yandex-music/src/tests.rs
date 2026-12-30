@@ -1,5 +1,91 @@
 use super::*;
 
+mod offline {
+    use super::*;
+
+    fn start(method: &str, params: Value) -> Reply {
+        handle(Request {
+            method: "interface.call".into(),
+            params: json!({"interface":"honeyamp.offline","method":method,"params":params}),
+        })
+    }
+
+    fn status() -> Value {
+        json!({
+            "account": {"uid":42, "serviceAvailable":true, "now":"2027-01-01T04:00:00+03:00"},
+            "permissions":{"values":["library-play","library-cache"],"until":"2027-01-02T03:00:00+03:00"}
+        })
+    }
+
+    fn denied(result: &Value) {
+        assert_eq!(result["expires"], 0);
+        assert_eq!(result["cache"], false);
+        assert_eq!(result["pin"], false);
+        assert_eq!(result["retain_on_logout"], false);
+    }
+
+    #[test]
+    fn checks_current_account_without_browsing_cache_and_obeys_the_deadline() {
+        let request = start("access", json!({})).unwrap();
+        let call = &request["$call"];
+        assert_eq!(call["method"], "account.request");
+        assert_eq!(call["params"], json!({"path":"/account/status"}));
+        let mut data = status();
+        let expected = json!({"account":"42","expires":1798848000u64,"pin":true,"cache":true,"retain_on_logout":false});
+        assert_eq!(api(&request, data.clone()).unwrap(), expected);
+        data["permissions"]["until"] = json!("2027-01-02T00:00:00.900Z");
+        data["account"]["uid"] = json!("42");
+        assert_eq!(api(&request, data.clone()).unwrap(), expected);
+        data["account"]["uid"] = json!(77);
+        assert_eq!(api(&request, data).unwrap()["account"], "77");
+        assert!(start("access", json!({"cache_reads":true})).is_err());
+        assert!(start("browse", json!({})).is_err());
+    }
+
+    #[test]
+    fn a_subscription_and_default_permissions_do_not_grant_offline_access() {
+        let request = start("access", json!({})).unwrap();
+        for (path, value) in [
+            ("/permissions/values", json!(["library-play"])),
+            ("/permissions/values", json!(["library-cache"])),
+            ("/permissions/values", json!(["library-play", "library-cache-legacy"])),
+            ("/permissions/values", Value::Null),
+            ("/permissions/until", json!("2027-01-01T01:00:00Z")),
+            ("/permissions/until", json!("2027-01-01T00:59:59Z")),
+            ("/permissions/until", json!("2027-02-29T16:00:00Z")),
+            ("/permissions/until", Value::Null),
+            ("/account/now", Value::Null),
+            ("/account/uid", json!(0)),
+            ("/account/uid", json!("not a uid")),
+            ("/account/serviceAvailable", Value::Null),
+            ("/account/serviceAvailable", json!(false)),
+        ] {
+            let mut data = status();
+            data["permissions"]["default"] = data["permissions"]["values"].clone();
+            data["plus"] = json!({"hasPlus":true});
+            *data.pointer_mut(path).unwrap() = value;
+            denied(&api(&request, data).unwrap());
+        }
+    }
+
+    #[test]
+    fn denies_revoked_access_and_retains_the_previous_deadline_on_a_temporary_error() {
+        let request = start("access", json!({})).unwrap();
+        for code in [401, 403, 404, 410] {
+            denied(&continuation(&request, json!({"status":code}), Value::Null).unwrap());
+        }
+        for text in ["{}", "!", r#"{"error":"private detail"}"#] {
+            let result = continuation(&request, json!({"status":200,"text":text}), Value::Null).unwrap();
+            denied(&result);
+            assert!(!result.to_string().contains("private detail"));
+        }
+        for code in [408, 429, 500, 502, 503, 504] {
+            assert!(continuation(&request, json!({"status":code}), Value::Null).is_err());
+        }
+        assert!(continuation(&request, Value::Null, json!({"message":"offline"})).is_err());
+    }
+}
+
 #[test]
 fn repeated_album_key_keeps_search_results_playable() {
     let req = call("search", json!({"query":"piano","locale":"en"})).unwrap();

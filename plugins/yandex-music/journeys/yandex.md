@@ -2,7 +2,7 @@
 
 [Journeys](https://github.com/archhaze24/honeyamp/blob/main/journeys/README.md) · [Routes](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md) · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Commands](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md) · [Guide](https://github.com/archhaze24/honeyamp/blob/main/journeys/guide.md)
 
-Sign-in, Home, library sync, likes, My Wave and saving tracks.
+Sign-in, Home, library sync, likes, My Wave, downloads and offline listening.
 
 [Open the map](yandex.canvas)
 
@@ -137,7 +137,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Reopen the list and move to the other option. Esc keeps the previous choice.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L569)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L576)
 
 ### Y09
 
@@ -253,7 +253,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Try a full track to test playback. If Yandex still reports a guest, use public search or ask Yandex about Music access for your app.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L611) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L618) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 ### Y16
 
@@ -265,9 +265,9 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Event** On the Yandex Music plugin page, choose Sign out below Permissions and details.
 
-**Response** Playback pauses. The player clears the page and search but keeps the queue and app ID.
+**Response** Playback pauses. The player clears search and offline copies. The queue, Client ID and separate Local files stay.
 
-**Check** Sign in again and switch accounts in the browser. Play checks access again. Outside Settings, `:plugin honeyamp.yandex-music logout` also signs out.
+**Check** Sign in with another account. Press Play to check access again. The first account's offline copies must be gone.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#trouble-signing-out) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
@@ -494,7 +494,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Esc restores mixed results.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L228)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L235)
 
 - Demo · [The same query switches between track and album results](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif)
 
@@ -512,7 +512,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** The service rejects empty queries and queries longer than 512 characters.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L378) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L385) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y31
 
@@ -528,7 +528,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Short links are unsupported. Playlists require numeric owner and playlist IDs.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L324) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L331) · [search](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#search)
 
 ### Y32
 
@@ -1011,3 +1011,93 @@ Motion without a recording · Heart fills
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#track-radio) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L60) · [track-wave](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#track-wave) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 Motion without a recording · Start from the playing title and watch the queue refill.
+
+### Y61
+
+**Keep offline**
+
+`Shift+F10 · Enter`
+
+**Start** You are signed in with offline access.
+
+**Event** On a track, album or playlist, press Shift+F10 and choose Keep offline.
+
+**Response** Offline shows how many tracks are ready. The copies belong to this account.
+
+**Check** Open Offline without a connection. Check that the list keeps its order.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L342) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+Motion without a recording · Keep a playlist and open Offline.
+
+### Y62
+
+**Play part of a playlist**
+
+`Enter · Esc`
+
+**Start** Some saved songs are unavailable.
+
+**Event** Open the playlist in Offline. Press Enter to play.
+
+**Response** The player offers the available count. Esc keeps your queue. Enter plays the available songs in order.
+
+**Check** Missing tracks stay dimmed. A repeated song plays at both positions.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L572) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+Motion without a recording · Cancel once, then play the available songs.
+
+### Y63
+
+**Refresh the list**
+
+`:network on`
+
+**Start** A track was added on another device.
+
+**Event** Reconnect. With Data Saver on, choose Update offline music in Offline.
+
+**Response** Without Data Saver the player checks for changes automatically. The playing queue stays intact.
+
+**Check** Interrupt the update. The previous list stays available. Retry and reopen it.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L303) · [network](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#network) · [data-saver](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#data-saver) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+Motion without a recording · Retry after an interrupted update.
+
+### Y64
+
+**Check offline access again**
+
+`F5 · Enter`
+
+**Start** The account's permission expired.
+
+**Event** Reconnect and press F5 on Unavailable offline.
+
+**Response** The plugin asks Yandex Music whether the same account can play and save tracks.
+
+**Check** If access returns, resume the paused song. Otherwise check the account and its permissions.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/offline.rs#L15) · [network](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#network) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+Motion without a recording · Reconnect after offline access expires.
+
+### Y65
+
+**Search saved music**
+
+`, f · Tab · Enter`
+
+**Start** Offline contains several playlists.
+
+**Event** Press comma, then f. Turn on Available offline and enter a song title.
+
+**Response** Search shows only playable copies saved for this account.
+
+**Check** Disconnect and play a result. Check that unavailable tracks stay out of the results.
+
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/popup/service/offline.rs#L26) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+
+Motion without a recording · Search for a saved track while disconnected.

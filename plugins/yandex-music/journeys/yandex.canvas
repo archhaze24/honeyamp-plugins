@@ -73,6 +73,15 @@
       "label": "8   Edit your playlists"
     },
     {
+      "id": "yandex-area-9",
+      "type": "group",
+      "x": 5725,
+      "y": 4832,
+      "width": 1162,
+      "height": 1494,
+      "label": "9   Offline listening"
+    },
+    {
       "id": "yandex",
       "type": "text",
       "x": -238,
@@ -80,7 +89,7 @@
       "width": 900,
       "height": 270,
       "color": "6",
-      "text": "# Yandex Music\n\nSign-in, Home, library sync, likes, My Wave and saving tracks.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[yandex|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
+      "text": "# Yandex Music\n\nSign-in, Home, library sync, likes, My Wave, downloads and offline listening.\n\n▶ opens a recording. ◌ marks motion without a recording.\n\n[Overview](https://github.com/archhaze24/honeyamp/blob/main/journeys/00-honeyamp.canvas) · [[yandex|Events]] · [Keys](https://github.com/archhaze24/honeyamp/blob/main/journeys/keys.md) · [Motion](https://github.com/archhaze24/honeyamp/blob/main/journeys/motion.md)"
     },
     {
       "id": "Y01",
@@ -158,7 +167,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Choose the start screen\n\n`Enter · ↑ ↓ · Enter · Esc`\n\nOn the Yandex Music plugin page, open Start screen. Choose Home or Albums and press Enter.\n\n**Response** The selected tab comes first. Home is the default.\n\n[[yandex#Y08|Y08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L569)"
+      "text": "### Choose the start screen\n\n`Enter · ↑ ↓ · Enter · Esc`\n\nOn the Yandex Music plugin page, open Start screen. Choose Home or Albums and press Enter.\n\n**Response** The selected tab comes first. Home is the default.\n\n[[yandex#Y08|Y08]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L576)"
     },
     {
       "id": "yandex-main",
@@ -246,7 +255,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Check the account\n\n`:plugin honeyamp.yandex-music check`\n\nPress Enter on Open service, then run the account check in the player.\n\n**Response** The player reports whether Yandex Music recognizes the account without requesting a stream.\n\n[[yandex#Y15|Y15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L611)"
+      "text": "### Check the account\n\n`:plugin honeyamp.yandex-music check`\n\nPress Enter on Open service, then run the account check in the player.\n\n**Response** The player reports whether Yandex Music recognizes the account without requesting a stream.\n\n[[yandex#Y15|Y15]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L618)"
     },
     {
       "id": "Y16",
@@ -256,7 +265,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Sign out\n\n`:plugin honeyamp.yandex-music logout`\n\nOn the Yandex Music plugin page, choose Sign out below Permissions and details.\n\n**Response** Playback pauses. The player clears the page and search but keeps the queue and app ID.\n\n[[yandex#Y16|Y16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#trouble-signing-out)"
+      "text": "### Sign out\n\n`:plugin honeyamp.yandex-music logout`\n\nOn the Yandex Music plugin page, choose Sign out below Permissions and details.\n\n**Response** Playback pauses. The player clears search and offline copies. The queue, Client ID and separate Local files stay.\n\n[[yandex#Y16|Y16]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#trouble-signing-out)"
     },
     {
       "id": "Y49",
@@ -345,7 +354,7 @@
       "y": 3240,
       "width": 452,
       "height": 358,
-      "text": "### Expand a category\n\n`Shift+A`\n\nThe user chooses Show All for a result group.\n\n**Response** The player shows one result type and retains the original query.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif) · [[yandex#Y29|Y29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L228)"
+      "text": "### Expand a category\n\n`Shift+A`\n\nThe user chooses Show All for a result group.\n\n**Response** The player shows one result type and retains the original query.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-categories.gif) · [[yandex#Y29|Y29]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L235)"
     },
     {
       "id": "Y30",
@@ -354,7 +363,7 @@
       "y": 3370,
       "width": 452,
       "height": 358,
-      "text": "### Limit the result type\n\n`track: · artist: · album: · playlist:`\n\nThe user enters a prefix such as `track:piano`.\n\n**Response** The service searches only the requested item type.\n\n[[yandex#Y30|Y30]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L378)"
+      "text": "### Limit the result type\n\n`track: · artist: · album: · playlist:`\n\nThe user enters a prefix such as `track:piano`.\n\n**Response** The service searches only the requested item type.\n\n[[yandex#Y30|Y30]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L385)"
     },
     {
       "id": "Y31",
@@ -363,7 +372,7 @@
       "y": 3780,
       "width": 452,
       "height": 358,
-      "text": "### Open a direct link\n\n`track:ID`\n\nThe user pastes a Yandex link or types `track:` followed by a number.\n\n**Response** The player opens the item. An album ID selects a specific release.\n\n[[yandex#Y31|Y31]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L324)"
+      "text": "### Open a direct link\n\n`track:ID`\n\nThe user pastes a Yandex link or types `track:` followed by a number.\n\n**Response** The player opens the item. An album ID selects a specific release.\n\n[[yandex#Y31|Y31]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L331)"
     },
     {
       "id": "Y32",
@@ -908,9 +917,113 @@
       "height": 358,
       "color": "5",
       "text": "### Start My Wave from a track\n\n`Shift+W · Ctrl+Shift+Enter`\n\nSelect a track in an album, playlist or queue and press Shift+W. In search use Ctrl+Shift+Enter.\n\n**Response** My Wave uses the chosen song. If it is already playing, the next recommendation follows it.\n\n◌ Start from the playing title and watch the queue refill. · [[yandex#Y60|Y60]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#track-radio) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/wave.rs#L60) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+    },
+    {
+      "id": "Y61",
+      "type": "text",
+      "x": 5760,
+      "y": 5400,
+      "width": 452,
+      "height": 358,
+      "color": "5",
+      "text": "### Keep offline\n\n`Shift+F10 · Enter`\n\nOn a track, album or playlist, press Shift+F10 and choose Keep offline.\n\n**Response** Offline shows how many tracks are ready. The copies belong to this account.\n\n◌ Keep a playlist and open Offline. · [[yandex#Y61|Y61]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L342) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "Y62",
+      "type": "text",
+      "x": 6400,
+      "y": 5400,
+      "width": 452,
+      "height": 358,
+      "color": "5",
+      "text": "### Play part of a playlist\n\n`Enter · Esc`\n\nOpen the playlist in Offline. Press Enter to play.\n\n**Response** The player offers the available count. Esc keeps your queue. Enter plays the available songs in order.\n\n◌ Cancel once, then play the available songs. · [[yandex#Y62|Y62]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L572) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "Y63",
+      "type": "text",
+      "x": 6400,
+      "y": 5940,
+      "width": 452,
+      "height": 358,
+      "color": "5",
+      "text": "### Refresh the list\n\n`:network on`\n\nReconnect. With Data Saver on, choose Update offline music in Offline.\n\n**Response** Without Data Saver the player checks for changes automatically. The playing queue stays intact.\n\n◌ Retry after an interrupted update. · [[yandex#Y63|Y63]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L303) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "Y64",
+      "type": "text",
+      "x": 5760,
+      "y": 5940,
+      "width": 452,
+      "height": 358,
+      "color": "2",
+      "text": "### Check offline access again\n\n`F5 · Enter`\n\nReconnect and press F5 on Unavailable offline.\n\n**Response** The plugin asks Yandex Music whether the same account can play and save tracks.\n\n◌ Reconnect after offline access expires. · [[yandex#Y64|Y64]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/offline.rs#L15) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+    },
+    {
+      "id": "Y65",
+      "type": "text",
+      "x": 5760,
+      "y": 4860,
+      "width": 452,
+      "height": 358,
+      "color": "5",
+      "text": "### Search saved music\n\n`, f · Tab · Enter`\n\nPress comma, then f. Turn on Available offline and enter a song title.\n\n**Response** Search shows only playable copies saved for this account.\n\n◌ Search for a saved track while disconnected. · [[yandex#Y65|Y65]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/popup/service/offline.rs#L26) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
     }
   ],
   "edges": [
+    {
+      "id": "e-Y55-Y61",
+      "fromNode": "Y55",
+      "toNode": "Y61",
+      "fromSide": "right",
+      "toSide": "left",
+      "color": "5",
+      "label": "For offline use"
+    },
+    {
+      "id": "e-Y61-Y65",
+      "fromNode": "Y61",
+      "toNode": "Y65",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "color": "5",
+      "label": "Find a song"
+    },
+    {
+      "id": "e-Y61-Y62",
+      "fromNode": "Y61",
+      "toNode": "Y62",
+      "fromSide": "right",
+      "toSide": "left",
+      "color": "5",
+      "label": "Play"
+    },
+    {
+      "id": "e-Y62-Y63",
+      "fromNode": "Y62",
+      "toNode": "Y63",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "color": "5",
+      "label": "Reconnect"
+    },
+    {
+      "id": "e-Y63-Y64",
+      "fromNode": "Y63",
+      "toNode": "Y64",
+      "fromSide": "left",
+      "toSide": "right",
+      "color": "2",
+      "label": "Expired"
+    },
+    {
+      "id": "e-Y64-Y61",
+      "fromNode": "Y64",
+      "toNode": "Y61",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "color": "4",
+      "label": "Access restored"
+    },
     {
       "id": "e-Y54-Y56",
       "fromNode": "Y54",

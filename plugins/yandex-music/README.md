@@ -105,12 +105,12 @@ ask Yandex whether it can enable Music for your app, or [browse as a guest](#bro
 ## Sign out
 
 Choose **Sign out** below **Permissions and details** on the Yandex Music page.
-honeyamp clears the session and account cache. It keeps your Client ID and any client secret
-in the system credential store for your next sign-in. Outside Settings, you can also use
+honeyamp ends the session and removes the account cache and songs you chose to keep offline.
+It keeps your Client ID and any client secret in the system credential store for your next sign-in. Outside Settings, you can also use
 `:plugin honeyamp.yandex-music login` and `:plugin honeyamp.yandex-music logout`.
 
 If you **Disable** or [uninstall](../../catalog/README.md#uninstall-a-plugin) the plugin, honeyamp also
-forgets the Client ID and secret. You will need to enter them again. Tracks you saved stay in your library.
+forgets the Client ID and secret. You will need to enter them again. Files you saved separately to **Local library** stay there.
 To revoke the app's access to your Yandex account, remove the app under [Data access in Yandex ID](https://id.yandex.ru/personal/data-access).
 
 ## Play music
@@ -138,6 +138,33 @@ To revoke the app's access to your Yandex account, remove the app under [Data ac
 - Both stations send starts, skips, completions and listening time to Yandex Music.
   If the session expires, start the station again.
 - Very large collections may fail to load if Yandex returns more than 512 KiB of track information at once.
+
+## Listen offline
+
+Check the player version in **About** and the [plugin version](#update-yandex-music) in Settings.
+You need honeyamp 0.6.0 or later and plugin 0.6.0-beta.33 or later.
+If the [latest release](https://github.com/archhaze24/honeyamp/releases/latest) is still 0.5.0,
+wait for 0.6.0 or [build the development version](https://github.com/archhaze24/honeyamp/blob/dev/docs/getting-started.md#install)
+from [source](https://github.com/archhaze24/honeyamp/tree/dev).
+
+1. Sign in while connected. Select a track, album or playlist in Yandex Music.
+   Right-click it or press Shift+F10. If Yandex lets your account play and save this music,
+   choose **Keep offline**. If it is missing, [check the account](#check-a-yandex-music-account)
+   and make sure you can stream the full song. Try another track. You can save the available
+   songs individually. Only Yandex can grant offline access.
+2. Open the **Offline** tab beside **Home** in honeyamp's Yandex Music view. Check how many songs are ready before you disconnect.
+   Choose a saved playlist and press Enter to play. If some songs are missing,
+   press Enter again to play the available ones. Esc keeps your queue.
+3. To find a saved song, turn on **Available offline** in Yandex Music search.
+
+Yandex limits how long you can listen offline. You can restart honeyamp while offline.
+Stay signed in. The player doesn't show the deadline.
+Before a trip, connect to the internet and choose **Update offline music** in **Offline**.
+This asks Yandex for the current access period, retries missing tracks and checks for playlist changes.
+Only Yandex can extend the deadline. Updates also run when you reconnect unless **Data Saver** is on in **Settings → Network**.
+
+If you see **Unavailable offline**, reconnect and press F5 to check your account again.
+[More about offline playback](https://github.com/archhaze24/honeyamp/blob/dev/docs/browsing.md#listen-offline).
 
 ## Edit your playlists
 

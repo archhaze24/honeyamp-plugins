@@ -1,6 +1,6 @@
 {
   "title": "Yandex Music",
-  "summary": "Sign-in, Home, library sync, likes, My Wave and saving tracks.",
+  "summary": "Sign-in, Home, library sync, likes, My Wave, downloads and offline listening.",
   "nodes": [
     {
       "id": "yandex-area-1",
@@ -46,6 +46,11 @@
       "id": "yandex-area-8",
       "box": [5725, 3752, 1162, 954],
       "group": "8   Edit your playlists"
+    },
+    {
+      "id": "yandex-area-9",
+      "box": [5725, 4832, 1162, 1494],
+      "group": "9   Offline listening"
     },
     {
       "id": "yandex",
@@ -172,7 +177,7 @@
       "check": "Reopen the list and move to the other option. Esc keeps the previous choice.",
       "keys": "Enter · ↑ ↓ · Enter · Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#open-a-plugin",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L569"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L576"
     },
     {
       "id": "yandex-main",
@@ -286,7 +291,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L611"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L618"
     },
     {
       "id": "Y16",
@@ -295,8 +300,8 @@
       "title": "Sign out",
       "trigger": "On the Yandex Music plugin page, choose Sign out below Permissions and details.",
       "state": "My Wave is playing.",
-      "response": "Playback pauses. The player clears the page and search but keeps the queue and app ID.",
-      "check": "Sign in again and switch accounts in the browser. Play checks access again. Outside Settings, `:plugin honeyamp.yandex-music logout` also signs out.",
+      "response": "Playback pauses. The player clears search and offline copies. The queue, Client ID and separate Local files stay.",
+      "check": "Sign in with another account. Press Play to check access again. The first account's offline copies must be gone.",
       "keys": ":plugin honeyamp.yandex-music logout",
       "commands": [
         "plugin"
@@ -432,7 +437,7 @@
       "check": "Esc restores mixed results.",
       "keys": "Shift+A",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#the-popup",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L228",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L235",
       "clips": [
         "svc-categories.gif"
       ],
@@ -451,7 +456,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L378"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L385"
     },
     {
       "id": "Y31",
@@ -466,7 +471,7 @@
         "search"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/search.md#search",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L324"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/main.rs#L331"
     },
     {
       "id": "Y32",
@@ -1235,9 +1240,158 @@
         "queue"
       ],
       "motion": "Start from the playing title and watch the queue refill."
+    },
+    {
+      "id": "Y61",
+      "box": [5760, 5400, 452, 358],
+      "color": "5",
+      "title": "Keep offline",
+      "trigger": "On a track, album or playlist, press Shift+F10 and choose Keep offline.",
+      "state": "You are signed in with offline access.",
+      "response": "Offline shows how many tracks are ready. The copies belong to this account.",
+      "check": "Open Offline without a connection. Check that the list keeps its order.",
+      "keys": "Shift+F10 · Enter",
+      "commands": [
+        "context-menu"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L342",
+      "see": [
+        "service"
+      ],
+      "motion": "Keep a playlist and open Offline."
+    },
+    {
+      "id": "Y62",
+      "box": [6400, 5400, 452, 358],
+      "color": "5",
+      "title": "Play part of a playlist",
+      "trigger": "Open the playlist in Offline. Press Enter to play.",
+      "state": "Some saved songs are unavailable.",
+      "response": "The player offers the available count. Esc keeps your queue. Enter plays the available songs in order.",
+      "check": "Missing tracks stay dimmed. A repeated song plays at both positions.",
+      "keys": "Enter · Esc",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L572",
+      "see": [
+        "service"
+      ],
+      "motion": "Cancel once, then play the available songs."
+    },
+    {
+      "id": "Y63",
+      "box": [6400, 5940, 452, 358],
+      "color": "5",
+      "title": "Refresh the list",
+      "trigger": "Reconnect. With Data Saver on, choose Update offline music in Offline.",
+      "state": "A track was added on another device.",
+      "response": "Without Data Saver the player checks for changes automatically. The playing queue stays intact.",
+      "check": "Interrupt the update. The previous list stays available. Retry and reopen it.",
+      "keys": ":network on",
+      "commands": [
+        "network",
+        "data-saver"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L303",
+      "see": [
+        "service"
+      ],
+      "motion": "Retry after an interrupted update."
+    },
+    {
+      "id": "Y64",
+      "box": [5760, 5940, 452, 358],
+      "color": "2",
+      "title": "Check offline access again",
+      "trigger": "Reconnect and press F5 on Unavailable offline.",
+      "state": "The account's permission expired.",
+      "response": "The plugin asks Yandex Music whether the same account can play and save tracks.",
+      "check": "If access returns, resume the paused song. Otherwise check the account and its permissions.",
+      "keys": "F5 · Enter",
+      "commands": [
+        "network"
+      ],
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/offline.rs#L15",
+      "see": [
+        "service"
+      ],
+      "motion": "Reconnect after offline access expires."
+    },
+    {
+      "id": "Y65",
+      "box": [5760, 4860, 452, 358],
+      "color": "5",
+      "title": "Search saved music",
+      "trigger": "Press comma, then f. Turn on Available offline and enter a song title.",
+      "state": "Offline contains several playlists.",
+      "response": "Search shows only playable copies saved for this account.",
+      "check": "Disconnect and play a result. Check that unavailable tracks stay out of the results.",
+      "keys": ", f · Tab · Enter",
+      "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/popup/service/offline.rs#L26",
+      "see": [
+        "service"
+      ],
+      "motion": "Search for a saved track while disconnected."
     }
   ],
   "edges": [
+    {
+      "id": "e-Y55-Y61",
+      "fromNode": "Y55",
+      "toNode": "Y61",
+      "fromSide": "right",
+      "toSide": "left",
+      "color": "5",
+      "label": "For offline use"
+    },
+    {
+      "id": "e-Y61-Y65",
+      "fromNode": "Y61",
+      "toNode": "Y65",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "color": "5",
+      "label": "Find a song"
+    },
+    {
+      "id": "e-Y61-Y62",
+      "fromNode": "Y61",
+      "toNode": "Y62",
+      "fromSide": "right",
+      "toSide": "left",
+      "color": "5",
+      "label": "Play"
+    },
+    {
+      "id": "e-Y62-Y63",
+      "fromNode": "Y62",
+      "toNode": "Y63",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "color": "5",
+      "label": "Reconnect"
+    },
+    {
+      "id": "e-Y63-Y64",
+      "fromNode": "Y63",
+      "toNode": "Y64",
+      "fromSide": "left",
+      "toSide": "right",
+      "color": "2",
+      "label": "Expired"
+    },
+    {
+      "id": "e-Y64-Y61",
+      "fromNode": "Y64",
+      "toNode": "Y61",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "color": "4",
+      "label": "Access restored"
+    },
     {
       "id": "e-Y54-Y56",
       "fromNode": "Y54",
