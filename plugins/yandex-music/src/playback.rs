@@ -42,6 +42,15 @@ pub fn select_release(track: &mut Value, album: &str) -> bool {
     true
 }
 
+// Liked tracks use an index. Playlist pages also include their page number.
+fn missing_row(id: &Value) -> bool {
+    let Some(slot) = id.as_str().and_then(|s| s.strip_prefix("missing:")) else { return false };
+    match slot.split_once(':') {
+        Some((page, index)) => digits(page) && digits(index),
+        None => digits(slot),
+    }
+}
+
 pub fn request(method: &str, params: &Value) -> Reply {
     let ids = match method {
         "resolve" => std::slice::from_ref(&params["id"]),
@@ -51,13 +60,19 @@ pub fn request(method: &str, params: &Value) -> Reply {
     if !(1..=100).contains(&ids.len()) {
         return Err("Expected 1 to 100 tracks".into());
     }
+    // Keep every original position in the continuation for metadata and likes.
+    // Only the request to the service needs to skip rows with no track ID.
     let numbers = ids
         .iter()
+        .filter(|id| method != "metadata" || !missing_row(id))
         .map(|id| {
             let (track, album) = track_parts(id)?;
             Ok(album.map_or_else(|| track.to_string(), |a| format!("{track}:{a}")))
         })
         .collect::<Result<Vec<_>, String>>()?;
+    if numbers.is_empty() {
+        return Ok(Value::Array(vec![Value::Null; ids.len()]));
+    }
     account(
         format!("/tracks?track-ids={}", numbers.join(",")),
         json!({"op":"audio:tracks","ids":ids,"resolve":method=="resolve"}),
@@ -206,7 +221,12 @@ pub fn resume(op: &str, state: &Value, result: &Value) -> Reply {
         "audio:variants" => {
             let Some((bitrate, host, path)) = array(&rows)
                 .iter()
-                .filter(|v| v["preview"] == false && v["codec"] == "mp3" && v["key"].is_null())
+                .filter(|v| {
+                    v["preview"] == false
+                        && v["codec"] == "mp3"
+                        && v["key"].is_null()
+                        && v.get("transport").is_none_or(|transport| transport == "raw")
+                })
                 .filter_map(|v| {
                     let url = v["downloadInfoUrl"].as_str()?.strip_prefix("https://")?;
                     let (host, path) = url.split_at(url.find('/')?);

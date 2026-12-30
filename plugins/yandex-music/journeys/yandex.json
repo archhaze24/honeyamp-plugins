@@ -317,7 +317,7 @@
         "plugin"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L965",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L1009",
       "clips": [
         "relay-signin.gif"
       ],
@@ -376,10 +376,10 @@
       "box": [640, 1620, 452, 358],
       "color": "6",
       "title": "Browse public playlists",
-      "trigger": "Press `gu`.",
-      "state": "Service page.",
-      "response": "A grid opens. The plugin saves the first page. Scroll down to load more playlists.",
-      "check": "No sign-in required. Check for repeated cards as the next page loads. Open a playlist with more than 24 tracks.",
+      "trigger": "Press `g` then `u`.",
+      "state": "Yandex Music Home. Guests can browse too.",
+      "response": "Scroll down for more playlists. Check for duplicate cards.",
+      "check": "Sign in. Open a playlist with over 24 tracks. Press Enter on the song before Unavailable. Press `g` then `q` to open the queue. The next entry should be the next available song.",
       "keys": "gu",
       "commands": [
         "view"
@@ -704,10 +704,10 @@
       "box": [2560, 3780, 452, 358],
       "color": "6",
       "title": "Browse liked tracks",
-      "trigger": "The user types gf.",
-      "state": "Service page.",
+      "trigger": "Press `g` then `f`.",
+      "state": "Yandex Music Home after sign-in.",
       "response": "The list opens. The first page shows up to 24 tracks.",
-      "check": "Up to 60 more tracks load per page without scrolling unless Data Saver is on. Check for gaps or duplicates at tracks 25 and 85.",
+      "check": "Later pages load up to 60 tracks each. Scroll for more if Settings → Network → Data Saver is on. Compare rows 25 and 85 with Yandex. Count Unavailable rows too.",
       "keys": "gf",
       "commands": [
         "view"
@@ -896,17 +896,17 @@
       "box": [3200, 4860, 452, 358],
       "color": "4",
       "title": "Play an album track",
-      "trigger": "The user selects an album row and presses Enter.",
+      "trigger": "Open an album, select a track and press Enter.",
       "state": "Liked albums.",
       "response": "The player fetches the specific release and starts playback.",
-      "check": "Full playback depends on the account and track. The player skips previews.",
+      "check": "Full playback depends on the account and track. The plugin skips previews and encrypted streams. If several editions exist, check the album title.",
       "keys": "Enter",
       "commands": [
         "activate",
         "open"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L192",
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L207",
       "see": [
         "playback"
       ],
@@ -974,7 +974,7 @@
         "activate"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources",
-      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L247"
+      "source": "https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L267"
     },
     {
       "id": "Y50",

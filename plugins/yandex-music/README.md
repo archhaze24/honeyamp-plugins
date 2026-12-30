@@ -1,10 +1,10 @@
 # Yandex Music for honeyamp
 
 Browse the public catalog without signing in. Sign in to open your collection,
-like music, stream full tracks and start the My Wave radio station. Availability depends on your
-account and the track. The plugin skips previews.
+like music, stream full tracks and start the My Wave radio station. The plugin needs a full track your
+account can play without encryption. It skips previews.
 
-To [sign in](#check-a-yandex-music-account), you need a Yandex app with Music access.
+To [sign in](#check-a-yandex-music-account), you need your own Yandex OAuth app with Music access.
 Full tracks and My Wave have been tested with Yandex Plus.
 
 Searches, catalog IDs and account requests go to `api.music.yandex.net`.
@@ -120,6 +120,10 @@ To revoke the app's access to your Yandex account, remove the app under [Data ac
   Home opens by default.
 - Open **Albums** for your liked albums or **Home** for My Wave, liked albums and your playlists.
   Press Enter on an album, select a track and press Enter to play from there. To retry an expired link, play the track again.
+- Open a playlist with Enter. Select a track and press Enter to play from there.
+  In playlists and **Liked tracks**, rows marked **Unavailable** stay in the list.
+  You can't start playback on those rows. Select any available song instead.
+  The player skips unavailable rows when it builds the queue. The other tracks keep their order.
 - [Sign in](#check-a-yandex-music-account) to change your likes. Right-click a track, album, artist or public playlist
   in search results and choose **Like** or **Remove like**. If only **Like** appears for something you already
   like, open **Liked tracks**, **Albums** or **Artists** and remove the like there.

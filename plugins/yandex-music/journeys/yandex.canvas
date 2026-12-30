@@ -266,7 +266,7 @@
       "width": 452,
       "height": 358,
       "color": "1",
-      "text": "### Handle an expired session\n\n`Enter`\n\nThe service requires a new sign-in on a personal page.\n\n**Response** Sign in appears and public search still works. Enter may leave the personal list unchanged.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/relay-signin.gif) · [[yandex#Y49|Y49]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L965)"
+      "text": "### Handle an expired session\n\n`Enter`\n\nThe service requires a new sign-in on a personal page.\n\n**Response** Sign in appears and public search still works. Enter may leave the personal list unchanged.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/relay-signin.gif) · [[yandex#Y49|Y49]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L1009)"
     },
     {
       "id": "Y52",
@@ -316,7 +316,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse public playlists\n\n`gu`\n\nPress `gu`.\n\n**Response** A grid opens. The plugin saves the first page. Scroll down to load more playlists.\n\n[[yandex#Y25|Y25]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlists.rs#L32)"
+      "text": "### Browse public playlists\n\n`gu`\n\nPress `g` then `u`.\n\n**Response** Scroll down for more playlists. Check for duplicate cards.\n\n[[yandex#Y25|Y25]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlists.rs#L32)"
     },
     {
       "id": "Y26",
@@ -500,7 +500,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Browse liked tracks\n\n`gf`\n\nThe user types gf.\n\n**Response** The list opens. The first page shows up to 24 tracks.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/7e6636a240244a4cdfb8112d64e4e20d70eac479/clips/svc-rows.gif) · [[yandex#Y21|Y21]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222)"
+      "text": "### Browse liked tracks\n\n`gf`\n\nPress `g` then `f`.\n\n**Response** The list opens. The first page shows up to 24 tracks.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/7e6636a240244a4cdfb8112d64e4e20d70eac479/clips/svc-rows.gif) · [[yandex#Y21|Y21]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222)"
     },
     {
       "id": "Y22",
@@ -597,7 +597,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Play an album track\n\n`Enter`\n\nThe user selects an album row and presses Enter.\n\n**Response** The player fetches the specific release and starts playback.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-album-play.gif) · [[yandex#Y40|Y40]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L192) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
+      "text": "### Play an album track\n\n`Enter`\n\nOpen an album, select a track and press Enter.\n\n**Response** The player fetches the specific release and starts playback.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-album-play.gif) · [[yandex#Y40|Y40]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L207) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
     },
     {
       "id": "Y41",
@@ -637,7 +637,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Refresh an expired link\n\n`Enter`\n\nThe service returns 401, 403, 404 or 410 during stream URL lookup.\n\n**Response** The plugin requests available stream options one more time.\n\n[[yandex#Y48|Y48]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L247)"
+      "text": "### Refresh an expired link\n\n`Enter`\n\nThe service returns 401, 403, 404 or 410 during stream URL lookup.\n\n**Response** The plugin requests available stream options one more time.\n\n[[yandex#Y48|Y48]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Code](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L267)"
     },
     {
       "id": "Y50",

@@ -349,13 +349,13 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 `gf`
 
-**Start** Service page.
+**Start** Yandex Music Home after sign-in.
 
-**Event** The user types gf.
+**Event** Press `g` then `f`.
 
 **Response** The list opens. The first page shows up to 24 tracks.
 
-**Check** Up to 60 more tracks load per page without scrolling unless Data Saver is on. Check for gaps or duplicates at tracks 25 and 85.
+**Check** Later pages load up to 60 tracks each. Scroll for more if Settings → Network → Data Saver is on. Compare rows 25 and 85 with Yandex. Count Unavailable rows too.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/library.rs#L222) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
@@ -420,13 +420,13 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 `gu`
 
-**Start** Service page.
+**Start** Yandex Music Home. Guests can browse too.
 
-**Event** Press `gu`.
+**Event** Press `g` then `u`.
 
-**Response** A grid opens. The plugin saves the first page. Scroll down to load more playlists.
+**Response** Scroll down for more playlists. Check for duplicate cards.
 
-**Check** No sign-in required. Check for repeated cards as the next page loads. Open a playlist with more than 24 tracks.
+**Check** Sign in. Open a playlist with over 24 tracks. Press Enter on the song before Unavailable. Press `g` then `q` to open the queue. The next entry should be the next available song.
 
 [Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playlists.rs#L32) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view)
 
@@ -674,13 +674,13 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Start** Liked albums.
 
-**Event** The user selects an album row and presses Enter.
+**Event** Open an album, select a track and press Enter.
 
 **Response** The player fetches the specific release and starts playback.
 
-**Check** Full playback depends on the account and track. The player skips previews.
+**Check** Full playback depends on the account and track. The plugin skips previews and encrypted streams. If several editions exist, check the album title.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L192) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate) · [open](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#open) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md) · [Route 14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L207) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate) · [open](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#open) · [Playback and audio](https://github.com/archhaze24/honeyamp/blob/main/journeys/playback.md) · [Route 14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)
 
 - Demo · [Enter starts Dawn Flight, the third track in the open album](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-album-play.gif)
 
@@ -814,7 +814,7 @@ Motion without a recording · Heart fills
 
 **Check** A 429 at startup schedules one retry after the wait. Skipping cancels it. A second 429 pauses playback on that track.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L247) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/playback.rs#L267) · [activate](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#activate)
 
 ### Y49
 
@@ -830,7 +830,7 @@ Motion without a recording · Heart fills
 
 **Check** What does the personal page show after access returns and the user sends a fresh request?
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L965) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#music-sources) · [Source](https://github.com/archhaze24/honeyamp-plugins/blob/main/plugins/yandex-music/src/tests.rs#L1009) · [plugin](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#plugin)
 
 - Demo · [Replay asks the listener to sign in while the local track keeps playing](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/relay-signin.gif)
 

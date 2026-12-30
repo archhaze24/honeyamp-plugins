@@ -106,6 +106,50 @@ fn queue_metadata_matches_ids_and_never_resolves_urls() {
 }
 
 #[test]
+fn queue_metadata_preserves_missing_playlist_and_library_positions() {
+    let ids = json!(["missing:0", "track:9:album:7", "missing:2:1", "track:8", "track:9:album:7", "missing:0:5"]);
+    let req = call("metadata", json!({"ids":ids})).unwrap();
+    assert_eq!(req["$call"]["params"]["path"], "/tracks?track-ids=9:7,8,9:7");
+    let mut other = song(8);
+    other["title"] = json!("Tide");
+    let reply = api(&req, json!([other, song(9)])).unwrap();
+    assert_eq!(array(&reply).len(), 6);
+    assert_eq!(reply[1], reply[4]);
+    assert_eq!(reply[1]["stream"]["title"], "Sky");
+    assert_eq!(reply[3]["stream"]["title"], "Tide");
+    for i in [0, 2, 5] {
+        assert!(reply[i].is_null());
+    }
+    let missing = json!({"ids":["missing:5","missing:1:0"], "stream_details":true, "item_actions":true});
+    assert_eq!(call("metadata", missing).unwrap(), json!([null, null]));
+    for bad in ["missing:", "missing::0", "missing:3:", "missing:-1", "missing:1:2:3", "track:0", "other:1"] {
+        assert!(call("metadata", json!({"ids":["track:9",bad]})).is_err(), "{bad}");
+    }
+    assert!(call("resolve", json!({"id":"missing:1:0"})).is_err());
+}
+
+#[test]
+fn encrypted_transport_is_not_a_playable_mp3() {
+    let request = call("resolve", json!({"id":"track:9"})).unwrap();
+    let info = api(&request, json!([song(9)])).unwrap();
+    let mut variant = json!({"preview":false,"codec":"mp3","bitrateInKbps":320,
+        "downloadInfoUrl":"https://storage.mds.yandex.net/protected"});
+    for transport in [json!("encrypted"), json!(""), json!(null), json!(false), json!("other")] {
+        variant["transport"] = transport;
+        assert_eq!(api(&info, json!([variant])).unwrap(), json!({"unavailable":true}));
+    }
+    variant["transport"] = json!("encrypted");
+    let mut raw = variant.clone();
+    raw["transport"] = json!("raw");
+    raw["bitrateInKbps"] = json!(128);
+    raw["downloadInfoUrl"] = json!("https://storage.mds.yandex.net/raw");
+    let chosen = api(&info, json!([variant, raw])).unwrap();
+    assert_eq!(chosen["$call"]["params"]["path"], "/raw");
+    raw["key"] = json!("not-public");
+    assert_eq!(api(&info, json!([raw])).unwrap(), json!({"unavailable":true}));
+}
+
+#[test]
 fn playback_rejects_previews_and_refreshes_once() {
     let req = call("resolve", json!({"id":"track:9"})).unwrap();
     assert_eq!(api(&req, json!([song(8)])).unwrap(), json!({"unavailable":true}));
