@@ -96,7 +96,7 @@
       "response": "Sandboxed appears next to the version. The review shows the author, account access, radio requests, network hosts and playback events.",
       "check": "Cancel stops installation. A current package installed from a file needs no reinstall.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L193",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L226",
       "clips": [
         "settings-service-download.gif",
         "settings-service-review.gif"
@@ -226,7 +226,7 @@
       "check": "Press Left to return to Copy. Tab moves to Open in browser and then Cancel. Shift+Tab moves back.",
       "keys": "Enter · Copy",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L138",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L54",
       "clips": [
         "account-tab.gif"
       ],
@@ -265,7 +265,7 @@
       "check": "Press Enter to request another code, or choose Open service to browse as a guest. With reduced motion the code disappears immediately.",
       "keys": "Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L347",
       "clips": [
         "account-tab.gif"
       ],
@@ -602,7 +602,7 @@
         "play-pause"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L169",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L189",
       "clips": [
         "svc-station-light.gif"
       ],
@@ -637,7 +637,7 @@
       "response": "The player queues more tracks. It discards replies received during a pause and requests the same batch on resume.",
       "check": "Hold the next reply. Pause, release the reply and resume. Expect one batch. Signing out or replacing the last track cancels the request.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L205",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L237",
       "see": [
         "queue"
       ]
@@ -652,7 +652,7 @@
       "response": "The player retries up to three times after 2, 5 and 15 seconds, honoring longer server delays.",
       "check": "Automatic retries stop if the delay exceeds 300 seconds or authorization fails.",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L295"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L95"
     },
     {
       "id": "yandex-saved",
@@ -739,7 +739,7 @@
         "add-to-playlist"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L260",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L265",
       "clips": [
         "svc-filter.gif"
       ],
@@ -781,7 +781,7 @@
         "back"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1801"
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1820"
     },
     {
       "id": "Y33",
@@ -935,7 +935,7 @@
         "like-playing"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp-core/src/keymap.rs#L116",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp-ui/src/player_bar.rs#L236",
       "motion": "Heart fills"
     },
     {
@@ -1087,7 +1087,7 @@
         "show-window"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3119",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3296",
       "see": [
         "window"
       ],
@@ -1256,7 +1256,7 @@
         "context-menu"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L342",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L384",
       "see": [
         "service"
       ],
@@ -1273,7 +1273,7 @@
       "check": "Missing tracks stay dimmed. A repeated song plays at both positions.",
       "keys": "Enter · Esc",
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L572",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L647",
       "see": [
         "service"
       ],
@@ -1294,7 +1294,7 @@
         "data-saver"
       ],
       "guide": "https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline",
-      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L303",
+      "source": "https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L338",
       "see": [
         "service"
       ],

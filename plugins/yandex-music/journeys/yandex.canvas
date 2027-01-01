@@ -117,7 +117,7 @@
       "y": 0,
       "width": 452,
       "height": 358,
-      "text": "### Review Yandex Music\n\nSelect Yandex Music under Find plugins and choose Download and review.\n\n**Response** Sandboxed appears next to the version. The review shows the author, account access, radio requests, network hosts and playback events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-download.gif) · [[yandex#Y03|Y03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L193)"
+      "text": "### Review Yandex Music\n\nSelect Yandex Music under Find plugins and choose Download and review.\n\n**Response** Sandboxed appears next to the version. The review shows the author, account access, radio requests, network hosts and playback events.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-download.gif) · [[yandex#Y03|Y03]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L226)"
     },
     {
       "id": "Y04",
@@ -206,7 +206,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### Copy the code\n\n`Enter · Copy`\n\nPress Enter on Copy.\n\n**Response** The code goes to the clipboard. The outline moves to Open in browser and the button turns yellow.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif) · [[yandex#Y11|Y11]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L138) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Copy the code\n\n`Enter · Copy`\n\nPress Enter on Copy.\n\n**Response** The code goes to the clipboard. The outline moves to Open in browser and the button turns yellow.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif) · [[yandex#Y11|Y11]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L54) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
     },
     {
       "id": "Y12",
@@ -235,7 +235,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Cancel sign-in\n\n`Esc`\n\nPress Esc while the sign-in code is visible.\n\n**Response** The code fades out. Focus returns to Sign in on the plugin page.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif) · [[yandex#Y14|Y14]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
+      "text": "### Cancel sign-in\n\n`Esc`\n\nPress Esc while the sign-in code is visible.\n\n**Response** The code fades out. Focus returns to Sign in on the plugin page.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif) · [[yandex#Y14|Y14]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L347) · [↗11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)"
     },
     {
       "id": "yandex-guest",
@@ -440,7 +440,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Pause My Wave\n\n`Space`\n\nThe user presses Space during playback.\n\n**Response** The icon changes smoothly. The background freezes on the current frame and resumes moving on playback.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif) · [[yandex#Y44|Y44]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L169) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Pause My Wave\n\n`Space`\n\nThe user presses Space during playback.\n\n**Response** The icon changes smoothly. The background freezes on the current frame and resumes moving on playback.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif) · [[yandex#Y44|Y44]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L189) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "Y45",
@@ -459,7 +459,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Extend the queue\n\nPlay either of the last two tracks.\n\n**Response** The player queues more tracks. It discards replies received during a pause and requests the same batch on resume.\n\n[[yandex#Y46|Y46]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L205) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Extend the queue\n\nPlay either of the last two tracks.\n\n**Response** The player queues more tracks. It discards replies received during a pause and requests the same batch on resume.\n\n[[yandex#Y46|Y46]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L237) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.canvas) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "Y47",
@@ -469,7 +469,7 @@
       "width": 452,
       "height": 358,
       "color": "1",
-      "text": "### Retry recommendations\n\nA recommendation request fails temporarily.\n\n**Response** The player retries up to three times after 2, 5 and 15 seconds, honoring longer server delays.\n\n[[yandex#Y47|Y47]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L295) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Retry recommendations\n\nA recommendation request fails temporarily.\n\n**Response** The player retries up to three times after 2, 5 and 15 seconds, honoring longer server delays.\n\n[[yandex#Y47|Y47]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L95) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "yandex-saved",
@@ -518,7 +518,7 @@
       "y": 4320,
       "width": 452,
       "height": 358,
-      "text": "### Filter liked tracks\n\n`/ · ↑ ↓ · Enter · Shift+Enter · P · Tab · Esc`\n\nThe user types part of a title in the filter field.\n\n**Response** Matches from loaded likes appear first. After a restart the filter can reuse saved titles in the current order. New matches fade in as the list loads.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/830f3640c50bc27f74a40e4fe25ea1903d3ffde1/clips/svc-filter.gif) · [[yandex#Y22|Y22]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L260)"
+      "text": "### Filter liked tracks\n\n`/ · ↑ ↓ · Enter · Shift+Enter · P · Tab · Esc`\n\nThe user types part of a title in the filter field.\n\n**Response** Matches from loaded likes appear first. After a restart the filter can reuse saved titles in the current order. New matches fade in as the list loads.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/830f3640c50bc27f74a40e4fe25ea1903d3ffde1/clips/svc-filter.gif) · [[yandex#Y22|Y22]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L265)"
     },
     {
       "id": "Y23",
@@ -538,7 +538,7 @@
       "width": 452,
       "height": 358,
       "color": "6",
-      "text": "### View listening history\n\n`gh · gb`\n\nPress gh after streaming a track.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1801)"
+      "text": "### View listening history\n\n`gh · gb`\n\nPress gh after streaming a track.\n\n**Response** The player opens recent listening history for the current service.\n\n[[yandex#Y24|Y24]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1820)"
     },
     {
       "id": "Y33",
@@ -616,7 +616,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Like the playing track\n\n`⌘/Alt+Shift+L`\n\nThe user likes the current song in the bottom bar.\n\n**Response** The playing track's heart changes color and fill.\n\n◌ Heart fills · [[yandex#Y41|Y41]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp-core/src/keymap.rs#L116)"
+      "text": "### Like the playing track\n\n`⌘/Alt+Shift+L`\n\nThe user likes the current song in the bottom bar.\n\n**Response** The playing track's heart changes color and fill.\n\n◌ Heart fills · [[yandex#Y41|Y41]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp-ui/src/player_bar.rs#L236)"
     },
     {
       "id": "Y54",
@@ -766,7 +766,7 @@
       "width": 452,
       "height": 358,
       "color": "4",
-      "text": "### Restore Home\n\n`⌘/Ctrl+W · Show window`\n\nThe user closes the window on Home and reopens it from the Dock.\n\n**Response** The player restores Home. The local Albums tab leaves the service selection intact.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif) · [[yandex#Y53|Y53]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3119) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
+      "text": "### Restore Home\n\n`⌘/Ctrl+W · Show window`\n\nThe user closes the window on Home and reopens it from the Dock.\n\n**Response** The player restores Home. The local Albums tab leaves the service selection intact.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif) · [[yandex#Y53|Y53]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3296) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.canvas) · [↗14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)"
     },
     {
       "id": "yandex-motion",
@@ -926,7 +926,7 @@
       "width": 452,
       "height": 358,
       "color": "5",
-      "text": "### Keep offline\n\n`Shift+F10 · Enter`\n\nOn a track, album or playlist, press Shift+F10 and choose Keep offline.\n\n**Response** Offline shows how many tracks are ready. The copies belong to this account.\n\n◌ Keep a playlist and open Offline. · [[yandex#Y61|Y61]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L342) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+      "text": "### Keep offline\n\n`Shift+F10 · Enter`\n\nOn a track, album or playlist, press Shift+F10 and choose Keep offline.\n\n**Response** Offline shows how many tracks are ready. The copies belong to this account.\n\n◌ Keep a playlist and open Offline. · [[yandex#Y61|Y61]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L384) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
     },
     {
       "id": "Y62",
@@ -936,7 +936,7 @@
       "width": 452,
       "height": 358,
       "color": "5",
-      "text": "### Play part of a playlist\n\n`Enter · Esc`\n\nOpen the playlist in Offline. Press Enter to play.\n\n**Response** The player offers the available count. Esc keeps your queue. Enter plays the available songs in order.\n\n◌ Cancel once, then play the available songs. · [[yandex#Y62|Y62]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L572) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+      "text": "### Play part of a playlist\n\n`Enter · Esc`\n\nOpen the playlist in Offline. Press Enter to play.\n\n**Response** The player offers the available count. Esc keeps your queue. Enter plays the available songs in order.\n\n◌ Cancel once, then play the available songs. · [[yandex#Y62|Y62]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L647) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
     },
     {
       "id": "Y63",
@@ -946,7 +946,7 @@
       "width": 452,
       "height": 358,
       "color": "5",
-      "text": "### Refresh the list\n\n`:network on`\n\nReconnect. With Data Saver on, choose Update offline music in Offline.\n\n**Response** Without Data Saver the player checks for changes automatically. The playing queue stays intact.\n\n◌ Retry after an interrupted update. · [[yandex#Y63|Y63]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L303) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
+      "text": "### Refresh the list\n\n`:network on`\n\nReconnect. With Data Saver on, choose Update offline music in Offline.\n\n**Response** Without Data Saver the player checks for changes automatically. The playing queue stays intact.\n\n◌ Retry after an interrupted update. · [[yandex#Y63|Y63]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L338) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.canvas)"
     },
     {
       "id": "Y64",

@@ -50,7 +50,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Cancel stops installation. A current package installed from a file needs no reinstall.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L193)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#connect-a-plugin-catalog) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/settings/view/review.rs#L226)
 
 - Demo · [Download and review opens the signed Yandex Music package](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-download.gif)
 - Demo · [The Yandex Music permissions scroll while Allow and enable stays in view](https://raw.githubusercontent.com/archhaze24/honeyamp-media/5230773f2233e146b82bca9483ec9a40533297da/clips/settings-service-review.gif)
@@ -187,7 +187,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Press Left to return to Copy. Tab moves to Open in browser and then Cancel. Shift+Tab moves back.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L138) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L54) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
 - Demo · [Copy a sample Yandex code, move between buttons with Tab and Shift+Tab, then press Esc to cancel](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif)
 
@@ -235,7 +235,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** Press Enter to request another code, or choose Open service to browse as a guest. With reduced motion the code disappears immediately.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L346) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#account-sign-in) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/background/device.rs#L347) · [Route 11](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-11)
 
 - Demo · [Copy a sample Yandex code, move between buttons with Tab and Shift+Tab, then press Esc to cancel](https://raw.githubusercontent.com/archhaze24/honeyamp-media/3e87ca2a4eaad6950274bc5bf826983d5d64e531/clips/account-tab.gif)
 
@@ -375,7 +375,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** On a saved match, wait for the likes to sync. Check for Add to playlist… in the track menu. Shift+Enter plays the selection. Esc clears the filter. Tab sends its text to catalog search.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L260) · [filter](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#filter) · [play-selection](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-selection) · [add-to-playlist](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#add-to-playlist)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#the-live-filter) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/filter.rs#L265) · [filter](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#filter) · [play-selection](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-selection) · [add-to-playlist](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#add-to-playlist)
 
 - Demo · [Matches fade in as the list loads. Down selects a track and Esc clears the filter.](https://raw.githubusercontent.com/archhaze24/honeyamp-media/830f3640c50bc27f74a40e4fe25ea1903d3ffde1/clips/svc-filter.gif)
 
@@ -412,7 +412,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** A rejected play request adds no track. Press gb to return to the previous page.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1801) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [back](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#back)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#going-places-g) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source.rs#L1820) · [view](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#view) · [back](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#back)
 
 ### Y25
 
@@ -698,7 +698,7 @@ Motion without a recording · The catalog list replaces Connect official catalog
 
 **Check** The service must provide the command.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp-core/src/keymap.rs#L116) · [like-playing](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#like-playing)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#moving) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp-ui/src/player_bar.rs#L236) · [like-playing](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#like-playing)
 
 Motion without a recording · Heart fills
 
@@ -750,7 +750,7 @@ Motion without a recording · Heart fills
 
 **Check** Pressing Space again resumes playback.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L169) · [play-pause](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-pause) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L189) · [play-pause](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#play-pause) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 - Demo · [A local track drives the station background and icon in a test build](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif)
 
@@ -784,7 +784,7 @@ Motion without a recording · Heart fills
 
 **Check** Hold the next reply. Pause, release the reply and resume. Expect one batch. Signing out or replacing the last track cancels the request.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L205) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L237) · [Queue](https://github.com/archhaze24/honeyamp/blob/main/journeys/queue.md) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 ### Y47
 
@@ -798,7 +798,7 @@ Motion without a recording · Heart fills
 
 **Check** Automatic retries stop if the delay exceeds 300 seconds or authorization fails.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L295) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/api/plugins/radio.rs#L95) · [Route 13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)
 
 ### Y48
 
@@ -894,7 +894,7 @@ Motion without a recording · Heart fills
 
 **Check** Restoration depends on the previous session, source version and start tab. An explicit navigation command takes priority.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3119) · [close-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#close-window) · [show-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#show-window) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.md) · [Route 14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/keyboard.md#the-window) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/mod.rs#L3296) · [close-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#close-window) · [show-window](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#show-window) · [Window and focus](https://github.com/archhaze24/honeyamp/blob/main/journeys/window.md) · [Route 14](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-14)
 
 - Demo · [The window closes and reopens on Orbit. The local track keeps playing.](https://raw.githubusercontent.com/archhaze24/honeyamp-media/50bae57438ef8a8e91d84d75b36873b148bb9226/clips/svc-reopen.gif)
 
@@ -1026,7 +1026,7 @@ Motion without a recording · Start from the playing title and watch the queue r
 
 **Check** Open Offline without a connection. Check that the list keeps its order.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L342) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L384) · [context-menu](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#context-menu) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
 
 Motion without a recording · Keep a playlist and open Offline.
 
@@ -1044,7 +1044,7 @@ Motion without a recording · Keep a playlist and open Offline.
 
 **Check** Missing tracks stay dimmed. A repeated song plays at both positions.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L572) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L647) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
 
 Motion without a recording · Cancel once, then play the available songs.
 
@@ -1062,7 +1062,7 @@ Motion without a recording · Cancel once, then play the available songs.
 
 **Check** Interrupt the update. The previous list stays available. Retry and reopen it.
 
-[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L303) · [network](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#network) · [data-saver](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#data-saver) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
+[Guide](https://github.com/archhaze24/honeyamp/blob/main/docs/browsing.md#listen-offline) · [Source](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/offline.rs#L338) · [network](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#network) · [data-saver](https://github.com/archhaze24/honeyamp/blob/main/journeys/commands.md#data-saver) · [Music services](https://github.com/archhaze24/honeyamp/blob/main/journeys/service.md)
 
 Motion without a recording · Retry after an interrupted update.
 
