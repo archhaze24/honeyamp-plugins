@@ -440,7 +440,7 @@
       "width": 452,
       "height": 358,
       "color": "2",
-      "text": "### Pause My Wave\n\n`Space`\n\nThe user presses Space during playback.\n\n**Response** The icon changes smoothly. The background freezes on the current frame and resumes moving on playback.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif) · [[yandex#Y44|Y44]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L465) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
+      "text": "### Pause My Wave\n\n`Space`\n\nThe user presses Space during playback.\n\n**Response** The icon changes smoothly. The background freezes on the current frame and resumes moving on playback.\n\n[▶ Demo](https://raw.githubusercontent.com/archhaze24/honeyamp-media/91702b87290771b69f5635782acc3ed31aa6a347/clips/svc-station-light.gif) · [[yandex#Y44|Y44]] · [Docs](https://github.com/archhaze24/honeyamp/blob/main/docs/plugins.md#radio-queues) · [Code](https://github.com/archhaze24/honeyamp/blob/main/crates/honeyamp/src/main_window/source/station.rs#L169) · [↗13](https://github.com/archhaze24/honeyamp/blob/main/journeys/routes.md#route-13)"
     },
     {
       "id": "Y45",
